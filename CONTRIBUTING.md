@@ -15,12 +15,13 @@ Run commands from the repository root:
 
 ```bash
 npm ci
+CONTENT_SOURCE=fixtures npm run build
 npm run dev
 ```
 
-The root development command uses `wrangler.jsonc`. A Worker build may require
-the content pack to be materialized locally. Resume and application content is
-owned by D1 and materialized into the working tree; see the
+The root development command uses `wrangler.jsonc`. A local build uses
+`CONTENT_SOURCE=fixtures` (`tests/fixtures/content-pack/`) unless you have pulled
+your own content pack from D1; see the
 [content pack guide](docs/guides/CONTENT_PACK.md) before working with it.
 
 The repository is organized into:
@@ -42,6 +43,7 @@ Before opening a pull request, run the checks relevant to your change:
 ```bash
 npm run lint
 npm run typecheck
+npm run typecheck:strict
 npm test
 ```
 

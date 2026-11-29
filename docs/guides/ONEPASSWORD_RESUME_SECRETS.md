@@ -27,6 +27,7 @@ on the `homelab/resume` item:
 - `skcareers/password`
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
+- `DATA_GO_KR_API_KEY` (public-data portal service key for Cleaneye `openApiEmployInfo`)
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_KEY`
 - `CLOUDFLARE_EMAIL`

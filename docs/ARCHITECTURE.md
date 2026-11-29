@@ -2,7 +2,7 @@
 
 Personal resume management system with multi-format output. Layer-based npm
 workspaces monorepo hosting deployable services and shared packages. Serves a
-cyberpunk terminal portfolio and automates Korean job platform workflows.
+multilingual (KO/EN/JA) portfolio and automates Korean job platform workflows.
 
 ## Contents
 
@@ -21,33 +21,35 @@ cyberpunk terminal portfolio and automates Korean job platform workflows.
 
 The resume monorepo is a personal portfolio and job automation system built on
 Cloudflare Workers edge computing. One Worker serves two applications: a
-cyberpunk-themed terminal portfolio and the job dashboard API, whose automation
-runs on Cron Triggers, Workflows, Queues, D1, and KV. The system uses npm workspaces for package management and
-follows a layered architecture where `apps/` contains deployables and
-`packages/` contains shared libraries.
+multilingual (KO/EN/JA) portfolio and the job dashboard API, whose automation
+runs on Cron Triggers, Workflows, Queues, Durable Objects, Browser Rendering, D1,
+and KV. The system uses npm workspaces for package management and follows a
+layered architecture where `apps/` contains deployables and `packages/`
+contains shared libraries.
 
 ## Tech Stack
 
-| Layer          | Technology         | Version/Notes            |
-| -------------- | ------------------ | ------------------------ |
-| Runtime        | Node.js            | >=22 required (`.nvmrc`) |
-| Runtime        | Cloudflare Workers | Edge-deployed            |
-| Build          | npm workspaces     | Monorepo management      |
-| Languages      | JavaScript         | Primary (.js)            |
-| Languages      | TypeScript         | Types only (.ts)         |
-| Frameworks     | Commander.js       | CLI tooling              |
-| Frameworks     | Playwright         | E2E testing              |
-| Frameworks     | Jest               | Unit testing             |
-| Infrastructure | Cloudflare D1      | SQLite databases         |
-| Infrastructure | Cloudflare KV      | Key-value storage        |
-| Infrastructure | Cloudflare Queues  | Job queue                |
-| Infrastructure | Cloudflare Workers | Edge compute             |
-| Infrastructure | Terraform          | IaC for Cloudflare       |
-| CI/CD          | GitHub Actions     | Validation pipeline      |
-| CI/CD          | CF Workers Builds  | Deploy authority         |
-| Monitoring     | Grafana            | Metrics visualization    |
-| Monitoring     | Loki               | Log aggregation          |
-| Monitoring     | Prometheus         | Metrics collection       |
+| Layer          | Technology         | Version/Notes                        |
+| -------------- | ------------------ | ------------------------------------ |
+| Runtime        | Node.js            | >=22 required (`.nvmrc`)             |
+| Runtime        | Cloudflare Workers | Edge-deployed                        |
+| Build          | npm workspaces     | Monorepo management                  |
+| Languages      | JavaScript         | Primary (.js / .mjs)                 |
+| Languages      | TypeScript         | Type checking (`tsc`) & defs (.d.ts) |
+| Languages      | Go / Python        | Operations, CI checks, PPTX build    |
+| Frameworks     | Commander.js       | CLI tooling                          |
+| Frameworks     | Playwright         | E2E testing                          |
+| Frameworks     | Jest / Node Test   | Unit & integration testing           |
+| Infrastructure | Cloudflare D1      | SQLite databases (`JOB_DB`, content) |
+| Infrastructure | Cloudflare KV      | Key-value storage                    |
+| Infrastructure | Cloudflare Queues  | Async crawl & notification queues    |
+| Infrastructure | Cloudflare Workers | Edge compute, Browser Rendering, AI  |
+| Infrastructure | Terraform          | IaC data sources for Cloudflare      |
+| CI/CD          | GitHub Actions     | Validation pipeline                  |
+| CI/CD          | CF Workers Builds  | Deploy authority                     |
+| Monitoring     | Grafana            | Metrics visualization                |
+| Monitoring     | Loki               | Log aggregation                      |
+| Monitoring     | Prometheus         | Metrics collection                   |
 
 ## System Architecture
 
@@ -57,18 +59,18 @@ git push (master)
         ├─────────────────────────────────┐
         ▼                                 ▼
 Cloudflare Workers Builds          GitHub Actions ci.yml (validate)
-(npm run build, deploy)            one read-only validation job
+(WORKERS_CI=1, npm run build)      one read-only validation job
         │                           (no E2E or deployment)
         ▼
 resume Worker (apps/portfolio/entry.js)
-  ├── portfolio routes (resume.jclee.me)
-  ├── /job/* → apps/job-dashboard (in-process module)
-  └── scheduled() ← Cron Triggers (0 21, 0 23 UTC)
+  ├── portfolio routes (resume.jclee.me: /, /en, /ja)
+  ├── /job/* → apps/job-dashboard (in-process module + /job/mcp)
+  └── scheduled() ← Cron Triggers (0 21 * * *, 0 * * * *)
         │
         ▼
-Workflows · Queues · D1 (JOB_DB) · KV (SESSIONS, RATE_LIMIT_KV, NONCE_KV)
+6 Workflows · 2 Queues · BrowserSessionDO · D1 (JOB_DB) · KV (SESSIONS, RATE_LIMIT_KV, NONCE_KV)
 
-packages/data     resume SSoT, inlined into the Worker by npm run build
+D1 content_files ──▶ npm run content:pull / ensure ──▶ packages/data + apps/portfolio (build-time inline)
 ```
 
 ## Directory Structure
@@ -76,13 +78,13 @@ packages/data     resume SSoT, inlined into the Worker by npm run build
 ```text
 ./
 ├── apps/
-│   ├── portfolio/              # CF Worker: cyberpunk terminal portfolio
-│   └── job-dashboard/          # Dashboard API module (imported into portfolio worker)
+│   ├── portfolio/              # CF Worker: KO/EN/JA portfolio & edge entry
+│   └── job-dashboard/          # Dashboard API, Workflows, Collectors, MCP (in-process)
 ├── packages/
 │   ├── cli/                    # Commander.js CLI for resume operations
 │   ├── env/                    # Environment validation + type-safe secrets
-│   ├── data/                   # SSoT for resume variants (master JSON)
-│   ├── shared/                 # @resume/shared: cross-worker utilities (logger, errors, ES client, etc.)
+│   ├── data/                   # SSoT schema + materialized resume content
+│   ├── shared/                 # @resume/shared: cross-worker utilities (logger, errors, clients, etc.)
 │   ├── types/                  # Canonical JSDoc/TS type definitions (zero runtime deps)
 │   ├── schemas/                # Runtime Zod validation schemas
 │   └── contracts/              # OpenAPI spec + Worker Env interface
@@ -93,24 +95,25 @@ packages/data     resume SSoT, inlined into the Worker by npm run build
 │   ├── mocks/                  # Cloudflare binding mocks
 │   └── monitoring/             # Grafana dashboards, SLOs, logging, tracing
 ├── tools/
-│   ├── scripts/                # Build, deploy, monitoring, setup, utils
-│   └── ci/                     # CI helper scripts
+│   ├── scripts/                # Build, content-pack, deployment, verification, utils
+│   └── ci/                     # Standalone CI validation checks
 ├── tests/
 │   ├── unit/                   # Jest unit suites
 │   ├── e2e/                    # Playwright end-to-end tests
+│   ├── fixtures/               # Synthetic content-pack fixtures for CI/local preview
 │   └── integration/            # Integration tests
-├── docs/                       # Architecture, guides, analysis, reports
-├── ta/                         # Python PPTX analysis scripts
-├── third_party/                # Vendored external dependencies (npm-managed)
+├── docs/                       # Architecture, ADRs, guides, reference records
+├── ta/                         # Presentation materials (only guidance tracked)
+├── third_party/                # License-review records
 ├── .github/
 │   └── workflows/ci.yml        # Validation-only CI (never deploys)
 ├── package.json                # Root workspace config
 ├── wrangler.jsonc              # Merged resume Worker config (bindings, crons)
 ├── tsconfig.base.json          # TypeScript base checking config
+├── tsconfig.strict.json        # Strict typecheck allowlist gate
 ├── eslint.config.cjs           # ESLint flat config
 ├── jest.config.cjs             # Jest test config
-├── playwright.config.js        # Playwright E2E config
-└── Dockerfile                  # Job server container
+└── playwright.config.js        # Playwright E2E config
 ```
 
 ## Data Flow
@@ -138,27 +141,42 @@ During build, `generate-worker.js` inlines the HTML, CSS, and data into
 ### 2. Job Automation Flow
 
 ```text
-Cron Trigger (0 21 UTC) or /job/api/* request
+Cron Triggers (0 21 * * *, 0 * * * *) or /job/api/* · /job/mcp requests
            │
            ▼
 resume Worker scheduled()/fetch() → apps/job-dashboard handlers
            │
-           ▼ Workflows + Queues
-Job platforms (Wanted, LinkedIn, Remember, JobKorea, Saramin): discovery and scoring
+           ▼ Workflows + Queues + Collectors
+- Public/Big-Tech Collectors: alio, cleaneye (data.go.kr Open API), gojobs, amazon, line, naver, daangn, kakao
+- Resume Sync (4 platforms): Wanted, JobKorea, SK Careers, Remember
+- Auto-Apply & History Sync: Wanted, Remember, JobKorea
            │
-           ▼ store results
-D1 JOB_DB (applications, job cache, sync logs) · KV SESSIONS
+           ▼ store results & notify
+D1 JOB_DB (applications, job_search_results, sync_logs, content_files) · KV (SESSIONS, RATE_LIMIT_KV, NONCE_KV) · Telegram Queue
 ```
 
 Scheduled job automation runs inside the merged `resume` Worker: Cron Triggers
 invoke `scheduled()`, which routes through
-`apps/job-dashboard/src/handlers/scheduled/` into Cloudflare Workflows and
-Queues. `0 21 * * *` refreshes the platform sessions, syncs the application history, and starts
-`ResumeSyncWorkflow` (dry-run by default) and the live `ApplicationWorkflow` auto-apply run on
-Wanted and Remember ([Auto-apply](guides/INFRASTRUCTURE.md#auto-apply)). The dashboard API is served by the job-dashboard module imported
-directly into the portfolio worker — no Service Binding, no separate
-deployment. The retired local job-server runtime is recorded in [ADR
-0010](adr/0010-retire-local-job-server.md).
+`apps/job-dashboard/src/handlers/scheduled/cron-router.js` into Cloudflare Workflows and
+Queues:
+
+- `0 21 * * *` (06:00 KST): Refreshes the Wanted session, syncs application history
+  (`wanted`, `jobkorea`, `remember`), starts `CleanupWorkflow`, starts
+  `ResumeSyncWorkflow` (`wrangler.jsonc` sets `"RESUME_SYNC_CRON_DRY_RUN": "false"`
+  for live production sync; the code falls back to `dryRun: true` when unset), and
+  conditionally starts `ApplicationWorkflow` on Wanted and Remember when enabled in
+  D1 and `AUTO_APPLY_CRON_ENABLED` is not `false`.
+- `0 * * * *` (hourly): Starts `HealthCheckWorkflow`, triggers weekly
+  `DailyReportWorkflow` (`Monday 00:00 UTC`), and runs public-sector + big-tech job
+  collection at `22`, `04`, and `10 UTC` (`07`, `13`, `19 KST`) covering `alio`,
+  `cleaneye` (via `data.go.kr` Open API automatically when `DATA_GO_KR_API_KEY` is
+  set, overridable via `CLEANEYE_CRON_ENABLED`), `gojobs`, `amazon`, `line`, `naver`,
+  `daangn`, and `kakao`.
+
+The dashboard API and stateless remote MCP server (`/job/mcp`) are served by the
+job-dashboard module imported directly into the portfolio Worker — no Service Binding,
+no separate deployment. The retired local job-server runtime is recorded in
+[ADR 0010](adr/0010-retire-local-job-server.md).
 
 ### 3. CI/CD Flow
 
@@ -191,30 +209,35 @@ portfolio worker imports the job-dashboard worker module in-process (no Service
 Binding) and routes `/job/*` requests via `jobWorker.fetch(request, env, ctx)`.
 See [ADR 0009](adr/0009-single-worker-consolidation.md) (supersedes ADR 0007).
 
-## Storage Bindings
+## Storage & Runtime Bindings
 
-| Binding         | Type  | Used By                    | Purpose                                   |
-| --------------- | ----- | -------------------------- | ----------------------------------------- |
-| `JOB_DB`        | D1    | Merged Worker (resume)     | Applications, job data (job-dashboard-db) |
-| `SESSIONS`      | KV    | Both (shared, intentional) | Session storage                           |
-| `RATE_LIMIT_KV` | KV    | Both (shared, intentional) | Domain-wide rate limiting                 |
-| `NONCE_KV`      | KV    | Both (shared, intentional) | CSRF nonce validation                     |
-| `crawl-tasks`   | Queue | Merged Worker (resume)     | Crawl job queue                           |
-| `notifications` | Queue | Merged Worker (resume)     | Notification delivery                     |
+| Binding              | Type           | Used By                    | Purpose                                                                             |
+| -------------------- | -------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `JOB_DB`             | D1             | Merged Worker (`resume`)   | Applications, collected postings, sync logs, pack                                   |
+| `SESSIONS`           | KV             | Both (shared, intentional) | Encrypted sessions, sync backups, health probes                                     |
+| `RATE_LIMIT_KV`      | KV             | Both (shared, intentional) | Dashboard rate limiter and notification DLQ records                                 |
+| `NONCE_KV`           | KV             | Both (shared, intentional) | Webhook replay nonces                                                               |
+| `CRAWL_TASKS`        | Queue          | Merged Worker (`resume`)   | Asynchronous crawl task queue (`crawl-tasks-dlq`)                                   |
+| `NOTIFICATION_QUEUE` | Queue          | Merged Worker (`resume`)   | Notification delivery queue (`notifications-dlq`)                                   |
+| `BROWSER_SESSION`    | Durable Object | Job Dashboard module       | `BrowserSessionDO` browser acquisition coordination                                 |
+| `MYBROWSER`          | Browser Run    | Job Dashboard module       | Cloudflare Browser Rendering session binding                                        |
+| `AI`                 | Workers AI     | Merged Worker (`resume`)   | Workers AI inference binding                                                        |
+| `ASSETS`             | Assets         | Portfolio entry            | Static portfolio files (`apps/portfolio/assets`)                                    |
+| 6 Workflows          | Workflows      | Job Dashboard module       | `JobCrawling`, `Application`, `ResumeSync`, `DailyReport`, `HealthCheck`, `Cleanup` |
 
 ## Workspaces
 
-| Package                        | Path                  | Type    | Description                                           |
-| ------------------------------ | --------------------- | ------- | ----------------------------------------------------- |
-| `@resume/portfolio-worker`     | `apps/portfolio/`     | App     | CF Worker: cyberpunk portfolio                        |
-| `@resume/job-dashboard-worker` | `apps/job-dashboard/` | Module  | Dashboard API module (imported into portfolio worker) |
-| `@resume/shared`               | `packages/shared/`    | Package | Cross-worker shared kernel                            |
-| `@resume/cli`                  | `packages/cli/`       | Package | Commander.js CLI (ESM)                                |
-| `@resume/data`                 | `packages/data/`      | Package | Resume data SSoT                                      |
-| `@resume/env`                  | `packages/env/`       | Package | Runtime environment validation                        |
-| `@resume/types`                | `packages/types/`     | Package | Canonical JSDoc/TS domain types                       |
-| `@resume/schemas`              | `packages/schemas/`   | Package | Zod runtime schemas                                   |
-| `@resume/contracts`            | `packages/contracts/` | Package | OpenAPI spec + Worker env contract                    |
+| Package                        | Path                  | Type    | Description                                            |
+| ------------------------------ | --------------------- | ------- | ------------------------------------------------------ |
+| `@resume/portfolio-worker`     | `apps/portfolio/`     | App     | CF Worker: KO/EN/JA portfolio & edge entry             |
+| `@resume/job-dashboard-worker` | `apps/job-dashboard/` | Module  | Dashboard API, Workflows, Collectors, MCP (in-process) |
+| `@resume/shared`               | `packages/shared/`    | Package | Cross-worker shared kernel                             |
+| `@resume/cli`                  | `packages/cli/`       | Package | Commander.js CLI (ESM)                                 |
+| `@resume/data`                 | `packages/data/`      | Package | Resume data SSoT                                       |
+| `@resume/env`                  | `packages/env/`       | Package | Runtime environment validation                         |
+| `@resume/types`                | `packages/types/`     | Package | Canonical JSDoc/TS domain types                        |
+| `@resume/schemas`              | `packages/schemas/`   | Package | Zod runtime schemas                                    |
+| `@resume/contracts`            | `packages/contracts/` | Package | OpenAPI spec + Worker env contract                     |
 
 ## Key Design Decisions
 
@@ -241,20 +264,17 @@ worker module in-process: `import jobWorker from
 function call `jobWorker.fetch(request, env, ctx)` — no Service Binding
 round-trip. The merged `resume` worker registers all 6 Workflow classes and the
 `BrowserSessionDO` Durable Object directly. A single `wrangler deploy` per push
-to `master` updates the entire system. Shared concerns (Elasticsearch client,
+to `master` updates the entire system. Shared concerns (platform API clients,
 Logger, error types, user-agent parsing, job categories,
-browser automation, Wanted API client) live in `@resume/shared`. See [ADR
+browser automation, retry/rate-limit primitives) live in `@resume/shared`. See [ADR
 0009](adr/0009-single-worker-consolidation.md) for the full architecture
 rationale (supersedes ADR 0007).
 
 ## Related Documentation
 
-- [Deployment Pipeline](architecture/DEPLOYMENT_PIPELINE.md) - CI/CD
-  architecture details
-- [System Overview](architecture/system-overview.md) - Legacy overview (may be
-  outdated)
-- [Component Inventory](architecture/component-inventory.md) - Legacy component
-  list (may be outdated)
-- [Infrastructure Guide](guides/INFRASTRUCTURE.md) - Complete system topology
-- [Monitoring Setup](guides/MONITORING_SETUP.md) - Prometheus, Grafana, Loki
-  configuration
+- [Deployment Pipeline](architecture/DEPLOYMENT_PIPELINE.md) - CI/CD architecture details
+- [System Overview](architecture/system-overview.md) - Current runtime composition overview
+- [Component Inventory](architecture/component-inventory.md) - Workspace and directory inventory
+- [Infrastructure Guide](guides/INFRASTRUCTURE.md) - Resource and topology reference
+- [MCP Server Guide](guides/MCP_SERVER.md) - Remote `/job/mcp` setup and tools
+- [Monitoring Setup](guides/MONITORING_SETUP.md) - Prometheus, Grafana, Loki configuration
