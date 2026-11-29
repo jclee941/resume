@@ -5,6 +5,7 @@ import {
   parseJobKoreaSearchPage,
   toJobKoreaJob,
 } from './jobkorea-postings.js';
+import { interleaveJobsByKeyword } from './keyword-merge.js';
 
 const JOBKOREA_SEARCH_URL = 'https://www.jobkorea.co.kr/Search/';
 const MAX_JOBKOREA_KEYWORDS = 12;
@@ -65,8 +66,8 @@ async function fetchSearchPage(fetchImpl, url) {
 }
 
 /**
- * Searches JobKorea once per keyword, paging until a page adds no new posting (at most
- * MAX_PAGES_PER_KEYWORD pages), and keeps the 즉시지원 postings merged by GI_No in first-seen order.
+ * Searches JobKorea once per keyword, paging until a page adds no new posting for that keyword
+ * (at most MAX_PAGES_PER_KEYWORD pages), and keeps the 즉시지원 postings merged round-robin by GI_No.
  * A keyword whose page fails is logged and skipped with the postings it already gave; the first
  * error is thrown only when every keyword fails. The leading jobs then get their posting text
  * (jobkorea-detail.js), since the search tags alone undercount the skills a posting asks for.
@@ -77,23 +78,30 @@ async function fetchSearchPage(fetchImpl, url) {
  */
 export async function searchJobKorea(_ctx, criteria, { fetchImpl = fetch } = {}) {
   const keywords = jobKoreaKeywords(criteria);
-  /** @type {Map<string, PlatformJob>} */
-  const merged = new Map();
+  /** @type {PlatformJob[][]} */
+  const perKeyword = [];
   /** @type {unknown[]} */
   const errors = [];
   for (const keyword of keywords) {
+    /** @type {PlatformJob[]} */
+    const list = [];
+    /** @type {Set<string>} */
+    const seen = new Set();
     try {
       for (let page = 1; page <= MAX_PAGES_PER_KEYWORD; page += 1) {
         const postings = parseJobKoreaSearchPage(
           await fetchSearchPage(fetchImpl, jobKoreaSearchUrl(keyword, page))
         );
-        const sizeBefore = merged.size;
+        const sizeBefore = list.length;
         for (const posting of postings) {
           if (!offersImmediateApply(posting)) continue;
           const job = toJobKoreaJob(posting);
-          if (!merged.has(job.id)) merged.set(job.id, job);
+          if (!seen.has(job.id)) {
+            seen.add(job.id);
+            list.push(job);
+          }
         }
-        if (merged.size === sizeBefore) break;
+        if (list.length === sizeBefore) break;
       }
     } catch (error) {
       errors.push(error);
@@ -101,7 +109,8 @@ export async function searchJobKorea(_ctx, criteria, { fetchImpl = fetch } = {})
         `[jobkorea-search] query for "${keyword}" failed: ${error instanceof Error ? error.message : String(error)}`
       );
     }
+    if (list.length > 0) perKeyword.push(list);
   }
   if (keywords.length > 0 && errors.length === keywords.length) throw errors[0];
-  return enrichJobKoreaJobs([...merged.values()], fetchImpl);
+  return enrichJobKoreaJobs(interleaveJobsByKeyword(perKeyword), fetchImpl);
 }

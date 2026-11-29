@@ -138,3 +138,69 @@ test('normalizes string and array criteria consistently for public crawlers', as
   assert.equal(linkedInUrl.searchParams.get('keywords'), 'cloud security');
   assert.equal(linkedInUrl.searchParams.get('location'), 'Seoul');
 });
+
+test('routes Remember crawl requests through Browser Rendering REST when configured', async () => {
+  const { crawlRemember } = await crawlersPromise;
+  const prevFetch = globalThis.fetch;
+  const browserCalls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    browserCalls.push({ url: String(url), options });
+    const payload = JSON.parse(options.body);
+    const marker = payload.waitForSelector.selector.slice(1);
+    const encoded = Buffer.from(
+      JSON.stringify({
+        status: 200,
+        body: JSON.stringify({
+          data: {
+            job_postings: [
+              {
+                id: 777,
+                organization: { name: 'Example Co' },
+                title: 'Security Engineer',
+                location: { name: 'Seoul' },
+                career_period: '5년 이상',
+              },
+            ],
+          },
+        }),
+        headers: [['content-type', 'application/json']],
+      })
+    ).toString('base64');
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          success: true,
+          result: `<html><body><div id="${marker}">${encoded}</div></body></html>`,
+        };
+      },
+    };
+  };
+  try {
+    const result = await crawlRemember(
+      { keyword: 'security' },
+      { REMEMBER_BROWSER_ACCOUNT_ID: 'acc-test', REMEMBER_BROWSER_API_TOKEN: 'tok-test' }
+    );
+    assert.equal(browserCalls.length, 1);
+    assert.equal(
+      browserCalls[0].url,
+      'https://api.cloudflare.com/client/v4/accounts/acc-test/browser-rendering/content'
+    );
+    assert.deepEqual(
+      Array.from(result.jobs, (job) => ({ ...job })),
+      [
+        {
+          id: 'remember-777',
+          company: 'Example Co',
+          position: 'Security Engineer',
+          url: 'https://career.rememberapp.co.kr/job/posting/777',
+          location: 'Seoul',
+          experience: '5년 이상',
+        },
+      ]
+    );
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});

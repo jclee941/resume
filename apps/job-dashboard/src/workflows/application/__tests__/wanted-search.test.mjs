@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 
 import { writePlatformSession } from '../../../services/platform-session.js';
 import { searchWanted } from '../platforms.js';
-import { formatWantedExperience } from '../wanted-detail.js';
+import {
+  formatWantedExperience,
+  formatWantedLocation,
+  WANTED_DETAIL_TEXT_CHARS,
+} from '../wanted-detail.js';
 
 const ENCRYPTION_KEY = btoa('0123456789abcdef0123456789abcdef');
 const realFetch = globalThis.fetch;
@@ -314,4 +318,90 @@ test('formats the annual range in shapes match-scoring parses', () => {
   assert.equal(formatWantedExperience({ annual_from: 5, annual_to: 100 }), '5년 이상');
   assert.equal(formatWantedExperience({ annual_from: 0 }), '0년 이상');
   assert.equal(formatWantedExperience({}), '');
+});
+
+test('enriches location from detail address without duplicate city prefix and preserves remote', async () => {
+  responders.set('security', jsonResponse([30, 31, 32]));
+  detailResponders.set('30', () =>
+    Response.json({
+      job: {
+        address: { location: '서울', full_location: '서울특별시 강남구 테헤란로 1' },
+        is_remote: false,
+        detail: { requirements: 'Linux' },
+      },
+    })
+  );
+  detailResponders.set('31', () =>
+    Response.json({
+      job: {
+        address: { location: '경기', full_location: '성남시 분당구 판교역로 1' },
+        is_remote: true,
+        detail: { requirements: 'SIEM' },
+      },
+    })
+  );
+  detailResponders.set('32', () =>
+    Response.json({
+      job: {
+        address: {},
+        detail: { requirements: 'FortiGate' },
+      },
+    })
+  );
+  const ctx = await ctxWithWantedSession();
+
+  const jobs = await searchWanted(ctx, { keywords: ['security'] });
+
+  assert.equal(jobs[0].location, '서울특별시 강남구 테헤란로 1');
+  assert.equal(jobs[1].location, '경기 성남시 분당구 판교역로 1 remote');
+  assert.equal(jobs[2].location, '');
+  assert.equal(formatWantedLocation({ is_remote: true }), 'remote');
+});
+
+test('proportionally clips long detail text so requirements and preferred points survive', async () => {
+  responders.set('security', jsonResponse([40]));
+  detailResponders.set('40', () =>
+    Response.json({
+      job: {
+        detail: {
+          main_tasks: `담당업무 ${'A'.repeat(600)}`,
+          requirements: `자격요건 Linux SIEM ${'B'.repeat(500)}`,
+          preferred_points: `우대사항 Splunk 자동화 ${'C'.repeat(400)}`,
+        },
+      },
+    })
+  );
+  const ctx = await ctxWithWantedSession();
+
+  const [job] = await searchWanted(ctx, { keywords: ['security'] });
+
+  assert.ok(String(job.description).length <= WANTED_DETAIL_TEXT_CHARS + 2);
+  assert.match(String(job.description), /담당업무/);
+  assert.match(String(job.description), /자격요건 Linux SIEM/);
+  assert.match(String(job.description), /우대사항 Splunk 자동화/);
+});
+
+test('interleaves keywords round-robin so later keywords reach detail enrichment within 400 cap', async () => {
+  const firstIds = Array.from({ length: 402 }, (_, index) => index + 1);
+  responders.set('kw1', jsonResponse(firstIds));
+  responders.set('kw2', jsonResponse([901, 902]));
+  detailResponders.set('901', () =>
+    Response.json({ job: { address: { location: '서울' }, detail: { requirements: 'FortiGate' } } })
+  );
+  detailResponders.set('902', () =>
+    Response.json({ job: { address: { location: '경기' }, detail: { requirements: 'Splunk' } } })
+  );
+  const ctx = await ctxWithWantedSession();
+
+  const jobs = await searchWanted(ctx, { keywords: ['kw1', 'kw2'] });
+
+  assert.equal(detailRequests.length, 400);
+  const second = jobs.find((job) => job.id === 'wanted-901');
+  const fourth = jobs.find((job) => job.id === 'wanted-902');
+  assert.equal(jobs[1].id, 'wanted-901');
+  assert.equal(jobs[3].id, 'wanted-902');
+  assert.equal(second?.description, 'FortiGate');
+  assert.equal(second?.location, '서울');
+  assert.equal(fourth?.description, 'Splunk');
+  assert.equal(fourth?.location, '경기');
 });

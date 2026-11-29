@@ -14,6 +14,20 @@ describe('public-jobs filter', () => {
     assert.deepEqual(itTerms('「정보통신망 이용촉진 및 정보보호 등에 관한 법률」 위반자'), []);
     assert.deepEqual(itTerms('개인정보 수집·이용 동의서, 사이버대학 졸업자'), []);
     assert.deepEqual(itTerms('ITEM WAIT SPLIT'), []);
+    assert.deepEqual(
+      itTerms('시립병원 권역응급심뇌혈관 네트워크 시범사업 간호사(비정규직) 신규채용 공고'),
+      []
+    );
+    assert.deepEqual(itTerms('지역사회 복지 네트워크 및 안전망 네트워크 지원 사업'), []);
+    assert.deepEqual(itTerms('네트워크 보안 운영 담당자 채용'), ['네트워크', '보안운영']);
+  });
+
+  it('skips non-IT titles even when they mention non-IT networks', () => {
+    const medicalTitle =
+      '시립병원 권역응급심뇌혈관 네트워크 시범사업 간호사(비정규직) 신규채용 공고';
+    assert.equal(isNonItTitle(medicalTitle), true);
+    assert.equal(needsDetail(medicalTitle), false);
+    assert.equal(needsDetail('네트워크 보안 엔지니어 채용'), true);
   });
 
   it('fetches details for IT or generic titles only', () => {

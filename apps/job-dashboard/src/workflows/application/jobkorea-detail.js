@@ -8,9 +8,9 @@
  */
 import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 
-export const JOBKOREA_DETAIL_LIMIT = 150;
-export const JOBKOREA_DETAIL_CONCURRENCY = 4;
-export const DETAIL_TEXT_CHARS = 600;
+export const JOBKOREA_DETAIL_LIMIT = 220;
+export const JOBKOREA_DETAIL_CONCURRENCY = 6;
+export const DETAIL_TEXT_CHARS = 950;
 const DETAIL_URL = 'https://www.jobkorea.co.kr/Recruit/GI_Read_Comt_Ifrm';
 const DETAIL_TIMEOUT_MS = 20_000;
 /** Where the role itself starts; text before it is usually the company introduction. */

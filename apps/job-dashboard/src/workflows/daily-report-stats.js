@@ -79,7 +79,7 @@ export async function getPlatformStats(env, type, reportDate) {
       SELECT 
         source AS platform,
         COUNT(*) as count,
-        SUM(CASE WHEN status = 'interview' OR status = 'offer' THEN 1 ELSE 0 END) as success
+        SUM(CASE WHEN status IN ('in_progress', 'interview', 'offer') THEN 1 ELSE 0 END) as success
       FROM applications
       WHERE ${getReportWindow(type)}
       GROUP BY source

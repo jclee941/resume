@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 import { searchJobs } from '../platforms.js';
+import { detailText } from '../jobkorea-detail.js';
 import { parseJobKoreaSearchPage } from '../jobkorea-postings.js';
 import { searchJobKorea } from '../jobkorea-search.js';
 
@@ -99,4 +100,52 @@ test('searchJobs routes jobkorea to the JobKorea search', async () => {
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+function buildSearchPage(records) {
+  const payload = JSON.stringify(
+    records.map((id) => ({
+      id: String(id),
+      legacyJobNo: String(id),
+      title: `Security Engineer ${id}`,
+      companyName: `Example Corp ${id}`,
+      receptionOptionType: '100000',
+      careerType: '2',
+      careerRange: 5,
+      educationCode: '0',
+      areaCodeList: ['I010'],
+    }))
+  );
+  return `<!DOCTYPE html><html><body><script>self.__next_f.push([1,${JSON.stringify(payload)}])</script></body></html>`;
+}
+
+test('interleaves multiple keywords and keeps paging when an earlier keyword already saw page 1', async () => {
+  const pages = {
+    kw1: [buildSearchPage([101, 102, 103, 104])],
+    // Page 1 overlaps completely with kw1, yet page 2 has a unique posting for kw2.
+    kw2: [buildSearchPage([101]), buildSearchPage([201])],
+  };
+  const { fetchImpl, requests } = searchFetch(pages);
+
+  const jobs = await searchJobKorea({}, { keywords: ['kw1', 'kw2'] }, { fetchImpl });
+
+  assert.deepEqual(
+    jobs.map((job) => job.id),
+    ['jobkorea-101', 'jobkorea-102', 'jobkorea-201', 'jobkorea-103', 'jobkorea-104']
+  );
+  assert.deepEqual(
+    requests
+      .filter((url) => url.searchParams.get('stext') === 'kw2')
+      .map((url) => url.searchParams.get('Page_No')),
+    ['1', '2', '3']
+  );
+});
+
+test('detailText keeps posting requirements past 600 chars up to 950 chars', () => {
+  const filler = 'X'.repeat(620);
+  const html = `<html><body><h3>담당업무</h3><p>${filler}</p><h3>우대사항</h3><p>FortiGate Splunk</p></body></html>`;
+  const text = detailText(html);
+
+  assert.ok(text.length <= 950);
+  assert.match(text, /우대사항 FortiGate Splunk/);
 });

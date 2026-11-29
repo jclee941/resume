@@ -1,6 +1,7 @@
 import { WantedAPI } from '@resume/shared/clients/wanted';
 import { refreshWantedSession } from '../../handlers/wanted/mint-session.js';
 import { readPlatformSession } from '../../services/platform-session.js';
+import { interleaveJobsByKeyword } from './keyword-merge.js';
 import { enrichWantedJobs, formatWantedExperience } from './wanted-detail.js';
 
 const MAX_WANTED_KEYWORDS = 12;
@@ -74,9 +75,9 @@ async function wantedSession(env) {
 
 /**
  * Searches Wanted once per configured keyword (sequentially) and merges the
- * results by job id in first-seen order, then enriches them with their detail
- * text (the list endpoint has no description). Without `criteria.keywords` it runs
- * the single `criteria.keyword` query. A failing keyword is logged and skipped;
+ * results in round-robin order by job id, then enriches them with their detail
+ * text and address (the list endpoint carries neither). Without `criteria.keywords`
+ * it runs the single `criteria.keyword` query. A failing keyword is logged and skipped;
  * the first error is thrown only when every query fails.
  * @param {PlatformSearchContext} ctx
  * @param {PlatformSearchCriteria} criteria
@@ -90,15 +91,13 @@ export async function searchWanted(ctx, criteria) {
     return enrichWantedJobs(session, jobs);
   }
 
-  /** @type {Map<string, PlatformJob>} */
-  const merged = new Map();
+  /** @type {PlatformJob[][]} */
+  const perKeyword = [];
   /** @type {unknown[]} */
   const errors = [];
   for (const keyword of keywords) {
     try {
-      for (const job of await queryWanted(session, keyword, criteria.location)) {
-        if (!merged.has(job.id)) merged.set(job.id, job);
-      }
+      perKeyword.push(await queryWanted(session, keyword, criteria.location));
     } catch (error) {
       errors.push(error);
       console.warn(
@@ -107,5 +106,5 @@ export async function searchWanted(ctx, criteria) {
     }
   }
   if (errors.length === keywords.length) throw errors[0];
-  return enrichWantedJobs(session, [...merged.values()]);
+  return enrichWantedJobs(session, interleaveJobsByKeyword(perKeyword));
 }

@@ -1,4 +1,5 @@
 import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
+import { rememberFetch } from '../../services/remember/remember-fetch.js';
 import { resolveWantedSession } from './session.js';
 
 /**
@@ -11,9 +12,10 @@ import { resolveWantedSession } from './session.js';
  *   [key: string]: unknown;
  * }} CrawlCriteria
  *
- * @typedef {import('./session.js').SessionEnv & {
- *   SESSIONS: { get(key: string): Promise<string | null> };
- * }} CrawlerEnv
+ * @typedef {import('./session.js').SessionEnv &
+ *   import('../../services/remember/remember-fetch.js').RememberBrowserEnv & {
+ *     SESSIONS: { get(key: string): Promise<string | null> };
+ *   }} CrawlerEnv
  *
  * @typedef {{
  *   id: string;
@@ -72,7 +74,7 @@ export async function crawlPlatform(env, platform, criteria) {
   const clients = {
     wanted: () => crawlWanted(env, criteria),
     linkedin: () => crawlLinkedIn(criteria),
-    remember: () => crawlRemember(criteria),
+    remember: () => crawlRemember(criteria, env),
   };
 
   const crawler = clients[platform];
@@ -191,10 +193,12 @@ export async function crawlLinkedIn(criteria = {}) {
 
 /**
  * @param {CrawlCriteria} [criteria]
+ * @param {import('../../services/remember/remember-fetch.js').RememberBrowserEnv} [env]
  * @returns {Promise<CrawlResult>}
  */
-export async function crawlRemember(criteria = {}) {
+export async function crawlRemember(criteria = {}, env = undefined) {
   try {
+    const fetchImpl = rememberFetch(env);
     const keyword = normalizeKeyword(criteria);
     const headers = {
       Accept: 'application/json',
@@ -204,12 +208,12 @@ export async function crawlRemember(criteria = {}) {
     };
 
     const response = keyword
-      ? await fetch('https://career-api.rememberapp.co.kr/job_postings/search', {
+      ? await fetchImpl('https://career-api.rememberapp.co.kr/job_postings/search', {
           method: 'POST',
           headers: { ...headers, 'Content-Type': 'application/json' },
           body: JSON.stringify({ page: 1, per: 20, search: { keywords: [keyword] } }),
         })
-      : await fetch(
+      : await fetchImpl(
           'https://career-api.rememberapp.co.kr/job_postings/curations?tab=STEP_UP&page=1&per=20',
           {
             method: 'GET',

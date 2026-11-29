@@ -17,6 +17,8 @@ function sleep(ms) {
 function isRetryableError(error, status) {
   if (
     error.name === 'TypeError' ||
+    error.name === 'AbortError' ||
+    error.name === 'TimeoutError' ||
     error.code === 'ECONNRESET' ||
     error.code === 'ETIMEDOUT' ||
     error.code === 'ECONNREFUSED'

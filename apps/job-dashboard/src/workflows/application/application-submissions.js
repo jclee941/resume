@@ -135,9 +135,15 @@ export async function submitApprovedApplications(ctx, step, workflow, approvedJo
     failed: workflow.stats.jobsFailed,
     previewed: dryRun ? applicationResults.length : 0,
   };
-  workflow.steps.push({ step: 'apply-jobs', status: 'completed', ...logData });
+  const stepStatus =
+    workflow.stats.jobsFailed > 0
+      ? workflow.stats.jobsApplied > 0
+        ? 'partial'
+        : 'failed'
+      : 'completed';
+  workflow.steps.push({ step: 'apply-jobs', status: stepStatus, ...logData });
   if (dryRun) logData.networkWrites = 0;
-  await ctx.logWorkflowStep(workflow.id, 'apply-jobs', 'completed', logData);
+  await ctx.logWorkflowStep(workflow.id, 'apply-jobs', stepStatus, logData);
 
   return applicationResults;
 }
