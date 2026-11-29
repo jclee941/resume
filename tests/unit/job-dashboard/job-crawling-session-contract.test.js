@@ -193,13 +193,11 @@ test('refreshes missing and 401-rejected Wanted sessions in crawlWanted when cre
   const retried = await crawlWanted(env, { keyword: 'security' });
   assert.deepEqual({ jobs: Array.from(retried.jobs) }, { jobs: [] });
   assert.equal(tokenSeq, 2);
-  assert.equal(
-    searchCookies.includes('WWW_ONEID_ACCESS_TOKEN=WWW_ONEID_ACCESS_TOKEN=mint-1'),
-    false
-  );
-  assert.equal(searchCookies.includes('WWW_ONEID_ACCESS_TOKEN=mint-1'), true);
-  assert.equal(searchCookies.includes('WWW_ONEID_ACCESS_TOKEN=expired'), true);
-  assert.equal(searchCookies.includes('WWW_ONEID_ACCESS_TOKEN=mint-2'), true);
+  assert.deepEqual(Array.from(searchCookies), [
+    'WWW_ONEID_ACCESS_TOKEN=mint-1',
+    'WWW_ONEID_ACCESS_TOKEN=expired',
+    'WWW_ONEID_ACCESS_TOKEN=mint-2',
+  ]);
 });
 
 test('normalizes string and array criteria consistently for public crawlers', async () => {
