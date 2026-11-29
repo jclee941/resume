@@ -118,7 +118,9 @@ export async function fetchText(fetcher, url, form) {
       failure = new Error(`${new URL(url).hostname} answered ${response.status}`);
       if (response.status < 500 && response.status !== 429) break;
     } catch (error) {
-      failure = error;
+      const { hostname, pathname } = new URL(url);
+      const detail = error instanceof Error ? error.message : String(error);
+      failure = new Error(`${hostname}${pathname}: ${detail}`, { cause: error });
     }
   }
   throw failure;

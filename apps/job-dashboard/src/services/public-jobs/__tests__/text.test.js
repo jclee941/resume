@@ -29,6 +29,21 @@ describe('public-jobs fetchText', () => {
     assert.equal(calls, 2);
   });
 
+  it('includes hostname and pathname when both attempts time out', async () => {
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    };
+    await assert.rejects(
+      fetchText(fetcher, 'https://job.cleaneye.go.kr/user/selectYpRecruitment.do', {
+        status: '709001',
+      }),
+      /job\.cleaneye\.go\.kr\/user\/selectYpRecruitment\.do:.*aborted due to timeout/
+    );
+    assert.equal(calls, 2);
+  });
+
   it('does not retry a 404', async () => {
     let calls = 0;
     const fetcher = async () => {

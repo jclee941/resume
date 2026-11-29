@@ -5,7 +5,7 @@
  * detail page is fetched only for an IT or generic "직원 채용" title.
  * @module services/public-jobs/cleaneye
  */
-import { itTerms, needsDetail, relevanceScore } from './filter.js';
+import { isNonItTitle, itTerms, needsDetail, relevanceScore } from './filter.js';
 import { extractSalary } from './salary.js';
 import {
   deadlineIso,
@@ -50,19 +50,32 @@ function parseListPayload(text) {
 /**
  * @param {Fetcher} fetcher
  * @param {string} status
- * @returns {Promise<CleaneyeItem[]>}
+ * @returns {Promise<{ items: CleaneyeItem[]; failed: number }>}
  */
-export async function listCleaneye(fetcher, status) {
+async function listCleaneyePages(fetcher, status) {
   const readPage = async (/** @type {number} */ page) =>
     parseListPayload(await fetchText(fetcher, LIST_URL, { pageIndex: String(page), status }));
   const first = await readPage(1);
   const pages = Math.min(MAX_PAGES, Math.ceil(first.cnt / PAGE_SIZE));
   const rest = Array.from({ length: Math.max(0, pages - 1) }, (_, index) => index + 2);
   const settled = await mapSettled(rest, 3, readPage);
-  for (const result of settled) if (result.status === 'rejected') throw result.reason;
-  return [first, ...settled.map((r) => (r.status === 'fulfilled' ? r.value : { list: [] }))]
-    .map((page) => page.list)
-    .flat();
+  let failed = 0;
+  /** @type {CleaneyeItem[]} */
+  const items = [...first.list];
+  for (const result of settled) {
+    if (result.status === 'fulfilled') items.push(...result.value.list);
+    else failed += 1;
+  }
+  return { items, failed };
+}
+
+/**
+ * @param {Fetcher} fetcher
+ * @param {string} status
+ * @returns {Promise<CleaneyeItem[]>}
+ */
+export async function listCleaneye(fetcher, status) {
+  return (await listCleaneyePages(fetcher, status)).items;
 }
 
 /**
@@ -97,6 +110,7 @@ export function parseCleaneyeBody(html) {
  * @returns {PublicPosting | null}
  */
 export function toCleaneyePosting(item, body) {
+  if (isNonItTitle(item.entTitle ?? '')) return null;
   const terms = itTerms(`${item.entTitle ?? ''} ${body}`);
   if (terms.length === 0) return null;
   const location = CAPITAL_AREA_SIDO[item.sidoCd ?? ''] ?? null;
@@ -134,8 +148,22 @@ export function toCleaneyePosting(item, body) {
  * @returns {Promise<Harvest>}
  */
 export async function collectCleaneye(fetcher, { budget }) {
-  const lists = await Promise.all(CLEANEYE_STATUSES.map((status) => listCleaneye(fetcher, status)));
-  const items = lists.flat();
+  /** @type {CleaneyeItem[]} */
+  const items = [];
+  let listFailed = 0;
+  /** @type {unknown[]} */
+  const statusErrors = [];
+  for (const status of CLEANEYE_STATUSES) {
+    try {
+      const pageResult = await listCleaneyePages(fetcher, status);
+      items.push(...pageResult.items);
+      listFailed += pageResult.failed;
+    } catch (error) {
+      statusErrors.push(error);
+      listFailed += 1;
+    }
+  }
+  if (statusErrors.length === CLEANEYE_STATUSES.length) throw statusErrors[0];
   const candidates = items
     .filter(
       (item) =>
@@ -145,6 +173,11 @@ export async function collectCleaneye(fetcher, { budget }) {
   const settled = await mapSettled(candidates, 4, async (item) =>
     toCleaneyePosting(item, parseCleaneyeBody(await fetchText(fetcher, cleaneyeDetailUrl(item))))
   );
-  const { values, failed } = partitionSettled(settled);
-  return { listed: items.length, candidates: candidates.length, failed, postings: values };
+  const { values, failed: detailFailed } = partitionSettled(settled);
+  return {
+    listed: items.length,
+    candidates: candidates.length,
+    failed: listFailed + detailFailed,
+    postings: values,
+  };
 }

@@ -88,4 +88,116 @@ describe('JobKorea two-factor login', () => {
     assert.match(texts[0], /two-factor/);
     assert.doesNotMatch(texts[1], /two-factor/);
   });
+
+  it('reports accurate completion status, icon, and error lines across outcomes', async () => {
+    const texts = [];
+    const service = { sendTelegramNotification: async ({ text }) => void texts.push(text) };
+
+    await notifyCompletion(
+      service,
+      { stats: { jobsFound: 5, jobsApproved: 2, jobsApplied: 2, jobsFailed: 0 }, errors: [] },
+      'cron',
+      false,
+      []
+    );
+    await notifyCompletion(
+      service,
+      {
+        stats: { jobsFound: 5, jobsApproved: 2, jobsApplied: 1, jobsFailed: 1 },
+        errors: [{ step: 'apply-job', jobId: 'jobkorea-10', error: 'Dialog blocked & timed out' }],
+      },
+      'cron',
+      false,
+      []
+    );
+    await notifyCompletion(
+      service,
+      {
+        stats: { jobsFound: 5, jobsApproved: 1, jobsApplied: 0, jobsFailed: 1 },
+        errors: [{ step: 'apply-job', jobId: 'wanted-20', error: 'HTTP <500> upstream failed' }],
+      },
+      'cron',
+      false,
+      []
+    );
+    await notifyCompletion(
+      service,
+      { stats: { jobsFound: 5, jobsApproved: 0, jobsApplied: 0, jobsFailed: 0 }, errors: [] },
+      'cron',
+      false,
+      []
+    );
+
+    assert.match(
+      texts[0],
+      /^✅ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: Success/
+    );
+    assert.doesNotMatch(texts[0], /<b>Errors<\/b>/);
+    assert.match(
+      texts[1],
+      /^⚠️ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: Partial/
+    );
+    assert.match(texts[1], /<b>Errors<\/b>:\n {2}• jobkorea-10: Dialog blocked &amp; timed out/);
+    assert.match(
+      texts[2],
+      /^❌ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: Failed/
+    );
+    assert.match(texts[2], /<b>Errors<\/b>:\n {2}• wanted-20: HTTP &lt;500&gt; upstream failed/);
+    assert.match(
+      texts[3],
+      /^ℹ️ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: No Action/
+    );
+  });
+
+  it('records partial or failed status on apply-jobs step when failures occur', async () => {
+    const stepLogs = [];
+    const ctxFor = (failAll) => ({
+      generateCoverLetter: async () => 'cover',
+      getResume: async () => ({}),
+      recordApplication: async () => {},
+      logWorkflowStep: async (_id, _step, status, details) =>
+        void stepLogs.push({ status, details }),
+      submitApplication: async ({ jobId }) =>
+        failAll || jobId === 'wanted-1'
+          ? { success: false, error: 'Submit error' }
+          : { success: true },
+    });
+
+    const partialWf = {
+      id: 'wf-partial',
+      stats: { jobsApplied: 0, jobsFailed: 0 },
+      steps: [],
+      errors: [],
+    };
+    await submitApprovedApplications(
+      ctxFor(false),
+      step,
+      partialWf,
+      [makeJob('wanted', 1), makeJob('wanted', 2)],
+      'resume',
+      false
+    );
+
+    const failedWf = {
+      id: 'wf-failed',
+      stats: { jobsApplied: 0, jobsFailed: 0 },
+      steps: [],
+      errors: [],
+    };
+    await submitApprovedApplications(
+      ctxFor(true),
+      step,
+      failedWf,
+      [makeJob('wanted', 3)],
+      'resume',
+      false
+    );
+
+    assert.equal(partialWf.steps.at(-1).status, 'partial');
+    assert.equal(failedWf.steps.at(-1).status, 'failed');
+    assert.deepEqual(
+      stepLogs.map((entry) => entry.status),
+      ['partial', 'failed']
+    );
+  });
 });

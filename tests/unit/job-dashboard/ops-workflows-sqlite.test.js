@@ -145,20 +145,21 @@ describe('ops workflows against the schema.sql database', () => {
     expect(count(db, 'SELECT COUNT(*) AS n FROM job_search_results')).toBe(1);
   });
 
-  test('platform stats group applications by their source column', async () => {
+  test('platform stats group applications by their source column and count in_progress', async () => {
     const db = createD1();
     const insert = db.database.prepare(
       `INSERT INTO applications (id, source, position, company, status, created_at, updated_at)
        VALUES (?, ?, 'SRE', 'Acme', ?, '2026-09-28T09:00:00.000Z', '2026-09-28T09:00:00.000Z')`
     );
     insert.run('a1', 'wanted', 'applied');
-    insert.run('a2', 'wanted', 'interview');
-    insert.run('a3', 'jobkorea', 'saved');
+    insert.run('a2', 'wanted', 'in_progress');
+    insert.run('a3', 'wanted', 'interview');
+    insert.run('a4', 'jobkorea', 'saved');
 
     const stats = await getPlatformStats({ JOB_DB: db }, 'daily', '2026-09-28');
 
     expect(stats).toEqual({
-      wanted: { count: 2, success: 1, rate: '50.0' },
+      wanted: { count: 3, success: 2, rate: '66.7' },
       jobkorea: { count: 1, success: 0, rate: '0.0' },
     });
   });

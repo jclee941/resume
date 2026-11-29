@@ -63,9 +63,9 @@ export async function notifyCompletion(
   dryRun,
   approvedJobs
 ) {
-  const success = workflow.stats.jobsApplied > 0;
-  const icon = success ? '✅' : workflow.stats.jobsFailed > 0 ? '⚠️' : 'ℹ️';
-  const status = success ? 'Success' : workflow.stats.jobsFailed > 0 ? 'Partial' : 'No Action';
+  const { jobsApplied, jobsFailed } = workflow.stats;
+  const { icon, status } = completionOutcome(jobsApplied, jobsFailed);
+  const errorLines = formatWorkflowErrors(workflow.errors);
   const twoFactorNote = workflow.errors?.some(
     (error) => /** @type {{ code?: unknown } | null} */ (error)?.code === JOBKOREA_2FA_REQUIRED
   )
@@ -81,10 +81,47 @@ export async function notifyCompletion(
       '<b>Stats</b>:\n' +
       `  Found: ${workflow.stats.jobsFound}\n` +
       `  Approved: ${workflow.stats.jobsApproved}\n` +
-      `  Applied: ${workflow.stats.jobsApplied}\n` +
-      `  Failed: ${workflow.stats.jobsFailed}\n\n` +
-      `<b>Top Jobs</b>:\n${topApprovedJobs(approvedJobs)}${twoFactorNote}`,
+      `  Applied: ${jobsApplied}\n` +
+      `  Failed: ${jobsFailed}\n\n` +
+      `<b>Top Jobs</b>:\n${topApprovedJobs(approvedJobs)}${errorLines}${twoFactorNote}`,
   });
+}
+
+/**
+ * @param {number} jobsApplied
+ * @param {number} jobsFailed
+ * @returns {{ icon: string; status: string }}
+ */
+function completionOutcome(jobsApplied, jobsFailed) {
+  if (jobsApplied > 0 && jobsFailed === 0) return { icon: '✅', status: 'Success' };
+  if (jobsApplied > 0 && jobsFailed > 0) return { icon: '⚠️', status: 'Partial' };
+  if (jobsFailed > 0) return { icon: '❌', status: 'Failed' };
+  return { icon: 'ℹ️', status: 'No Action' };
+}
+
+/**
+ * @param {unknown[] | undefined} errors
+ * @returns {string}
+ */
+function formatWorkflowErrors(errors) {
+  if (!Array.isArray(errors) || errors.length === 0) return '';
+  const lines = errors
+    .flatMap((entry) => {
+      if (!entry || typeof entry !== 'object') return [];
+      const record =
+        /** @type {{ jobId?: unknown; platform?: unknown; step?: unknown; error?: unknown }} */ (
+          entry
+        );
+      const message = typeof record.error === 'string' ? record.error.trim() : '';
+      if (!message) return [];
+      const label = [record.jobId, record.platform, record.step].find(
+        (value) => typeof value === 'string' && value.trim() !== ''
+      );
+      const text = escapeHtml(message.slice(0, 120));
+      return [label ? `  • ${escapeHtml(String(label))}: ${text}` : `  • ${text}`];
+    })
+    .slice(0, 3);
+  return lines.length > 0 ? `\n\n<b>Errors</b>:\n${lines.join('\n')}` : '';
 }
 
 /**

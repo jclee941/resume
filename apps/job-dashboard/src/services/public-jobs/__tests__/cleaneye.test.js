@@ -89,4 +89,57 @@ describe('클린아이 adapter', () => {
     assert.equal(posting.deadline, '2026-10-20T14:59:59Z');
     assert.ok(posting.terms.includes('네트워크'));
   });
+
+  it('keeps page 1 postings and counts page 2 timeout in failed', async () => {
+    const fetcher = async (url, init) => {
+      if (url.endsWith('selectYpRecruitment.do')) {
+        const form = new URLSearchParams(String(init?.body));
+        if (form.get('status') === '709002')
+          return new Response(JSON.stringify({ cnt: 0, list: [] }));
+        if (form.get('pageIndex') === '1') {
+          return new Response(
+            JSON.stringify({
+              cnt: 20,
+              list: [item('000011', '007001', '정보보안 운영 채용')],
+            })
+          );
+        }
+        throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+      }
+      return new Response(page('모집분야 및 인원 정보보안 및 방화벽 운영'));
+    };
+
+    const harvest = await collectCleaneye(fetcher, { budget: 10 });
+    assert.equal(harvest.listed, 1);
+    assert.equal(harvest.failed, 1);
+    assert.equal(harvest.postings.length, 1);
+    assert.equal(harvest.postings[0].id, 'cleaneye-2026-B000771-000011');
+  });
+
+  it('keeps open postings when the upcoming status list fails and excludes non-IT titles', async () => {
+    const fetcher = async (url, init) => {
+      if (url.endsWith('selectYpRecruitment.do')) {
+        const form = new URLSearchParams(String(init?.body));
+        if (form.get('status') === '709002') {
+          throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+        }
+        return new Response(
+          JSON.stringify({
+            cnt: 1,
+            list: [item('000012', '007001', '전산 채용')],
+          })
+        );
+      }
+      return new Response(page('모집분야 및 인원 전산 및 네트워크 운영'));
+    };
+
+    const harvest = await collectCleaneye(fetcher, { budget: 10 });
+    assert.equal(harvest.failed, 1);
+    assert.equal(harvest.postings.length, 1);
+    assert.equal(harvest.postings[0].id, 'cleaneye-2026-B000771-000012');
+    assert.equal(
+      toCleaneyePosting(item('000013', '007001', '기간제 간호사 채용'), '모집분야 및 인원 전산'),
+      null
+    );
+  });
 });

@@ -164,4 +164,27 @@ describe('notification queue delivery', () => {
     expect(env.JOB_DB.prepare).not.toHaveBeenCalled();
     expect(msg.ack).toHaveBeenCalledTimes(1);
   });
+
+  test('retries a Telegram AbortError timeout and succeeds on retry', async () => {
+    const origSetTimeout = globalThis.setTimeout;
+    jest.spyOn(globalThis, 'setTimeout').mockImplementation((fn, ms, ...args) => {
+      if (typeof ms === 'number' && ms < 10_000) {
+        queueMicrotask(() => fn(...args));
+        return 0;
+      }
+      return origSetTimeout(fn, ms, ...args);
+    });
+    const abortError = Object.assign(new Error('The operation was aborted'), {
+      name: 'AbortError',
+    });
+    fetchMock
+      .mockRejectedValueOnce(abortError)
+      .mockResolvedValueOnce(Response.json({ ok: true, result: { message_id: 99 } }));
+
+    const msg = message('telegram');
+    expect(await deliver(msg)).toEqual({ processed: 1, failed: 0, retries: 0 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(msg.ack).toHaveBeenCalledTimes(1);
+    expect(msg.retry).not.toHaveBeenCalled();
+  });
 });

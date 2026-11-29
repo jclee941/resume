@@ -9,6 +9,7 @@ import { notifyJobCrawlingResults, sendNotification } from './notifications.js';
  * `SESSIONS.get` comes first so KV reads resolve to the plain string overload.
  * @typedef {{ SESSIONS: { get(key: string): Promise<string | null> } }
  *   & import('./session.js').SessionEnv
+ *   & import('../../services/remember/remember-fetch.js').RememberBrowserEnv
  *   & NonNullable<Parameters<typeof getMatchingConfig>[0]>
  *   & import('./job-storage.js').StorageEnv
  *   & import('../../services/notifications.js').NotificationEnv} JobCrawlingEnv
@@ -218,7 +219,7 @@ export class JobCrawlingWorkflow extends WorkflowEntrypoint {
    * @param {Record<string, unknown>} criteria
    */
   async crawlRemember(criteria) {
-    return crawlRemember(criteria);
+    return crawlRemember(criteria, this.env);
   }
 
   async getMatchingConfig() {

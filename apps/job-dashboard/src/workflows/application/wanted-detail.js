@@ -2,6 +2,9 @@ import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 
 export const WANTED_DETAIL_LIMIT = 400;
 export const WANTED_DETAIL_CONCURRENCY = 4;
+export const WANTED_DETAIL_TEXT_CHARS = 750;
+export const WANTED_DETAIL_TIMEOUT_MS = 15_000;
+const SECTION_CLIP_CAPS = /** @type {const} */ ([260, 290, 200]);
 
 /** Annual-to values at or above this mean "no upper bound" on Wanted. */
 const OPEN_ENDED_ANNUAL_TO = 50;
@@ -18,8 +21,14 @@ const WANTED_ID_PREFIX = 'wanted-';
  *   requirements?: string;
  *   preferred_points?: string;
  * }} WantedApiDetail
+ * @typedef {{
+ *   location?: string | null;
+ *   full_location?: string | null;
+ * }} WantedApiAddress
  * @typedef {WantedExperienceRange & {
  *   detail?: WantedApiDetail;
+ *   address?: WantedApiAddress | null;
+ *   is_remote?: boolean;
  * }} WantedApiJobDetail
  */
 
@@ -41,14 +50,52 @@ export function formatWantedExperience(range) {
 
 /**
  * Joins the role-specific text sections. Company intro and benefits are left
- * out: they are boilerplate that skews skill and experience matching.
+ * out: they are boilerplate that skews skill and experience matching. Long
+ * postings clip each section proportionally so requirements and preferred
+ * points survive without overflowing the Workflow step result budget.
  * @param {WantedApiDetail | undefined} detail
  * @returns {string}
  */
 function buildWantedDescription(detail) {
-  return [detail?.main_tasks, detail?.requirements, detail?.preferred_points]
-    .filter((section) => typeof section === 'string' && section.trim() !== '')
+  const cleaned = [detail?.main_tasks, detail?.requirements, detail?.preferred_points].map(
+    (section) =>
+      typeof section === 'string'
+        ? section
+            .replace(/\r\n?/g, '\n')
+            .replace(/[ \t]+/g, ' ')
+            .replace(/\n{2,}/g, '\n')
+            .trim()
+        : ''
+  );
+  const joined = cleaned.filter(Boolean).join('\n');
+  if (joined.length <= WANTED_DETAIL_TEXT_CHARS) return joined;
+  return cleaned
+    .map((section, index) => section.slice(0, SECTION_CLIP_CAPS[index]).trim())
+    .filter(Boolean)
     .join('\n');
+}
+
+/**
+ * Formats Wanted's detail address without duplicating the city/province already present
+ * in `full_location`, and preserves remote work flags for location matching.
+ * @param {WantedApiJobDetail | undefined} detail
+ * @returns {string}
+ */
+export function formatWantedLocation(detail) {
+  const shortLoc =
+    typeof detail?.address?.location === 'string' ? detail.address.location.trim() : '';
+  const fullLoc =
+    typeof detail?.address?.full_location === 'string' ? detail.address.full_location.trim() : '';
+  const base =
+    fullLoc && shortLoc
+      ? fullLoc.includes(shortLoc)
+        ? fullLoc
+        : `${shortLoc} ${fullLoc}`
+      : fullLoc || shortLoc;
+  if (detail?.is_remote === true && !/remote/i.test(base)) {
+    return base ? `${base} remote` : 'remote';
+  }
+  return base;
 }
 
 /**
@@ -60,12 +107,14 @@ async function enrichWantedJob(session, job) {
   const rawId = job.id.slice(WANTED_ID_PREFIX.length);
   const response = await fetch(`https://www.wanted.co.kr/api/v4/jobs/${rawId}`, {
     headers: { Cookie: session, 'User-Agent': DEFAULT_USER_AGENT },
+    signal: AbortSignal.timeout(WANTED_DETAIL_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Wanted detail error: ${response.status}`);
   /** @type {{ job?: WantedApiJobDetail }} */
   const data = await response.json();
   return {
     ...job,
+    location: formatWantedLocation(data.job) || job.location,
     description: buildWantedDescription(data.job?.detail) || job.description,
     experience: formatWantedExperience(data.job || {}) || job.experience,
   };
