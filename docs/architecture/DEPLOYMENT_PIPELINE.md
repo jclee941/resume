@@ -1,12 +1,12 @@
 # Deployment Pipeline Documentation
 
-- **Last updated:** 2026-11-09
+- **Last updated:** 2026-11-29
 - **Deployment source of truth:** Cloudflare Workers Builds
 - **Validation source of truth:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
 > Production uses the root [`wrangler.jsonc`](../../wrangler.jsonc) configuration.
 > `preview` is the only named Wrangler environment. This reference reflects the
-> repository configuration inspected on 2026-11-09.
+> repository configuration inspected on 2026-11-29.
 
 ## Overview
 
@@ -49,10 +49,14 @@ set deploy command to:
 npx wrangler versions upload --config wrangler.jsonc
 ```
 
-## Required Secrets
+## Required Secrets & Build Environment
 
-- GitHub CI: no Cloudflare deploy secret required for validation-only flow
-- Optional notification: `AUTOMATION_WEBHOOK_URL`
+- **Cloudflare Workers Builds (`WORKERS_CI=1`)**: Requires D1 content-pack pull credentials so `npm run build` pulls real personal content from D1 `content_files` fail-closed (fixtures are refused when `WORKERS_CI=1`).
+- **Production Worker runtime secrets** (managed via `wrangler secret put` / Cloudflare dashboard):
+  - Core auth & crypto: `ENCRYPTION_KEY`, `ADMIN_TOKEN`
+  - Notifications (optional): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+  - Public/big-tech & platform integrations (optional): `DATA_GO_KR_API_KEY` (enables Cleaneye `data.go.kr` Open API in cron and on-demand collection), `WANTED_*`, `JOBKOREA_*`, `REMEMBER_*`, `SKCAREERS_*`
+- **GitHub CI**: No Cloudflare deploy secret required for the validation-only flow (`CONTENT_SOURCE=fixtures`).
 
 ## Quick Verification
 
@@ -61,7 +65,9 @@ Run these local checks independently:
 ```bash
 go run ./tools/ci/validate-cloudflare-native.go
 npm run typecheck
-npm run build
+npm run typecheck:strict
+npm run verify:architecture-governance
+CONTENT_SOURCE=fixtures npm run build   # or `npm run build` with pulled D1 content pack
 ```
 
 Check the live health endpoints separately when production verification is needed:

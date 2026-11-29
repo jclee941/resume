@@ -1,36 +1,15 @@
-# Job Automation Dashboard Worker
+# Job Automation Dashboard Runtime
 
 **Location**: `apps/job-dashboard/`
 
-**Description**: Job dashboard API served at `resume.jclee.me/job/*` — the
-handler module is merged in-process into the portfolio Cloudflare Worker
-(it is no longer a standalone Worker).
+**Description**: Job automation dashboard UI, REST API, scheduled crons, public/big-tech job
+collectors, 6 Workflows, Queues, `BrowserSessionDO`, and stateless remote MCP server (`/job/mcp`).
+The module is imported directly in-process by `apps/portfolio/entry.js` (no Service Binding,
+no standalone deployment — see [ADR 0009](../../docs/adr/0009-single-worker-consolidation.md)).
 
-**Architecture**: In-process consolidation with the portfolio Worker
-(`resume`). `apps/portfolio/entry.js` imports this module directly and
-dispatches `/job/*` requests via `jobWorker.fetch(request, env, ctx)`
-— no Service Binding round-trip. See
-[ADR 0009 — Single-Worker Consolidation](../../docs/adr/0009-single-worker-consolidation.md).
-
-- **Runtime**: In-process module of the portfolio Worker
-- **Workflow classes**: 6
+- **Wrangler config**: Root [`wrangler.jsonc`](../../wrangler.jsonc)
 - **API contract**: [Canonical OpenAPI specification](../../packages/contracts/openapi.yaml)
-
-## Table of Contents
-
-- [Quick Start](#quick-start)
-  - [Prerequisites](#prerequisites)
-  - [Local Development](#local-development)
-  - [Deploy to Cloudflare](#deploy-to-cloudflare)
-- [Configuration](#configuration)
-- [Architecture](#architecture)
-- [API Endpoints](#api-endpoints)
-- [Platform Support and Limitations](#platform-support--limitations)
-- [Database and Storage](#database--storage)
-- [Cloudflare Workflows](#cloudflare-workflows)
-- [Secrets Management](#secrets-management)
-- [Troubleshooting](#troubleshooting)
-- [Related Documentation](#related-documentation)
+- **Subtree guide**: [AGENTS.md](./AGENTS.md)
 
 ---
 
@@ -39,634 +18,125 @@ dispatches `/job/*` requests via `jobWorker.fetch(request, env, ctx)`
 ### Prerequisites
 
 - Node.js >= 22
-- Wrangler CLI (installed as a workspace dev dependency)
-- Cloudflare account with Workers enabled
-- Valid `CLOUDFLARE_ACCOUNT_ID` environment variable
+- npm (workspace root)
 
 ### Local Development
 
 ```bash
-# Install dependencies from repo root
-npm install
+# Install dependencies and build with synthetic fixtures (from repo root)
+npm ci
+CONTENT_SOURCE=fixtures npm run build
 
-# Start dev server for the merged worker (serves portfolio + /job/*)
-npm run dev          # Wrangler using root wrangler.jsonc
-# or
-npm run dev:wrangler # Wrangler-native dev mode
+# Start merged Worker locally (portfolio + /job/*)
+npm run dev
 ```
 
-**Available Endpoints** (local, via the merged portfolio worker):
+**Local Endpoints** (via root Worker dev server):
 
-- Portfolio site: <http://localhost:8787/>
+- Dashboard UI: <http://localhost:8787/job/>
+- Dashboard Health: <http://localhost:8787/job/health>
 - Dashboard API: <http://localhost:8787/job/api/...>
-- Dashboard health: <http://localhost:8787/job/health>
+- Remote MCP: <http://localhost:8787/job/mcp>
 
-### Deploy to Cloudflare
+### Production Deployment & Operations
 
-Production deployment is handled by Cloudflare Workers Builds (git push to
-`master` triggers automatic deploy of the merged `resume` worker). Local
-production deploys are intentionally disabled.
+Production deployments are owned by **Cloudflare Workers Builds** on push to `master`
+using the root [`wrangler.jsonc`](../../wrangler.jsonc) (`WORKERS_CI=1`). Manual deploy
+commands at root and workspace levels are intentionally disabled.
 
 ```bash
-# View live logs for the merged worker
+# Tail production logs for the merged Worker
 npx wrangler tail --config wrangler.jsonc
 
-# View deployment history
-npx wrangler deployments list
+# Check D1 migrations status on job-dashboard-db
+npx wrangler d1 migrations list job-dashboard-db --config wrangler.jsonc --remote
 ```
 
 ---
 
-## Configuration
+## Platform Support & Collectors
 
-### Environment Variables
+### Career Platforms (Sync, History & Application)
 
-Set via `wrangler.jsonc` or `wrangler secret`:
+| Platform       | Resume Sync | History Sync | Search / Apply | Notes                                                           |
+| -------------- | :---------: | :----------: | :------------: | --------------------------------------------------------------- |
+| **Wanted**     |     ✅      |      ✅      |       ✅       | API client + automatic KV session refresh (`withWantedSession`) |
+| **Remember**   |     ✅      |      ✅      |       ✅       | Browser Rendering REST session + API                            |
+| **JobKorea**   |     ✅      |      ✅      |       ⚠️       | Resume sync + browser session/history read; browser-gated apply |
+| **SK Careers** |     ✅      |      ❌      |       ❌       | Live resume sync supported                                      |
 
-```bash
-# Set secrets (not visible in config files)
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put CLOUDFLARE_API_TOKEN
-npx wrangler secret put JWT_SECRET
-```
+### Public-Sector & Big-Tech Job Collectors (`POST /job/api/public-jobs/collect`)
 
-### Binding Shape (informational)
+Collects open IT/security postings into D1 `job_search_results` and queues Telegram notifications
+on demand or via the hourly cron at `22`, `04`, and `10 UTC` (`07`, `13`, `19 KST`):
 
-> ℹ️ The standalone dashboard Wrangler config was removed per ADR 0009 — these
-> bindings are now declared in root `wrangler.jsonc` on the merged
-> `resume` worker. The snippet below is kept for reference of what bindings
-> the dashboard module expects.
-
-```jsonc
-{
-  "name": "resume", // merged worker name (was: "job")
-  "main": "src/index.js", // Entry point
-  "compatibility_date": "2026-02-21", // Compatibility version
-
-  // Bindings
-  "d1_databases": [
-    // D1 database
-    { "binding": "JOB_DB", "database_name": "job-dashboard-db" },
-  ],
-  "kv_namespaces": [
-    // KV storage
-    { "binding": "SESSIONS", "id": "..." },
-    { "binding": "RATE_LIMIT_KV", "id": "..." },
-    { "binding": "NONCE_KV", "id": "..." },
-  ],
-  "durable_objects": [
-    // Durable Objects
-    { "name": "BROWSER_SESSION", "class_name": "BrowserSessionDO" },
-  ],
-
-  // Routes
-  "routes": [{ "pattern": "resume.jclee.me/job/*", "zone_name": "jclee.me" }],
-
-  // Workflows are event-triggered via API/CI
-
-  // Workflows
-  "workflows": [
-    {
-      "name": "job-crawling-workflow",
-      "binding": "JOB_CRAWLING_WORKFLOW",
-      "class_name": "JobCrawlingWorkflow",
-    },
-    {
-      "name": "application-workflow",
-      "binding": "APPLICATION_WORKFLOW",
-      "class_name": "ApplicationWorkflow",
-    },
-    {
-      "name": "resume-sync-workflow",
-      "binding": "RESUME_SYNC_WORKFLOW",
-      "class_name": "ResumeSyncWorkflow",
-    },
-    {
-      "name": "daily-report-workflow",
-      "binding": "DAILY_REPORT_WORKFLOW",
-      "class_name": "DailyReportWorkflow",
-    },
-    {
-      "name": "health-check-workflow",
-      "binding": "HEALTH_CHECK_WORKFLOW",
-      "class_name": "HealthCheckWorkflow",
-    },
-    { "name": "cleanup-workflow", "binding": "CLEANUP_WORKFLOW", "class_name": "CleanupWorkflow" },
-  ],
-}
-```
+- **Public-sector (3)**: `alio` (`job.alio.go.kr`), `cleaneye` (`apis.data.go.kr` Open API
+  `openApiEmployInfo` when `DATA_GO_KR_API_KEY` is configured; automatically enabled in cron when
+  the key is present, overridable with `CLEANEYE_CRON_ENABLED`), `gojobs` (`gojobs.go.kr`)
+- **Big-tech (5)**: `amazon`, `line`, `naver`, `daangn`, `kakao` (including Kakao affiliates)
 
 ---
 
-## Architecture
+## Remote MCP (`/job/mcp`)
 
-### Request Flow
-
-```text
-Browser/API Client
-    ↓
-resume.jclee.me/job/* (Cloudflare route)
-    ↓
-Portfolio Worker (resume) → in-process dashboard module
-    ↓ (strip /job prefix)
-Router.handle()
-    ↓
-Middleware Stack:
-  1. Logger → Log request
-  2. CORS → Validate origin
-  3. Rate Limit → Token bucket (60 req/min/IP)
-  4. CSRF → Double-submit cookie
-  5. Auth → Bearer token validation
-    ↓
-Handler Classes (async methods):
-  - ApplicationsHandler (CRUD)
-  - StatsHandler (Analytics)
-  - AuthHandler (Session mgmt)
-  - WebhookHandler (Notifications)
-  - AutoApplyHandler (Automation)
-  - etc.
-    ↓
-Services (Stateless DI):
-  - AuthService (cookies, JWT)
-  - ConfigService (settings)
-  - NotificationService (Telegram Bot API)
-    ↓
-External APIs:
-  - D1 Database
-  - KV Cache
-  - R2 Storage
-  - Telegram Bot API
-    ↓
-Response (JSON):
-  {
-    "success": true,
-    "data": {...},
-    "error": null
-  }
-```
-
-### Directory Structure
-
-```text
-job-dashboard/
-├── src/
-│   ├── index.js                    # Entry point (fetch handler + exports)
-│   ├── router.js                   # Route matching + dispatch
-│   ├── handlers/                   # API route handlers (10+ classes)
-│   │   ├── base-handler.js         # Base class (auth, validation)
-│   │   ├── applications.js         # CRUD: list, create, update, delete
-│   │   ├── stats.js                # Analytics: stats, reports
-│   │   ├── auth.js                 # Session: login, logout, status
-│   │   ├── webhooks.js             # Callbacks: automation, sync
-│   │   ├── auto-apply.js           # Auto-apply: status, run, config
-│   │   ├── health.js               # Health: checks, readiness
-│   │   ├── config.js               # Config: get, set, validate
-│   │   ├── workflows.js            # Workflows: trigger, status
-│   │   └── cleanup.js              # Cleanup: expired, logs
-│   ├── middleware/                 # Request/response middleware (4 layers)
-│   │   ├── cors.js                 # CORS headers + origin validation
-│   │   ├── csrf.js                 # Double-submit cookie protection
-│   │   ├── rate-limit.js           # Token bucket (60 req/min/IP)
-│   │   └── rate-limit.test.js      # Rate limit tests
-│   ├── services/                   # Domain services (stateless DI)
-│   │   ├── auth.js                 # Cookie management + JWT
-│   │   ├── browser/                # Browser automation (DO)
-│   │   ├── config.js               # Configuration loading
-│   │   ├── linkedin-client.js     # LinkedIn API client
-│   │   ├── notification/           # Notification services
-│   │   └── remember-client.js      # Remember API client
-│   ├── utils/                      # Utilities
-│   │   ├── crypto.js               # Encryption/decryption
-│   │   ├── errors.js               # Domain error classes
-│   │   ├── logger.js               # ECS logging helpers
-│   │   └── errors.js               # Domain error classes
-│   ├── views/                      # Static assets
-│   │   ├── dashboard.js            # React dashboard (inline)
-│   │   ├── scripts.js              # Dashboard JS
-│   │   ├── styles.js               # Global styles + responsive
-│   │   └── styles/                 # Styles directory
-│   ├── durable-objects/            # Durable Objects (persistent state)
-│   │   └── browser-session-do.js   # Browser session persistence
-│   └── workflows/                  # Cloudflare Workflow classes (6)
-│       ├── index.js                # Barrel exports
-│       ├── job-crawling.js         # Job search pipeline
-│       ├── application.js          # Auto-apply submission
-│       ├── resume-sync.js          # Per-platform resume sync (Wanted, JobKorea)
-│       ├── daily-report.js         # Daily report
-│       ├── health-check.js         # Health monitoring
-│       └── cleanup.js              # Data cleanup
-├── wrangler.jsonc                  # Worker config
-├── package.json                    # Dependencies (minimal)
-└── README.md                        # This file
-```
+Stateless Streamable HTTP MCP endpoint authenticated with `Authorization: Bearer <ADMIN_TOKEN>`
+(CSRF exempt, no CORS headers). Exposes read tools (`get_status`, `list_applications`,
+`get_master_resume`, etc.) and gated write tools (`start_resume_sync`, `run_auto_apply`,
+`sync_application_history`, etc.). See [`docs/guides/MCP_SERVER.md`](../../docs/guides/MCP_SERVER.md).
 
 ---
 
-## API Endpoints
-
-The [OpenAPI specification](../../packages/contracts/openapi.yaml) is the
-authoritative route list and defines each method, request schema, response, and
-security requirement. This README does not maintain a duplicate endpoint count.
-
-### Health
-
-```bash
-curl https://resume.jclee.me/job/health
-```
-
-### Statistics
-
-Use the operations and query parameters in the canonical OpenAPI contract.
-
-### Authentication
-
-The current session flow and per-route security requirements are summarized in
-the [API reference](./API_REFERENCE.md) and specified in OpenAPI.
-
-### Applications
-
-Use the OpenAPI request and response schemas for application operations.
-
-### Application history sync
-
-The contract documents `POST /api/applications/sync` and its supported request
-shape. The implementation is under
-[`src/services/application-history/`](./src/services/application-history/).
-
-### Workflows
-
-Workflow trigger and status routes are listed in the canonical OpenAPI
-specification. Trigger operations use `POST /api/workflows/{workflowType}`;
-status uses `GET /api/workflows/{workflowType}/{instanceId}`. See
-[Cloudflare Workflows](#cloudflare-workflows) for the six registered classes.
-
----
-
-## Platform Support & Limitations
-
-### Supported Platforms
-
-| Platform     | Search | Job Details | Auto-Apply | Notes                                              |
-| ------------ | :----: | :---------: | :--------: | -------------------------------------------------- |
-| **Wanted**   |   ✅   |     ✅      |     ✅     | Full API support via Chaos API                     |
-| **LinkedIn** |   ✅   |     ⚠️      |     ❌     | Search works; Apply requires Puppeteer (see below) |
-| **Remember** |   ✅   |     ✅      |     ✅     | API through Browser Rendering REST                 |
-| **JobKorea** |   ❌   |     ❌      |     ❌     | Session renewal and application-history read       |
-| **Saramin**  |   ❌   |     ❌      |     ❌     | Not supported                                      |
-
-### ⚠️ Important Limitations
-
-**LinkedIn Auto-Apply**: LinkedIn requires browser automation (Puppeteer) for job
-applications, which is not available in Cloudflare Workers.
-The dashboard workflow will return an error with `requiresBrowserAutomation: true` if
-you attempt to apply to these platforms.
-
-There is no local fallback runner; these platforms stay unsupported for
-auto-apply.
-
-**Job details**: `ApplicationWorkflow` reads Wanted posting details from the Wanted API, and
-Remember search results already carry the posting text, so neither needs an earlier crawl.
-
-Webhook route examples from earlier versions are omitted. Check the canonical
-OpenAPI contract before treating a webhook path as a supported API.
-
----
-
-## Database & Storage
-
-### D1 Database
-
-**Name**: `job-dashboard-db`
-
-**Tables** (3):
-
-| Table          | Purpose                  | Rows             |
-| -------------- | ------------------------ | ---------------- |
-| `applications` | Job application tracking | Auto-grow        |
-| `job_cache`    | Job search results cache | 1h TTL           |
-| `sync_logs`    | Audit trail for syncs    | 30-day retention |
-
-**Initialization**:
-
-```bash
-# Create database
-npx wrangler d1 create job-dashboard-db
-
-# Run migrations
-npx wrangler d1 execute job-dashboard-db --file=migrations/001-initial.sql
-
-# Interactive console
-npx wrangler d1 execute job-dashboard-db --interactive
-```
-
-**Access via Worker**:
-
-```javascript
-export default {
-  async fetch(request, env, ctx) {
-    const db = env.JOB_DB;
-    const result = await db.prepare('SELECT * FROM applications LIMIT 10').all();
-    return new Response(JSON.stringify(result));
-  },
-};
-```
-
-### KV Storage
-
-**Namespaces** (3):
-
-| Namespace       | TTL | Purpose       | Pattern                     |
-| --------------- | --- | ------------- | --------------------------- |
-| `SESSIONS`      | 24h | Session cache | `session:{platform}`        |
-| `RATE_LIMIT_KV` | 60s | Rate limiting | `ratelimit:{ip}:{endpoint}` |
-| `NONCE_KV`      | 24h | CSRF tokens   | `nonce:{user}:{timestamp}`  |
-
-**Management**:
-
-```bash
-# List keys in namespace
-npx wrangler kv:key list --namespace-id=<ID>
-
-# Get value
-npx wrangler kv:key get --namespace-id=<ID> "session:wanted"
-
-# Delete key
-npx wrangler kv:key delete --namespace-id=<ID> "session:wanted"
-
-# Clear namespace
-npx wrangler kv:key delete --namespace-id=<ID> --path=".*" --recursive
-```
-
-### R2 Storage
-
-**Bucket**: `job-screenshots`
-
-**Usage**: Store screenshots from browser automation
-
-```javascript
-// Upload screenshot
-const buffer = await screenshot.toBuffer();
-await env.R2.put(`screenshots/${date}/${jobId}.png`, buffer);
-
-// Retrieve screenshot
-const image = await env.R2.get(`screenshots/2026-02-11/123.png`);
-```
-
----
-
-## Cloudflare Workflows
-
-Six Workflow classes are exported by the dashboard and registered by the root
-Worker configuration:
-
-| Workflow class        | Source                          |
-| --------------------- | ------------------------------- |
-| `JobCrawlingWorkflow` | `src/workflows/job-crawling.js` |
-| `ApplicationWorkflow` | `src/workflows/application.js`  |
-| `ResumeSyncWorkflow`  | `src/workflows/resume-sync.js`  |
-| `DailyReportWorkflow` | `src/workflows/daily-report.js` |
-| `HealthCheckWorkflow` | `src/workflows/health-check.js` |
-| `CleanupWorkflow`     | `src/workflows/cleanup.js`      |
-
-D1 Time Travel (native point-in-time restore) is the D1 backup; there is no backup workflow.
-
-Trigger and status paths, request schemas, and security requirements are
-maintained in the [canonical OpenAPI specification](../../packages/contracts/openapi.yaml).
-
----
-
-## Rate Limiting & Quotas
-
-### Rate Limits
-
-**Per IP Address**: 60 requests per minute per endpoint
-
-**Headers**:
-
-```text
-X-RateLimit-Limit: 60
-X-RateLimit-Remaining: 45
-X-RateLimit-Reset: 1739327125
-```
-
-**Response** (when exceeded):
-
-```json
-HTTP 429 Too Many Requests
-
-{
-  "error": "Rate limit exceeded",
-  "retryAfter": 30
-}
-```
-
-### Quotas
-
-| Resource       | Limit | Notes                    |
-| -------------- | ----- | ------------------------ |
-| D1 rows        | 500M  | Cloudflare D1 limit      |
-| KV entries     | 10B   | Cloudflare KV limit      |
-| R2 storage     | 100GB | Soft limit, can increase |
-| Workers CPU    | 50ms  | Per request timeout      |
-| Workflow steps | 50    | Per workflow definition  |
+## Bindings, Storage & Workflows
+
+Declared in root [`wrangler.jsonc`](../../wrangler.jsonc):
+
+- **D1 (`JOB_DB` -> `job-dashboard-db`)**: Managed by Wrangler migrations `0001`–`0008` in
+  `apps/job-dashboard/migrations/` (including `applications`, `job_search_results`,
+  `sync_logs`, `config`, and `content_files`). Apply on new environments with:
+
+  ```bash
+  npx wrangler d1 migrations apply job-dashboard-db --config wrangler.jsonc --remote
+  ```
+
+- **KV Namespaces**: `SESSIONS` (`auth:<platform>` AES-GCM encrypted sessions, sync backups,
+  health probes), `RATE_LIMIT_KV` (`ratelimit:v2:...`, failed notifications), `NONCE_KV`
+  (`webhook:nonce:...`). Authoritative key contract:
+  [KV Ownership](../../docs/architecture/kv-ownership.md).
+- **Durable Object**: `BROWSER_SESSION` (`BrowserSessionDO` in
+  `src/durable-objects/browser-session-do.js`).
+- **Queues**: `CRAWL_TASKS` (`crawl-tasks` / `crawl-tasks-dlq`) and `NOTIFICATION_QUEUE`
+  (`notifications` / `notifications-dlq`).
+- **Workflows (6)**: `JobCrawlingWorkflow`, `ApplicationWorkflow`, `ResumeSyncWorkflow`,
+  `DailyReportWorkflow`, `HealthCheckWorkflow`, `CleanupWorkflow`.
+- **Browser Rendering (`MYBROWSER`) & Workers AI (`AI`)**.
 
 ---
 
 ## Secrets Management
 
-### Required Secrets
+Never store secrets in `wrangler.jsonc` or git. Reference-only template:
+[`.env.1password.example`](../../.env.1password.example); full instructions:
+[`ONEPASSWORD_RESUME_SECRETS.md`](../../docs/guides/ONEPASSWORD_RESUME_SECRETS.md).
 
-Set via `npx wrangler secret put`:
+Core & optional Worker secrets (`npx wrangler secret put <NAME> --config wrangler.jsonc`):
 
-```bash
-# Telegram Bot API for notifications
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
-
-# JWT signing key for auth tokens
-npx wrangler secret put JWT_SECRET
-
-# Webhook signature key for validation
-npx wrangler secret put WEBHOOK_SECRET
-
-# Cloudflare API token (optional, for advanced operations)
-npx wrangler secret put CLOUDFLARE_API_TOKEN
-```
-
-### View Secrets
-
-```bash
-# List all secrets (names only, no values)
-npx wrangler secret list
-
-# Secrets are NOT visible in wrangler.jsonc - security best practice
-```
+- **Required runtime security**: `ENCRYPTION_KEY` (32-byte base64), `ADMIN_TOKEN`
+- **Telegram notifications**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+- **Cleaneye Open API**: `DATA_GO_KR_API_KEY`
+- **Platform credentials**: `WANTED_*`, `JOBKOREA_*`, `REMEMBER_*`, `SKCAREERS_*`
+- **Optional webhook verification**: `WEBHOOK_SECRET`
 
 ---
 
-## Error Handling
+## Request Security & Testing
 
-### Common Error Responses
+- **Security stack**: IP rate limiting (`RATE_LIMIT_KV`), origin/CORS checks, double-submit
+  CSRF cookie (`csrf_token` + `X-CSRF-Token` on authenticated mutations), and Bearer/session
+  auth. See [`packages/contracts/openapi.yaml`](../../packages/contracts/openapi.yaml).
+- **Run dashboard & unit suites** from repository root:
 
-```json
-// 401 Unauthorized
-{
-  "error": "Unauthorized",
-  "message": "Missing or invalid authentication token",
-  "code": "AUTH_REQUIRED"
-}
-
-// 403 Forbidden
-{
-  "error": "Forbidden",
-  "message": "Insufficient permissions for this operation",
-  "code": "INSUFFICIENT_PERMS"
-}
-
-// 404 Not Found
-{
-  "error": "Not Found",
-  "message": "Application with id 'abc123' not found",
-  "code": "NOT_FOUND"
-}
-
-// 429 Too Many Requests
-{
-  "error": "Rate limit exceeded",
-  "retryAfter": 30,
-  "code": "RATE_LIMIT"
-}
-
-// 500 Internal Server Error
-{
-  "error": "Internal Server Error",
-  "message": "Database connection failed",
-  "code": "DB_ERROR"
-}
-```
-
-### Error Logging
-
-All errors logged in ECS format, alerts via Telegram:
-
-```json
-{
-  "level": "ERROR",
-  "timestamp": "2026-02-11T06:00:00.000Z",
-  "event": {
-    "action": "api_call",
-    "outcome": "failure"
-  },
-  "error": {
-    "code": "DB_ERROR",
-    "message": "Cannot connect to database"
-  },
-  "http": {
-    "method": "GET",
-    "status_code": 500,
-    "path": "/api/applications"
-  }
-}
-```
-
----
-
-## Troubleshooting
-
-### Worker Not Responding
-
-```bash
-# Check if worker is deployed
-npx wrangler deployments list
-
-# Run from repository root; use the root Worker configuration
-npx wrangler tail --config wrangler.jsonc
-
-# Test health endpoint
-curl https://resume.jclee.me/job/health
-
-# Check Cloudflare status page
-curl https://www.cloudflarestatus.com/
-```
-
-### Database Connection Errors
-
-```bash
-# Verify the root Worker configuration and its bindings
-npm run verify:worker-config
-
-# Run from repository root; explicitly query the remote D1 database via root config
-npx wrangler d1 execute job-dashboard-db --config wrangler.jsonc --remote --command="SELECT 1"
-
-# Check database quota
-npx wrangler d1 info job-dashboard-db
-```
-
-### KV Storage Issues
-
-```bash
-# List namespace contents
-npx wrangler kv:namespace list
-
-# Verify KV binding in wrangler.jsonc
-cat wrangler.jsonc | grep -A5 "kv_namespaces"
-
-# Check KV quota usage
-npx wrangler kv:namespace describe <namespace-id>
-```
-
-### Rate Limiting Too Strict
-
-Adjust in `src/middleware/rate-limit.js`:
-
-```javascript
-const RATE_LIMIT = {
-  maxTokens: 120, // Increase from 60
-  refillRate: 2, // Tokens per second
-  windowMs: 60000, // Per minute
-};
-```
-
-Then commit the change and let Cloudflare Workers Builds deploy it from
-`master`:
-
-```bash
-git push origin master
-```
-
-### CORS Issues
-
-Verify allowed origins in `src/middleware/cors.js`:
-
-```javascript
-const ALLOWED_ORIGINS = [
-  'https://resume.jclee.me',
-  'https://grafana.jclee.me',
-  'http://localhost:3000', // Dev only
-];
-```
-
----
-
-## Related Documentation
-
-- **[AGENTS.md](./AGENTS.md)** - Architecture details, handler classes,
-  workflows, D1 schema, KV structure
-- **[SECRETS.md](./SECRETS.md)** - Secret management guide
-
----
-
-## Support
-
-For issues or questions:
-
-1. Run from repository root: `npx wrangler tail --config wrangler.jsonc`
-2. Review [AGENTS.md](./AGENTS.md) for architecture details
-3. Check [Cloudflare Workers docs](https://developers.cloudflare.com/workers/)
-4. Review error codes in [Error Handling](#error-handling) section
-
----
-
-**Last Updated**: 2026-03-11
-**Version**: 1.0.0
-**Status**: Historical document metadata; not a statement of current deployment status.
+  ```bash
+  npm run test:dashboard
+  npm run test:jest
+  npm run typecheck:strict
+  ```

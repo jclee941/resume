@@ -1,123 +1,185 @@
-# Resume Portfolio
+# Resume Portfolio & Job Automation
 
-이력서 콘텐츠, 공개 포트폴리오, 채용 작업 자동화를 한 저장소에서 관리하는 개인 프로젝트입니다.
-이력서와 지원 서류 같은 개인 데이터는 저장소에 두지 않고 Cloudflare D1 콘텐츠 팩([ADR 0011](docs/adr/0011-content-pack-in-d1.md))에 보관합니다.
+다국어(`KO` · `EN` · `JA`) SSoT 이력서 포트폴리오, 공공기관·빅테크 IT/보안 채용 공고 수집·알림, 멀티 플랫폼 이력서 동기화, 원격 MCP 서버(`/job/mcp`)를 **단일 Cloudflare Worker** 안에서 실행하는 모노레포입니다([ADR 0009](docs/adr/0009-single-worker-consolidation.md)).
 
-**[포트폴리오](https://resume.jclee.me)** · **[이력서 PDF](https://resume.jclee.me/resume-full.pdf)** · [문의](https://resume.jclee.me/#contact)
+개인 이력서 원본과 지원 서류는 Git 저장소에 두지 않고 Cloudflare D1 콘텐츠 팩([ADR 0011](docs/adr/0011-content-pack-in-d1.md))으로 분리되어 있어, 누구나 저장소를 포크해 픽스처로 즉시 체험하거나 자신의 Cloudflare 계정에 직접 배포해 활용할 수 있습니다.
 
-[프로젝트 소개](#프로젝트-소개) · [기술 구성](#기술-구성) · [개발자 안내](#개발자-안내)
+**[라이브 포트폴리오](https://resume.jclee.me)** · **[영문](https://resume.jclee.me/en)** · **[일문](https://resume.jclee.me/ja)** · **[이력서 PDF](https://resume.jclee.me/resume-full.pdf)**
+
+[주요 기능](#주요-기능) · [1분 로컬 체험](#1분-로컬-체험) · [내 Cloudflare 계정에 배포하기](#내-cloudflare-계정에-배포하기) · [원하는 기능만 활용하기](#원하는-기능만-활용하기) · [자동화 스케줄 및 구조](#자동화-스케줄-및-구조) · [개발자·검증 안내](#개발자검증-안내)
 
 ---
 
-## 프로젝트 소개
+## 주요 기능
 
-관련 앱과 공유 패키지를 하나의 저장소에 모았습니다.
+| 영역                             | 동작 방식                                                                                                                                      | 주요 진입점                                                                      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **다국어 SSoT 포트폴리오**       | 단일 JSON 원본에서 한국어·영어·일본어 페이지, PDF, Worker 번들을 빌드 타임에 생성(Zero Runtime I/O, 동적 CSP Nonce)                            | [`apps/portfolio/`](apps/portfolio/)                                             |
+| **공공·빅테크 공고 수집 & 알림** | 공공 3곳(잡알리오·클린아이 Open API·나라일터) + 빅테크 5곳(Amazon·LINE·NAVER·당근·카카오 공동체) IT/보안 공고를 D1에 적재하고 텔레그램 큐 발송 | [`public-jobs/`](apps/job-dashboard/src/services/public-jobs/)                   |
+| **멀티 플랫폼 이력서 동기화**    | `ResumeSyncWorkflow`가 마스터 이력서를 Wanted·JobKorea·SK Careers·Remember에 동기화(`RESUME_SYNC_CRON_DRY_RUN`으로 실제 반영 여부 제어)        | [`resume-platform-sync/`](apps/job-dashboard/src/services/resume-platform-sync/) |
+| **지원 관리 · 워크플로우 · MCP** | `/job/*` 관리 대시보드, 승인 게이트가 적용된 `ApplicationWorkflow`, Bearer 토큰 기반 무상태 원격 MCP 서버(`/job/mcp`)                          | [`apps/job-dashboard/`](apps/job-dashboard/)                                     |
 
-화면뿐 아니라 **콘텐츠 변경 → 서비스 동작 → 검증·배포**로 이어지는 구현을 아래 코드에서 확인할 수 있습니다.
+---
 
-### 콘텐츠 동기화와 웹 서비스
+## 1분 로컬 체험
 
-한국어·영어·일본어 이력서 데이터를 원본에서 동기화하고 Cloudflare Worker 번들로 생성합니다.
-하나의 기준 데이터에서 파생 콘텐츠를 만드는 SSoT(Single Source of Truth) 방식입니다.
-원본 이력서와 포트폴리오 문구는 저장소가 아니라 Cloudflare D1 콘텐츠 팩(ADR 0011)에 보관하고, 빌드할 때 작업 트리로 내려받습니다.
-공개 포트폴리오와 `/job/*` 대시보드는 하나의 Worker 진입점에서 요청을 분기합니다.
-
-[콘텐츠 팩 가이드](docs/guides/CONTENT_PACK.md) · [빌드 진입점](apps/portfolio/generate-worker.js) · [요청 라우팅](apps/portfolio/entry.js)
-
-### 채용 작업 자동화
-
-채용 정보 수집과 지원 관리 작업을 Cron Trigger, Queue, Workflow로 구성해
-Cloudflare Worker 안에서 실행합니다.
-
-[대시보드 런타임](apps/job-dashboard/src/index.js) · [워크플로우](apps/job-dashboard/src/workflows/)
-
-### 타입과 입력 검증
-
-도메인 타입, 런타임 스키마, API 계약을 공유 패키지로 구분합니다.
-앱마다 같은 타입을 다시 정의하는 대신 공통 계약을 사용하고, 외부 입력은 스키마로 검증합니다.
-
-[공유 타입](packages/types/) · [런타임 스키마](packages/schemas/) · [OpenAPI 계약](packages/contracts/openapi.yaml)
-
-### 설계 기록과 배포 검증
-
-설계 변경의 이유와 트레이드오프는 ADR(Architecture Decision Record, 설계 결정 기록)로 남깁니다.
-GitHub Actions는 코드 검증을, Cloudflare Workers Builds는 프로덕션 배포를 담당합니다.
-단위·통합 테스트와 Playwright E2E를 별도 검증 계층으로 관리합니다.
-
-[단일 Worker로 통합한 이유](docs/adr/0009-single-worker-consolidation.md) · [CI 구성](.github/workflows/ci.yml) · [테스트](tests/) · [배포 구조](docs/architecture/DEPLOYMENT_PIPELINE.md)
-
-## 기술 구성
-
-| 역할                | 사용 기술                                        |
-| ------------------- | ------------------------------------------------ |
-| 웹 서비스·실행 환경 | Cloudflare Workers · Node.js                     |
-| 데이터·비동기 작업  | D1 · Queues · Workflows                          |
-| 코드·데이터 계약    | JavaScript · TypeScript · Zod · OpenAPI          |
-| 자동화·운영         | Go · Python · GitHub Actions · 1Password         |
-| 테스트·정적 검증    | Jest · Node.js Test Runner · Playwright · ESLint |
-
-## 개발자 안내
-
-구현을 살펴보려면 [코드 탐색](#코드-탐색)부터, 직접 실행하려면 아래 로컬 실행 안내부터 확인하세요.
-
-<details>
-<summary><strong>로컬 실행과 검증 명령 펼치기</strong></summary>
-
-### 포트폴리오 로컬 실행
-
-Node.js 22 이상과 npm이 필요합니다. 저장소 루트에서 실행합니다.
-
-실제 콘텐츠는 저장소에 없습니다. `build`는 먼저 콘텐츠 팩을 확인하므로, 소유자는 `npm run content:pull`로 내려받고
-그 외에는 가짜 콘텐츠 팩(`tests/fixtures/content-pack/`)을 사용합니다.
+Cloudflare 계정이나 개인 이력서 없이도 포함된 가짜 픽스처([`tests/fixtures/content-pack/`](tests/fixtures/content-pack/))만으로 전체 Worker를 로컬에서 실행할 수 있습니다. (Node.js 22 이상 필요)
 
 ```bash
+git clone https://github.com/jclee941/resume.git
+cd resume
 npm ci
 CONTENT_SOURCE=fixtures npm run build
 npm run dev
 ```
 
-로컬 포트폴리오: <http://localhost:8787>
+실행 후 브라우저에서 확인합니다:
 
-- **빌드 원본**: `build`는 콘텐츠 팩을 확인하고 이력서 데이터를 동기화한 뒤 Worker를 생성합니다.
-  `apps/portfolio/worker.js`와 파생 데이터는 직접 수정하지 않습니다.
-- **실행 범위**: 외부 플랫폼 연동과 일부 대시보드 기능에는 별도 바인딩·인증 설정이 필요합니다.
-- **시크릿 관리**: 소스에 넣지 않고 1Password 또는 Cloudflare Workers Secrets로 관리합니다.
-- **배포 분리**: 위 명령은 로컬 실행용이며 프로덕션 배포를 수행하지 않습니다.
+- 한국어·영어·일본어 포트폴리오: <http://localhost:8787>, <http://localhost:8787/en>, <http://localhost:8787/ja>
+- 대시보드 UI 및 헬스 체크: <http://localhost:8787/job/>, <http://localhost:8787/job/health>
 
-### 검증 명령
+로컬에서 원격 MCP(`POST http://localhost:8787/job/mcp`)를 테스트하려면 추적되지 않는 `.dev.vars` 파일을 임시로 생성해 사용합니다([MCP 가이드](docs/guides/MCP_SERVER.md)).
 
-| 명령                | 확인하는 항목                                      |
-| ------------------- | -------------------------------------------------- |
-| `npm run lint`      | ESLint 코드 규칙                                   |
-| `npm run typecheck` | TypeScript 타입 검사                               |
-| `npm test`          | 루트 스크립트에 등록된 JavaScript·Python·Go 테스트 |
-| `npm run test:e2e`  | Playwright 브라우저 E2E 테스트                     |
-
-전체 테스트에는 Go와 Python도 필요합니다. 세부 명령과 실행 조건은
-[package.json](package.json), [테스트 가이드](tests/AGENTS.md)를 참고하세요.
-
-</details>
-
-### 코드 탐색
-
-| 살펴볼 내용                 | 시작 경로                                                  |
-| --------------------------- | ---------------------------------------------------------- |
-| 공개 포트폴리오·요청 라우팅 | [apps/portfolio/](apps/portfolio/)                         |
-| 대시보드 API·큐·워크플로우  | [apps/job-dashboard/](apps/job-dashboard/)                 |
-| 이력서 스키마(원본은 D1)    | [packages/data/](packages/data/)                           |
-| 콘텐츠 팩·가짜 픽스처       | [docs/guides/CONTENT_PACK.md](docs/guides/CONTENT_PACK.md) |
-| 공통 타입·스키마·API 계약   | [packages/](packages/)                                     |
-| 테스트·검증 계층            | [tests/](tests/)                                           |
-
-### 문서와 기여
-
-- [저장소 구조와 규칙](./AGENTS.md)
-- [설계 결정과 운영 문서](docs/README.md)
-- [기여 안내](CONTRIBUTING.md)
-- [변경 이력](CHANGELOG.md)
-
-프로덕션 배포 경로는 [배포 구조](docs/architecture/DEPLOYMENT_PIPELINE.md)를 따릅니다.
+```bash
+printf 'ADMIN_TOKEN=local-test-token\n' > .dev.vars
+```
 
 ---
 
-[MIT License](LICENSE) · 경력 및 협업 문의: [resume.jclee.me/#contact](https://resume.jclee.me/#contact)
+## 내 Cloudflare 계정에 배포하기
+
+본인의 이력서와 채용 자동화 환경을 Cloudflare 계정에 직접 셀프 호스팅하려면 아래 순서대로 설정합니다.
+
+### 1. 포크 및 Cloudflare 리소스 생성
+
+저장소를 포크·클론한 뒤 Wrangler 로그인 상태에서 D1, KV 3개, Queue(DLQ 포함)를 생성합니다.
+
+```bash
+npx wrangler login
+
+# D1 데이터베이스
+npx wrangler d1 create job-dashboard-db
+
+# KV 네임스페이스 3개 (세션 · 속도 제한 · 웹훅/Nonce)
+npx wrangler kv namespace create SESSIONS
+npx wrangler kv namespace create RATE_LIMIT_KV
+npx wrangler kv namespace create NONCE_KV
+
+# Queues & DLQ
+npx wrangler queues create crawl-tasks
+npx wrangler queues create crawl-tasks-dlq
+npx wrangler queues create notifications
+npx wrangler queues create notifications-dlq
+```
+
+### 2. `wrangler.jsonc` 본인 계정 ID로 교체
+
+루트 [`wrangler.jsonc`](wrangler.jsonc)의 다음 항목을 자신의 리소스에 맞게 수정합니다.
+
+- `name`, `routes`: 워커 이름과 본인 도메인(또는 `routes` 제거 후 `workers.dev` 사용)
+- `d1_databases[0].database_id`: 위에서 발급받은 D1 UUID
+- `kv_namespaces[*].id`: `SESSIONS`, `RATE_LIMIT_KV`, `NONCE_KV`의 KV ID
+- `vars.RESUME_SYNC_CRON_DRY_RUN`: 이력서 자동 동기화를 시뮬레이션으로만 실행하려면 `"true"`, 실제 반영하려면 `"false"`
+
+### 3. D1 마이그레이션 적용
+
+[`apps/job-dashboard/migrations/`](apps/job-dashboard/migrations/)의 스키마(`0001`~`0008`, `content_files` 테이블 포함)를 원격 D1에 적용합니다.
+
+```bash
+npx wrangler d1 migrations apply job-dashboard-db --config wrangler.jsonc --remote
+```
+
+### 4. 기능별 Worker 시크릿 설정
+
+필요한 기능에 해당하는 시크릿만 [`wrangler.jsonc`](wrangler.jsonc) 기준 프로덕션 Worker에 등록합니다.
+
+| 목적                                 | 시크릿 이름                                                                                            | 설명                                                                                                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **대시보드·MCP·세션 암호화 (기본)**  | `ENCRYPTION_KEY`, `ADMIN_TOKEN`                                                                        | `ENCRYPTION_KEY`는 32바이트 Base64 키, `ADMIN_TOKEN`은 관리자·MCP 인증 토큰                                                                                                                            |
+| **텔레그램 공고/리포트 알림 (선택)** | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`                                                               | 신규 공고·동기화·헬스체크 알림 수신                                                                                                                                                                    |
+| **클린아이 Open API (선택)**         | `DATA_GO_KR_API_KEY`                                                                                   | [공공데이터포털(15159757)](https://www.data.go.kr/data/15159757/openapi.do) `openApiEmployInfo` 자동승인 인증키. 설정 시 크론에 `cleaneye`가 자동 포함되며, `CLEANEYE_CRON_ENABLED=false`로 끌 수 있음 |
+| **이력서 동기화 · 이력 수집 (선택)** | `WANTED_EMAIL`, `WANTED_PASSWORD`, `WANTED_ONEID_CLIENT_ID`, `JOBKOREA_*`, `REMEMBER_*`, `SKCAREERS_*` | 사용하는 플랫폼 자격 증명만 선택 등록 (전체 목록: [`ONEPASSWORD_RESUME_SECRETS.md`](docs/guides/ONEPASSWORD_RESUME_SECRETS.md))                                                                        |
+
+```bash
+npx wrangler secret put ENCRYPTION_KEY --config wrangler.jsonc
+npx wrangler secret put ADMIN_TOKEN --config wrangler.jsonc
+```
+
+### 5. 이력서 콘텐츠 팩 업로드 및 배포
+
+1. [`tests/fixtures/content-pack/`](tests/fixtures/content-pack/)와 [`resume_schema.json`](packages/data/resumes/resume_schema.json)을 참고해 로컬에 본인 이력서·포트폴리오 콘텐츠를 준비합니다(자세한 절차: [콘텐츠 팩 가이드](docs/guides/CONTENT_PACK.md)).
+2. Cloudflare 인증 변수를 1Password 또는 환경 변수(`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` 또는 `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL`)로 주입한 뒤 D1에 업로드합니다.
+
+```bash
+npm run content:push -- --dry-run
+npm run content:push
+```
+
+3. Cloudflare Dashboard에서 **Workers Builds**를 포크한 Git 저장소에 연결합니다.
+   - Root directory: `/`
+   - Build command: `npm run build` (`WORKERS_CI=1` 환경에서 D1 `content_files`를 자동으로 내려받아 번들 생성)
+   - Deploy command: `npx wrangler deploy --config wrangler.jsonc`
+
+> GitHub Actions([`.github/workflows/ci.yml`](.github/workflows/ci.yml))는 검증 전용(Read-only `validate` 잡)이며 프로덕션 배포를 수행하지 않습니다.
+
+---
+
+## 원하는 기능만 활용하기
+
+- **정적 다국어 포트폴리오 + PDF 생성만 쓰기**: [`apps/portfolio/`](apps/portfolio/)와 [`packages/data/`](packages/data/) 구조를 참고해 `RESUME_SYNC_CRON_DRY_RUN`·크론 없이 정적 포트폴리오로만 운영할 수 있습니다.
+- **공공·빅테크 IT/보안 채용 알림 봇으로만 쓰기**: `JOB_DB`, `NOTIFICATION_QUEUE`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`(클린아이 포함 시 `DATA_GO_KR_API_KEY`)만 설정하면 매일 KST 07:00·13:00·19:00(`22, 04, 10 UTC`)에 신규 IT/보안 공고만 필터링해 텔레그램으로 받아볼 수 있습니다. 수동 트리거는 `POST /job/api/public-jobs/collect`를 호출하면 됩니다.
+- **에이전트와 `/job/mcp` 연동하기**: `ADMIN_TOKEN`을 발급받은 뒤 [MCP 가이드](docs/guides/MCP_SERVER.md)의 Claude Code / OpenCode / Codex 설정 예시를 그대로 적용하면 지원 내역 조회, 공고 검색, 워크플로우 실행을 에이전트에서 호출할 수 있습니다.
+
+---
+
+## 자동화 스케줄 및 구조
+
+루트 [`wrangler.jsonc`](wrangler.jsonc)는 두 개의 Cron Trigger와 6개 Workflow, 1개 Durable Object(`BrowserSessionDO`), 2개 Queue 소비자를 등록합니다.
+
+| Cron (UTC)   | KST        | 실행 작업                                                                                                                                  |
+| ------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `0 21 * * *` | 매일 06:00 | Wanted 세션 갱신, 지원 이력 동기화, `ResumeSyncWorkflow`, `CleanupWorkflow`, 조건부 `ApplicationWorkflow`                                  |
+| `0 * * * *`  | 매시 정각  | `HealthCheckWorkflow` 매시 실행, 월요일 `00:00 UTC` 주간 리포트(`DailyReportWorkflow`), `22·04·10 UTC`(07·13·19 KST) 공공/빅테크 공고 수집 |
+
+<details>
+<summary><strong>기술 구성 · 저장소 지도 · 검증 명령 펼치기</strong></summary>
+
+### 기술 구성
+
+| 역할                     | 사용 기술                                                              |
+| ------------------------ | ---------------------------------------------------------------------- |
+| 웹 서비스 · Edge 실행    | Cloudflare Workers · Node.js (>=22) · Browser Rendering · Workers AI   |
+| 데이터 · 비동기 작업     | Cloudflare D1 · KV · Queues · Workflows · Durable Objects              |
+| 코드 · 스키마 · API 계약 | JavaScript (ESM/CJS) · TypeScript (`tsc`) · Zod · OpenAPI              |
+| 운영 · 시크릿 · 자동화   | Go · Python · GitHub Actions · Cloudflare Workers Builds · 1Password   |
+| 테스트 · 보안 · 품질     | Jest · Node.js Test Runner · Playwright · ESLint · Prettier · gitleaks |
+
+### 검증 명령
+
+```bash
+npm run lint                          # ESLint 검사
+npm run typecheck                     # 기본 TypeScript 검사
+npm run typecheck:strict              # strict allowlist 검사
+npm run validate:openapi              # OpenAPI 계약 검증
+npm run verify:architecture-governance
+npm test                              # Jest, dashboard, schemas, shared, tools, cli, Python, Go
+npm run test:e2e                      # Playwright 브라우저 E2E (CI와 별도 실행)
+```
+
+### 주요 경로 및 문서
+
+| 살펴볼 내용                                   | 경로                                                                                                                   |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 공개 포트폴리오 · Worker 진입점               | [`apps/portfolio/`](apps/portfolio/)                                                                                   |
+| 채용 대시보드 API · 수집기 · 워크플로우 · MCP | [`apps/job-dashboard/`](apps/job-dashboard/)                                                                           |
+| 공유 타입 · 스키마 · OpenAPI · 공용 유틸      | [`packages/`](packages/)                                                                                               |
+| 콘텐츠 팩 도구 · 빌드 · 검증 스크립트         | [`tools/`](tools/)                                                                                                     |
+| 아키텍처 · 운영 가이드 · ADR 목록             | [`docs/README.md`](docs/README.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                    |
+| 저장소 전체 규칙 및 서브트리 가이드           | [`AGENTS.md`](AGENTS.md)                                                                                               |
+| 빠른 시작 · 기여 가이드 · 변경 이력           | [`QUICK_START.md`](docs/guides/QUICK_START.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) |
+
+</details>
+
+---
+
+[MIT License](LICENSE) · 문의: [resume.jclee.me/#contact](https://resume.jclee.me/#contact)
