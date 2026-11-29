@@ -247,8 +247,8 @@ tests depend on them.
   value sentence uses `--text-2xl` in `--text-primary`; proof bullets stay `--text-base`.
 - **Actions**: exactly three — the primary interview contact, the resume PDF, and a quiet
   link to projects. On phones the primary action spans the row above the other two.
-- **Trust chips**: built from data — the first two active certifications plus every award,
-  verbatim official names, outlined pills under a hairline.
+- **Trust chips**: built from data — up to four active certifications, verbatim
+  official names, outlined pills under a hairline (awards stay in the About profile bento).
 - **Layout**: two columns from 1024px (identity, then the aside, vertically centered against
   the identity column); below that the aside becomes a row above the name. The shell keeps the masked operations grid; no glow layer.
 - **Copy**: the value sentence states what the owner does, never what the page contains. One

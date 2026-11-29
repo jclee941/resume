@@ -22,7 +22,7 @@ describe('cards/hero-profile', () => {
     );
   });
 
-  it('builds trust chips from the first two active certifications and every award, verbatim', () => {
+  it('builds trust chips from up to four active certifications, verbatim', () => {
     const html = generateHeroTrust(
       {
         certifications: [
@@ -30,6 +30,8 @@ describe('cards/hero-profile', () => {
           { name: 'Cert B', status: '준비중' },
           { name: 'Cert C', status: 'active' },
           { name: 'Cert D', status: 'active' },
+          { name: 'Cert E', status: 'active' },
+          { name: 'Cert F', status: 'active' },
         ],
         awards: [{ name: '2026 예시 공모전 장려상' }, { name: '<b>Award</b>' }],
       },
@@ -39,13 +41,8 @@ describe('cards/hero-profile', () => {
       ([, text]) => text
     );
 
-    expect(html).toContain('<ul class="hero-trust" aria-label="자격·수상">');
-    expect(chips).toEqual([
-      'Cert A',
-      'Cert C',
-      '2026\u00a0예시 공모전 장려상',
-      '&lt;b&gt;Award&lt;/b&gt;',
-    ]);
+    expect(html).toContain('<ul class="hero-trust" aria-label="주요 자격">');
+    expect(chips).toEqual(['Cert A', 'Cert C', 'Cert D', 'Cert E']);
   });
 
   it('renders no trust list when there is nothing to show', () => {
