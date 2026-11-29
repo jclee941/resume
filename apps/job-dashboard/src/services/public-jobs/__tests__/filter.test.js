@@ -19,6 +19,7 @@ describe('public-jobs filter', () => {
       []
     );
     assert.deepEqual(itTerms('지역사회 복지 네트워크 및 안전망 네트워크 지원 사업'), []);
+    assert.deepEqual(itTerms('나눔네트워크 사업(후원금 개발 및 배분)'), []);
     assert.deepEqual(itTerms('네트워크 보안 운영 담당자 채용'), ['네트워크', '보안운영']);
   });
 

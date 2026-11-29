@@ -1,6 +1,7 @@
 /**
  * @fileoverview Upserts public-sector postings into D1 `job_search_results` under the ids
- * `alio-<idx>`, `cleaneye-<year>-<entity>-<seq>` and `gojobs-<sn>`. New rows start as `new`. A row
+ * `alio-<idx>`, `cleaneye-<no>` (or legacy `cleaneye-<year>-<entity>-<seq>`) and `gojobs-<sn>`.
+ * New rows start as `new`. A row
  * already moved off `new` (a review's `recommended`/`ineligible`, or the owner's own status) keeps
  * its status and every curated field; only its address, deadline and crawl time are refreshed,
  * and a deadline on the same Korean date keeps the reviewed time (e.g. 18:00 instead of 23:59).

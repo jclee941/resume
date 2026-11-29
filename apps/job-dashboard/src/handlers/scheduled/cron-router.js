@@ -44,6 +44,7 @@ export const CONFIG_READ_BUDGET_MS = 60_000;
  * @typedef {Parameters<typeof refreshWantedSession>[0] & Parameters<typeof fetchJobKoreaHistoryAfterLogin>[0] & Parameters<typeof planAutoApplyStart>[0] & Parameters<typeof syncApplicationHistory>[0] & {
  *   RESUME_SYNC_CRON_DRY_RUN?: string;
  *   CLEANEYE_CRON_ENABLED?: string;
+ *   DATA_GO_KR_API_KEY?: string;
  * } & Partial<Parameters<typeof collectPublicJobs>[0]> & { [Name in WorkflowBindingName]?: WorkflowStarter }} CronEnv
  * @typedef {{ waitUntil(promise: Promise<unknown>): void }} CronContext
  * @typedef {{ binding: WorkflowBindingName; params: unknown }} WorkflowStart
@@ -205,10 +206,14 @@ function isPublicJobsRun(cron, scheduledTime) {
 async function collectPublicJobsBestEffort(env, collect) {
   if (!env.JOB_DB) return;
   try {
-    const sources =
-      String(env.CLEANEYE_CRON_ENABLED ?? '').toLowerCase() === 'true'
-        ? PUBLIC_JOB_SOURCES
-        : CRON_PUBLIC_JOB_SOURCES;
+    const cleaneyeFlag = String(env.CLEANEYE_CRON_ENABLED ?? '')
+      .trim()
+      .toLowerCase();
+    const includeCleaneye =
+      cleaneyeFlag === 'false'
+        ? false
+        : cleaneyeFlag === 'true' || Boolean(env.DATA_GO_KR_API_KEY?.trim());
+    const sources = includeCleaneye ? PUBLIC_JOB_SOURCES : CRON_PUBLIC_JOB_SOURCES;
     const summary = await collect(env, { sources });
     console.info(
       '[cron] public jobs collection',
