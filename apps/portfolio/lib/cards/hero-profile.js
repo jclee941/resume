@@ -2,10 +2,10 @@
 
 const { escapeHtml } = require('../template-sanitizer');
 const { profileLabels } = require('./profile');
-const { formatAwardName, glueKoreanPhrases } = require('./text-breaks');
+const { glueKoreanPhrases } = require('./text-breaks');
 
-const TRUST_LABELS = { ko: '자격·수상', en: 'Certifications and awards', ja: '資格・受賞' };
-const MAX_CERTIFICATION_CHIPS = 2;
+const TRUST_LABELS = { ko: '주요 자격', en: 'Certifications', ja: '主な資格' };
+const MAX_CERTIFICATION_CHIPS = 4;
 
 /**
  * @typedef {Object} HeroProfileData
@@ -41,13 +41,9 @@ function generateHeroTrust(data, locale) {
     .filter((certification) => certification.name && certification.status === 'active')
     .slice(0, MAX_CERTIFICATION_CHIPS)
     .map((certification) => glueKoreanPhrases(escapeHtml(String(certification.name))));
-  const awards = (data.awards || [])
-    .filter((award) => award.name)
-    .map((award) => formatAwardName(String(award.name)));
-  const names = [...certifications, ...awards];
-  if (names.length === 0) return '';
+  if (certifications.length === 0) return '';
   const label = escapeHtml(TRUST_LABELS[locale] || TRUST_LABELS.ko);
-  const chips = names.map((html) => `<li class="hero-trust__item">${html}</li>`);
+  const chips = certifications.map((html) => `<li class="hero-trust__item">${html}</li>`);
   return `<ul class="hero-trust" aria-label="${label}">${chips.join('')}</ul>`;
 }
 
