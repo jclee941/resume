@@ -21,22 +21,22 @@ async function generateOGImage(language = 'ko') {
   const content = {
     ko: {
       name: identity.nameKo,
-      subtitleLines: ['Security &', 'Infrastructure Engineer'],
-      stats: '8년차 | 금융 보안 인프라 · SIEM · IaC',
+      subtitleLines: ['Security Engineer', 'Infra · SIEM · Automation'],
+      stats: '금융 보안 인프라 · SIEM · IaC · Python/Go',
       url: 'resume.jclee.me',
       label: '한국어',
     },
     en: {
       name: identity.nameEn,
-      subtitleLines: ['Security &', 'Infrastructure Engineer'],
-      stats: '8 years | Financial Security Infrastructure · SIEM · IaC',
+      subtitleLines: ['Security Engineer', 'Infra · SIEM · Automation'],
+      stats: 'Financial Security · SIEM · IaC · Python/Go',
       url: 'resume.jclee.me',
       label: 'English',
     },
     ja: {
       name: identity.nameJa,
-      subtitleLines: ['Security &', 'Infrastructure Engineer'],
-      stats: '8年目 | 金融セキュリティインフラ · SIEM · IaC',
+      subtitleLines: ['Security Engineer', 'Infra · SIEM · Automation'],
+      stats: '金融セキュリティ · SIEM · IaC · Python/Go',
       url: 'resume.jclee.me',
       label: '日本語',
     },
@@ -62,7 +62,7 @@ async function generateOGImage(language = 'ko') {
 
   svg += `<text x="0" y="-80" font-family="Inter, sans-serif" font-size="72" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="-0.02em">${escapeXml(data.name)}</text>`;
 
-  const subtitleLines = data.subtitleLines || ['Security &', 'Infrastructure Engineer'];
+  const subtitleLines = data.subtitleLines || ['Security Engineer', 'Infra · SIEM · Automation'];
   subtitleLines.forEach((line, index) => {
     const y = index === 0 ? -18 : 34;
     svg += `<text x="0" y="${y}" font-family="Inter, sans-serif" font-size="46" font-weight="600" fill="#00d4e0" text-anchor="middle">${escapeXml(line)}</text>`;
