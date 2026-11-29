@@ -122,6 +122,84 @@ test('rejects corrupt and expired Wanted sessions before outbound requests', asy
   assert.equal(fetchCalls.length, 0);
 });
 
+test('refreshes missing and 401-rejected Wanted sessions in crawlWanted when credentials exist', async () => {
+  const { crawlWanted } = await crawlersPromise;
+  const { encrypt } = await cryptoPromise;
+  const store = new Map();
+  const env = {
+    ENCRYPTION_KEY: encryptionKey,
+    WANTED_EMAIL: 'tester@example.com',
+    WANTED_PASSWORD: 'pw',
+    WANTED_ONEID_CLIENT_ID: 'client',
+    SESSIONS: {
+      async get(key) {
+        return store.get(key) ?? null;
+      },
+      async put(key, value) {
+        store.set(key, value);
+      },
+    },
+  };
+  let tokenSeq = 0;
+  const searchCookies = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    fetchCalls.push({ url: target, options });
+    if (target.includes('/v1/auth/token')) {
+      tokenSeq += 1;
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return { token: `mint-${tokenSeq}` };
+        },
+      };
+    }
+    if (target.includes('/api/v4/user')) {
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return { id: 1 };
+        },
+      };
+    }
+    searchCookies.push(options.headers?.Cookie);
+    if (options.headers?.Cookie === 'WWW_ONEID_ACCESS_TOKEN=expired') {
+      return {
+        ok: false,
+        status: 401,
+        async json() {
+          return {};
+        },
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { data: [] };
+      },
+    };
+  };
+
+  const minted = await crawlWanted(env, { keyword: 'security' });
+  assert.deepEqual({ jobs: Array.from(minted.jobs) }, { jobs: [] });
+
+  store.set(
+    'auth:wanted',
+    await encrypt('WWW_ONEID_ACCESS_TOKEN=expired', { ENCRYPTION_KEY: encryptionKey })
+  );
+  const retried = await crawlWanted(env, { keyword: 'security' });
+  assert.deepEqual({ jobs: Array.from(retried.jobs) }, { jobs: [] });
+  assert.equal(tokenSeq, 2);
+  assert.deepEqual(Array.from(searchCookies), [
+    'WWW_ONEID_ACCESS_TOKEN=mint-1',
+    'WWW_ONEID_ACCESS_TOKEN=expired',
+    'WWW_ONEID_ACCESS_TOKEN=mint-2',
+  ]);
+});
+
 test('normalizes string and array criteria consistently for public crawlers', async () => {
   const { crawlLinkedIn, crawlRemember } = await crawlersPromise;
 

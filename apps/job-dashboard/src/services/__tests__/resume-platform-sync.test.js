@@ -2,6 +2,7 @@ import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { encrypt } from '@resume/shared/crypto';
+import { WantedAPIError } from '@resume/shared/clients/wanted';
 import { syncResumePlatform } from '../resume-platform-sync/index.js';
 import { syncJobKoreaFromSsot } from '../resume-platform-sync/jobkorea.js';
 import { syncWantedFromSsot } from '../resume-platform-sync/wanted.js';
@@ -229,6 +230,74 @@ describe('Cloudflare-native Wanted resume sync', () => {
     const env = await envWithSessions({ wanted: 'WWW_ONEID_ACCESS_TOKEN=t' });
     const result = await syncWantedFromSsot(env, SSOT, { dryRun: true, targetResumeId: null });
     assert.match(result.error, /target resume ID/);
+  });
+
+  it('refreshes missing and 401-rejected Wanted sessions when credentials exist, and fails cleanly otherwise', async () => {
+    const bare = await envWithSessions({});
+    const missing = await syncWantedFromSsot(bare, SSOT, { dryRun: true, targetResumeId: 'W-1' });
+    assert.equal(missing.success, false);
+    assert.match(missing.error, /auth:wanted/);
+
+    const store = new Map();
+    const env = {
+      ENCRYPTION_KEY,
+      WANTED_EMAIL: 'tester@example.com',
+      WANTED_PASSWORD: 'pw',
+      WANTED_ONEID_CLIENT_ID: 'client',
+      SESSIONS: {
+        get: async (key) => store.get(key) ?? null,
+        put: async (key, value) => void store.set(key, value),
+      },
+    };
+    let mintedCount = 0;
+    const refreshSession = async (targetEnv) => {
+      mintedCount += 1;
+      await targetEnv.SESSIONS.put(
+        'auth:wanted',
+        await encrypt(`WWW_ONEID_ACCESS_TOKEN=fresh-${mintedCount}`, { ENCRYPTION_KEY })
+      );
+      return { ok: true, key: 'auth:wanted', length: 30 };
+    };
+    const seenCookies = [];
+    const createApi = (cookies) => {
+      seenCookies.push(cookies);
+      const api = fakeWantedApi(detail);
+      if (cookies === 'WWW_ONEID_ACCESS_TOKEN=fresh-1') {
+        api.getResumeDetail = mock.fn(async () => {
+          throw new WantedAPIError('API request failed: 401', 401, 'unauthorized');
+        });
+      }
+      return api;
+    };
+
+    // First call mints fresh-1 (missing KV), hits 401 on resume_detail in live mode, then mints fresh-2 and retries.
+    // Note: in a single syncWantedFromSsot call withWantedSession refreshes once per call, so verify missing-KV mint first
+    // and then 401 retry in separate runs.
+    const dryMinted = await syncWantedFromSsot(env, SSOT, {
+      dryRun: true,
+      targetResumeId: 'W-1',
+      createApi: (cookies) => {
+        seenCookies.push(`dry:${cookies}`);
+        return fakeWantedApi(detail);
+      },
+      refreshSession,
+    });
+    assert.equal(dryMinted.success, true);
+    assert.equal(mintedCount, 1);
+
+    const liveRetried = await syncWantedFromSsot(env, SSOT, {
+      dryRun: false,
+      targetResumeId: 'W-1',
+      createApi,
+      refreshSession,
+    });
+    assert.equal(liveRetried.success, true);
+    assert.equal(mintedCount, 2);
+    assert.deepEqual(seenCookies, [
+      'dry:WWW_ONEID_ACCESS_TOKEN=fresh-1',
+      'WWW_ONEID_ACCESS_TOKEN=fresh-1',
+      'WWW_ONEID_ACCESS_TOKEN=fresh-2',
+    ]);
   });
 });
 

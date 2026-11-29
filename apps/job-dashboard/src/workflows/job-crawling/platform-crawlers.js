@@ -1,4 +1,5 @@
 import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
+import { hasWantedCredentials, refreshWantedSession } from '../../handlers/wanted/mint-session.js';
 import { rememberFetch } from '../../services/remember/remember-fetch.js';
 import { resolveWantedSession } from './session.js';
 
@@ -13,8 +14,9 @@ import { resolveWantedSession } from './session.js';
  * }} CrawlCriteria
  *
  * @typedef {import('./session.js').SessionEnv &
+ *   import('../../handlers/wanted/mint-session.js').WantedEnv &
  *   import('../../services/remember/remember-fetch.js').RememberBrowserEnv & {
- *     SESSIONS: { get(key: string): Promise<string | null> };
+ *     SESSIONS: { get(key: string): Promise<string | null>; put?: Function };
  *   }} CrawlerEnv
  *
  * @typedef {{
@@ -87,18 +89,44 @@ export async function crawlPlatform(env, platform, criteria) {
 
 /**
  * @param {CrawlerEnv} env
+ * @returns {Promise<{ ok: true; cookies: string } | { ok: false; error: string }>}
+ */
+async function readWantedCrawlCookies(env) {
+  const session = await env.SESSIONS.get('auth:wanted');
+  if (!session) {
+    return { ok: false, error: 'Authentication required: Wanted session missing' };
+  }
+  const { cookies, sessionValid } = await resolveWantedSession(env, session);
+  if (!sessionValid) {
+    return { ok: false, error: 'Authentication required: invalid Wanted session' };
+  }
+  return { ok: true, cookies };
+}
+
+/**
+ * @param {CrawlerEnv} env
  * @param {CrawlCriteria} [criteria]
  * @returns {Promise<CrawlResult>}
  */
 export async function crawlWanted(env, criteria = {}) {
-  const session = await env.SESSIONS.get('auth:wanted');
-  if (!session) {
-    return { jobs: [], error: 'Authentication required: Wanted session missing' };
-  }
-
-  const { cookies, sessionValid } = await resolveWantedSession(env, session);
-  if (!sessionValid) {
-    return { jobs: [], error: 'Authentication required: invalid Wanted session' };
+  const canRefresh = hasWantedCredentials(env);
+  let refreshed = false;
+  let resolved = await readWantedCrawlCookies(env);
+  if (!resolved.ok) {
+    if (!canRefresh) {
+      return { jobs: [], error: resolved.error };
+    }
+    const minted = await refreshWantedSession(
+      /** @type {Parameters<typeof refreshWantedSession>[0]} */ (env)
+    );
+    if (!minted.ok) {
+      return { jobs: [], error: `Authentication required: ${minted.error}` };
+    }
+    refreshed = true;
+    resolved = await readWantedCrawlCookies(env);
+    if (!resolved.ok) {
+      return { jobs: [], error: resolved.error };
+    }
   }
 
   try {
@@ -112,12 +140,25 @@ export async function crawlWanted(env, criteria = {}) {
       locations: criteria?.location || 'all',
       job_sort: 'job.latest_order',
     });
-    const response = await fetch(`https://www.wanted.co.kr/api/v4/jobs?${params}`, {
-      headers: {
-        Cookie: cookies,
-        'User-Agent': DEFAULT_USER_AGENT,
-      },
-    });
+    const fetchJobs = (/** @type {string} */ cookies) =>
+      fetch(`https://www.wanted.co.kr/api/v4/jobs?${params}`, {
+        headers: {
+          Cookie: cookies,
+          'User-Agent': DEFAULT_USER_AGENT,
+        },
+      });
+    let response = await fetchJobs(resolved.cookies);
+    if ((response.status === 401 || response.status === 403) && !refreshed && canRefresh) {
+      const minted = await refreshWantedSession(
+        /** @type {Parameters<typeof refreshWantedSession>[0]} */ (env)
+      );
+      if (minted.ok) {
+        const nextResolved = await readWantedCrawlCookies(env);
+        if (nextResolved.ok) {
+          response = await fetchJobs(nextResolved.cookies);
+        }
+      }
+    }
 
     if (!response.ok) {
       return { jobs: [], error: `API error: ${response.status}` };

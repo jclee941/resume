@@ -6,11 +6,14 @@ import { decrypt } from '@resume/shared/crypto';
 import {
   mintWantedSession,
   refreshWantedSession,
+  hasWantedCredentials,
+  withWantedSession,
   AUTH_WANTED_KEY,
   WANTED_PROFILE_URL,
   WANTED_TOKEN_URL,
   WANTED_SESSION_TTL_S,
 } from '../mint-session.js';
+import { encrypt } from '@resume/shared/crypto';
 
 const ENCRYPTION_KEY = btoa('0123456789abcdef0123456789abcdef');
 
@@ -211,5 +214,74 @@ describe('refreshWantedSession', () => {
 
     assert.deepEqual(result, { ok: false, error: 'network down' });
     assert.equal(env.SESSIONS.put.mock.callCount(), 0);
+  });
+});
+
+describe('withWantedSession', () => {
+  it('detects whether OneID credentials and KV put are configured', () => {
+    assert.equal(hasWantedCredentials({ ...CREDS, SESSIONS: { put: async () => {} } }), true);
+    assert.equal(hasWantedCredentials({ ...CREDS, SESSIONS: {} }), false);
+    assert.equal(
+      hasWantedCredentials({ WANTED_EMAIL: CREDS.WANTED_EMAIL, SESSIONS: { put: async () => {} } }),
+      false
+    );
+  });
+
+  it('mints when KV has none and refreshes once on rejection', async () => {
+    const store = new Map();
+    const env = {
+      ...CREDS,
+      ENCRYPTION_KEY,
+      SESSIONS: {
+        get: async (key) => store.get(key) ?? null,
+        put: async (key, value) => void store.set(key, value),
+      },
+    };
+    let mints = 0;
+    const refresh = async (targetEnv) => {
+      mints += 1;
+      await targetEnv.SESSIONS.put(
+        AUTH_WANTED_KEY,
+        await encrypt(`WWW_ONEID_ACCESS_TOKEN=tok-${mints}`, { ENCRYPTION_KEY })
+      );
+      return { ok: true, key: AUTH_WANTED_KEY, length: 28 };
+    };
+
+    const first = await withWantedSession(env, async (cookie) => cookie, { refresh });
+    assert.equal(first, 'WWW_ONEID_ACCESS_TOKEN=tok-1');
+    assert.equal(mints, 1);
+
+    let attempts = 0;
+    const retried = await withWantedSession(
+      env,
+      async (cookie) => {
+        attempts += 1;
+        if (attempts === 1) throw new Error('rejected');
+        return cookie;
+      },
+      { isRejected: (err) => err instanceof Error && err.message === 'rejected', refresh }
+    );
+    assert.equal(retried, 'WWW_ONEID_ACCESS_TOKEN=tok-2');
+    assert.equal(mints, 2);
+  });
+
+  it('calls onMissing and avoids refreshing without credentials', async () => {
+    const env = { ENCRYPTION_KEY, SESSIONS: { get: async () => null } };
+    assert.equal(
+      await withWantedSession(env, async () => 'never', { onMissing: () => 'missing' }),
+      'missing'
+    );
+
+    const stored = await encrypt('WWW_ONEID_ACCESS_TOKEN=old', { ENCRYPTION_KEY });
+    await assert.rejects(
+      withWantedSession(
+        { ENCRYPTION_KEY, SESSIONS: { get: async () => stored } },
+        async () => {
+          throw new Error('rejected');
+        },
+        { isRejected: () => true }
+      ),
+      /rejected/
+    );
   });
 });

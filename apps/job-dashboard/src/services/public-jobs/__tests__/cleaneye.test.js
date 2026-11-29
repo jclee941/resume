@@ -142,4 +142,15 @@ describe('클린아이 adapter', () => {
       null
     );
   });
+
+  it('fails fast when the first status times out instead of probing upcoming status', async () => {
+    const seenStatuses = [];
+    const fetcher = async (_url, init) => {
+      seenStatuses.push(new URLSearchParams(String(init?.body)).get('status'));
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    };
+
+    await assert.rejects(collectCleaneye(fetcher, { budget: 10 }), /timeout/i);
+    assert.deepEqual(seenStatuses, ['709001', '709001']);
+  });
 });

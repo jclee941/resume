@@ -51,7 +51,7 @@ it('retains matched row IDs, section siblings and school-specific extras', () =>
   assert.equal(career.positionTitle, 'keep');
   assert.equal(career.isCurrent, true);
   assert.equal(career.endedOn, null);
-  assert.deepEqual(career.positionGrade, { customName: '대리' });
+  assert.deepEqual(career.positionGrade, { code: '6010000005' });
   const a = bySection.abilities;
   assert.equal(a.certificates[0].entryId, 'cert-row');
   assert.deepEqual(a.certificates[0].certificate, { code: 'C' });
@@ -79,4 +79,52 @@ it('refuses a partial abilities snapshot instead of erasing its unread siblings'
       ),
     /Incomplete/
   );
+});
+
+it('maps positionGrade aliases to catalog codes without dirtying matched rows', () => {
+  const existingGrade = { code: '6010000003', name: '주임/계장', selectionType: 'CODE' };
+  const content = {
+    general: {
+      title: '정보보안 엔지니어',
+      careerStatus: 'EXPERIENCED',
+      careerDescription: '',
+      careerDescriptionVisible: true,
+    },
+    careers: [
+      {
+        entryId: 'career-unchanged',
+        companyName: 'Test Co',
+        startedOn: '2017-01',
+        endedOn: '2018-08',
+        isCurrent: false,
+        positionGrade: existingGrade,
+      },
+    ],
+  };
+
+  assert.deepEqual(
+    planJobKoreaSections(
+      { careers: [{ company: 'Test Co', period: '2017.01 ~ 2018.08', rank: '주임' }] },
+      content
+    ),
+    []
+  );
+
+  const added = planJobKoreaSections(
+    {
+      careers: [
+        { company: 'Test Co', period: '2017.01 ~ 2018.08', rank: '주임' },
+        { company: 'New Co', period: '2020.01 ~ 현재', rank: '주임' },
+        { company: 'Free Co', period: '2022.01 ~ 2023.01', rank: '프리랜서' },
+        { company: 'Custom Co', period: '2024.01 ~ 2024.06', rank: '컨설턴트' },
+      ],
+    },
+    content
+  ).find((entry) => entry.section === 'career');
+
+  assert.ok(added);
+  assert.deepEqual(added.payload.careers[0].positionGrade, { code: '6010000003' });
+  assert.deepEqual(added.payload.careers[1].positionGrade, { code: '6010000003' });
+  assert.equal(added.payload.careers[2].positionGrade, null);
+  assert.equal(added.payload.careers[3].positionGrade, null);
 });

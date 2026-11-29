@@ -84,15 +84,16 @@ describe('bigtech JSON collectors', () => {
   });
 
   it('uses Kakao full list bodies without optional detail reads and preserves exact KST time', async () => {
-    const pages = [];
+    const urls = [];
     const fetcher = async (url) => {
-      pages.push(new URL(url).searchParams.get('page'));
+      const parsed = new URL(url);
+      urls.push(parsed);
       return json({
         totalPage: 2,
         totalJobCount: 2,
         jobList: [
           kakao(
-            pages.length === 1
+            urls.length === 1
               ? {
                   resumeSubmissionEndDatetime: '2026-12-01T18:00:00',
                   workContentDesc: '<p>급여: 월 600만원 (세전)</p><p>지원자격: 경력</p>',
@@ -103,12 +104,60 @@ describe('bigtech JSON collectors', () => {
       });
     };
     const result = await BIGTECH_COLLECTORS.kakao(fetcher, OPTIONS);
-    assert.deepEqual(pages, ['1', '2']);
+    assert.deepEqual(
+      urls.map((parsed) => parsed.searchParams.get('page')),
+      ['1', '2']
+    );
+    assert.ok(urls.every((parsed) => parsed.searchParams.get('company') === 'ALL'));
     assert.equal(result.postings[0].id, 'kakao-P-14469');
     assert.equal(result.postings[0].url, 'https://careers.kakao.com/jobs/P-14469');
     assert.equal(result.postings[0].deadline, '2026-12-01T09:00:00Z');
     assert.equal(result.postings[0].salary, '급여: 월 600만원 (세전)');
     assert.match(result.postings[0].description, /GPU|급여/);
+  });
+
+  it('collects Kakao affiliate postings that omit statusCode and locationName', async () => {
+    const jobs = [
+      kakao({
+        realId: 'S-4775',
+        companyName: '카카오모빌리티',
+        jobOfferTitle: '카카오모빌리티 보안운영 엔지니어',
+        statusCode: null,
+        locationName: '',
+        mainCompanyJobOfferFlag: false,
+        introduction: '네트워크 보안 시스템 및 SIEM 운영',
+        workContentDesc: '-',
+        qualification: '-',
+      }),
+      kakao({
+        realId: 'S-9001',
+        companyName: '카카오페이',
+        jobOfferTitle: '카카오페이 보안운영 엔지니어',
+        statusCode: 'CLOSED',
+        locationName: '',
+        mainCompanyJobOfferFlag: false,
+      }),
+      kakao({
+        realId: 'S-9002',
+        companyName: '카카오모빌리티',
+        jobOfferTitle: '카카오모빌리티 보안운영 엔지니어',
+        statusCode: null,
+        locationName: 'Tokyo',
+        mainCompanyJobOfferFlag: false,
+      }),
+    ];
+    const result = await BIGTECH_COLLECTORS.kakao(
+      async () => json({ jobList: jobs, totalPage: 1, totalJobCount: jobs.length }),
+      OPTIONS
+    );
+    assert.deepEqual(
+      result.postings.map((posting) => ({
+        id: posting.id,
+        company: posting.company,
+        location: posting.location,
+      })),
+      [{ id: 'kakao-S-4775', company: '카카오모빌리티', location: '대한민국' }]
+    );
   });
 
   it('filters closed, private, expired and foreign Kakao records', async () => {

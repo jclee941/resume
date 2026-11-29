@@ -6,7 +6,7 @@
  * @module handlers/wanted/mint-session
  */
 
-import { writePlatformSession } from '../../services/platform-session.js';
+import { readPlatformSession, writePlatformSession } from '../../services/platform-session.js';
 
 export const WANTED_TOKEN_URL = 'https://id-api.wanted.co.kr/v1/auth/token';
 export const WANTED_PROFILE_URL = 'https://www.wanted.co.kr/api/v4/user';
@@ -18,10 +18,26 @@ export const WANTED_SESSION_TTL_S = 60 * 60 * 12; // 12h
  *   WANTED_EMAIL?: string;
  *   WANTED_PASSWORD?: string;
  *   WANTED_ONEID_CLIENT_ID?: string;
- *   SESSIONS?: { put: Function };
+ *   ENCRYPTION_KEY?: string;
+ *   SESSIONS?: { get?: Function; put?: Function };
  *   [key: string]: unknown;
  * }} WantedEnv
  */
+
+/**
+ * Whether `env` has the OneID login credentials and KV writer needed to mint and store a
+ * fresh Wanted session on demand.
+ * @param {WantedEnv | null | undefined} env
+ * @returns {env is WantedEnv & { SESSIONS: { get: Function; put: Function } }}
+ */
+export function hasWantedCredentials(env) {
+  return Boolean(
+    env?.WANTED_EMAIL &&
+    env?.WANTED_PASSWORD &&
+    env?.WANTED_ONEID_CLIENT_ID &&
+    typeof env?.SESSIONS?.put === 'function'
+  );
+}
 
 /**
  * @param {string} clientId
@@ -104,6 +120,54 @@ export async function refreshWantedSession(env, opts = {}) {
       error: /** @type {{ message?: string }} */ (err)?.message || String(err),
     };
   }
+}
+
+/**
+ * Run `fn` with the stored KV Wanted session, minting a fresh session via `refreshWantedSession`
+ * when KV has none (and credentials are present) or when `isRejected` flags an expired session.
+ * If KV has no session and credentials are absent, calls `onMissing()` when provided.
+ * @template T
+ * @param {WantedEnv & Parameters<typeof readPlatformSession>[0]} env
+ * @param {(cookie: string) => Promise<T>} fn
+ * @param {{
+ *   isRejected?: (error: unknown) => boolean;
+ *   refresh?: typeof refreshWantedSession;
+ *   onMissing?: () => T | Promise<T>;
+ * }} [opts]
+ * @returns {Promise<T>}
+ */
+export async function withWantedSession(env, fn, opts = {}) {
+  const { isRejected = () => false, refresh = refreshWantedSession, onMissing } = opts;
+  const mintFresh = async () => {
+    const refreshed = await refresh(
+      /** @type {WantedEnv & { SESSIONS: { put: Function } }} */ (env)
+    );
+    if (!refreshed.ok) {
+      throw new Error(`Wanted session refresh failed: ${refreshed.error}`);
+    }
+    const minted = await readPlatformSession(env, 'wanted');
+    if (!minted) {
+      throw new Error('No Wanted session after refresh');
+    }
+    return minted;
+  };
+
+  const stored = await readPlatformSession(env, 'wanted');
+  if (stored) {
+    try {
+      return await fn(stored);
+    } catch (error) {
+      if (!isRejected(error) || !hasWantedCredentials(env)) {
+        throw error;
+      }
+      return fn(await mintFresh());
+    }
+  }
+
+  if (!hasWantedCredentials(env) && onMissing) {
+    return onMissing();
+  }
+  return fn(await mintFresh());
 }
 
 /**
