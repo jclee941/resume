@@ -36,6 +36,13 @@ describe('public portfolio hardening', () => {
       expect(html).toContain(data.contact.github);
       const publicData = generateWebData(data);
       expect(publicData.contact.phone).toBeUndefined();
+      expect(publicData.contact.blog).toBe(data.contact.blog);
+
+      const projectedWithBlog = generateWebData({
+        ...data,
+        contact: { ...data.contact, blog: 'https://blog.example.com' },
+      });
+      expect(projectedWithBlog.contact.blog).toBe('https://blog.example.com');
     }
   );
 
