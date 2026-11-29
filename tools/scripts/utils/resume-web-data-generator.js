@@ -40,6 +40,7 @@ function loadWebDataOverrides() {
  * @property {string} [github]
  * @property {string} [linkedin]
  * @property {string} [website]
+ * @property {string} [blog]
  * @property {string} [monitoring]
  * @property {string} [phone]
  * @property {string} [portfolio]
@@ -87,8 +88,8 @@ function publicPortfolioItems(items, excludedIds) {
  * @param {ResumeContact | null | undefined} contact
  */
 function publicContact(contact) {
-  const { email, github, linkedin, website, monitoring } = contact || {};
-  return { email, github, linkedin, website, monitoring };
+  const { email, github, linkedin, website, blog, monitoring } = contact || {};
+  return { email, github, linkedin, website, blog, monitoring };
 }
 
 /**

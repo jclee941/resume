@@ -2,9 +2,9 @@ const { escapeHtml } = require('../template-sanitizer');
 const { defaultOwnerIdentity } = require('../owner-identity');
 
 const CONTACT_LABELS = {
-  ko: { email: '이메일', newTab: ' (새 탭에서 열림)' },
-  en: { email: 'Email', newTab: ' (opens in new tab)' },
-  ja: { email: 'メール', newTab: '（新しいタブで開きます）' },
+  ko: { email: '이메일', blog: '블로그', newTab: ' (새 탭에서 열림)' },
+  en: { email: 'Email', blog: 'Blog', newTab: ' (opens in new tab)' },
+  ja: { email: 'メール', blog: 'ブログ', newTab: '（新しいタブで開きます）' },
 };
 
 /**
@@ -30,6 +30,7 @@ const CONTACT_LABELS = {
  * @property {string} linkedin
  * @property {string} email
  * @property {string} website
+ * @property {string} [blog]
  */
 
 /**
@@ -100,6 +101,15 @@ function contactHandle(url) {
 }
 
 /**
+ * Validate that a link is an http(s) URL before rendering it into markup.
+ * @param {string | undefined} value
+ * @returns {value is string}
+ */
+function isHttpUrl(value) {
+  return Boolean(value && URL.canParse(value) && /^https?:$/.test(new URL(value).protocol));
+}
+
+/**
  * Generate contact grid HTML from data
  * @param {ContactData} contactData - Contact information object
  * @param {'ko' | 'en' | 'ja'} [locale='ko'] - Locale for contact labels.
@@ -113,9 +123,12 @@ function generateContactGrid(contactData, locale = 'ko') {
   /**
    * @param {string} href
    * @param {string} name
+   * @param {boolean} [fallbackHost=false]
    */
-  const link = (href, name) => {
-    const handle = escapeHtml(contactHandle(href));
+  const link = (href, name, fallbackHost = false) => {
+    const rawHandle =
+      contactHandle(href) || (fallbackHost && URL.canParse(href) ? new URL(href).hostname : '');
+    const handle = escapeHtml(rawHandle);
     const value = handle ? `<span class="contact-item__value">${handle}</span>` : '';
     const accessibleName = handle ? `${name} ${handle}` : name;
     return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-item" aria-label="${accessibleName}${labels.newTab}"><span class="contact-item__label">${name}</span> ${value}</a>`;
@@ -128,6 +141,7 @@ function generateContactGrid(contactData, locale = 'ko') {
             ? link(contactData.linkedin, 'LinkedIn')
             : ''
         }
+        ${isHttpUrl(contactData.blog) ? link(contactData.blog, labels.blog, true) : ''}
         <a class="contact-item contact-item--email" href="mailto:${escapeHtml(email)}" data-contact-email="${escapeHtml(email)}"><span class="contact-item__label">${labels.email}</span> <span class="contact-item__value">${escapeHtml(email)}</span></a>
         <span class="contact-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
   `;

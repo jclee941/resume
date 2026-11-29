@@ -465,11 +465,11 @@ tests depend on them.
 - `.operated-grid`: three columns from 769px of surface cards.
 - `.contact-grid`: one column on phones, two from 768px and, from 1024px, one equal column
   per item (`auto-fit` collapses empty tracks) of interactive surfaces with a `>` prompt, so
-  the row never ends in an empty cell. Items are GitHub, LinkedIn and Email (an optional GitHub
-  Bot link adds one cell); none
-  points back to the site itself. Every item stacks its label over a muted, selectable value:
-  the profile handle (the URL's last path segment) for links, whose accessible name includes
-  it, and the address for Email.
+  the row never ends in an empty cell. Items are GitHub, LinkedIn, Blog (optional, when
+  `contact.blog` is an `http(s)` URL) and Email (an optional GitHub Bot link adds one cell);
+  none points back to the portfolio itself. Every item stacks its label over a muted, selectable
+  value: the profile handle (the URL's last path segment, falling back to the URL hostname for
+  root blog links) for links, whose accessible name includes it, and the address for Email.
 - `.site-footer`: muted build line; links underlined and at least 44×44px. At 480px and below
   the build line drops its middle-dot separators and spaces its items, so a wrapped line never
   ends in a dot.

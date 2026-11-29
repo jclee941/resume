@@ -969,6 +969,54 @@ describe('Cards Module', () => {
       expect(html).toContain('aria-label="LinkedIn (새 탭에서 열림)"');
       expect(html).not.toContain('0a1b2c3d</span>');
     });
+
+    test.each([
+      ['ko', '블로그', ' (새 탭에서 열림)'],
+      ['en', 'Blog', ' (opens in new tab)'],
+      ['ja', 'ブログ', '（新しいタブで開きます）'],
+    ])(
+      'renders localized blog link for %s with hostname fallback on root URL',
+      (locale, blogLabel, newTab) => {
+        const html = generateContactGrid(
+          {
+            github: 'https://github.com/test',
+            blog: 'https://blog.example.com',
+            email: 'test@example.com',
+          },
+          locale
+        );
+
+        expect(html).toContain('href="https://blog.example.com"');
+        expect(html).toContain(`aria-label="${blogLabel} blog.example.com${newTab}"`);
+        expect(html).toContain(
+          `<span class="contact-item__label">${blogLabel}</span> <span class="contact-item__value">blog.example.com</span>`
+        );
+      }
+    );
+
+    test('renders path handle when blog URL includes a path segment', () => {
+      const html = generateContactGrid({
+        github: 'https://github.com/test',
+        blog: 'https://blog.example.com/@writer',
+      });
+
+      expect(html).toContain('href="https://blog.example.com/@writer"');
+      expect(html).toContain('aria-label="블로그 @writer (새 탭에서 열림)"');
+      expect(html).toContain('<span class="contact-item__value">@writer</span>');
+    });
+
+    test.each([undefined, '', 'not a URL', 'javascript:alert(1)'])(
+      'omits blog link when URL is absent, invalid, or non-http(s) (%s)',
+      (blog) => {
+        const html = generateContactGrid({
+          github: 'https://github.com/test',
+          blog,
+        });
+
+        expect(html).not.toContain('블로그');
+        expect(html).not.toContain('javascript:');
+      }
+    );
   });
 
   describe('generateProjectCards - activity metadata branches', () => {
