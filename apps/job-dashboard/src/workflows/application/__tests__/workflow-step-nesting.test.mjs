@@ -51,6 +51,7 @@ function createApprovalContext({
   existingRequests = [],
   appliedCompanies = [],
   priorFailures = {},
+  priorFailedApprovals = [],
 } = {}) {
   const created = [];
   const notifications = [];
@@ -69,6 +70,13 @@ function createApprovalContext({
               : [],
           }),
           bind: (...values) => ({
+            all: async () => ({
+              results: /JOIN approval_requests/.test(query)
+                ? priorFailedApprovals.filter(
+                    (row) => row.workflow_id !== values[0] && row.platform === values[1]
+                  )
+                : [],
+            }),
             run: async () => {
               updates.push({ query, values });
               return { meta: { changes: 1 } };
@@ -295,6 +303,68 @@ test('a job whose submission failed in two earlier runs is skipped and counted',
     ['b']
   );
   assert.deepEqual(ctx.created, [{ jobId: 'b', status: 'auto-approved' }]);
+});
+
+test('a reposted job from the same platform, company, and position is skipped after two prior run failures', async () => {
+  const step = createStepMock();
+  const ctx = createApprovalContext({
+    priorFailedApprovals: [
+      {
+        workflow_id: 'wf-0',
+        platform: 'jobkorea',
+        company: '㈜가나다디지탈',
+        job_title: '[인천] 보안 운영',
+      },
+      {
+        workflow_id: 'wf-prev',
+        platform: 'jobkorea',
+        company: '(주) 가나다디지탈',
+        job_title: '[인천]  보안 운영 ',
+      },
+      {
+        workflow_id: 'wf-other-platform',
+        platform: 'wanted',
+        company: '라마다보안',
+        job_title: '보안 엔지니어',
+      },
+    ],
+  });
+  const workflow = newWorkflow();
+  const reposted = {
+    id: 'jobkorea-new-id',
+    source: 'jobkorea',
+    company: '가나다디지탈',
+    position: '[인천] 보안 운영',
+    matchScore: 85,
+  };
+  const oneFailureOnly = {
+    id: 'jobkorea-single-fail',
+    source: 'jobkorea',
+    company: '라마다보안',
+    position: '보안 엔지니어',
+    matchScore: 85,
+  };
+
+  const { approvedJobs } = await processApprovalGates(
+    ctx,
+    step,
+    workflow,
+    [reposted, oneFailureOnly],
+    true,
+    60
+  );
+
+  const gate = workflow.steps.find((entry) => entry.step === 'approval-gate');
+  assert.deepEqual(
+    gate.approvalMetadata.map((entry) => entry.status),
+    ['previously-failed', 'auto-approved']
+  );
+  assert.equal(gate.previouslyFailed, 1);
+  assert.equal(workflow.stats.jobsPreviouslyFailed, 1);
+  assert.deepEqual(
+    approvedJobs.map((job) => job.id),
+    ['jobkorea-single-fail']
+  );
 });
 
 test('a human-rejected earlier request keeps the job skipped', async () => {

@@ -20,6 +20,9 @@ const MAX_PRIOR_SUBMISSION_FAILURES = 2;
  *     bind(...values: unknown[]): {
  *       first(): Promise<{ id?: unknown; status?: unknown; failures?: unknown } | null>;
  *       run(): Promise<unknown>;
+ *       all?: () => Promise<{
+ *         results?: Array<{ workflow_id?: unknown; company?: unknown; job_title?: unknown }>;
+ *       }>;
  *     };
  *     all(): Promise<{ results?: Array<{ company?: unknown }> }>;
  *   };
@@ -219,9 +222,7 @@ async function evaluateApproval(
     return { status: 'already-applied', job, reason: 'Company already applied', approvalMetadata };
   }
 
-  if (
-    (await countPriorSubmissionFailures(db, workflow.id, job.id)) >= MAX_PRIOR_SUBMISSION_FAILURES
-  ) {
+  if ((await countPriorSubmissionFailures(db, workflow.id, job)) >= MAX_PRIOR_SUBMISSION_FAILURES) {
     return {
       status: 'previously-failed',
       job,
@@ -291,13 +292,14 @@ async function evaluateApproval(
 }
 
 /**
- * Counts the other runs whose apply-job step recorded a failure for the job.
+ * Counts the other runs whose apply-job step recorded a failure for the job (either the same
+ * job id or a reposted job from the same platform, normalized company, and position).
  * @param {ApprovalDb} db
  * @param {string} workflowId
- * @param {unknown} jobId
+ * @param {ScoredJob} job
  * @returns {Promise<number>}
  */
-async function countPriorSubmissionFailures(db, workflowId, jobId) {
+async function countPriorSubmissionFailures(db, workflowId, job) {
   const row = await db
     .prepare(
       `SELECT COUNT(DISTINCT w.id) AS failures
@@ -306,9 +308,50 @@ async function countPriorSubmissionFailures(db, workflowId, jobId) {
          AND json_extract(e.value, '$.step') = 'apply-job'
          AND json_extract(e.value, '$.jobId') = ?`
     )
-    .bind(workflowId, jobId)
+    .bind(workflowId, job.id)
     .first();
-  return Number(row?.failures ?? 0);
+  const byId = Number(row?.failures ?? 0);
+  if (byId >= MAX_PRIOR_SUBMISSION_FAILURES) return byId;
+
+  const targetCompany = companyKey(job.company);
+  const targetPosition = normalizePosition(job.position ?? job.title);
+  const platform = typeof job.source === 'string' ? job.source : '';
+  if (!targetCompany || !targetPosition || !platform) return byId;
+
+  const bound = db
+    .prepare(
+      `SELECT DISTINCT w.id AS workflow_id, r.company, r.job_title
+       FROM application_workflows w, json_each(w.data, '$.errors') e
+       JOIN approval_requests r
+         ON r.workflow_id = w.id
+        AND r.job_id = json_extract(e.value, '$.jobId')
+       WHERE w.id != ?
+         AND json_extract(e.value, '$.step') = 'apply-job'
+         AND r.platform = ?`
+    )
+    .bind(workflowId, platform);
+  if (typeof bound.all !== 'function') return byId;
+
+  const { results = [] } = await bound.all();
+  const failedRuns = new Set();
+  for (const failedRow of results) {
+    if (
+      failedRow.workflow_id != null &&
+      companyKey(failedRow.company) === targetCompany &&
+      normalizePosition(failedRow.job_title) === targetPosition
+    ) {
+      failedRuns.add(String(failedRow.workflow_id));
+    }
+  }
+  return Math.max(byId, failedRuns.size);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+function normalizePosition(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase().replace(/\s+/g, ' ') : '';
 }
 
 /**
