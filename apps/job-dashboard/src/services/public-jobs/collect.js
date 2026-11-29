@@ -24,6 +24,9 @@ export const PUBLIC_JOB_SOURCES = /** @type {const} */ ([
   'daangn',
   'kakao',
 ]);
+export const CRON_PUBLIC_JOB_SOURCES = Object.freeze(
+  PUBLIC_JOB_SOURCES.filter((source) => source !== 'cleaneye')
+);
 export const DEFAULT_DETAIL_BUDGET = 80;
 
 const COLLECTORS = {

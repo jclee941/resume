@@ -1,7 +1,11 @@
 import { settleWithin } from '../../services/browser-session.js';
 import { fetchJobKoreaHistoryAfterLogin } from '../applications/jobkorea-history-login.js';
 import { syncApplicationHistory } from '../../services/application-history/sync.js';
-import { collectPublicJobs } from '../../services/public-jobs/collect.js';
+import {
+  CRON_PUBLIC_JOB_SOURCES,
+  PUBLIC_JOB_SOURCES,
+  collectPublicJobs,
+} from '../../services/public-jobs/collect.js';
 import { refreshWantedSession } from '../wanted/mint-session.js';
 import { planAutoApplyStart } from './auto-apply-start.js';
 
@@ -39,6 +43,7 @@ export const CONFIG_READ_BUDGET_MS = 60_000;
  * @typedef {'RESUME_SYNC_WORKFLOW' | 'CLEANUP_WORKFLOW' | 'APPLICATION_WORKFLOW' | 'HEALTH_CHECK_WORKFLOW' | 'DAILY_REPORT_WORKFLOW'} WorkflowBindingName
  * @typedef {Parameters<typeof refreshWantedSession>[0] & Parameters<typeof fetchJobKoreaHistoryAfterLogin>[0] & Parameters<typeof planAutoApplyStart>[0] & Parameters<typeof syncApplicationHistory>[0] & {
  *   RESUME_SYNC_CRON_DRY_RUN?: string;
+ *   CLEANEYE_CRON_ENABLED?: string;
  * } & Partial<Parameters<typeof collectPublicJobs>[0]> & { [Name in WorkflowBindingName]?: WorkflowStarter }} CronEnv
  * @typedef {{ waitUntil(promise: Promise<unknown>): void }} CronContext
  * @typedef {{ binding: WorkflowBindingName; params: unknown }} WorkflowStart
@@ -200,7 +205,11 @@ function isPublicJobsRun(cron, scheduledTime) {
 async function collectPublicJobsBestEffort(env, collect) {
   if (!env.JOB_DB) return;
   try {
-    const summary = await collect(env);
+    const sources =
+      String(env.CLEANEYE_CRON_ENABLED ?? '').toLowerCase() === 'true'
+        ? PUBLIC_JOB_SOURCES
+        : CRON_PUBLIC_JOB_SOURCES;
+    const summary = await collect(env, { sources });
     console.info(
       '[cron] public jobs collection',
       summary.status,

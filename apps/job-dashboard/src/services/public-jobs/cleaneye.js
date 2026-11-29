@@ -143,6 +143,23 @@ export function toCleaneyePosting(item, body) {
 }
 
 /**
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+function isTimeoutOrAbort(error) {
+  if (!(error instanceof Error)) return false;
+  const cause = error.cause;
+  const causeName = cause && typeof cause === 'object' && 'name' in cause ? String(cause.name) : '';
+  return (
+    error.name === 'TimeoutError' ||
+    error.name === 'AbortError' ||
+    causeName === 'TimeoutError' ||
+    causeName === 'AbortError' ||
+    /timeout|aborted/i.test(error.message)
+  );
+}
+
+/**
  * @param {Fetcher} fetcher
  * @param {{ budget: number }} options
  * @returns {Promise<Harvest>}
@@ -159,6 +176,9 @@ export async function collectCleaneye(fetcher, { budget }) {
       items.push(...pageResult.items);
       listFailed += pageResult.failed;
     } catch (error) {
+      if (status === CLEANEYE_STATUSES[0] && items.length === 0 && isTimeoutOrAbort(error)) {
+        throw error;
+      }
       statusErrors.push(error);
       listFailed += 1;
     }

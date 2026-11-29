@@ -302,6 +302,49 @@ test('mints a Wanted session when KV has none', async () => {
   assert.equal(kv.has('auth:wanted'), true);
 });
 
+test('refreshes the Wanted session once when a search query returns 401 and carries it to details', async () => {
+  /** @type {Map<string, string>} */
+  const kv = new Map();
+  const env = {
+    ENCRYPTION_KEY,
+    WANTED_EMAIL: 'me@example.com',
+    WANTED_PASSWORD: 'pw',
+    WANTED_ONEID_CLIENT_ID: 'client',
+    SESSIONS: {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+    },
+  };
+  await writePlatformSession(env, 'wanted', 'WWW_ONEID_ACCESS_TOKEN=stale', 60);
+  /** @type {string[]} */
+  const cookiesUsed = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input));
+    if (url.pathname === '/v1/auth/token') return Response.json({ token: 'fresh' });
+    if (url.pathname === '/api/v4/user') return Response.json({ data: { id: 7 } });
+    cookiesUsed.push(init.headers?.Cookie);
+    if (url.pathname === '/api/chaos/search/v1/position') {
+      if (init.headers?.Cookie === 'WWW_ONEID_ACCESS_TOKEN=stale') {
+        return new Response('unauthorized', { status: 401 });
+      }
+      return jsonResponse([1])();
+    }
+    return Response.json({ job: { detail: { requirements: 'Linux' } } });
+  };
+
+  const jobs = await searchWanted({ env }, { keywords: ['security'] });
+
+  assert.deepEqual(
+    jobs.map((job) => job.id),
+    ['wanted-1']
+  );
+  assert.deepEqual(cookiesUsed, [
+    'WWW_ONEID_ACCESS_TOKEN=stale',
+    'WWW_ONEID_ACCESS_TOKEN=fresh',
+    'WWW_ONEID_ACCESS_TOKEN=fresh',
+  ]);
+});
+
 test('makes no detail request when the list is empty', async () => {
   responders.set('security', jsonResponse([]));
   const ctx = await ctxWithWantedSession();

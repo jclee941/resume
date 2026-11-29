@@ -1,9 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { WANTED_PROFILE_URL, WANTED_TOKEN_URL } from '../../../handlers/wanted/mint-session.js';
 import { HistorySyncError } from '../history-types.js';
 import { fetchWantedHistory, toWantedRecord } from '../wanted-adapter.js';
-import { createSqliteD1, sessionEnv } from './history-test-kit.js';
+import { createSqliteD1, ENCRYPTION_KEY, sessionEnv } from './history-test-kit.js';
+import { encrypt } from '@resume/shared/crypto';
 
 const item = (id, jobId, extra = {}) => ({
   id,
@@ -97,6 +99,61 @@ describe('fetchWantedHistory', () => {
       fetchWantedHistory(env, { fetcher: fakeWanted({}, { failWith: 422 }).fetcher }),
       { code: 'UPSTREAM_ERROR' }
     );
+  });
+
+  it('refreshes missing and 401-rejected Wanted sessions when credentials exist', async () => {
+    const store = new Map();
+    const env = {
+      JOB_DB: createSqliteD1(),
+      ENCRYPTION_KEY,
+      WANTED_EMAIL: 'tester@example.com',
+      WANTED_PASSWORD: 'pw',
+      WANTED_ONEID_CLIENT_ID: 'client',
+      SESSIONS: {
+        get: async (key) => store.get(key) ?? null,
+        put: async (key, value) => void store.set(key, value),
+      },
+    };
+    let tokenSeq = 0;
+    const cookiesSeen = [];
+    const fetcher = async (url, init = {}) => {
+      if (url === WANTED_TOKEN_URL) {
+        tokenSeq += 1;
+        return Response.json({ token: `tok-${tokenSeq}` });
+      }
+      if (url === WANTED_PROFILE_URL) {
+        return Response.json({ data: { id: 9 } });
+      }
+      const cookie = init.headers?.Cookie;
+      cookiesSeen.push(cookie);
+      if (cookie === 'WWW_ONEID_ACCESS_TOKEN=expired') {
+        return new Response('{}', { status: 401 });
+      }
+      const status = new URL(url).searchParams.get('status');
+      return Response.json({
+        data: status === 'pass' ? [item(3, 103)] : [],
+        links: { next: null },
+      });
+    };
+
+    const mintedRecords = await fetchWantedHistory(env, { fetcher });
+    assert.deepEqual(
+      mintedRecords.map((r) => r.jobId),
+      ['wanted-103']
+    );
+
+    await store.set(
+      'auth:wanted',
+      await encrypt('WWW_ONEID_ACCESS_TOKEN=expired', { ENCRYPTION_KEY })
+    );
+    const retriedRecords = await fetchWantedHistory(env, { fetcher });
+    assert.deepEqual(
+      retriedRecords.map((r) => r.jobId),
+      ['wanted-103']
+    );
+    assert.equal(tokenSeq, 2);
+    assert.equal(cookiesSeen.includes('WWW_ONEID_ACCESS_TOKEN=expired'), true);
+    assert.equal(cookiesSeen.includes('WWW_ONEID_ACCESS_TOKEN=tok-2'), true);
   });
 });
 

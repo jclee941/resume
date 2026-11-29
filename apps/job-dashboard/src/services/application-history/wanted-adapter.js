@@ -5,7 +5,7 @@
  * is not a grand total, `links.next` marks the last page.
  * @module services/application-history/wanted-adapter
  */
-import { readPlatformSession } from '../platform-session.js';
+import { refreshWantedSession, withWantedSession } from '../../handlers/wanted/mint-session.js';
 import { HistorySyncError } from './history-types.js';
 
 export const WANTED_APPLICATIONS_URL = 'https://www.wanted.co.kr/api/v4/applications';
@@ -104,27 +104,45 @@ async function fetchPage(fetcher, cookie, status, offset) {
 }
 
 /**
- * @param {Parameters<typeof readPlatformSession>[0]} env
- * @param {{ fetcher?: Fetcher }} [options]
+ * @param {Parameters<typeof withWantedSession>[0]} env
+ * @param {{ fetcher?: Fetcher; refresh?: typeof refreshWantedSession }} [options]
  * @returns {Promise<import('./history-types.js').HistoryRecord[]>}
  */
-export async function fetchWantedHistory(env, { fetcher = fetch } = {}) {
-  const cookie = await readPlatformSession(env, 'wanted');
-  if (!cookie)
-    throw new HistorySyncError('SESSION_MISSING', 'No Wanted session in KV (auth:wanted)');
-  /** @type {import('./history-types.js').HistoryRecord[]} */
-  const records = [];
-  for (const status of /** @type {Array<keyof typeof STATUS_BY_FILTER>} */ (
-    Object.keys(STATUS_BY_FILTER)
-  )) {
-    for (let page = 0, offset = 0; page < MAX_PAGES_PER_STATUS; page += 1, offset += PAGE_SIZE) {
-      const { items, hasNext } = await fetchPage(fetcher, cookie, status, offset);
-      for (const item of items) {
-        const record = toWantedRecord(item, status);
-        if (record) records.push(record);
+export async function fetchWantedHistory(env, { fetcher = fetch, refresh } = {}) {
+  return withWantedSession(
+    env,
+    async (cookie) => {
+      /** @type {import('./history-types.js').HistoryRecord[]} */
+      const records = [];
+      for (const status of /** @type {Array<keyof typeof STATUS_BY_FILTER>} */ (
+        Object.keys(STATUS_BY_FILTER)
+      )) {
+        for (
+          let page = 0, offset = 0;
+          page < MAX_PAGES_PER_STATUS;
+          page += 1, offset += PAGE_SIZE
+        ) {
+          const { items, hasNext } = await fetchPage(fetcher, cookie, status, offset);
+          for (const item of items) {
+            const record = toWantedRecord(item, status);
+            if (record) records.push(record);
+          }
+          if (!hasNext || items.length === 0) break;
+        }
       }
-      if (!hasNext || items.length === 0) break;
+      return records;
+    },
+    {
+      isRejected: (error) => error instanceof HistorySyncError && error.code === 'SESSION_EXPIRED',
+      refresh:
+        refresh ??
+        ((targetEnv) =>
+          refreshWantedSession(targetEnv, {
+            fetchImpl: (input, init) => fetcher(String(input), init),
+          })),
+      onMissing: () => {
+        throw new HistorySyncError('SESSION_MISSING', 'No Wanted session in KV (auth:wanted)');
+      },
     }
-  }
-  return records;
+  );
 }

@@ -48,9 +48,46 @@ function writeValue(v) {
   if ('selectionType' in v) return v.code ? { code: v.code } : { customName: v.name };
   return Object.fromEntries(Object.entries(v).map(([k, value]) => [k, writeValue(value)]));
 }
+/** @type {Readonly<Record<string, { code: string; name: string }>>} */
+const POSITION_GRADES = Object.freeze({
+  사원: { code: '6010000001', name: '사원' },
+  '주임/계장': { code: '6010000003', name: '주임/계장' },
+  주임: { code: '6010000003', name: '주임/계장' },
+  계장: { code: '6010000003', name: '주임/계장' },
+  대리: { code: '6010000005', name: '대리' },
+  과장: { code: '6010000007', name: '과장' },
+  차장: { code: '6010000009', name: '차장' },
+  부장: { code: '6010000011', name: '부장' },
+  임원: { code: '6010000013', name: '임원' },
+  연구원: { code: '6010000002', name: '연구원' },
+  주임연구원: { code: '6010000004', name: '주임연구원' },
+  선임연구원: { code: '6010000006', name: '선임연구원' },
+  책임연구원: { code: '6010000008', name: '책임연구원' },
+  수석연구원: { code: '6010000010', name: '수석연구원' },
+  연구소장: { code: '6010000012', name: '연구소장' },
+  기사: { code: '6010000014', name: '기사' },
+  주무: { code: '6010000015', name: '주무' },
+  기원: { code: '6010000016', name: '기원' },
+  기장: { code: '6010000017', name: '기장' },
+  기감: { code: '6010000018', name: '기감' },
+  기정: { code: '6010000019', name: '기정' },
+  기성: { code: '6010000020', name: '기성' },
+});
+
 /** @param {string} n @param {unknown} old */
 function selection(n, old) {
   return name(old) === n ? old : { customName: n };
+}
+
+/** JobKorea positionGrade rejects `{ customName }` and requires catalog codes (or null).
+ * @param {string} rank @param {unknown} old @returns {unknown} */
+function positionGradeSelection(rank, old) {
+  if (rank === '프리랜서') return null;
+  const matched = POSITION_GRADES[rank];
+  if (matched) {
+    return record(old) && old.code === matched.code ? old : { ...matched, selectionType: 'CODE' };
+  }
+  return record(old) && old.code ? old : null;
 }
 /** @param {unknown} v @param {string} fallback */
 function status(v, fallback) {
@@ -121,7 +158,7 @@ export function planJobKoreaSections(ssot, content) {
           ...(s.myRole || s.project || s.role
             ? { workDetails: text(s.myRole || s.project || s.role).slice(0, 500) }
             : {}),
-          ...(rank ? { positionGrade: selection(rank, r.positionGrade) } : {}),
+          ...(rank ? { positionGrade: positionGradeSelection(rank, r.positionGrade) } : {}),
         };
       }
     );

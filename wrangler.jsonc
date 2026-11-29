@@ -36,6 +36,7 @@
   "vars": {
     "ENVIRONMENT": "production",
     "SYNC_STRICT": "true",
+    "RESUME_SYNC_CRON_DRY_RUN": "false",
   },
   "routes": [{ "pattern": "resume.jclee.me", "custom_domain": true }],
   "triggers": {

@@ -15,7 +15,10 @@ export async function collectKakao(fetcher, options) {
   for (let page = 1; page <= pages; page += 1) {
     if (page > 50) throw new Error('kakao: pagination limit exceeded');
     const data = parseObject(
-      await fetchText(fetcher, `https://careers.kakao.com/public/api/job-list?page=${page}`)
+      await fetchText(
+        fetcher,
+        `https://careers.kakao.com/public/api/job-list?page=${page}&company=ALL`
+      )
     );
     const jobs = rows(data.jobList, 'kakao');
     pages = count(data.totalPage);
@@ -28,17 +31,18 @@ export async function collectKakao(fetcher, options) {
       const job = object(entry);
       const title = text(job.jobOfferTitle);
       const id = text(job.realId);
+      const locationName = text(job.locationName);
       return {
         id,
         url: `https://careers.kakao.com/jobs/${encodeURIComponent(id)}`,
         title,
         company: text(job.companyName),
-        location: text(job.locationName),
+        location: locationName || (job.mainCompanyJobOfferFlag === false ? '대한민국' : ''),
         open:
           !job.closeFlag &&
           !job.privateFlag &&
           job.useFlag !== false &&
-          job.statusCode === 'PROGRESS',
+          (job.statusCode == null || job.statusCode === 'PROGRESS'),
         description: [job.introduction, job.workContentDesc, job.qualification, job.krewComment]
           .map(optionalText)
           .join('\n'),
