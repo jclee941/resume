@@ -1,13 +1,14 @@
 describe('Application Workflow matching config', () => {
   let calculateMatchScore;
   let getMatchingConfig;
+  let isJobEligible;
   let requiresDegree;
   let scoreWorkflowJobs;
 
   beforeAll(async () => {
     ({ getMatchingConfig } =
       await import('../../../apps/job-dashboard/src/workflows/application/profile.js'));
-    ({ calculateMatchScore, requiresDegree } =
+    ({ calculateMatchScore, isJobEligible, requiresDegree } =
       await import('../../../apps/job-dashboard/src/handlers/auto-apply/match-scoring.js'));
     ({ scoreWorkflowJobs } =
       await import('../../../apps/job-dashboard/src/workflows/application/job-search-and-scoring.js'));
@@ -195,6 +196,39 @@ describe('Application Workflow matching config', () => {
 
     expect(config.excludeTitleKeywords).toEqual(['intern']);
     expect(config.excludeDegreeRequired).toBe(false);
+  });
+
+  test('matches excluded companies across legal-form and spacing variants and ignores empty entries', async () => {
+    const baseJob = { position: '보안 엔지니어', description: 'FortiGate' };
+
+    for (const excluded of ['가나다디지탈', '㈜가나다디지탈', '주식회사 가나다디지탈']) {
+      const config = await getMatchingConfig(
+        createContext([
+          {
+            key: 'auto_apply_config',
+            value: JSON.stringify({ excludeCompanies: [excluded, ''] }),
+          },
+        ])
+      );
+      for (const company of [
+        '㈜가나다디지탈',
+        '(주) 가나다디지탈',
+        '주식회사 가나다디지탈',
+        '가나다디지탈',
+      ]) {
+        expect(isJobEligible({ ...baseJob, company }, config)).toBe(false);
+      }
+      expect(isJobEligible({ ...baseJob, company: '다른기업 주식회사' }, config)).toBe(true);
+    }
+  });
+
+  test('falls back to default experienceYears when auto_apply_config stores null or empty', async () => {
+    for (const experienceYears of [null, '']) {
+      const config = await getMatchingConfig(
+        createContext([{ key: 'auto_apply_config', value: JSON.stringify({ experienceYears }) }])
+      );
+      expect(config.experienceYears).toBe(8);
+    }
   });
 
   test.each([

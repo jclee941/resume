@@ -14,6 +14,7 @@
  * postings that require a bachelor's degree return 0 immediately.
  */
 
+import { companyKey } from './duplicate-company.js';
 import { extractRequiredYears } from './experience-years.js';
 import { skillTermGroups } from './skill-synonyms.js';
 
@@ -73,17 +74,31 @@ export function normalizeSkillName(skill) {
 export function isJobEligible(job, config) {
   const company = (job.company || '').toLowerCase();
 
-  if (
-    config.excludeCompanies?.some((excluded) =>
-      company.includes(String(excluded || '').toLowerCase())
-    )
-  ) {
+  if (config.excludeCompanies?.some((excluded) => matchesExcludedCompany(company, excluded))) {
     return false;
   }
   if (hasExcludedTitle(job.position, config.excludeTitleKeywords)) return false;
   return !(
     config.excludeDegreeRequired && requiresDegree(`${job.position || ''} ${job.description || ''}`)
   );
+}
+
+/**
+ * Match an excluded company name directly or after stripping legal-form suffixes and whitespace
+ * so variations such as ㈜ or (주) match consistently.
+ * @param {string} company lowercased candidate company name
+ * @param {unknown} excluded configured exclusion pattern
+ * @returns {boolean}
+ */
+function matchesExcludedCompany(company, excluded) {
+  const raw = String(excluded || '')
+    .trim()
+    .toLowerCase();
+  if (!raw) return false;
+  if (company.includes(raw)) return true;
+  const candidateKey = companyKey(company);
+  const excludedKey = companyKey(raw);
+  return Boolean(candidateKey && excludedKey && candidateKey.includes(excludedKey));
 }
 
 /**

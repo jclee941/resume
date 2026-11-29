@@ -183,6 +183,7 @@ function parseScore(value) {
  * @returns {number}
  */
 function parseExperience(value, fallback) {
+  if (value === null || value === undefined || value === '') return fallback;
   const years = Number(value);
   return Number.isFinite(years) && years >= 0 ? years : fallback;
 }
