@@ -93,6 +93,7 @@
  * @property {string} [CLOUDFLARE_API_TOKEN]
  * @property {string} [TELEGRAM_BOT_TOKEN]
  * @property {string} [TELEGRAM_CHAT_ID]
+ * @property {string} [DATA_GO_KR_API_KEY]
  */
 
 /**

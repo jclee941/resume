@@ -474,7 +474,7 @@ describe('cron-router', () => {
     assert.deepEqual([...cronRouter.PUBLIC_JOBS_HOURS_UTC], [22, 4, 10]);
   });
 
-  it('excludes cleaneye from cron public-jobs collection unless CLEANEYE_CRON_ENABLED is true', async () => {
+  it('excludes cleaneye from cron public-jobs collection unless DATA_GO_KR_API_KEY or CLEANEYE_CRON_ENABLED enables it', async () => {
     const receivedOptions = [];
     const collectPublicJobs = async (_env, options) => {
       receivedOptions.push(options);
@@ -482,30 +482,25 @@ describe('cron-router', () => {
     };
     const scheduledTime = Date.UTC(2026, 9, 14, 22, 0);
 
-    const disabledHarness = createHarness({ JOB_DB: {} });
-    await scheduled(
-      { cron: HEALTH_CHECK_CRON, scheduledTime },
-      disabledHarness.env,
-      disabledHarness.ctx,
-      {
+    for (const extraEnv of [
+      {},
+      { DATA_GO_KR_API_KEY: 'test-data-key' },
+      { CLEANEYE_CRON_ENABLED: 'true' },
+      { DATA_GO_KR_API_KEY: 'test-data-key', CLEANEYE_CRON_ENABLED: 'false' },
+    ]) {
+      const harness = createHarness({ JOB_DB: {}, ...extraEnv });
+      await scheduled({ cron: HEALTH_CHECK_CRON, scheduledTime }, harness.env, harness.ctx, {
         collectPublicJobs,
-      }
-    );
-    const enabledHarness = createHarness({ JOB_DB: {}, CLEANEYE_CRON_ENABLED: 'true' });
-    await scheduled(
-      { cron: HEALTH_CHECK_CRON, scheduledTime },
-      enabledHarness.env,
-      enabledHarness.ctx,
-      {
-        collectPublicJobs,
-      }
-    );
+      });
+    }
 
-    assert.equal(receivedOptions.length, 2);
+    assert.equal(receivedOptions.length, 4);
     assert.equal(receivedOptions[0].sources.includes('cleaneye'), false);
     assert.equal(receivedOptions[0].sources.includes('alio'), true);
     assert.equal(receivedOptions[0].sources.includes('kakao'), true);
     assert.equal(receivedOptions[1].sources.includes('cleaneye'), true);
+    assert.equal(receivedOptions[2].sources.includes('cleaneye'), true);
+    assert.equal(receivedOptions[3].sources.includes('cleaneye'), false);
   });
 
   it('a failing public jobs collection is logged and never fails the hourly cron', async () => {

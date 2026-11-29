@@ -45,7 +45,7 @@ const COLLECTORS = {
  *   sources: Partial<Record<PublicJobSource, SourceOutcome>>;
  *   notifications?: import('./notifications.js').PublicJobNotificationSummary;
  * }} CollectSummary
- * @typedef {{ JOB_DB: import('./repository.js').D1Like } & import('./notifications.js').PublicJobNotificationEnv} CollectEnv
+ * @typedef {{ JOB_DB: import('./repository.js').D1Like; DATA_GO_KR_API_KEY?: string } & import('./notifications.js').PublicJobNotificationEnv} CollectEnv
  * @typedef {{
  *   fetcher?: import('./text.js').Fetcher;
  *   clock?: () => Date;
@@ -74,7 +74,13 @@ export async function collectPublicJobs(env, options = {}) {
   const postings = [];
   for (const source of sources) {
     try {
-      const harvest = await COLLECTORS[source](fetcher, { today, budget: detailBudget });
+      const harvest = await COLLECTORS[source](fetcher, {
+        today,
+        budget: detailBudget,
+        ...(source === 'cleaneye' && env.DATA_GO_KR_API_KEY
+          ? { apiKey: env.DATA_GO_KR_API_KEY }
+          : {}),
+      });
       const saved = await upsertPublicPostings(env.JOB_DB, harvest.postings, now);
       postings.push(...harvest.postings);
       const { listed, candidates, failed } = harvest;

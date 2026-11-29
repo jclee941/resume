@@ -161,6 +161,46 @@ describe('collectPublicJobs', () => {
     ]);
   });
 
+  it('routes cleaneye through apis.data.go.kr Open API when DATA_GO_KR_API_KEY is configured', async () => {
+    const db = createSqliteD1();
+    const seenUrls = [];
+    const fetcher = async (url) => {
+      seenUrls.push(url);
+      const sidoCd = new URL(url).searchParams.get('sidoCd');
+      if (sidoCd === '007008') {
+        return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<response>
+  <openXmlEmployInfo-header><resultCode>0</resultCode><resultMsg>SUCCESS_INFO</resultMsg></openXmlEmployInfo-header>
+  <openXmlEmployInfo-body><items><item>
+    <NO>81806</NO><ENT_NAME>파주도시공사</ENT_NAME><ENT_TITLE>직원(전산) 채용 공고</ENT_TITLE>
+    <STATUS>모집중</STATUS><EMPLOY_GB>경력</EMPLOY_GB><YEARINCOME>3000만원 이상</YEARINCOME>
+    <PUB_DATE>2026-10-10</PUB_DATE><PUB_END_DATE>2026-10-20</PUB_END_DATE>
+    <URL>https://job.cleaneye.go.kr/user/ypCareersData.do?idx=81806</URL>
+  </item></items><totalCount>0</totalCount></openXmlEmployInfo-body>
+</response>`);
+      }
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<response>
+  <openXmlEmployInfo-header><resultCode>3</resultCode><resultMsg>NONOTEXISTDATA_ERROR</resultMsg></openXmlEmployInfo-header>
+</response>`);
+    };
+
+    const summary = await collectPublicJobs(
+      { JOB_DB: db, DATA_GO_KR_API_KEY: 'test-data-key' },
+      { fetcher, clock, sources: ['cleaneye'] }
+    );
+    assert.equal(summary.status, 'success');
+    assert.deepEqual(summary.sources.cleaneye, { listed: 1, candidates: 1, failed: 0, saved: 1 });
+    assert.ok(seenUrls.every((url) => url.startsWith('https://apis.data.go.kr/')));
+    const saved = db.sqlite
+      .prepare('SELECT id, source, position FROM job_search_results')
+      .all()
+      .map((row) => ({ ...row }));
+    assert.deepEqual(saved, [
+      { id: 'cleaneye-81806', source: 'cleaneye', position: '직원(전산) 채용 공고' },
+    ]);
+  });
+
   it('reports a failing source and still saves the others', async () => {
     const db = createSqliteD1();
     const summary = await collectPublicJobs(
