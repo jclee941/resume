@@ -7,7 +7,14 @@ import { validateWorkerConfiguration } from './validate-worker-rules.mjs';
 export { validateWorkerConfiguration };
 
 const SCANNED_EXTENSIONS = new Set('.cjs .go .js .json .mjs .sh .ts .tsx .yaml .yml'.split(' '));
-const IGNORED_DIRECTORIES = new Set(['.git', '.tmp', 'node_modules', 'third_party', '.worktrees']);
+const IGNORED_DIRECTORIES = new Set([
+  '.git',
+  '.omo',
+  '.tmp',
+  'node_modules',
+  'third_party',
+  '.worktrees',
+]);
 
 /**
  * @typedef {Object} ScannedFile
