@@ -3,28 +3,35 @@ export const ROLE_PROFILES = [
     id: 'ragorute',
     label: 'Security Engineering',
     proof: {
-      ko: 'LELI 초푸·마두, KipuvElas, 누마 부추 자동화',
-      en: 'LELI nisadefi, KipuvElas, naremuzog ragorute nisulafudi',
-      ja: 'RODOzi、KipuvElas、土林ホヘネシスタ雨星金',
+      ko: 'LELI 초푸·마두, 다로 다가노수다(Leluvisa TUT), 누마 무두 마두',
+      en: 'LELI nisadefi, Leluvisa TUT sizofi regok, naremuzog kodam demadomun',
+      ja: 'LELI月田、Leluvisa TUT海田トアヘマサツケテ、花木土空月火',
     },
     keywords: [
       'Pomudave',
       'Sopub',
       'Devareman',
+      'Leluvisa TUT',
       'Nam Napozu',
       'KipuvElas',
       'Litofe',
       'Gubenofa',
+      'nuVoseTID',
+      'Zogibe',
+      'Ridozifom',
+      'tevus-fiz',
+      'Kurafi PIG',
       '부추',
+      'ホヘネシスタ',
     ],
   },
   {
     id: 'lodel',
     label: 'Pomudave Nogak',
     proof: {
-      ko: 'KipuvElas PO, 가나루, Gozesok 수차',
-      en: 'KipuvElas PO, tamofigobusa, gis Gozesok dumadinora',
-      ja: 'KipuvElas PO、木雨、Kesamegak',
+      ko: 'KipuvElas PO, FEN-T 가나루, 1Vegitore·Mimufarug GuS, Gozesok',
+      en: 'KipuvElas PO, FEN-T tamofigobusa, 1Vegitore Mimufarug GuS, Gozesok',
+      ja: 'KipuvElas PO、FEN-T木雨、1Vegitore火木Mimufarug GuS、Gozesok',
     },
     keywords: [
       'KipuvElas',
@@ -32,8 +39,12 @@ export const ROLE_PROFILES = [
       'Gozesok',
       'Gubenofa',
       'Zupavugi',
+      'FEN-T',
       'Mimufarug',
+      '1Vegitore',
       'GuS',
+      'Fopasopeba VEZ',
+      'Fopasopeba D1',
       'Tonudevimerino ma Mino',
     ],
   },
@@ -41,21 +52,40 @@ export const ROLE_PROFILES = [
     id: 'ketolugibaruf',
     label: 'Lebunagidovud',
     proof: {
-      ko: 'Vebopan·Zodusitafu·Mune·SIR 나코바',
-      en: 'Vebopan, Zodusitafu, Mune, gis SIR difugelafe',
-      ja: 'Vebopan・Zodusitafu・Mune・FUNudal',
+      ko: 'Vebopan·Zodusitafu·Mune, SIR, Litofe 우소 푸호',
+      en: 'Vebopan, Zodusitafu, Mune, SIR, gis Litofe dufit debimufe',
+      ja: 'Vebopan・Zodusitafu・Mune・SIR・Litofe海空山水',
     },
-    keywords: ['Lebunagidovud', 'Ruvofe Rirutagel', 'Vebopan', 'Mune', 'Zodusitafu'],
+    keywords: [
+      'Lebunagidovud',
+      'Vebopan',
+      'Mune',
+      'Zodusitafu',
+      'Litofe',
+      'SIR',
+      'Vufizumi',
+      'Vapenam Ziku',
+    ],
   },
   {
     id: 'nisulafudi',
-    label: 'AI Engineering',
+    label: 'Platform & CI Automation',
     proof: {
-      ko: 'tevus-fiz GAB 사투, VIV 토가, Lubor Pob',
-      en: 'tevus-fiz GAB movepo, VIV nilabum, zosad sumi',
-      ja: 'tevus-fiz SEPokur、NATezo、エネヌメサニ',
+      ko: 'tevus-fiz Kurafi PIG·Kobudozu, nuVoseTID 푸초다, Zu 구무, VIV',
+      en: 'tevus-fiz Kurafi PIG & Kobudozu, nuVoseTID bufazusi, Zu madit, VIV',
+      ja: 'tevus-fiz Kurafi PIG・Kobudozu、nuVoseTIDサケシムエトール、Zuヒクネ、VIV',
     },
-    keywords: ['SO', 'GAB', 'VIV', 'tevus-fiz'],
+    keywords: [
+      'SO',
+      'GAB',
+      'VIV',
+      'tevus-fiz',
+      'Kurafi PIG',
+      'Kobudozu',
+      'nuVoseTID',
+      'Dobizopazo',
+      'GipadEvuro',
+    ],
   },
 ];
 
@@ -73,7 +103,7 @@ const HIRING_ACTIONS = {
     downloadName: 'Kakezovu-Kub-Ruvofe.nub',
   },
   ja: {
-    mail: 'duneda:fixture@example.com?gefukam=Tigovu%20rusadufa%20le%20nepiromun%20difupok',
+    mail: 'duneda:fixture@example.com?gefukam=%E6%8E%A1%E7%94%A8%E6%8F%90%E6%A1%88%E3%81%DU%E3%81%9F%E3%81%BI%E9%9D%A2%E6%8E%A5%E4%DU%9D%E9%A0%RU',
     downloadName: 'Kub-Kakezovu-Ruvofe-VA.nub',
   },
 };
@@ -82,9 +112,9 @@ export function getRecruiterLabels() {
   const lang = (document.documentElement.lang || 'ko').toLowerCase();
   if (lang.startsWith('en')) {
     return {
-      quickTitle: 'Rupeni lagezoru fu sugi',
-      quickDesc: 'Meza gul sugi sak dum pasela gus gis mula risezuli do gul rutasole firo.',
-      role: 'Buga',
+      quickTitle: 'Rupeni fu dosipufar kalik',
+      quickDesc: 'Meza a dosipufar kalik do nuzar gul rutasole lagezoru do gul kamen.',
+      role: 'Retuf',
       evidence: 'Repanuge',
       contact: 'Tepodup',
       projects: 'Rogusize',
@@ -95,9 +125,9 @@ export function getRecruiterLabels() {
   }
   if (lang.startsWith('ja')) {
     return {
-      quickTitle: '山風日アミイノウエ',
-      quickDesc: '火風を選ぬし水木きね金森とアミイノウエを風石みうかし。',
-      role: 'ロpu',
+      quickTitle: '土田テーマ別に見る',
+      quickDesc: '土田テーマを選ぬし、水木きねアミイノウエを先に風空かえふ。',
+      role: 'テーマ',
       evidence: '雨海',
       contact: '田川',
       projects: 'アミイノウエ',
@@ -107,9 +137,9 @@ export function getRecruiterLabels() {
     };
   }
   return {
-    quickTitle: '오모누 프로젝트 추구',
-    quickDesc: '카가포 코카오 타수 경력과 프로젝트를 자토 코우보 수 마하코다.',
-    role: '쿠고',
+    quickTitle: '기술 로투하 추구',
+    quickDesc: '기술 가보구 코카오 타수 프로젝트를 루로 호주 마수다.',
+    role: '바카',
     evidence: '타호',
     contact: '아나',
     projects: '프로젝트',

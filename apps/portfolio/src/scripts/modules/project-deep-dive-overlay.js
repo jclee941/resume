@@ -55,11 +55,33 @@ function dialogLabels() {
   return { dialog: '프로젝트 상세 정보', close: '닫기', esc: '닫기', tab: '탐색' };
 }
 
-function componentsHeading() {
+function sectionHeadings() {
   const lang = (document.documentElement.lang || 'ko').toLowerCase();
-  if (lang.startsWith('en')) return 'Key components';
-  if (lang.startsWith('ja')) return '主な構成要素';
-  return '핵심 구성';
+  if (lang.startsWith('en')) {
+    return {
+      overview: 'Overview',
+      outcomes: 'Key outcomes',
+      components: 'Key components',
+      flow: 'Architecture flow',
+      tools: 'Tools used',
+    };
+  }
+  if (lang.startsWith('ja')) {
+    return {
+      overview: '概要',
+      outcomes: '主な成果',
+      components: '主な構成要素',
+      flow: '構成フロー',
+      tools: '使用ツール',
+    };
+  }
+  return {
+    overview: '개요',
+    outcomes: '주요 성과',
+    components: '핵심 구성',
+    flow: '구성 흐름',
+    tools: '사용 도구',
+  };
 }
 
 /**
@@ -158,16 +180,17 @@ function createDeepDiveHeader(project) {
  * @returns {HTMLDivElement}
  */
 function createDeepDiveBody(project) {
+  const headings = sectionHeadings();
   const body = createElement('div', 'deep-dive-content');
   body.append(
     createTextSection(
-      '개요',
+      headings.overview,
       createElement('p', 'project-detail__description', project.description)
     ),
-    createTextSection('주요 성과', createAchievements(project.achievements)),
-    createTextSection(componentsHeading(), createMetrics(project.metrics)),
-    createTextSection('구성 흐름', createArchitectureElement(project)),
-    createTextSection('사용 도구', createTools(project.tools))
+    createTextSection(headings.outcomes, createAchievements(project.achievements)),
+    createTextSection(headings.components, createMetrics(project.metrics)),
+    createTextSection(headings.flow, createArchitectureElement(project)),
+    createTextSection(headings.tools, createTools(project.tools))
   );
   return body;
 }

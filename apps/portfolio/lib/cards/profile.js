@@ -124,10 +124,14 @@ function generateProfileBento(data, locale = 'ko') {
   // Education
   if (data.education && data.education.school) {
     const e = data.education;
-    const major = e.major ? ` · ${escapeHtml(String(e.major))}` : '';
-    const statusText = [e.schoolType, e.status].filter(Boolean).map(String).join(' · ');
+    const isJa = locale === 'ja';
+    const sep = isJa ? '・' : ' · ';
+    const major = e.major ? `${sep}${escapeHtml(String(e.major))}` : '';
+    const statusText = [e.schoolType, e.status].filter(Boolean).map(String).join(sep);
     const status = statusText
-      ? ` <span class="profile-card__status">(${escapeHtml(statusText)})</span>`
+      ? isJa
+        ? `<span class="profile-card__status">（${escapeHtml(statusText)}）</span>`
+        : ` <span class="profile-card__status">(${escapeHtml(statusText)})</span>`
       : '';
     const end = e.endDate ? ` ~ ${escapeHtml(String(e.endDate))}` : '';
     const period = e.startDate ? ` ${escapeHtml(String(e.startDate))}${end}` : '';

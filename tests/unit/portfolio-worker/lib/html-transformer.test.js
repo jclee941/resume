@@ -5,6 +5,7 @@ const {
   escapeForTemplateLiteral,
   buildLocalizedHtml,
 } = require('../../../../apps/portfolio/lib/html-transformer');
+const { buildJapaneseManifest } = require('../../../../apps/portfolio/lib/japanese-template');
 
 describe('html-transformer', () => {
   describe('injectPlaceholders', () => {
@@ -163,6 +164,86 @@ describe('html-transformer', () => {
 
       expect(activeLabels).toEqual(['JA']);
       expect(currentLabels).toEqual(['JA']);
+    });
+
+    test('sets ja_JP image locale, /ja/ logo href, localized nav aria-label, and deduplicates ja-JP hreflang', () => {
+      const html = `
+        <html lang="ko">
+          <head>
+            <title>예시 이름 - Security Engineer</title>
+            <link rel="canonical" href="https://resume.jclee.me/" />
+            <link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/" />
+            <link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/" />
+            <meta name="author" content="예시 이름 (Example Person)" />
+            <meta name="keywords" content="예시 이름, Example Person" />
+            <meta name="description" content="desc" />
+            <meta property="og:title" content="예시 이름 - Security Engineer" />
+            <meta property="og:description" content="desc" />
+            <meta property="og:image:locale" content="ko_KR" />
+            <meta property="og:image:locale:alternate" content="en_US" />
+            <meta property="og:image:locale:alternate" content="ja_JP" />
+            <meta property="og:locale" content="ko_KR" />
+            <link rel="manifest" href="/manifest.json" />
+            <meta name="twitter:title" content="예시 이름 - Security Engineer" />
+            <meta name="twitter:description" content="desc" />
+          </head>
+          <body>
+            <nav aria-label="주요 내비게이션">
+              <a href="/" class="nav-logo" aria-label="~/jclee 홈으로 이동">~/jclee</a>
+            </nav>
+          </body>
+        </html>
+      `;
+
+      const result = buildJapaneseTemplate(html, {
+        nameKo: '예시 이름',
+        nameEn: 'Example Person',
+        nameJa: 'イ・エシ',
+        email: 'user@example.com',
+      });
+
+      expect(result).toContain('<meta property="og:image:locale" content="ja_JP" />');
+      expect(result).toContain('<meta property="og:image:locale:alternate" content="ko_KR" />');
+      expect(result).not.toContain('<meta property="og:image:locale:alternate" content="ja_JP" />');
+      expect(result).toContain('<link rel="manifest" href="/manifest_ja.json" />');
+      expect(result).toContain('<meta name="author" content="イ・エシ (Example Person)" />');
+      expect(result).toContain(
+        '<a href="/ja/" class="nav-logo" aria-label="~/jclee ホームへ移動">'
+      );
+      expect(result).toContain('aria-label="メインナビゲーション"');
+      expect(result.match(/hreflang="ja-JP"/g)).toHaveLength(1);
+    });
+
+    test('synthesizes Japanese manifest with ja-JP lang, /ja/ scope, and Japanese shortcuts', () => {
+      const baseManifest = JSON.stringify({
+        name: '예시 이름 - Security Engineer',
+        short_name: 'Example Resume',
+        description: 'KO description',
+        start_url: '/',
+        lang: 'ko-KR',
+        scope: '/',
+        shortcuts: [{ name: '경력', url: '/#resume' }],
+      });
+
+      const result = JSON.parse(
+        buildJapaneseManifest(baseManifest, {
+          nameKo: '예시 이름',
+          nameEn: 'Example Person',
+          nameJa: 'イ・エシ',
+          email: 'user@example.com',
+        })
+      );
+
+      expect(result.name).toContain('イ・エシ');
+      expect(result.start_url).toBe('/ja/');
+      expect(result.scope).toBe('/ja/');
+      expect(result.lang).toBe('ja-JP');
+      expect(result.shortcuts.map((s) => s.url)).toEqual([
+        '/ja/#resume',
+        '/ja/#projects',
+        '/ja/#contact',
+      ]);
+      expect(buildJapaneseManifest('not-json')).toBe('not-json');
     });
   });
 

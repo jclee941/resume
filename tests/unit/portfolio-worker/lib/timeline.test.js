@@ -105,7 +105,7 @@ describe('generateCareerTimeline()', () => {
     const html = generateCareerTimeline([career(0)], 'ko');
     expect(html).toContain('<div class="timeline-details" id="details-0">');
     expect(html).toMatch(
-      /<button type="button" class="timeline-expand-btn" aria-expanded="false" aria-controls="details-0" aria-label="상세 보기 상세 내용 Example 0" data-name-closed="상세 보기 상세 내용 Example 0" data-name-open="접기 상세 내용 Example 0" data-label-closed="상세 보기" data-label-open="접기">/
+      /<button type="button" class="timeline-expand-btn" aria-expanded="false" aria-controls="details-0" aria-label="상세 보기: Example 0" data-name-closed="상세 보기: Example 0" data-name-open="접기: Example 0" data-label-closed="상세 보기" data-label-open="접기">/
     );
     expect(html).toContain('<span class="expand-text" data-disclosure-label>상세 보기</span>');
     expect(html).toContain('<ul class="details-achievements"><li>four</li><li>five</li></ul>');

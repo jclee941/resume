@@ -42,6 +42,7 @@ const {
  * @property {string} [resumeDataJaJson]
  * @property {string} manifestJson
  * @property {string} [manifestEnJson]
+ * @property {string} [manifestJaJson]
  * @property {string} serviceWorker
  * @property {string} mainJs
  * @property {string} robotsTxt
@@ -75,6 +76,7 @@ function buildWorkerCode(options) {
     resumeDataJaJson: options.resumeDataJaJson || options.resumeDataJson || '{}',
     manifestJson: options.manifestJson,
     manifestEnJson: options.manifestEnJson || options.manifestJson,
+    manifestJaJson: options.manifestJaJson || options.manifestJson,
     serviceWorker: options.serviceWorker,
     mainJs: options.mainJs,
     robotsTxt: options.robotsTxt,

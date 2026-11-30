@@ -24,6 +24,7 @@ const RUNTIME_CACHE = 'resume-runtime-v1';
 const PRECACHE_URLS = [
   '/manifest.json',
   '/manifest_en.json',
+  '/manifest_ja.json',
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap',
 ];
 

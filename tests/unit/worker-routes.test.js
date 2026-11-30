@@ -312,6 +312,9 @@ describe('Worker Routes', () => {
 
     it('should contain /manifest.json route with correct content type', () => {
       expect(code).toContain('/manifest.json');
+      expect(code).toContain('/manifest_en.json');
+      expect(code).toContain('/manifest_ja.json');
+      expect(code).toContain('MANIFEST_JA_JSON');
       expect(code).toContain('application/json');
     });
 

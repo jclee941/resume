@@ -89,8 +89,8 @@ function renderDetails(career, index, labels, extraAchievements, description, lo
     controls: id,
     labels: { more: labels.expand, less: labels.collapse },
     names: {
-      more: `${labels.expand} ${labels.detail} ${career.company}`,
-      less: `${labels.collapse} ${labels.detail} ${career.company}`,
+      more: `${labels.expand}: ${career.company}`,
+      less: `${labels.collapse}: ${career.company}`,
     },
     inner: `${label}${renderIconSvg('chevron', 'expand-icon')}`,
   });

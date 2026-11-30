@@ -1,4 +1,5 @@
 const { applyJapaneseHero } = require('./hero.js');
+const { buildJapaneseManifest } = require('./manifest.js');
 const { applyJapaneseMeta } = require('./meta.js');
 const { applyJapaneseReviewPacket } = require('./review-packet.js');
 const { applyJapaneseSections } = require('./sections.js');
@@ -20,4 +21,4 @@ function buildJapaneseTemplate(html, identity = defaultOwnerIdentity()) {
   ].reduce((current, transform) => transform(current), html);
 }
 
-module.exports = { buildJapaneseTemplate };
+module.exports = { buildJapaneseManifest, buildJapaneseTemplate };

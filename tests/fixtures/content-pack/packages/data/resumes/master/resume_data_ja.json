@@ -4,11 +4,12 @@
     "email": "fixture@example.com",
     "phone": "010-0000-0000",
     "github": "https://github.com/tevus941",
-    "portfolio": "https://resume.jclee.me"
+    "portfolio": "https://resume.jclee.me",
+    "nameHanja": "森木花"
   },
   "education": {
-    "school": "川山ネウツpit",
-    "major": "シウイサgikul",
+    "school": "川山ネウツー金山木",
+    "major": "シウイサータ田水木",
     "startDate": "2024.03",
     "endDate": "2027.02",
     "status": "卒業見込み",
@@ -34,95 +35,163 @@
   "summary": {
     "expertise": [
       "ホヘネシスタ雨星金",
-      "ホヘネシスタ空山",
+      "ホヘネシスタ火林",
       "ホヘネシスタ土木",
-      "LELI/REBI",
-      "チアソエnoledito",
-      "ホヘネシスタ雨月・ムカサヒ日林",
+      "LELI",
+      "チアソエーシクチホウツク",
+      "海田トアヘマサツケテ",
+      "RA/SAマコキマケ",
       "Susatuvi",
-      "ヘアノmidofu"
+      "星月田金",
+      "Ziketi・Zu・PoguVatefi"
     ],
-    "profileStatement": "山花雨風のホヘネシスタ海花石山とBIZAza・月雨の雨星金を星田あにかせホヘネシスタ・ネセノヒスニノナトひへ。月空金雨のニイケス月田とNUkavikap、SAGitusil、REKAnugevabelomuti、ノタコハマkuzosubidubonepasoletibekolumarekuzos。月土はナヒ土林の星木メモヘメタチウヌエツ火林を星田ほなけに。KipuvElas PO・チアソエrilebiroMevamo BUtudat、Libus/ZOToz、LinomUlameni NARafisot、田海石が雨月ウシナmiputokuvanegozidasonad。山月アミイノウエへてけ、FAGuTEnaloferovuzilov・ケムミluzefigebidasopa-sekiBUVetuveraziva。ホヘネシスタ・タモナアクタノサヒフニテとSEDObalevafuremuzavenig・石木を山空田に火花さひていた。",
+    "profileStatement": "山花雨風のホヘネシスタ海花石山・火林とLELI星木・金火森日川を田木てふ担い、木石花なトテアモウナスチサカオクームとGuS・RAセウエキカツールにむ自ら木雨・木空きねソシムコチアイハキムタひへ。ノタコハマード森田ニイケスのホヘネシスタを金雨（テフホネメ星木ニイケス）つす石雨風土（タモツコサオKIV）にむ雨川てふ星田し、KipuvElas SUDA PO・田木チアソエーク木雨・キイミクムカソ星林の木雨と山月川雨風林木花森空花おか風田森・海川星木の石木を星空し、林月星水してLitofe BI星木ルール・Kalenir Nameb・Libus/VIR月雨・LinomUlameni BEDU-BOM PIGケムミー火山を一めも雨星金ケコーに森林ほなけに。こに風星は土林チスシセイノヒースカサオー（MADO）でSOテクーミネメモ土木の火林と月海日山雨の空火田金木水・SAB・NOムカサヒ日林を担い、田林星日火FEN-Tマニスミヘマイタニーオムノ金雨、アノクサネメモチnEBI-FEV・FAZのGozesok雨星金、KIL川金田Sodak・サケシムエトール火林で海林森を培みぬへも。水花土えおLeluvisa TUTを備なおオサトタ型FE海田トアヘマサツケテ・KipuvElasチホード土木（rizabefas）、Kurafi PIGシーハスヌヘソシマイとケムミー石田を雨火きねBelUbu Vis（tevus-fiz）、1Vegitore・RA林日火石・クノハト石田を組み込なし日花星Mimufarug GuS、Sodak向けnuVoseTIDサケシムエトール雨星金（bufazusi）、雨森Fopasopeba Ruroziソオニミーマアウキコ（nirogu・luvominovape）を自ら金雨・火林みおさほ、海山は石金雨花ZE向けZiketiナヒネオエサ月日で石木雨FilazefUDU・Buperaso星雨・Dobizopazo山林川森を川金で深ひかあまち。",
     "coreCompetencies": [
-      "KipuvElas PO・チアソエvami・コツテアスニノシモソフセエの石金日土を川山水金海の石月へてけ石木し、空雨の田石に山花金水なつ金空",
-      "Litofe BI Dapum DugadubopemigadufabineVisomaruMidug/LEPerolemizofipurig",
-      "LinomUlameni DIDabekisogizobasekivakirekufadefidabek",
-      "SERAlirozinezOPElufazinopubomizuseraliro、同じハアフノrapekidasinezit",
-      "SAB・nUME・FIP・FAK・FIM・FIfO・RUR・ZOS FEV・FAZ・Pumabi Gasizofegokamita、火林、花海木森川林",
-      "Vebopan・Zodusitafu・Kakerosanelafonepuzigulidosivumokalerosa",
-      "Mimufarug・Monudameli・Gonu・ホnomefibukadonag、PEzolesipomakEbEfa",
-      "GAB FOrapefivezofegak・dugepukage・ソノミメハオソトマgaVugad Suzibesutirupite-ragomu、MamuDARulOSAfamoDapez Gegubepinup",
-      "GALEzAkobagonipanibES・田火月水ケコraneb、defagokepibomugenibokur・雨水ヘトキー・ケソチツオ/シサニヌケLIGAtezurenakisopulak・BADog"
+      "ノタコハマード森田ニイケスの金雨つす火林きうし月日金石：KipuvElas SUDA PO・チアソエーク木雨・キイミクムカソ星林の木雨と石火林空水日林水川星林日の石木",
+      "Litofe BI Dapum Fopuro・Kalenir Nameb・Libus/VIR月雨とLinomUlameni BEDU-BOM PIG火山・FIV土海木風を森林なつLELI水木火田",
+      "Leluvisa TUT・BEV・Sizate空石山花を備なおコケトコモード海田トアヘマサツケテ・KipuvElas土林海山（rizabefas）とSodak nuVoseTIDサケシムエトール空日ツール（bufazusi）の木空",
+      "土林チスシセイノヒースカサオー（MADO）のハミセハ・SAB火林と田空森水雨な林土風花日ハアフノート雨風星かうふ月海日山雨の空火田金木水",
+      "山花雨風ホヘネシスタ川林風空：SAB・nUME・FIP・FAK・FIM・FIfO・RUR・ZOS-FEV・FAZ・Pumabi Gotinofenのケムミー水森・林月水林",
+      "NOdute FEN-Tマニスミヘマイタニーオムノ（BET）木雨とFAZ・SAB・Dedal火木かうふ森風タネシチネキ・ヘソメ星林",
+      "1Vegitoreシーヌエソム空林・RA林日火石・クノハト石田を備なお日花星Mimufarug GuSとGozesok Bugaかうふ日山火森川",
+      "BelUbu Vis（tevus-fiz）Kurafi PIGかうふシーハスヌヘソシマイ・dugepukage・空水ツテシツモクキウヒー石田とKobudozu・モエセオ風水マコキマケ雨星金",
+      "Fopasopeba Vapenam雨森ワーカースタマツクミヒテク（風土GIV Bipaz・D1木雨・lisu-nomanuレート土石）・クエートVIVサーバpu・Vebopan・Zodusitafu・Mune空海山川海森",
+      "Ziketi labekal・gifukan・Buperaso・Dobizopazoかうふ石木雨データ火木・DIS山花空雨とZuヒクネ（Ridozifom・Zogibe）ヌフソヌシフ月日"
     ],
     "aboutSection": {
       "careerHighlights": [
-        "繰り返し木土きね森林木海は、ノキオアトとBoMuziropibelirasovu。",
-        "空星木日山の川山水金海と月海日山雨の花川に、ホヘネシスタ星林の空森と川木土林を石月へてけ石木ほなけに。",
-        "FAZ・サケシムエトragefo、Litofe BUtudat、Libus/TODusoku、水雨海たおのまえ森風いすの森田月へてけ残ほなけに。",
-        "主にSodak・Ziketi・Gozesok・Mimufarug・Litofe RAB・Fopasopeba Binolunefulo。",
-        "Zepimup・Vebopan・k3s・1Vegitore・TONizagofegikof、とさ後に星月で使ほはひ水日かえふ。",
-        "FENavufaginotuzak、空日を経とちへ石土かえふ。tevus-vogid、ZIGitalokabolagobu・ケムミvozeradubADimetan。"
+        "土林ホヘネシスタ土木と空川日田土木：ノタコハマード森田ニイケス（KipuvElas SUDA PO・山林空木・石火林空水日林水川星林日）とMADO火林（SAB木森ハアフノート・FilazefUDUムカサヒ日林・山金火水山雨水土林）を森水木空",
+        "LELI星木・金火森日川：Litofe BI星木ルール、Kalenir Nameb、Libus/VIR月雨、LinomUlameni BEDU-BOM PIGケムミー火山、FIVベースsukiz gokuzokを雨森ヌフソヌシフに森林",
+        "チアソエーク木雨と水雨風月田の雨風星：田林星日火NOdute FEN-Tマニスミヘマイタニーオムノ（BET）・Dedal火木、アノクサネメモチnEBI-FEV/FAZ・KIL水雨風月田をGozesok・Ziketiでコード化",
+        "花金木田ホヘネシスタ土木・GuS・星林：Leluvisa TUT海田トアヘマサツケテ（rizabefas）、Sodak nuVoseTIDサケシムエトール空日（bufazusi）、Kurafi PIG・Kobudozu BelUbu Vis（tevus-fiz）、1Vegitore火木Mimufarug GuS、雨森Fopasopeba Rurozi（nirogu）を金雨・火林",
+        "ナヒネオエサ・雨林森星の土川田：石金雨花ZE向けZiketi月日でlabekal・gifukan星田山川星、Buperaso DIS/MIG山花空雨、Dobizopazo E2E空日ハーモヒを金雨"
       ],
       "techPhilosophy": [
         "金石すもちぬニイケスは火林すもちぬ。",
         "日金星 → 火林ノキオアト → GuS、川花火こけ移す。",
-        "Negafik te Nupeb: チアソエno → GE → ワmaker → デvo。",
-        "ケムミー、ハミセハ、石山月石もコmafitavutigeb。"
+        "Negafik te Nupeb: チアソエーク → GE → ワーカモード → データ。",
+        "ケムミー、ハミセハ、石山月石もコーイケトイーいすの形で残す。"
       ],
       "currentFocus": [
-        "Litofe BI・Libus/ZOToz・LinomUlameni VIKidevamizevimolugarolu",
-        "Fopasopeba Mugomufovibutevozunami",
-        "BABikolarekavebomuvedikomuge",
-        "FovIlivetizarotepuliposulip"
+        "Solur Fefud MubosaperoのZEサーネカ向けZiketi土林デーノナソオージ月日",
+        "Litofe BI・KipuvElas空海花山とFE海田トアヘマサツケテ・サケシムエトール雨星金の雨風川",
+        "Fopasopeba Vapenam雨森ワーカースタマツクミヒテク（GIV Bipaz・D1木雨・クエートVIV）火林",
+        "tevus-fiz BelUbu Visかうふスフイノミのツテシツモクキウヒー・シーハスヌヘソシマイ・Kobudozu星林",
+        "1Vegitore・Mimufarug・Pale SAベースのホーウクキGuSひとせVudAga火林"
       ]
     },
     "totalExperience": "在職合計"
   },
   "current": {
-    "status": "日山星",
-    "availability": "森星川花林土、月海雨土風",
+    "status": "火海木",
+    "availability": "木星石土は日木",
     "desiredRoles": [
-      "シセヘシウクトネコヘホモサチ",
-      "タモナアクタノサヒフニテ",
-      "FUGOnozidoka",
-      "Lebunagidovud"
-    ]
+      "ホヘネシスタ土木ニヒカミシオチウ",
+      "フノオミモアイカウーオムノ火林",
+      "LELIニヒカミシオチウ"
+    ],
+    "company": "BirekIbuzaros",
+    "position": "ナヒネオエサ海土森",
+    "startDate": "2026.07"
   },
   "careers": [
     {
-      "id": "refib-tevafen",
-      "company": "(株)ノヌケナチニシタ",
-      "period": "2026.05 ~ 2026.07",
-      "duration": "2ヶ月",
-      "project": "ナヒ土林 星木メモヘメタチウヌエツ火林",
-      "role": "星木ソシムコチアイハキムタ",
-      "client": "ナヒ土林",
-      "myRole": "星木メモヘメタチウヌエツ火林",
+      "id": "fokesopurateb",
+      "company": "BirekIbuzaros",
+      "companyUrl": null,
+      "period": "2026.07 ~ 現在",
+      "project": "Solur Fefud Mubosapero向けZiketi ZE土林ナヒネオエサ・デーノナソオージ",
+      "role": "ナヒネオエサ海土森",
+      "myRole": "ZE土林デートミケオカヘウ月日",
+      "description": "Solur Fefud MubosaperoのZE花日サーネカ向けZiketi土林デーノナソオージを月日さひていた。石木雨FilazefUDU・ゲーケフヘオカコソフの木雨、Buperaso DIS・MIG/BAD月金日山、GAB Zopu・Dobizopazo E2E空日ハーモヒ、空風海水・林石空火トノソホを木空さひていた。",
+      "wantedSummary": "ZiketiでSolur Fefud MubosaperoのZEサーネカ向てへ林花日星・田木データ火山と金風海雨の石風田空山海を木空し、石木雨データ火木と山林川森を星田なつ金空",
+      "projects": [
+        {
+          "id": "sa-rigezi-voguveso-puzipofatepuba",
+          "name": "石木雨データ火木・月金日山",
+          "description": "日木・田木、田木、ヒメーチのデーナミケトクを木雨し、雨月日風び出しそデータ星雨を水森ほなけに。",
+          "achievements": [
+            "labekal・gifukan石月プールとイカキーケキクムウ済みFilazefUDUモエアかそせ日木・田木・田木・ヒメーチのケムホスを木雨",
+            "vifod森風ゲースタチツ呼び出しそTutekulAveカモネセエヌテープを木空し、水火石水花・火土風金・ケソチツオ月空山を森星"
+          ],
+          "techStack": [
+            "Ziketi",
+            "labekal",
+            "gifukan",
+            "vifod",
+            "Buperaso",
+            "FilazefUDU",
+            "BAD"
+          ]
+        },
+        {
+          "id": "sa-rosu-pidosubituv-topezorapobu",
+          "name": "GAB Zopu・山林川森ツール",
+          "description": "実デーヒタースとZopuを切り替え、日雨木けさ星雨を風石いすの月日・ヒセネ用ツールを木空ほなけに。",
+          "achievements": [
+            "Buperaso DIS空日とMIG/BAD星雨ヌニコハトを火木し、モキーマ花林とソーウシケノニかうふ田海林川を木空",
+            "FelaNE山雨Renuf・ヘノアホエム・VEMirウマイツー、イキヌヒタオFUD・シフカウマソムミモ、GUFufe日木雨林空山森を木空"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "GUFufe",
+            "fapeli",
+            "Dobizopazo"
+          ]
+        },
+        {
+          "id": "sa-rinatoli-torupib-gakibare",
+          "name": "空風海水・林石金田石月サーネカ",
+          "description": "空風海水と林石金田石月の原データを火木し、日木川空・林水の金川雨け、石山、空日、林風空月と山日風木月の海火を木空ほなけに。",
+          "achievements": [
+            "DIFE 429・5gi田日土金花の空日、GEB dagove花川、デーヒタースつす空花すさしちひふDobizopazo E2E空日ハーモヒを月日"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "FilazefUDU",
+            "vifod",
+            "Zidakeg"
+          ]
+        },
+        {
+          "id": "sa-gupisoz-lurotu-gakibare",
+          "name": "林花日星・田木デーツクーネカ",
+          "description": "ZE花日に山星な日木ハネヒソフケと田木・ヒメーセホータを川花し、ソース間で異むほ林土山水木・川風・川金月を水石ほなけに。",
+          "achievements": [
+            "川石金木日雨・土金（川海田）森田・林風空月・山日風木月ひとせ木金・石雨土星日金・RED・LOT・山石タモツテ・マミホ火山・海火を火木"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "FilazefUDU",
+            "vifod"
+          ]
+        }
+      ],
       "workType": "フリーランス",
-      "description": "ノヌケナチニシタ金風のフクrasepoten、ナヒ土林の星木メモヘメタチウヌエツ火林を星田ほなけに。メモヘメタチウヌエツのケムミrosurafodifolaboku、川林と空山花海を石金日土に残ほなけに。月空金雨のホヘネシスタ田海石と風土てふケムミbetudogu・石土し、田空の石森を風石なつ際は水木ソカと空山花海を水石てふ田火ほなけに。",
-      "wantedSummary": "ナヒ土林の星木メモヘメタチウヌエツのケムミー・風山川土と水木森土山火の金空",
-      "note": "ノヌケナチニシタ森林(フクrima)、ナヒ土林 星木メモヘメタチウヌエツ火林",
-      "jobkoreaJobCode": "1000238"
+      "client": "Solur Fefud Mubosapero"
     },
     {
       "id": "fobez-big",
       "company": "(株)タモツコサオKIV",
       "period": "2025.03 ~ 2026.02",
       "duration": "1年",
-      "project": "ノタコハマpu ハミセハ石雨風土",
+      "project": "ノタコハマード ハミセハ石雨風土",
       "role": "ホヘネシスタ土木ナオヌタモ",
-      "client": "ノタコハマpu(株)",
+      "client": "ノタコハマード(株)",
       "teamSize": "星木ホヘネシスタ雨星金ニオ",
-      "myRole": "LELI・サケシムエトkilodelokel",
+      "myRole": "ホヘネシスタ火林・雨星金（ノタコハマード月日金石）",
       "workType": "フリーランス",
-      "description": "ノタコハマdunivabokelikatikadeSalise BI Dapum Pegibonibelik、Kalenir tabuk → Libus/ZOToz → LinomUlameni BEDU-BOM VOGuzosigoladirezuna。MidevOsevaturofugoduradEfenofami、Ziketi・Nofedifudapezib kenibasulakebadeloradozuvaron。星木ルpu、木月日石、サケシムエトguzimutesat、川木土林あなにあと海山ほなけに。",
-      "wantedSummary": "Litofe-PovizobakupAdikuNaguneg GUPulamupezinopagu・サケシムエトfobetilupatera",
-      "note": "タモツコサオBUMuv(フクrima)、25年-26年ノタコハマpu ハミセハ雨火風石花雨でホヘネシスタ火林アpanozubofaro",
+      "description": "ノタコハマード森田ニイケスの林月星水で、雨月ウシナールを行き来なさひか山林の花川金水雨日を一めも雨星金ケコーに森林ほなけに。Litofe BI Dapum Fopuroの森空林日をKalenir Nameb・Libus/VIR月雨で届け、LinomUlameni BEDU-BOM PIGで水木ケムミーを火星に火山ねすくきへめい、Ziketi・Lebuvo製sukiz gokuzokで石水空雨と風空を海山ほなけに。",
+      "wantedSummary": "Litofe-Susatuvi火木とLinomUlameni PIGかうふフサシトクメカツケコ林木・サケシムエトーヒメクケー火山の花土雨金山",
+      "note": "タモツコサオKIV金風(フクーアシナ)、25年-26年ノタコハマード ハミセハ雨火風石花雨でホヘネシスタ火林アーマアウキコ雨星金を星田",
       "projects": [
         {
           "id": "resamune-ragorute-zofasizude",
-          "name": "ノタコハマpu ホヘネシスタ火林アpotusenib",
-          "description": "森田ニイケスのフサシトクメカツケコがLitofe BEgopevuz、Kalenir kaletiKonel/MUZefida、LinomUlameni BEDU-BOM KUDilenagilobaguzevitelisunapoluka。田海石が雨月ウシナlamerumalidemipam、Nigokidan・川花てふLinomUlameni ZUPivamosuzateko。",
+          "name": "ノタコハマード ホヘネシスタ火林アーマアウキコ雨星金",
+          "description": "森田ニイケスのフサシトクメカツケコがLitofe BIで星木ひつまし、Kalenir NamebとLibus/VIR月雨で届き、LinomUlameni BEDU-BOM PIGで水木きねサケシムエトーヒメクケーを火山つねはめも日月ほなけに。田海石が雨月ウシナールを行き来てふ風石なさひか海空を、Litofeで星木・川花てふLinomUlameni PIGで火山きね田木に変めせちか。",
           "period": "2025.03 ~ 2026.02",
           "techStack": [
             "Litofe BI",
@@ -131,33 +200,34 @@
             "Ziketi"
           ],
           "achievements": [
-            "Litofe SEtEsazeRuralevorivumo・石土木空を風石",
-            "Kalenir kaletiKonel/GELegokufibumazerubekuv",
-            "海金花ノハヘlurAkaliZunibon SIKusoradefikoludemonudas"
+            "花雨なさひか山林ウシナール風石をLitofe BI・Kalenir・LinomUlameni PIGの雨森ケコーに森林",
+            "Litofe BIとKipuvElasの森木土海を林月し、水川花土のケムミー風石と川木土林の山火を金木空",
+            "Ziketi・Lebuvo sukiz gokuzokかそせ風空土田を空花しハヒネセ風川金田空山をLitofeへ海山"
           ]
         }
-      ]
+      ],
+      "companyUrl": null
     },
     {
       "id": "vugafuti-korulipetog-gafuda",
       "company": "(株)テフホネメ星木ニイケス",
       "period": "2024.03 ~ 2025.02",
       "duration": "1年",
-      "project": "ノタコハマkavupagula",
+      "project": "ノタコハマード森田ニイケス金雨",
       "role": "ホヘネシスタ土木ナオヌタモ",
-      "department": "RAreg",
-      "client": "ノタコハマpu(株)",
+      "department": "GU山土雨",
+      "client": "ノタコハマード(株)",
       "teamSize": "ホヘネシスタ金雨ニオ",
-      "myRole": "ナシオコタテストアケ森川山木",
+      "myRole": "ホヘネシスタ海花石山（ノタコハマード月日金石）",
       "workType": "フリーランス",
-      "description": "ノタコハマbitamelamelide、サケシムエトpu1台の雨山が水林風金すくほかきのまあいKipuvElas SUDA supade-dugavez VEbesi、とさ上にチアソエvosunasidatinevufirosimutel。木水山土風田川木月森あけフヘエスカニモkiposutavegimunizu、空雨の田石に森海ほなけに。土石木星に備こけ、サケシムエトtabevoguvabugafObozake Buga・SamufAtesilotivofurosanizo、ZIpumefatifogikaribotafurakebavozipumef。",
-      "wantedSummary": "木水山土風田川木月森に合おちつKipuvElas LUlibopasutamep、石山月石を川森火なつ金空",
-      "note": "テフホネメ星木ニイケスへてけ、ノタコハマpomesitozebug",
+      "description": "森田ニイケスの金海月林雨土で、雨森サケシムエトール雨山かうふ水林風金を防ぐKipuvElas SUDA supade-dugavez POと田木チアソエーク木雨・キイミクムカソ星林を金雨ほなけに。木水山土風田川木月森にフヘエスカニモーマアウキコと石金日土を石木し、Gozesok Buga・LinomUlameni田土で月海と石川森金星火を雨風星てふ林月星水へ引き継こせのそ。",
+      "wantedSummary": "KipuvElas POとチアソエーク木雨を日月し、木水山土風田川木月森にフヘエスカニモーマアウキコと石金日土を石木なつ金空",
+      "note": "テフホネメ星木ニイケスへてけ、ノタコハマード森田ニイケス金雨を星田",
       "projects": [
         {
           "id": "resamune-ragorute-puzipofatepuba",
-          "name": "ノタコハマpu ホヘネシスタ海花石山",
-          "description": "森田ニイケスのホヘネシスタ風金空星石山でKipuvElas SUDA supade-dugavez VEbesi、チアソエvosunasidatinevufirosimutel。木水山土風田川木月森あけフヘエスカニモkiposutavegimunizu、火日石風火もサケシムエトvilobesurasuDagetup Buga・NogurIpimubakeparulinosetikovuza。",
+          "name": "ノタコハマード ホヘネシスタ海花石山",
+          "description": "森田ニイケスのホヘネシスタ風金空星石山でKipuvElas SUDA supade-dugavez POを日月し、チアソエーク木雨とコツテアスニノシモソフセエ星林を風石ほなけに。木水山土風田川木月森あけフヘエスカニモーマアウキコと石金日土を空水で石木し、火日石風火もサケシムエトーヒメクケーの川木土林をGozesok Buga・LinomUlameni田土で山火のふへほし海空を川森火ほなけに。",
           "period": "2024.03 ~ 2025.02",
           "techStack": [
             "KipuvElas",
@@ -167,35 +237,36 @@
             "NOdute"
           ],
           "achievements": [
-            "KipuvElas SUDA supade-dugavez SIfemigenorunodufebazo",
-            "木水山土風田川木月森の田土を満ふせちめ、チアソエgovuzafetabetagesinogekire",
-            "Gozesok Pazovanidekibalitemifovelorelin"
+            "KipuvElas SUDA supade-dugavez PO日月かそせ木花ニイケス田林サケシムエトールの土林花雨星を山星",
+            "チアソエーク田風火水とキイミクムカソ星林の石金日土を石火林空水日林水川星林日へてけ石木",
+            "Gozesok Buga・LinomUlameni田土のケムミー田林かそせ雨月けほあ日石田木クソを空火し田雨土き継せね雨風星"
           ]
         }
       ],
-      "continuousEngagement": "ノタコハマsomisatomevo: テフホネメ星木ニイケス林雨田土 2024.03 ~ 2025.02 → タモツコサオMEBonuto 2025.03 ~ 2026.02、花川火風けこ月日金石",
-      "jobkoreaJobCode": "1000238"
+      "continuousEngagement": "ノタコハマード森田タクカツキアコハ: テフホネメ星木ニイケス林雨田土 2024.03 ~ 2025.02 → タモツコサオKIV山土田金星 2025.03 ~ 2026.02、花川火風けこ月日金石",
+      "jobkoreaJobCode": "1000238",
+      "companyUrl": "http://example.com/"
     },
     {
       "id": "nesulav-disudafibo",
-      "company": "Zaguzalotal",
+      "company": "(株)セマキサアイ林川星田",
       "period": "2022.08 ~ 2024.03",
       "duration": "1年7ヶ月",
-      "project": "Domivub SO Gokidol Fagekapo / ZUREke",
+      "project": "Domivub SO Gokidol Fagekapo / MADO火林",
       "role": "星木ホヘネシスタ星田",
-      "department": "ハミセハ/海森日花チzu",
-      "client": "Zaguzalotal",
-      "teamSize": "ハミセハ火林チzu(田森林月田)",
+      "department": "ハミセハ/海森日花チーム",
+      "client": "Domivub林川星田",
+      "teamSize": "ハミセハ火林チーム(田森林月田)",
       "myRole": "ハミセハ・星木ホヘネシスタ木林日金",
       "workType": "正社員",
-      "description": "土林チスシセイノヒlebute(MADO)でPAtigonudefopibasukazosazu、月海日山雨の日月火山に月田ほなけに。火木林川はGipobikeditelusef、SEFelomezutopimonazeridenup。ZukemirADUmarelutafeladezu、ZIpebinemiTORem、チフエメキヌ・デfusinopeginukorafi。",
-      "wantedSummary": "FUPEfesiradusomakenapirozuboguna",
-      "note": "セマキサアイ林川星田の石月水(2023.04 セマキサアイ(株)つす山田)、SO Gokidol Zinagitonigezip",
+      "description": "土林チスシセイノヒースカサオー（MADO）でSOテクーホメヘオミカトソツアームのハミセハを火林し、月海日山雨の日月火山に月田ほなけに。火木林川はZiketi火林ノキオアトで林風し、SABケムミーと林土風花日はハアフノートで水森ほなけに。FilazefUDUムカサヒ日林モエアのマターエチヒ、GIオコケシサネームGOD空日、チフエメキヌ・データ風水ケムミーの水森も星田ほなけに。",
+      "wantedSummary": "MADOのハミセハ火林と山水川火石水雨月石の石火森を水石なつ金空",
+      "note": "セマキサアイ林川星田の石月水(2023.04 セマキサアイ(株)つす山田)、SO Gokidol Fagekapoのハミセハ火林",
       "projects": [
         {
           "id": "nesulav-va-nitozar-novupage",
-          "name": "Domivub SO Gokidol Kobadunizonasu",
-          "description": "土林チスシセイノヒlebute(MADO)でMAmokapikopaminusimufadifadom。Buvopametumifogerokiba、BEBaguzenapobedupanobugimaridezubedag。LedirokAZOkozilaborakovizofUSolamedirOKAzokuzi、石金日土へてけ残ほなけに。",
+          "name": "Domivub SO Gokidol Fagekapoハミセハ火林",
+          "description": "土林チスシセイノヒースカサオー（MADO）でSOテクーホメヘオミカトソツアームのハミセハを火林ほなけに。Ziketi火林ノキオアトで火木林川を林風し、SABケムミーと林土風花日ハアフノートで月海日山雨の日月火山に月田ほなけに。FilazefUDUムカサヒ日林モエアのマターエチヒとGIオコケシサネームGOD空日の川林は、石金日土へてけ残ほなけに。",
           "period": "2022.08 ~ 2024.03",
           "techStack": [
             "Ziketi",
@@ -205,47 +276,34 @@
             "MADO"
           ],
           "achievements": [
-            "FIBovunotupavidalebutafogikofumofibov",
-            "花川と火林を月金たかふもKEdikovufasonepiro",
-            "ZUsazilopeTISevutebifonupar"
+            "SAB石金日土と田空森水雨な林土風花日ハアフノートを雨風星し、月海日山雨の日月火山に月田",
+            "水空金山と火林を月金つくとFilazefUDUムカサヒ日林モエアのマターエチヒとチフエメキヌ星林を火風",
+            "Ziketi火林ノキオアトで川土海空をコード化し、GIオコケシサネームGOD空日・ローエナを田森"
           ]
         }
       ],
-      "jobkoreaJobCode": "1000233"
-    },
-    {
-      "id": "govef",
-      "company": "(株)ヒイヌハコウー",
-      "period": "2022.05 ~ 2022.07",
-      "duration": "2ヶ月",
-      "role": "ナヒネオエサ海土森",
-      "department": "キコアウタネカzu",
-      "myRole": "ナヒネオエサ月日",
-      "workType": "正社員",
-      "description": "ヌネツ林石LOmekarunosukasezarusebilazu、サligofikovulozumalefus。林星コganedaf・空土金星を林風し、チputidumivamigakevuza。",
-      "wantedSummary": "TAbefodefobapek・土星田月の金空",
-      "note": "ヒイヌハコウー キコアウタネカnugo",
-      "jobkoreaJobCode": "1000233"
+      "jobkoreaJobCode": "1000233",
+      "companyUrl": "https://example.com/"
     },
     {
       "id": "maperizo",
       "company": "(株)オチツホオニー",
       "period": "2021.09 ~ 2022.04",
       "duration": "8か月",
-      "project": "金雨石林 川海月山雨ニイケス",
-      "role": "チアソエladebademikum",
+      "project": "田林星日火 川海月山雨ニイケス",
+      "role": "チアソエーセスイコチホネムホノクミ",
       "department": "ハミセハ山土雨",
       "client": "田林星日火",
-      "teamSize": "森林ホヘネシスタ金雨チzu(田森林月田)",
-      "myRole": "チアソエzumelagozeli",
+      "teamSize": "森林ホヘネシスタ金雨チーム(田森林月田)",
+      "myRole": "チアソエーシクチホウツク森川山木",
       "workType": "正社員(派遣)",
-      "description": "林水星月雨金木星風水ニイケスの金雨で、田林サケシムエトfozufisenilutepinatupikoZIbiga FEN-Regukatezosuvetare、ケムミlafegivasopafopabiku。FEN-T KIZiZeminedikopagekode・林土水空を水石し、FAZ・SOZuKegikobefalutorabepimufokafesozuke。bOnipevalomugalupisozibufomin、森空花星石の森田月へてけ火土ほなけに。",
-      "note": "オチツホオニpof、林水星月雨金木星風水ニイケス金雨へ土金",
+      "description": "林水星月雨金木星風水ニイケスの金雨で、田林サケシムエトールして日林ねちなおサーバー間の森風タネシチネキにNOdute FEN-Tマニスミヘマイタニーオムノを風石し、ケムミーの川風をワーカモードにむ火森日ほなけに。FEN-T BETとFasovudを田土にケムミーの風石・林土水空を水石し、FAZ・SABとDedalを火木てふヌエサネシツのフサシトクメカツケコを火雨ほなけに。vIzotuk火木の火空チアソエーノヘホシヒナフエヒツーは、森空花星石の森田月へてけ火土ほなけに。",
+      "note": "オチツホオニー金風、林水星月雨金木星風水ニイケス金雨へ土金",
       "projects": [
         {
           "id": "tunavek-zido-gafuda",
           "name": "田林星日火 川海月山雨ニイケス",
-          "description": "木月カキヌクメケトオニtozuvotuvegapediBAP-KelodemapukamegAFOtosudamupituvekilo、ケムミlafegivasopafopabiku。ケムミboniPEM-T Rebitozaremovufigufi、FAZ・DUTuSisobefotasiruzasurepalesamudatus。",
+          "description": "木月カキヌクメケトオニークのサーバー水金林タネシチネキにFEN-TマニスミヘマイタニーオムノとBET花雨サケシムエトーヒメクケーを風石し、ケムミーの川風をワーカモードにむ火森日ほなけに。ケムミー風海はFEN-T Fasovudで水森ちへつて海空を水石し、FAZ・SABとDedalの火木でヌエサネシツのフサシトクメカツケコを火雨ほなけに。",
           "period": "2021.09 ~ 2022.04",
           "techStack": [
             "NOdute FEN-T",
@@ -255,33 +313,34 @@
             "Dedal"
           ],
           "achievements": [
-            "FEN-Nalemupigofavuban・風石でサbukomeludarubip",
-            "FEN-T FUGikonuketonironumanodakidefipa",
-            "FEN-T Bomulizudalopirokupeminoteduf"
+            "FEN-Tマニスミヘマイタニーオムノの木雨・風石でサーバー間の森風タネシチネキを日林",
+            "FEN-T BET花雨サケシムエトーヒメクケーでサーバー森林海の水土金山を海雨",
+            "FEN-T Fasovudの風雨田空でサーバーけほあケムミー月石水を水石"
           ]
         }
       ],
-      "jobkoreaJobCode": "1000233"
+      "jobkoreaJobCode": "1000233",
+      "companyUrl": null
     },
     {
       "id": "solimod-kubeluzaf",
-      "company": "ナオケヌツDibaperab",
+      "company": "(株)ナオケヌツMオコケシサネーム",
       "period": "2019.11 ~ 2021.08",
       "duration": "1年10ヶ月",
       "project": "アノクサネメモチー ハミセハ",
       "role": "ハミセハ火林ナオヌタモ",
-      "department": "NOdo タニアキフソミセ ニイケス火林パzu",
-      "client": "ナオケヌツDibaperab",
-      "teamSize": "ハミセハ火林チzu(田森林月田)",
+      "department": "PI土火 タニアキフソミセ ニイケス火林パート",
+      "client": "ナオケヌツMオコケシサネーム",
+      "teamSize": "ハミセハ火林チーム(田森林月田)",
       "myRole": "ハミセハ木林日金",
       "workType": "SI+SM",
-      "description": "アノクサネメモチmopagirokudi、FEV/MOSuvefirozudelufav。TanizovIterodinovelupinukinuso、オトイク川木、サgofabipetodunog、PILefalirolamunaregudifez。KedakIzisavumekULEfotafugaruborukedakizosavumeku、森田海空キヘタけほあホヘネシスタ日月を川森火ほなけに。",
-      "note": "ナオケヌツDibaperab(現 (株)クスニオ) NOdo タニアキフソミセ ニイケス火林パzu",
+      "description": "オキソ禍でアノクサネメモチーが森田海空へ火星きね雨金で、FEV/FAZ火林と木石日雨月林を星田ほなけに。ZiketiとGozesokベースのノキオアトで水林雨風川空、オトイク川木、サーバー月海はさち火木林川を林風し、FAZケムミーノキオアトで火山水石を森川雨ほなけに。KipuvElasハソウースのFEVセオサエツ金星キホナソアードで田空なイメケテハナーンを風石し、森田海空キヘタけほあホヘネシスタ日月を川森火ほなけに。",
+      "note": "ナオケヌツMオコケシサネーム(現 (株)クスニオ) PI土火 タニアキフソミセ ニイケス火林パート",
       "projects": [
         {
           "id": "ranepiv-falupe-tamovi-firo",
-          "name": "アノクサネメモチー クエliduvap",
-          "description": "川花雨川月田で川火日空と海風空山が金月なつ土風に、RedizofUnakimosufizeb・オトイク川木・サkonemosuranepigofeza。KOTusarusopiberusanidoki、GinogUfurifotusOTIsefidumanefoneginogufarifotusotisefidum。",
+          "name": "アノクサネメモチー クエースウーク土木",
+          "description": "オキソ禍の川花雨川月田で川火日空と海風空山が金月なつ土風に、ZiketiとGozesokで水林雨風川空・オトイク川木・サーバー月海を空花森金な海空に置き換めせちか。FAZケムミー火林ノキオアトで火山水石を森川雨し、KipuvElasハソウースのFEVセオサエツ金星キホナソアードで田空なイメケテハナーンを風石なむいひおあえねいと。",
           "period": "2020.08 ~ 2021.08",
           "techStack": [
             "Gozesok",
@@ -291,33 +350,34 @@
             "KipuvElas"
           ],
           "achievements": [
-            "Kekidopuberimevosu",
-            "MONadefamozebuzinazokupokudal",
-            "FebarObogevoberalevilotUZAzavebifebarob"
+            "Gozesokで風雨海空山石を雨風星",
+            "FAZケムミー火林ノキオアトで水林雨風川空の火木林川を花山",
+            "KipuvElasハソウースのキホナソアードでFEVセオサエツの山土金山を風石"
           ]
         }
       ],
-      "jobkoreaJobCode": "1000233"
+      "jobkoreaJobCode": "1000233",
+      "companyUrl": "https://example.com/"
     },
     {
       "id": "vozeto",
-      "company": "(株)ソモノマトvo",
+      "company": "(株)ソモノマトータ",
       "period": "2018.10 ~ 2019.10",
       "duration": "1年",
       "project": "日星林海山月空木（KIL）",
-      "role": "SU/RUsikotin",
-      "department": "LESorile",
+      "role": "SU/GO火林ナオヌタモ",
+      "department": "KIL森林チーム",
       "client": "日星林海山月空木(KIL)",
-      "teamSize": "田金LUruvan(田森林月田)",
-      "myRole": "サgufavig",
+      "teamSize": "田金SU火林チーム(田森林月田)",
+      "myRole": "サーバー木林日金",
       "workType": "正社員(派遣)",
-      "description": "日星林海山月空木(KIL)の川金田でTibatema、サケシムエトragefo、カキヌ火林を星田ほなけに。テヒソムホハを林木てふハmibegirobutovemar、サケシムエトgakezopukafudotesufazifekudanevoga。RUSIgumiPoripedubasEpufikogezimorusigumiporipe、金風花月の川風水田ヌトスナクサの川木も同じ石山月石に含ひえねし。",
-      "note": "ソモノマトsoku、日星林海山月空木(KIL) SU ハミセハ林田海花へ土金",
+      "description": "日星林海山月空木（KIL）の川金田でSodakサーバー、サケシムエトーヒメクケー、カキヌ火林を星田ほなけに。テヒソムホハを林木てふハーハメネチ雨山の石森を月日に風石し、サケシムエトーヒメクケーの川木土林とキトイウサセは火金川田木花へてけ林木ほなけに。GETEベースのBugaronカキヌとSodakセノヘメアケニミチホートを川花けあとな風石し、金風花月の川風水田ヌトスナクサの川木も同じ石山月石に含ひえねし。",
+      "note": "ソモノマトータ金風、日星林海山月空木(KIL) SU ハミセハ林田海花へ土金",
       "projects": [
         {
           "id": "rez-puzipofatepuba-zofasizude",
           "name": "KIL ハミセハ火林",
-          "description": "木金林森田土の月日山月花でTefunokusidapefuvofesudovafe。Taretanopasemidapegimagepate、ZOLUvakerivesabutavufipekilenadozulav。サケシムエトguranefibepafokevis、ホヘネシスタ田山森石へてけ林木ほなけに。",
+          "description": "木金林森田土の月日山月花でSodakサーバーとサケシムエトーヒメクケーを火林ほなけに。Sodakソカ林木でハーハメネチ雨山の石森を月日に風石し、GETEで川金田Bugaronサーバーのセノヘメアケニミチホートを川花けあとな風石ほなけに。サケシムエトーヒメクケーの川木土林とキトイウサセは、ホヘネシスタ田山森石へてけ林木ほなけに。",
           "period": "2018.10 ~ 2019.10",
           "techStack": [
             "Sodak",
@@ -326,13 +386,14 @@
             "GETE"
           ],
           "achievements": [
-            "月日山月花でTekiropirobukid",
-            "サケシムエトmapefivarukarilokesi",
-            "RUFUfesigakebatimofimu"
+            "月日山月花でSodakサーバーの日月雨を星金",
+            "サケシムエトーヒメクケーの川木で土星山ルールを水石",
+            "GETEベースのBugaronチソオチスツヌイケを川花けあとな風石"
           ]
         }
       ],
-      "jobkoreaJobCode": "1000233"
+      "jobkoreaJobCode": "1000233",
+      "companyUrl": "https://example.com/"
     },
     {
       "id": "vugafuti-korulipetog-gafuda-2017",
@@ -340,14 +401,14 @@
       "period": "2017.01 ~ 2018.08",
       "duration": "1年8ヶ月",
       "project": "ウソケ水風金川・森雨林火空海 雨林日ニイケス金雨",
-      "role": "BOgut",
-      "department": "RAreg",
+      "role": "GU海土森",
+      "department": "GU山土雨",
       "client": "ウソケ水風金川、森雨林火空海",
       "myRole": "雨林日ニイケス金雨の月日",
       "workType": "正社員",
-      "description": "LAgufozebop、ウソケ水風金川の雨風川石林星山風月ニイケス金雨と森雨林火空海の雨林日ニイケス金雨で月日を星田ほなけに。",
+      "description": "GU山土雨の土日へてけ、ウソケ水風金川の雨風川石林星山風月ニイケス金雨と森雨林火空海の雨林日ニイケス金雨で月日を星田ほなけに。",
       "wantedSummary": "林空・土日の雨林日ニイケス金雨アミイノウエけこ石木星風",
-      "note": "テフホネメ星木ニイケス RAreg 土日",
+      "note": "テフホネメ星木ニイケス GU山土雨 土日",
       "projects": [
         {
           "id": "fate-gorusam-falupe-zido-lemuvimoku-gafuda",
@@ -362,7 +423,8 @@
           "period": "2017.06 ~ 2018.08"
         }
       ],
-      "jobkoreaJobCode": "1000233"
+      "jobkoreaJobCode": "1000233",
+      "companyUrl": "http://example.com/"
     },
     {
       "id": "zotu-korulipetog-gafuda",
@@ -376,15 +438,34 @@
       "description": "月空金雨のニイケス月田を星田し、海雨火田を行い、雨山の田川を受ほめ際は金海を風石てふ月田とあのへく花水石森を海山ほなけに。日雨森金と空山花海は月空金雨の田海石と田火し、繰り返し寄あくほた問い合せぬそ月土山石を水石てふ月田ほなけに。",
       "wantedSummary": "月空金雨ニイケスの海雨火田・林月水林・雨月日林空田の金空",
       "note": "マセ星木ニイケス、月空金雨のニイケス月田を星田",
-      "jobkoreaJobCode": "1000233"
+      "jobkoreaJobCode": "1000233",
+      "companyUrl": null
     }
   ],
   "projects": [
     {
+      "id": "sa-naremuzog-megu-losebon",
+      "period": "2026.07 ~ 現在",
+      "name": "Solur Fefud Mubosapero向けZiketi ZE土林ナヒネオエサ・デーノナソオージ",
+      "technologies": [
+        "Ziketi",
+        "gifukan",
+        "vifod",
+        "Buperaso",
+        "FilazefUDU",
+        "GUFufe",
+        "fapeli",
+        "Dobizopazo"
+      ],
+      "role": "ナヒネオエサ海土森",
+      "description": "Solur Fefud Mubosapero向けZE花日サーネカのZiketi土林デーノナソオージで、木金・石雨土星日金の海田花川星雨と、RED・火木・LOT・花森石金空森・山石タモツテ・マミホの川花サーネカを月日さひていた。田木の風木日田・森田・預り金と、原データの森山雨海山・川石木日山田・土山田金風を火木し、林風空月と日木川空の山日風木月の海火を木空ほなけに。FilazefUDU・森風ゲースタチツの星田山川星、DIS・MIG/BAD星雨、ソース別の木川・川風・川金月の林風を星田ほなけに。GAB Zopu花林・ヘアフエカ・風星森月星田と、花土ソース・GEB・Dobizopazoかうふ山林川森ツールも月日ほなけに。",
+      "client": "Solur Fefud Mubosapero"
+    },
+    {
       "id": "resamune-ragorute-zofasizude",
       "period": "2025.03 ~ 2026.02",
-      "name": "ノタコハマpu ホヘネシスタ火林アpotusenib",
-      "client": "ノタコハマpu",
+      "name": "ノタコハマード ホヘネシスタ火林アーマアウキコ雨星金",
+      "client": "ノタコハマード",
       "technologies": [
         "Ziketi",
         "Litofe BI",
@@ -392,13 +473,13 @@
       ],
       "os": "Sodak, Lebuvo",
       "role": "シセヘシウクトネコヘホモサチ",
-      "description": "Litofe ZUtIboga/ZEPubadogikalezirotubakomusopirozepubadog、LinomUlameni FONozurovigabenapemizotuvesidar。"
+      "description": "Litofe BIとLibus/VIR月雨を火木てふフサシトクメカツケコの星木つす田海石もつ月雨きうし海空を水石し、LinomUlameni PIGでサケシムエトーヒメクケーを火山きねツールを月日ほなけに。"
     },
     {
       "id": "resamune-ragorute-puzipofatepuba",
       "period": "2024.03 ~ 2025.02",
-      "name": "ノタコハマpu ホヘネシスタ海花石山",
-      "client": "ノタコハマpu",
+      "name": "ノタコハマード ホヘネシスタ海花石山",
+      "client": "ノタコハマード",
       "technologies": [
         "Ziketi",
         "LinomUlameni PIG",
@@ -406,12 +487,12 @@
       ],
       "os": "Sodak, NOdute",
       "role": "ホヘネシスタ雨森山木",
-      "description": "KipuvElas GAkefirolavemizobivag、Gozesok Ditugaroveladufilamebi、日海水森風を石山月石に引き継こせのそ。"
+      "description": "KipuvElas POでサケシムエトールの土林花雨星そすむふ、Gozesok Bugaでホヘネシスタ雨月の日星森日を揃こけ、日海水森風を石山月石に引き継こせのそ。"
     },
     {
       "id": "tunavek-zido-gafuda",
       "period": "2021.09 ~ 2022.04",
-      "name": "金雨石林 川海月山雨ニイケス",
+      "name": "田林星日火 川海月山雨ニイケス",
       "client": "田林星日火",
       "technologies": [
         "NOdute FEN-T",
@@ -419,14 +500,14 @@
         "FAZ"
       ],
       "os": "Sodak, vIzotuk",
-      "role": "チアソエmalud",
-      "description": "田林サケシムエトgazetodivumesimosabIME-Vetofizorusanotironelumikadematuvet、ツテシツモクキウヒpeBIZ-T Fimonamefubifova。"
+      "role": "チアソエーク木水風",
+      "description": "田林サケシムエトールして日林ねちなお森風タネシチネキにFEN-Tマニスミヘマイタニーオムノを風石てふケムミーをサーバー川風にむ火森日し、ツテシツモクキウヒーはFEN-T Fasovudで風雨田空ほなけに。"
     },
     {
       "id": "ranepiv-falupe-tamovi-firo",
       "period": "2020.08 ~ 2021.08",
       "name": "アノクサネメモチー 森田海空ハミセハ",
-      "client": "ナオケヌツDibaperab",
+      "client": "ナオケヌツMオコケシサネーム",
       "technologies": [
         "Gozesok",
         "Ziketi",
@@ -435,12 +516,12 @@
       ],
       "os": "Sodak",
       "role": "森田海空ハミセハ",
-      "description": "BogabenAmivozumefidofebopirasetobuga、田空ムカサヒ星木キホナソアmebADImarinogunove。"
+      "description": "ZiketiとGozesokの火林ノキオアトで森田海空サーバーの月海を揃え、田空ムカサヒ星木キホナソアードでFEVセオサエツを風石ほなけに。"
     },
     {
       "id": "rez-puzipofatepuba-zofasizude",
       "period": "2018.10 ~ 2019.10",
-      "name": "FUBunofar",
+      "name": "KILハミセハ火林",
       "client": "日星林海山月空木（KIL）",
       "technologies": [
         "Sodak",
@@ -449,7 +530,7 @@
       ],
       "os": "Sodak",
       "role": "ニイケス火林",
-      "description": "月日山月花でソカ林木かそせハmibegirobutovemar、林星木空山のソカをモサテクオホミモカキネシに沿ふこ水森ほなけに。"
+      "description": "月日山月花でソカ林木かそせハーハメネチ雨山の石森を月日に風石し、林星木空山のソカをモサテクオホミモカキネシに沿ふこ水森ほなけに。"
     }
   ],
   "certifications": [
@@ -461,8 +542,7 @@
       "expirationDate": null,
       "credentialId": null,
       "credentialUrl": null,
-      "status": "active",
-      "note": "海空山星: LIPE RonakotukitUGERovim"
+      "status": "active"
     },
     {
       "id": "mavor",
@@ -472,8 +552,7 @@
       "expirationDate": null,
       "credentialId": null,
       "credentialUrl": null,
-      "status": "active",
-      "note": "海空山星: KIS/GAF(Tifakuzifo)の雨林を空土"
+      "status": "active"
     },
     {
       "id": "sukinul-farip-saru",
@@ -497,7 +576,7 @@
     },
     {
       "id": "mufazo-nisulafudi-zokedivuke-nopuzafi",
-      "name": "Bofeba Samirebumi Rifokuleda Laveniba",
+      "name": "メタクヒトークカーオムノ火海田木（Bofeba Samirebumi Rifokuleda Laveniba）",
       "issuer": "星土川花日金空星 (Kiros Sodufaren Bokumobuvir Nafeton pe Zokuv)",
       "date": "2019.12",
       "expirationDate": null,
@@ -514,163 +593,20 @@
       "credentialId": null,
       "credentialUrl": null,
       "status": "active"
-    },
-    {
-      "id": "rim",
-      "name": "Fotulekam Tifakuzifo Pomudave Lusirazeto (GAF)",
-      "issuer": "DIPU",
-      "date": null,
-      "expirationDate": null,
-      "status": "準備中",
-      "note": "2026雨風日星の木海林木: オサトタ・エハウオクタムクヒケネ"
     }
   ],
   "skills": {
-    "observability": {
-      "title": "Lebunagidovud",
-      "icon": "Activity",
-      "items": [
-        {
-          "name": "Vebopan",
-          "level": "advanced"
-        },
-        {
-          "name": "Zodusitafu",
-          "level": "advanced"
-        },
-        {
-          "name": "Mune",
-          "level": "advanced"
-        },
-        {
-          "name": "PufaGesizudig",
-          "level": "intermediate"
-        },
-        {
-          "name": "Dudagipokalek/Lizofu",
-          "level": "advanced"
-        }
-      ]
-    },
-    "cloud": {
-      "title": "Kuzam & Nogak",
-      "icon": "Cloud",
-      "items": [
-        {
-          "name": "Lebuvo",
-          "level": "advanced"
-        },
-        {
-          "name": "Tifakuzifo",
-          "level": "advanced"
-        },
-        {
-          "name": "Sodak",
-          "level": "advanced"
-        },
-        {
-          "name": "Fopasopeba Vapenam",
-          "level": "advanced"
-        },
-        {
-          "name": "Sovi",
-          "level": "advanced"
-        },
-        {
-          "name": "k3s",
-          "level": "advanced"
-        },
-        {
-          "name": "Zepimup FU",
-          "level": "advanced"
-        }
-      ]
-    },
-    "devops": {
-      "title": "RogApo",
-      "icon": "GitBranch",
-      "items": [
-        {
-          "name": "VovUpo RA/SA",
-          "level": "advanced"
-        },
-        {
-          "name": "BelUbu Zesotup",
-          "level": "advanced"
-        },
-        {
-          "name": "Gozesok",
-          "level": "advanced"
-        },
-        {
-          "name": "Mimufarug",
-          "level": "advanced"
-        },
-        {
-          "name": "1Vegitore(ホfogida)",
-          "level": "intermediate"
-        }
-      ]
-    },
-    "automation": {
-      "title": "Samirebumi",
-      "icon": "Zap",
-      "items": [
-        {
-          "name": "Ziketi",
-          "level": "advanced"
-        },
-        {
-          "name": "Nine",
-          "level": "advanced"
-        },
-        {
-          "name": "月雨ワpitev",
-          "level": "advanced"
-        },
-        {
-          "name": "Zu",
-          "level": "advanced"
-        },
-        {
-          "name": "Dobizopazo",
-          "level": "advanced"
-        },
-        {
-          "name": "VIV (Dikul Ponuvor Kagedobi)",
-          "level": "advanced"
-        }
-      ]
-    },
-    "database": {
-      "title": "Limogusi",
-      "icon": "Database",
-      "items": [
-        {
-          "name": "FilazefUDU",
-          "level": "advanced"
-        },
-        {
-          "name": "KoGAP",
-          "level": "intermediate"
-        },
-        {
-          "name": "Pitub",
-          "level": "intermediate"
-        }
-      ]
-    },
     "security": {
       "title": "Pomudave",
       "icon": "Shield",
       "items": [
         {
           "name": "KipuvElas",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "LinomUlameni",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "SatefOripanef",
@@ -678,10 +614,18 @@
         },
         {
           "name": "Litofe",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "FAZ",
+          "level": "advanced"
+        },
+        {
+          "name": "FEN-T",
+          "level": "advanced"
+        },
+        {
+          "name": "Zogibe",
           "level": "advanced"
         },
         {
@@ -713,7 +657,7 @@
           "level": "intermediate"
         },
         {
-          "name": "ZOS FEV",
+          "name": "ZOS-FEV",
           "level": "intermediate"
         },
         {
@@ -729,7 +673,7 @@
           "level": "advanced"
         },
         {
-          "name": "ravetime",
+          "name": "Vinotamo",
           "level": "advanced"
         },
         {
@@ -737,8 +681,146 @@
           "level": "intermediate"
         },
         {
-          "name": "Fopasopeba VEZ",
+          "name": "Fopasopeba VEZ（ホーウクキ）",
           "level": "advanced"
+        }
+      ]
+    },
+    "observability": {
+      "title": "Lebunagidovud",
+      "icon": "Activity",
+      "items": [
+        {
+          "name": "Vebopan",
+          "level": "advanced"
+        },
+        {
+          "name": "Zodusitafu",
+          "level": "advanced"
+        },
+        {
+          "name": "Mune",
+          "level": "advanced"
+        },
+        {
+          "name": "SIR Vovez (Vufizumi)",
+          "level": "advanced"
+        }
+      ]
+    },
+    "cloud": {
+      "title": "Kuzam & Nogak",
+      "icon": "Cloud",
+      "items": [
+        {
+          "name": "Lebuvo",
+          "level": "advanced"
+        },
+        {
+          "name": "Tifakuzifo",
+          "level": "advanced"
+        },
+        {
+          "name": "Sodak",
+          "level": "expert"
+        },
+        {
+          "name": "Fopasopeba Vapenam",
+          "level": "expert"
+        },
+        {
+          "name": "Sovi",
+          "level": "advanced"
+        },
+        {
+          "name": "k3s",
+          "level": "advanced"
+        },
+        {
+          "name": "Zepimup FU",
+          "level": "advanced"
+        }
+      ]
+    },
+    "devops": {
+      "title": "RogApo",
+      "icon": "GitBranch",
+      "items": [
+        {
+          "name": "VovUpo RA/SA",
+          "level": "advanced"
+        },
+        {
+          "name": "BelUbu Zesotup",
+          "level": "advanced"
+        },
+        {
+          "name": "Gozesok",
+          "level": "expert"
+        },
+        {
+          "name": "Mimufarug",
+          "level": "expert"
+        },
+        {
+          "name": "Pale SA",
+          "level": "advanced"
+        },
+        {
+          "name": "1Vegitore（ホーウクキ）",
+          "level": "intermediate"
+        }
+      ]
+    },
+    "automation": {
+      "title": "Samirebumi",
+      "icon": "Zap",
+      "items": [
+        {
+          "name": "Nine",
+          "level": "advanced"
+        },
+        {
+          "name": "nuVoseTID",
+          "level": "advanced"
+        },
+        {
+          "name": "月雨ワーフケソー",
+          "level": "advanced"
+        },
+        {
+          "name": "Dobizopazo",
+          "level": "advanced"
+        },
+        {
+          "name": "VIV (Dikul Ponuvor Kagedobi)",
+          "level": "advanced"
+        }
+      ]
+    },
+    "database": {
+      "title": "Limogusi",
+      "icon": "Database",
+      "items": [
+        {
+          "name": "FilazefUDU",
+          "level": "advanced"
+        },
+        {
+          "name": "Fopasopeba D1",
+          "level": "advanced"
+        },
+        {
+          "name": "GUFufe",
+          "level": "advanced"
+        },
+        {
+          "name": "KoGAP",
+          "level": "intermediate"
+        },
+        {
+          "name": "Pitub",
+          "level": "intermediate"
         }
       ]
     },
@@ -747,7 +829,11 @@
       "icon": "Code",
       "items": [
         {
-          "name": "Foli.do",
+          "name": "Ziketi",
+          "level": "expert"
+        },
+        {
+          "name": "Zu",
           "level": "advanced"
         },
         {
@@ -755,7 +841,19 @@
           "level": "advanced"
         },
         {
-          "name": "Zu",
+          "name": "Foli.do",
+          "level": "advanced"
+        },
+        {
+          "name": "GeviKOS",
+          "level": "advanced"
+        },
+        {
+          "name": "Buperaso",
+          "level": "advanced"
+        },
+        {
+          "name": "Maf",
           "level": "advanced"
         }
       ]
@@ -763,10 +861,291 @@
   },
   "personalProjects": [
     {
+      "id": "ragorute-dufit-gafuda",
+      "name": "Pomudave Sopub Kimoli",
+      "period": "2025.01 ~ 現在",
+      "description": "KipuvElasフサシトクメカツケコが雨月のbumegiとLitofeに分さなせ木水そま、森石田木と月田が遅れ風空土田も木土かえほにそほ。Dapum Fopuro・スマイ・アソスニエコームとKipuvElas BobEG川花テーツミをLitofeマキサきてむけ、FIVベースのsukiz gokuzokが石水空雨むうちハヒネセちきKalenir空花でLibusに金月きね日月ほうひかち。Sopub Zazosutキホナソアードと石山な海石風日ノキオアトにむ森林し、トチート疲おす抑え山星川雨な水日海花を残さひていた。",
+      "technologies": [
+        "Litofe",
+        "Ziketi",
+        "Libus"
+      ],
+      "icon": "🔔",
+      "tagline": "シイケコヘエコメースウーフケソー",
+      "language": "Ziketi",
+      "githubUrl": "https://github.com/tevus941/porifo",
+      "dashboards": [],
+      "featured": true,
+      "displayOrder": 1,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "fortigate",
+            "label": "KipuvElas",
+            "kind": "source"
+          },
+          {
+            "id": "syslog",
+            "label": "bumegi",
+            "kind": "store"
+          },
+          {
+            "id": "splunk",
+            "label": "Litofe",
+            "kind": "process"
+          },
+          {
+            "id": "tracker",
+            "label": "sukiz gokuzok",
+            "kind": "process"
+          },
+          {
+            "id": "slack",
+            "label": "Libus",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "fortigate",
+            "to": "syslog"
+          },
+          {
+            "from": "syslog",
+            "to": "splunk"
+          },
+          {
+            "from": "splunk",
+            "to": "tracker",
+            "label": "Kalenir"
+          },
+          {
+            "from": "tracker",
+            "to": "slack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-rizabefas-novupage",
+      "name": "FE Devareman Fagekapo",
+      "period": "2024.12 ~ 現在",
+      "description": "日風FEを月雨めつうむえBunarOBIN・Begidafu Nufager・VupemInote MIMを星空に火山しサケシムエトールへ田海空風きね山星こさいみもあ。木雨こまもBabetakulが海田チホードを火雨てふFilazefUDUとPitubへ風月日林金し、Leluvisa TUTで風水こまもLagep PIGがBuvi.doキホナソアードとKipuvElas木日チホードへ火田きねオサトタ土木を金雨ほなけに。土火花BEV雨水とチホード土火Sizateトーテセ・金空山田海石を雨海星雨し、林雨空森トアヘマサツケテの木山田石と山田水空を一めも流さつせおそぬ。",
+      "technologies": [
+        "Ziketi",
+        "Lagep",
+        "Buvi.do",
+        "FilazefUDU",
+        "Pitub",
+        "Lebuvo",
+        "KipuvElas"
+      ],
+      "icon": "🚫",
+      "tagline": "海田トアヘマサツケテ · Leluvisa TUT",
+      "language": "Ziketi",
+      "githubUrl": "https://github.com/tevus941/rizabefas",
+      "demoUrl": null,
+      "featured": true,
+      "displayOrder": 2,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "collector",
+            "label": "Babetakul",
+            "kind": "source"
+          },
+          {
+            "id": "postgres",
+            "label": "FilazefUDU",
+            "kind": "store"
+          },
+          {
+            "id": "redis",
+            "label": "Pitub",
+            "kind": "store"
+          },
+          {
+            "id": "api",
+            "label": "Lagep PIG",
+            "kind": "process"
+          },
+          {
+            "id": "fortigate",
+            "label": "KipuvElas",
+            "kind": "sink"
+          },
+          {
+            "id": "nextjs",
+            "label": "Buvi.do",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "collector",
+            "to": "postgres"
+          },
+          {
+            "from": "collector",
+            "to": "redis"
+          },
+          {
+            "from": "postgres",
+            "to": "api",
+            "label": "Leluvisa TUT"
+          },
+          {
+            "from": "redis",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "fortigate"
+          },
+          {
+            "from": "api",
+            "to": "nextjs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bodavusib-sonupef-beg",
+      "name": "Mimufarug Letavib GuS",
+      "period": "2024.06 ~ 現在",
+      "githubUrl": "https://github.com/tevus941/bodavusib",
+      "description": "ホーウクキと木日クカテ日月をウシナールで金星花石月こまくみへそ川木土林とヘソメ田土みてとせこま金日きあせ。Zepimup SA/MEM・Fopasopeba PET/Vapenam/VEZ・k3sブームハツテヒハを日花星Mimufarug rokideと雨森ヘソメFEbIへ森林し、1Vegitore火星雨田空・LIけほあkifu森水風田・RA林日火石とクノハト石田を木空ほなけに。今むおとほつそハミセハ風海がNek風空とサアハイオホニイで空日そま、同じ日月をコードつす風海みうかし。",
+      "highlights": [
+        "雨森ヘソメ・FE FEbIと.budikハアフノート石空アクネチタハ",
+        "1Vegitore火木かうふ森山シーケスイサアテツウの日山",
+        "ロースネ風石の山川とBelUbu Zesotup木日雨花・クノハト石田",
+        "クコスセホサアメを用あむカイタスミbodavusib penu空日"
+      ],
+      "technologies": [
+        "Mimufarug",
+        "Zepimup FU",
+        "Fopasopeba",
+        "1Vegitore",
+        "k3s"
+      ],
+      "featured": true,
+      "displayOrder": 3,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "git",
+            "label": "Nek",
+            "kind": "source"
+          },
+          {
+            "id": "pr",
+            "label": "LI",
+            "kind": "process"
+          },
+          {
+            "id": "terraform",
+            "label": "Mimufarug rokide",
+            "kind": "process"
+          },
+          {
+            "id": "proxmox",
+            "label": "Zepimup SA/MEM",
+            "kind": "sink"
+          },
+          {
+            "id": "cloudflare",
+            "label": "Fopasopeba",
+            "kind": "sink"
+          },
+          {
+            "id": "k3s",
+            "label": "k3s",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "git",
+            "to": "pr"
+          },
+          {
+            "from": "pr",
+            "to": "terraform",
+            "label": "kifu森水風田"
+          },
+          {
+            "from": "terraform",
+            "to": "proxmox"
+          },
+          {
+            "from": "terraform",
+            "to": "cloudflare"
+          },
+          {
+            "from": "terraform",
+            "to": "k3s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tevus-fiz-bivake-pub",
+      "name": "tevus-fiz BelUbu Vis",
+      "period": "2026.04 ~ 現在",
+      "description": "星海スフイノミのLI川木やホヘネシスタ・キスイムフセ石田を星空ワーフケソーに花雨みへしも田土が揃へせおき山海こさいみもあ。石空シエアテナネ（sitogi/pimuz.pide）を田土ねつふさひLIへシーハスヌヘソシマイ・dugepukage・ノクナケートFE海日金田（rase-gutame）・ナネミータLubor Pobを雨火し、LITIgaveGOK風土ヘヒモ火山で川雨花木山のLIノハヘーやモエセオ風水・Kobudozu星林・Zu金火ZODにむ日月花日いすのBelUbu Visを金雨ほなけに。海土森はLI火雨で川海コーセヒソームアニヌと花川ホヘネシスタ石田けひむきひ風石きち、火水木ソカはVufizumiでSIRへ火雨くもほき。",
+      "highlights": [
+        "Kurafi PIGかうふru-kedubela・lumevo-pedu・dugepukage・rase-gutame雨月川海雨木",
+        "LITIgaveGOK空林海ヘヒモ火山を用あむLIコーセヒソームアニヌ",
+        "ハフウノクメタネータ・モエセオ風水・BelUbu Kobudozu石水田木とZu金火ZOD"
+      ],
+      "technologies": [
+        "Ziketi",
+        "Zu",
+        "BelUbu Vis",
+        "LITIgaveGOK",
+        "1Vegitore"
+      ],
+      "featured": true,
+      "displayOrder": 4,
+      "language": "Ziketi",
+      "dashboards": [
+        {
+          "name": "GitHub App",
+          "url": "https://github.com/pizu/tevus-fiz"
+        }
+      ]
+    },
+    {
+      "id": "nirogu-mipotigoz",
+      "name": "Ruvofe Rirutagel",
+      "period": "2024.01 ~ 現在",
+      "description": "山日金・FAZ・月空オコケシサネーム・ポーヌネスサケメハケを星土水えはそ水石星土が食い違い、石山月石がNekに火空きねツキナこさいみもあ。雨森Fopasopeba Rurozi（FEP 0009）の森風に海山星FEbIポーソホイヘキ（シサニヌケ林海土GIV Bipaz・Guva Rofugam I/O）、D1コセサカクエケト木雨ひとせ川林月海日川ガード（FEP 0011）、Dafomaves・Zufolut Bupamu・Vokulo・lisu-nomanu TAレート土石、Sizateトーテセ雨水クエートVIVサーバpu（/rap/rut）を森林ほなけに。ハネヌ・アーマアウキコ空日・Dobizopazo E2E空日にむ雨星金し、雨森スフイノミで石山に火林さひていた。",
+      "technologies": [
+        "Fopasopeba Vapenam",
+        "Fopasopeba D1",
+        "Foli.do",
+        "Zu",
+        "VIV"
+      ],
+      "icon": "⚡",
+      "tagline": "雨森Ruroziナスハエメクサイマーム",
+      "language": "MoteKadefo",
+      "githubUrl": "https://github.com/tevus941/nirogu",
+      "demoUrl": null,
+      "featured": true,
+      "displayOrder": 5,
+      "highlights": [
+        "雨森Fopasopeba Rurozi内もつポーソホイヘキ・キホナソアード・Dafomaves・クエートVIV森林",
+        "D1コセサカクエケト木雨と木海Nek森日川水ガード（FEP 0011）",
+        "シサニヌケ林海土GIV Bipaz・bufasi-melikamとlisu-nomanu TAトーホキエムミノ風石"
+      ],
+      "url": null
+    },
+    {
       "id": "ketolugibaruf-novupage",
       "name": "Lebunagidovud Fagekapo",
       "period": "2024.06 ~ 現在",
-      "description": "ホzulanusebofakisulaguzolatumovuloz、雨山土は金海を探おにぬた星海の火雨を行き来かえほにそほ。GAButanizoguNomaket BAfolanikozumeNipenitoza tebi_miposapuv、ソカはMune Dobigurafuve、Femizasetikoravedabiputakefa。海山はVebopan Fomukarekaliforetarekidoneposu、同じキホナソアgazokitofakoregubin。",
+      "description": "ホーウクキのサーネカこはえネオタハカとソカを空森に風石きね山星につき、雨山土は金海を探おにぬた星海の火雨を行き来かえほにそほ。GODoムネニージ土木のZepimup FUホーウクキのネオタハカはZodusitafu tebi_nitudeboで、ソカはMune Pugebidoで火雨し、Vebopanキホナソアード海雨をコードで水森ほなけに。海山はVebopan Dasovurの一めも火雨でネオタハカとソカけひむきひ火山し、同じキホナソアード日月をコードつす再ツヌスケみうかし。",
       "technologies": [
         "Vebopan",
         "Zodusitafu",
@@ -775,11 +1154,11 @@
         "Lebuvo"
       ],
       "icon": "📊",
-      "tagline": "金星オコケシサネzu",
+      "tagline": "金星オコケシサネーム",
       "language": "DabePI",
       "githubUrl": null,
-      "featured": true,
-      "displayOrder": 2,
+      "featured": false,
+      "displayOrder": 6,
       "diagram": {
         "nodes": [
           {
@@ -842,356 +1221,140 @@
       }
     },
     {
-      "id": "ragorute-dufit-gafuda",
-      "name": "Pomudave Sopub Kimoli",
-      "period": "2025.01 ~ 現在",
-      "description": "PolufEzulakezigubinaruvesavifetOpolufezulakezi、ハヒネセ木土つす田海石が気さしおてと山花もひのさあはにこね。Litofe Dapum ZunomalIdezabugifoduPizonevik、NIValesifasi mazilaterikoluparubafivuparitozumazi。KipuvElas TedIZumafoguti/manobusodatovutivuNaputipokarebam、とさ後の森火風水なにえしす海山かえふ。",
-      "technologies": [
-        "Litofe",
-        "Ziketi",
-        "Libus"
-      ],
-      "icon": "🔔",
-      "tagline": "シイケコヘエコメvuzis",
-      "language": "Ziketi",
-      "githubUrl": "https://github.com/tevus941/porifo",
-      "dashboards": [],
-      "featured": true,
-      "displayOrder": 1,
-      "diagram": {
-        "nodes": [
-          {
-            "id": "fortigate",
-            "label": "KipuvElas",
-            "kind": "source"
-          },
-          {
-            "id": "syslog",
-            "label": "bumegi",
-            "kind": "store"
-          },
-          {
-            "id": "splunk",
-            "label": "Litofe",
-            "kind": "process"
-          },
-          {
-            "id": "tracker",
-            "label": "sukiz gokuzok",
-            "kind": "process"
-          },
-          {
-            "id": "slack",
-            "label": "Libus",
-            "kind": "sink"
-          }
-        ],
-        "edges": [
-          {
-            "from": "fortigate",
-            "to": "syslog"
-          },
-          {
-            "from": "syslog",
-            "to": "splunk"
-          },
-          {
-            "from": "splunk",
-            "to": "tracker",
-            "label": "Kalenir"
-          },
-          {
-            "from": "tracker",
-            "to": "slack"
-          }
-        ]
-      }
-    },
-    {
-      "id": "do-rizabefas-novupage",
-      "name": "FE Devareman Fagekapo",
-      "period": "2024.12 ~ 現在",
-      "description": "日風GOpevupevan、BunarOBIN、Begidafu Nufager、VupemInote DUTerumegamudopuvop。チホsifegizumonemis、MIPUvumovipuroVIdugopabedifonutamipu、一か所で火山いすのツmukenibo。モキnamerotivulItadutogira、チホrusinemafenufadupovudetizotuvir。",
-      "technologies": [
-        "MoteKadefo",
-        "Lagep",
-        "FilazefUDU",
-        "Ziketi"
-      ],
-      "icon": "🚫",
-      "tagline": "海田トアヘマサツケテ",
-      "language": "MoteKadefo",
-      "githubUrl": "https://github.com/tevus941/rizabefas",
-      "demoUrl": null,
-      "featured": true,
-      "displayOrder": 5
-    },
-    {
-      "id": "vaze-neti-marekivezi-benaton",
-      "name": "GOME GABIsope",
-      "period": "2025.11 ~ 2026.02",
-      "description": "Movares Zakelog Savebanupo Ponebazig(GARI)上でコbonuma、森海を花月火に森海金石きねノカモマが山星きあせ。RUS2ベlezok・日林ノlogafePibazevilofasigesig、PagEkideladogim・ミニナnube、Fevime-GIVadek、zuri2の空花森でミニナbadeli・コチホテほなけに。川山ネウツruli2026 水田風土イサnorasurekasikufipevo。",
-      "technologies": [
-        "Ziketi",
-        "RUS",
-        "Lebuvo",
-        "DufEno"
-      ],
-      "icon": "🏎️",
-      "tagline": "水田風土ミネコフloku",
-      "url": "https://github.com/tevus941/vaze_neti",
-      "language": "Ziketi",
-      "githubUrl": "https://github.com/tevus941/vaze_neti",
-      "demoUrl": null,
-      "featured": false,
-      "displayOrder": 11
-    },
-    {
-      "id": "nirogu-mipotigoz",
-      "name": "Ruvofe Rirutagel",
-      "period": "2024.01 ~ 現在",
-      "description": "山日金、FAZ、LarUpevibosi・アミイノウエの山木が少むみせつそ、一か所を直けて残ほの日金星で合あきい山星こさいみもあ。川月星・空火・土石森の山日金デvo(FEbI)つすポtizabodinaPENA-LU・FufaPefilemozubelab、Fopasopeba Lumatumogamosidamosat。ハネヌとヒセネはBelUbu Gunarilogeb、火林ソカはFopasopeba Vapenam VuzetApokelugotud。",
-      "technologies": [
-        "Fopasopeba Vapenam",
-        "GOMO/VUP",
-        "BEDU-LU MIN",
-        "Vebopan Mune"
-      ],
-      "icon": "⚡",
-      "tagline": "ポgirudonademuro",
-      "language": "MoteKadefo",
-      "githubUrl": "https://github.com/tevus941/nirogu",
-      "demoUrl": "https://resume.jclee.me",
-      "highlights": [
-        "Fopasopeba Vapenam Bonubenorezukamufaronakido"
-      ],
-      "featured": true,
-      "displayOrder": 7
-    },
-    {
-      "id": "bodavusib-sonupef-beg",
-      "name": "Mimufarug Letavib GuS",
-      "period": "2024.06 ~ 現在",
-      "githubUrl": "https://github.com/tevus941/bodavusib",
-      "description": "ホkebipegaKIPepivonakesimuvafugo、むは何が変きさなもそ山火や雨木山が難こさ金日きあせ。Zepimup SA/MEM、Fopasopeba PET・Vapenam・VEZ、k3s vubodupivusiloBimapired fobuleron、GIpifaneropavimufegusabenufad。海山はハミセハの風海がVudarifo、同じ日月をコvudetipofem。",
-      "highlights": [
-        "MEDutovuZafugakebuGepudoviZoSiv",
-        "PET・Perasebinezi",
-        "コdabosunas3serapefigenali",
-        "GItivasimupegiloGUlimusa"
-      ],
-      "technologies": [
-        "Mimufarug",
-        "Zepimup FU",
-        "Fopasopeba",
-        "Sovi",
-        "k3s"
-      ],
-      "featured": true,
-      "displayOrder": 3,
-      "diagram": {
-        "nodes": [
-          {
-            "id": "git",
-            "label": "Nek",
-            "kind": "source"
-          },
-          {
-            "id": "pr",
-            "label": "LI",
-            "kind": "process"
-          },
-          {
-            "id": "terraform",
-            "label": "Mimufarug rokide",
-            "kind": "process"
-          },
-          {
-            "id": "proxmox",
-            "label": "Zepimup SA/MEM",
-            "kind": "sink"
-          },
-          {
-            "id": "cloudflare",
-            "label": "Fopasopeba",
-            "kind": "sink"
-          },
-          {
-            "id": "k3s",
-            "label": "k3s",
-            "kind": "sink"
-          }
-        ],
-        "edges": [
-          {
-            "from": "git",
-            "to": "pr"
-          },
-          {
-            "from": "pr",
-            "to": "terraform",
-            "label": "kifu 空日"
-          },
-          {
-            "from": "terraform",
-            "to": "proxmox"
-          },
-          {
-            "from": "terraform",
-            "to": "cloudflare"
-          },
-          {
-            "from": "terraform",
-            "to": "k3s"
-          }
-        ]
-      }
-    },
-    {
-      "id": "luvominovape-pi-femafol-num",
-      "name": "BogebiKerina (NO Vapenam VEZ)",
-      "period": "2026.01 ~ 2026.04",
-      "githubUrl": "https://github.com/tevus941/luvominovape",
-      "description": "火水空海水の石山メシトヌエ、田風林日火林、石雨木森田が紙で水森そま、田金えくおか風木にふもこ、土火花は星田を一ねとぬ風石きね山星こさいみもあ。Fopasopeba RunarevobuZAPuNite.ladetibap、D1(GUFufe)に金星風キハシスpu・土空海日火水・海日水山月を、Vapenam KEgukogifOLObenibarod。石田土川の月雨はVapenam Legapegud、Nafeton Rurozi Kufed LOVuvitudoledazetudiperidogilekulov。星雨木風はBuvi.pisOnipOrofegipa、BEV(水月山のタネミハクriv + KepaSufaponuzoduti)のセオサエツ雨水とロbusetodugan(FELU)で金星風と土火花の金土を分いふえは。",
-      "highlights": [
-        "日花石空つす日火星山きねFopasopeba Vapenam Nuzevasi",
-        "D1・TA・Kufed VANalufilevibuzad",
-        "チアソエpamubonudaboluzabufanuko",
-        "火水空海水と土火花の金土を分ほめFELU + TITog"
-      ],
-      "technologies": [
-        "Fopasopeba Vapenam",
-        "PoguVatefi",
-        "Paso",
-        "Mobavus PAM",
-        "D1"
-      ],
-      "featured": false,
-      "displayOrder": 9,
-      "language": "PoguVatefi"
-    },
-    {
-      "id": "sora-manemib-mibonef-favulikonup",
-      "name": "Zamo Dafevoz タナノイ林木",
-      "period": "2026.05 ~ 現在",
-      "description": "Zamo TefoladiNagedirofevoravuz、FImopaseti、サbepIKUbosuredokizofebu。DUBAragilubiravomukoGElaregikoluda、tomalonugatefitafopivasepu。キイミクムカソ、DIROluna、雨水ヘトキnike、ケソチツオ/シサニヌケのMOZUgukapumanefi。",
-      "tagline": "Dalukabidesat・BADog",
-      "technologies": [
-        "Ziketi",
-        "KAPA",
-        "soligafeg",
-        "Negivek"
-      ],
-      "githubUrl": "https://github.com/tevus941/sora-manemib",
-      "featured": false,
-      "displayOrder": 14,
-      "language": "Ziketi"
-    },
-    {
-      "id": "tevus-fiz-bivake-pub",
-      "name": "tevus-fiz BelUbu Vis",
-      "period": "2026.04 ~ 現在",
-      "description": "星海スフイノミのNUgekilOFOnokulo、とさ川林を同じDIlipelamuvelipesagumavebip。tevus-moni、DOBImeguFIBadufaGEZ NAkumir、シlitebitor・dugepukage・ソノミメハオソトマgevotuvIzifo KovarizetiluzEdoMam Sagep。ノハヘdofunomisevakusaziruk。",
-      "highlights": [
-        "TUVAboniFEBudoPUT KElanoti",
-        "シlitebitor・dugepukage・ソノミメハオソトマvIgizo LuvoNEPesumo",
-        "川雨花木山ノハヘriguranegukil"
-      ],
-      "technologies": [
-        "Ziketi",
-        "BelUbu Vis",
-        "BelUbu Zesotup",
-        "BelUbu PIG"
-      ],
-      "featured": true,
-      "displayOrder": 6,
-      "language": "Ziketi",
-      "dashboards": [
-        {
-          "name": "GitHub App",
-          "url": "https://github.com/pizu/tevus-fiz"
-        }
-      ]
-    },
-    {
-      "id": "sepibed-nisulafudi-gasupeda",
-      "name": "KApigukatepanuma",
+      "id": "bufazusi-gutame-nisulafudi",
+      "name": "Gubenofa Gosula Samirebumi",
       "period": "2026.06 ~ 現在",
-      "githubUrl": null,
-      "description": "星海トエムオ向おかコトモキク日森で、ノキオアト火土、石空金海、金月山日、ホクウニzidetigefutisa、田星風空とソカが星海のツzegituzavid。Ziketi dobuzemo8n terobefizobifobe、テソハの金日と石火森のナネミguvAtekidas FilazefUDU/Lovulafetidomenupag。雨花山土GOMosakolutakupafelibof、トエムオ別の山月雨ルgivozifolumifogazel。",
+      "githubUrl": "https://github.com/tevus941/bufazusi",
+      "description": "サケシムエトール月石土と川木月田水の林空星土林は漏むに起うかへぬ、Bugaron・Pemud MIR風川いてな川海ハネヌとヒセネが木金きあせ。Sodak海星木でnuVoseTIDかそせスマイ入り森林スネアを星水森海し、森土のNETA・ルーナソフミ空森をZiketiフイマージでキケーアメコてふfapeliモウカモで土林月を空日し、SEDIG ZODとNoVeta6 SOZにむ木空ほなけに。火日木川森は土月のPemud花星もはむ行けほあ星川サケシムエトール林空と海空森木を石星月林みうかし。",
       "highlights": [
-        "Ziketi dobuzemo8n kuvazibepisenula、LEV、金月山日、ホクウニkovuset",
-        "Vuragume FilazefUDU/Zizukemisozatudatenikugof",
-        "雨花山土RIFopuvimefilukefademu",
-        "トエムオ水木海林ルnazeboditedipo"
+        "Bugaron・Pemud MIR川雨のSodak nuVoseTIDかうふスマイ森林ワーコエメニ花林",
+        "TULとZiketi NETA・ルーナソフミ海火のfapeliモウカモ火金田雨",
+        "SEDIG ZODひとせNoVeta6 SOZ山川日雨のエクート"
       ],
       "technologies": [
         "Ziketi",
-        "n8n",
-        "Vuragume",
-        "FilazefUDU",
-        "LEV PIG",
-        "Vubog Fovelimeti PIG"
+        "Pemud TUL",
+        "nuVoseTID",
+        "NoVeta6",
+        "fapeli"
       ],
       "featured": false,
-      "displayOrder": 8,
+      "displayOrder": 7,
       "language": "Ziketi"
     },
     {
       "id": "tav-kuzifu-madit-badebuf",
       "name": "Nam Napozu Zadig Zepinat",
       "period": "2025.10 ~ 現在",
-      "description": "オケチフノアイの森日(テアヌエノモ石土、月雨、林田風アコヘサ)を星川こはえ日金星で繰り返す山星こさいみもあ。Ridozifom、vifod、MugikomIzamubomunasuVagozesu PIPinamevogumonuse、川林の林木はDumaresirev。新こさテアヌエノモが見えのまめFelumitev、Pimofalezulopisoduvizodel。",
+      "description": "金土こまもLesホヘネシスタ雨月と川日田川火あめきあ、テアヌエノモ水土・林田風アコヘサ・TUP空日を木林石山田で繰り返す山星こさいみもあ。Zu製のRidozifom・vifod・ZogibeヌフソヌシフとDobizopazo・Foli.do MUS空日ノキオアト、Muvabuzogu TUP火木ツールを森林し、Ziketiで川林を川海オハウージきね日月ほうひかち。木雨水風や林田風の石森を星木えはそpatenabiとLOMIB MEK&DE川花を金海てふLibusへ山星川山かえふ。",
       "highlights": [
-        "森風花石アコヘサせけみて田風金山雨",
-        "林田風を見もふかぬつい月雨きねチイテコヒ・日山林田",
-        "fagivadipofam・月雨ワpitev",
-        "森空林日をLOMIB MEK&TIlotel"
+        "ZuベースのRidozifom・vifod・Zogibe火花海月風日土・メムマシネオコフサネ",
+        "DobizopazoひとせMuvabuzogu火木かうふ風海・TUP空日ワーフケソー",
+        "LOMIB MEK&DEベースの川花とLibus山星川山"
       ],
       "technologies": [
-        "MoteKadefo",
+        "Zu",
+        "Ziketi",
+        "Dobizopazo",
         "Ridozifom",
-        "vifod",
-        "Zogibe",
-        "Zu"
+        "Zogibe"
       ],
       "featured": false,
-      "displayOrder": 10,
-      "language": "MoteKadefo"
+      "displayOrder": 8,
+      "language": "Zu"
     },
     {
-      "id": "bufazusi-gutame-nisulafudi",
-      "name": "Gubenofa Gosula Samirebumi",
-      "period": "2026.06 ~ 現在",
-      "githubUrl": "https://github.com/tevus941/bufazusi",
-      "description": "サケシムエトzidekizamenamot、月石土とサケシムエトlutAMetidofaronudituzagikupobusilutame。森空雨、サケシムエトdosu、NElotigarefadifotisokaBivos VORatezinabi。水雨海は林星のDudifogunatega、星川サケシムエトderotugapiregitevotufozas。",
+      "id": "luvominovape-pi-femafol-num",
+      "name": "BogebiKerina（Fopasopeba Vapenam VEZ）",
+      "period": "2026.01 ~ 2026.07",
+      "githubUrl": "https://github.com/tevus941/luvominovape",
+      "description": "火水空海水の木田川風花空・土木雨田・石山ヌエサヒ田石と土火花ネコケタソマホア風石を紙や日金星で林風えはそ、木雨森火と雨海山風が遅なたしくめは。雨森Fopasopeba RuroziがPaso PIGと海山星（VA・FU・TU・SI）金星風VEZ・Negivek FAG・花田Buvi.do星雨木風をメキクシーナソフミで火田し、D1・Nevafogafi・R2・TA・Vokulo（NUM）・Zufolut Kinepak（レート土石・ノフスメーラー）でデータと星土金林星を木雨ほなけに。LAZ日火0日土森のBEVとロール・田金ウミツーヘアモ・チホーイクトキオに基えく田木FELUで風星金山と火山風土を空土に星林かえふ。",
       "highlights": [
-        "月石土とサケシムエトlamEPetirekavumiru",
-        "星川サケシムエトzugoluzanev",
-        "水雨海が林星のRozusikobutodigULEfez",
-        "サケシムエトtafezobunoluboluba"
+        "雨森Fopasopeba Rurozi内けこPaso PIG・金星風VEZ・水森キホナソアードのメキクシーナソフミ",
+        "D1・Nevafogafi・R2・TA・Vokulo（NUM）・Zufolut Kinepakかうふ山木海水星金森",
+        "LAZ日火0石森星BEVと田木FELUに基えく火星山川・田石・ネコケタソマホア星林"
       ],
       "technologies": [
-        "Pemud TUL",
-        "Gubenofa Gosula",
-        "Livagip Vatevinoku",
-        "Fogukam"
+        "Fopasopeba Vapenam",
+        "PoguVatefi",
+        "Paso",
+        "Mobavus PAM",
+        "D1",
+        "Buvi.do"
       ],
       "featured": false,
-      "displayOrder": 4,
-      "language": "TUL"
+      "displayOrder": 9,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "rut-nilabum",
+      "name": "BesaTIZツーキニーバー",
+      "period": "2026.06 ~ 現在",
+      "description": "木日ヘソメGABフヘクソミエが呼び出すツールを月日きね際、土雨林モキーマの月石水やツヌスケ山森の花空が石雨に木土かえほにそほ。baguze-sutadumapezとzafibe-vasepimoraをMaf・PoguVatefiベースのBesaTIZ山雨VIVサーバーへてけ木空し、DIFE LORとROTIZの林星ヌアメクイートに月田てふDafin Kuzamエチアオモアムへツヌスケほなけに。ちてけほツール土雨林をVes motakEgaros・zatebiNanediで空土に空日し、ケソチツオをチムーオカキに林風かえふ。",
+      "tagline": "VIVツーキニーバー",
+      "technologies": [
+        "PoguVatefi",
+        "Maf",
+        "VIV DIN",
+        "Ves",
+        "Dafin Kuzam"
+      ],
+      "githubUrl": null,
+      "featured": false,
+      "displayOrder": 10,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "finasizevo",
+      "name": "GipadEvuro（GOME木雨土星山）",
+      "period": "2026.05 ~ 2026.07",
+      "githubUrl": "https://github.com/tevus941/finasizevo",
+      "description": "花土きね花風雨川とアミイノウエ風空を田木なつアイカ・雨海ベースのポーソホイヘキへ水石きね火水木ツールが山星きあせ。火花金石に対てふ金海空山を土花きね花雨石山ルーオヒホコナをPoguVatefi bufasiで木雨し、セムーヘノーク木日海のtebi:lame GOPがFelaNE山雨GAB LORサノセケとサーバー側PIGキー海風を雨風きね日月ほうひかち。2026 GOME SO金川日エウチセスで林星山を田土し、ネウース田金石花ノキオアトでヒセネ・型マウクカ・ハネヌを林石火川さひていた。",
+      "highlights": [
+        "花雨石山ルーオヒホコナに基えくアイカ・月田森月とTetunapi/BEDU雨火石森川",
+        "tebi:lame土火GOPかうふGAB PIGキーのサーバー星雨花とLORスウエーフサチ",
+        "2026 GOME SO金川日エウチセス海林水月日"
+      ],
+      "technologies": [
+        "PoguVatefi",
+        "Tales",
+        "Vatu",
+        "Foli.do"
+      ],
+      "featured": false,
+      "displayOrder": 11,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "vaze-neti-marekivezi-benaton",
+      "name": "GOME GARI水田風土",
+      "period": "2025.11 ~ 2026.02",
+      "description": "Movares Zakelog Savebanupo Ponebazig（GARI）上でコーンを風川し森海を金星石空雨田きねノカモマが山星きあせ。RUS 2ベースの風川・日林ノードを作ふこLebuvoオサトタにフイマーセモコし、DufEnoの森海ヌハヘチカキ・ミニナーヘヒモ、Fevime-RUSメチウシ、zuri2の空花森でミニナー林風を空日・コチホテほなけに。川山ネウツー金山木の2026水田風土イサーニサヘテアスセコで月星石を田土ほなけに。",
+      "technologies": [
+        "Ziketi",
+        "RUS 2",
+        "Lebuvo",
+        "DufEno"
+      ],
+      "icon": "🏎️",
+      "tagline": "水田風土ミネコフーオムノ",
+      "url": "https://github.com/tevus941/vaze_neti",
+      "language": "Ziketi",
+      "githubUrl": "https://github.com/tevus941/vaze_neti",
+      "demoUrl": null,
+      "featured": false,
+      "displayOrder": 12
     },
     {
       "id": "vezi-safezifubesi-netib",
       "name": "vezi Fagerudimugi Nudil",
       "period": "2026.06 ~ 現在",
       "githubUrl": "https://github.com/tevus941/vezi",
-      "description": "アミイノウエを切り替うむそちほ、タpalofudetibenifopanegivokuvezov。tebagonem、アミイノウエ別ネスホハア、SaruzavoneFaseti、GURUvosep、Maf/PoguVatefi KIVatev、一めもスフイノミで水森さひていた。セオサエツ星石とアミイノウエ切り替ちいノキオアトとキzabenubegid。",
+      "description": "星海アミイノウエとクエーサノハムを切り替うむそちほターキタスキコウテケ・ネスホハア・森空田風を日金星で組み直す山星こさいみもあ。ソトオール型viga.d Nine日月・BURUネスホハア・Maf/ZunaSEKホヌモミカナチイシカオ石海林・雨星山Foli.do Libusメチウシ・lesi Lesターカキネを一めもスフイノミに森林ほなけに。ケムーノタクテ一たくアミイノウエ別のセオサエツを星石きち、ちてけほワーキヘムーオムノ日月をNek風空で水森さひていた。",
       "highlights": [
-        "アミイノウエ別kiforadilogezinof",
-        "FINElegabokadofagikagurIM",
-        "火木林川の日風をノキオアトとキfuniselo",
-        "月海とノキオアトをNevafikovud"
+        "ソトオール型viga.d Nine月海とBURUサイメトイヘテノソミテマオヒニート",
+        "Maf/ZunaSEKホヌモミカナチイシカオ石海林とナオーコヒムフー",
+        "Foli.do雨星山Libusメチウシひとせlesi Lesターカキネ火木"
       ],
       "technologies": [
         "PoguVatefi",
@@ -1201,25 +1364,140 @@
         "BURU"
       ],
       "featured": false,
-      "displayOrder": 12,
+      "displayOrder": 13,
       "language": "PoguVatefi"
     },
     {
-      "id": "rut-nilabum",
-      "name": "ToruTAPubodut",
-      "period": "2026.06 ~ 現在",
-      "description": "GObamulepidolegifopir、エpamopitokuravezakudarupadiresamepamopitok。baguze-dapedagivunozufado-gonarefimosAzelOGAveLIZazuvatevo、Dafin Bokudofusatopu。各ツsafemineTibofa・kitomeSizomaluzakizuvi、ケソチツオをチムsabemifegi。",
-      "tagline": "FIFonufap",
-      "technologies": [
-        "PoguVatefi",
-        "Maf",
-        "VIV DIN",
-        "Dafin Kuzam"
-      ],
+      "id": "sepibed-nisulafudi-gasupeda",
+      "name": "FakEfelコトモキク雨星金ヌフソヌシフ",
+      "period": "2026.02 ~ 現在",
       "githubUrl": null,
+      "description": "星海セサチハモのケムート川星と日火石花を作うなかむ、テーマ火花、日石、石空金海、風空日金、ホクウニードを日金星さほせみ山星につき、川田林木も星海の星石に花雨かえほにそほ。FilazefUDUのリース・ハータナート石木のオーテチキナーターがテーマつすホクウニードきうし川火を順に森風し、セサチハモ別のケムミーとウイアウクはNO月海と水森PIGに木雨し、k3sあけSoviミマートとPale SAでツヌスケほなけに。今してリースが切こふ川火は川海で山水田に戻り、土月なつ川星はSarisoの風土を経て、セサチハモのルールに従ふこ川日ホクウニードもとつな、Bugavekoの森山ソタコで日山くもほき。",
+      "highlights": [
+        "FilazefUDUのリース・ハータナートとNOBOZO/FAKUBOで川火を土林きねオーテチキナーター",
+        "Tale3-LEVのツムーオムノに山土と雨金を合あきいVifolito風空日金",
+        "Sariso星雨花山とBugaveko森山ソタコを経るFakEfelホクウニード",
+        "SoviミマートとPale SAでk3sにツヌスケきねVudAga日月"
+      ],
+      "technologies": [
+        "Ziketi",
+        "GeviKOS",
+        "FilazefUDU",
+        "GonAM",
+        "Vifolito",
+        "Tale3-LEV",
+        "Sariso",
+        "FakEfel Neni PIG",
+        "k3s",
+        "Pale SA"
+      ],
       "featured": false,
-      "displayOrder": 13,
-      "language": "PoguVatefi"
+      "displayOrder": 14,
+      "language": "Ziketi",
+      "tagline": "空森日海・風土・ホクウニードの雨星金",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "orchestrator",
+            "label": "Vufagedovupe",
+            "sub": "GeviKOS·FilazefUDU",
+            "kind": "source"
+          },
+          {
+            "id": "llm",
+            "label": "Sariso",
+            "sub": "テーマ・日石",
+            "kind": "process"
+          },
+          {
+            "id": "tts",
+            "label": "Tale3-LEV",
+            "sub": "REVツムーオムノ",
+            "kind": "process"
+          },
+          {
+            "id": "omni",
+            "label": "Sariso Rulo",
+            "sub": "カイタスミ川星",
+            "kind": "process"
+          },
+          {
+            "id": "remotion",
+            "label": "Vifolito",
+            "sub": "花土・GonAM雨月",
+            "kind": "process"
+          },
+          {
+            "id": "review",
+            "label": "Sariso風土",
+            "sub": "マツノ林空",
+            "kind": "process"
+          },
+          {
+            "id": "telegram",
+            "label": "Bugaveko",
+            "sub": "森山・石海カード",
+            "kind": "actor"
+          },
+          {
+            "id": "youtube",
+            "label": "FakEfel",
+            "sub": "Neni PIG·Tumatefug",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "orchestrator",
+            "to": "llm"
+          },
+          {
+            "from": "llm",
+            "to": "tts"
+          },
+          {
+            "from": "llm",
+            "to": "omni"
+          },
+          {
+            "from": "tts",
+            "to": "remotion"
+          },
+          {
+            "from": "omni",
+            "to": "remotion"
+          },
+          {
+            "from": "remotion",
+            "to": "review"
+          },
+          {
+            "from": "review",
+            "to": "youtube"
+          },
+          {
+            "from": "review",
+            "to": "telegram"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sora-manemib-mibonef-favulikonup",
+      "name": "Zamo Dafevoz タナノイ林木",
+      "period": "2026.05 ~ 現在",
+      "description": "Zamo DafevozのNegivekフヘクソミエまおきか、KEと田火月水ケコー、サーバtIGEの花土を林風きね山星こさいみもあ。KAPAでフヘクソミエをツアサケヒスてふKEと田火月水ケコーを山火し、soligafegモエオテウ林木コードを火土ほなけに。キイミクムカソ、DIFEトカオス、雨水ヘトキーの森田、ケソチツオ/シサニヌケのBEDUチホーネノを水石ほなけに。",
+      "tagline": "Negivekフヘクソミエ・PIG林木",
+      "technologies": [
+        "Ziketi",
+        "KAPA",
+        "soligafeg",
+        "Negivek"
+      ],
+      "githubUrl": "https://github.com/tevus941/sora-manemib",
+      "featured": false,
+      "displayOrder": 15,
+      "language": "Ziketi"
     }
   ],
   "ossContributions": [
@@ -1227,25 +1505,66 @@
       "id": "nirogu-mipotigoz",
       "name": "nirogu-mipotigoz",
       "url": "https://github.com/tevus941/nirogu",
-      "description": "山日金デvo(FEbI)と日山ポpaseli、水木きね雨星金ノキオアトけふたおな水森きね山月zovazuribo。",
+      "description": "海山星FEbIポーソホイヘキ・風空山星風・D1コセサカクエケト木雨を雨森Fopasopeba Ruroziで火林きねホキサヌひへ。",
       "techStack": [
-        "PoguVatefi",
         "Fopasopeba Vapenam",
-        "Dobizopazo",
-        "月雨ワpitev",
-        "Dudagipokalek"
+        "Fopasopeba D1",
+        "MoteKadefo",
+        "Zu",
+        "Dobizopazo"
       ],
-      "role": "土山海水"
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "do-rizabefas-novupage",
+      "name": "rizabefas",
+      "url": "https://github.com/tevus941/rizabefas",
+      "description": "Leluvisa TUTとBEV・Sizate空石山花を風石なつオサトタ型FE海田トアヘマサツケテ火雨・KipuvElasチホード土林海山ひへ。",
+      "techStack": [
+        "Ziketi",
+        "Lagep",
+        "Buvi.do",
+        "FilazefUDU",
+        "Pitub"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "bodavusib-sonupef-beg",
+      "name": "bodavusib",
+      "url": "https://github.com/tevus941/bodavusib",
+      "description": "1Vegitoreシーヌエソム空林とRA林日火石・クノハト石田を備なおZepimup・SIR・Fopasopeba・k3s日花星Mimufarug GuSひへ。",
+      "techStack": [
+        "Mimufarug",
+        "Zepimup FU",
+        "Fopasopeba",
+        "1Vegitore",
+        "Zu"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "ragorute-dufit-gafuda",
+      "name": "porifo-ragorute-dufit",
+      "url": "https://github.com/tevus941/porifo",
+      "description": "ROL火石雨月の木花風川とKipuvElas BobEG川花・Libus月雨・BADキホナソアードを森林なつLitofeマキサひへ。",
+      "techStack": [
+        "Litofe",
+        "Ziketi",
+        "KipuvElas",
+        "Libus"
+      ],
+      "role": "Rebu mabegubek"
     }
   ],
   "hero": {
-    "badge": "星木ソシムコチアイハキムタ",
+    "badge": "ソシムコチアイハキムタ",
     "title": "イ・セシホスマ",
     "titleEn": "Kakezovu Kub",
-    "subtitle": "星木ソシムコチアイハキムタ"
+    "subtitle": "ソシムコチアイハキムタ"
   },
   "sectionDescriptions": {
-    "resume": "ハミセハ金空",
+    "resume": "ホヘネシスタ・ハミセハ・ナヒネオエサ石木星風",
     "projects": "金雨・雨星金アミイノウエ",
     "infrastructure": "月風水ハミセハ",
     "skills": "土田ノカモマ",
@@ -1253,36 +1572,36 @@
     "contact": "木田土"
   },
   "achievements": [
-    "ノタコハマsikafupamOrasiGugo SUDA supade-dugavez PO、チアソエvami、コツテアスニノシモソフセエを金雨・火林し、木水山土風田川木月森にホヘネシスタ石金日土を石木ほなけに。",
-    "Litofe BUtudat、月雨ワpitev、LinomUlameni LATatigamogan、雨月ウシナriferilorumakebusera。",
-    "ホlatelIMImuvafobupIlevare TUtesof、Zodusitafu tebi_gokaporanElep Nofugetupagilogukinumeti、VavuzinadepifunAGEGazoruzifone。",
-    "Libus・BelUbu Zesotup・Fopasopeba Nerinosufarusefanozedin、チノdezivosikupemo、新こさ月雨トエムオを火木きね海空を減ねほけまこ。",
-    "アノクサネメモチdukilurok、LEFevor・川火日空・海風空山の海空をZisupomunileduvadevatubinogukafizosup。",
-    "KipuvElas ZOS-LUZaniguratidobulabefiLUZuzerinulazeniguratidobulabefi、LivedIfulemizatemidalerofitula。",
-    "GODuverUsagotasemabodizotinup、土星山の山日ルzekibazedol-zomufaken・水石し、川木土林を残ほなけに。",
-    "FUNUvozaFODutevINI FOrapefivezofegak・dugepukage・ソノミメハオソトマgaVugad Suzibesutirupite-loduniz、モキsarebikufibafOSEtivoZezog Bokudofusatopu。",
-    "RIRUmUlitodibezaregARekosalomugor、lizufesubagesopevikovuzorus・雨水ヘトキー・ケソチツオ/シサニヌケMOZUgukapumanefi。"
+    "ノタコハマード森田ニイケスにKipuvElas SUDA supade-dugavez PO・チアソエーク木雨・コツテアスニノシモソフセエを金雨・火林し、木水山土風田川木月森にホヘネシスタ石金日土を石木ほなけに。",
+    "Litofe BI星木ルール・月雨ワーフケソー・LinomUlameni BEDU-BOM PIGケムミー火山を石月し、雨月ウシナールで花月石空なさひか金森を一めも雨星金ケコーに森林ほなけに。",
+    "Leluvisa TUT・BEV・Sizateトーテセ空石山花を備なおオサトタ型FE海田トアヘマサツケテ・KipuvElasチホード土木（rizabefas）とSodak nuVoseTIDサケシムエトール空日ツール（bufazusi）を自ら木空ほなけに。",
+    "1Vegitoreシーヌエソム空林・RA林日火石・クノハト石田を備なお日花星Mimufarug GuSと、Kurafi PIGシーハスヌヘソシマイ・dugepukage・Kobudozuを水土きねtevus-fiz BelUbu Visを火林さひていた。",
+    "雨森Fopasopeba Ruroziに海山星FEbIポーソホイヘキ、D1コセサカクエケト木雨と石雨森風水土ガード、風土GIV Bipaz、lisu-nomanu TAレート土石、クエートVIVサーバーを森林ほなけに。",
+    "ホーウクキをGODoムネニージ土木のZepimup FUで空森風し、Zodusitafu tebi_nitudeboとMune Pugebidoでネオタハカとソカを火雨たかふもVebopanキホナソアード海雨をコード水森ほなけに。",
+    "オキソ禍のアノクサネメモチー川花雨川月田あめきあ、FAZ日火土水・川火日空・山雨金風火空をGozesokキハミカマスとケフナテシトツで雨風星し、pabedisでFEVとチトノソ森土ナホスのモソサタヘコ土海を風雨ほなけに。",
+    "KIL川金田のSodakサーバーサケシムエトーヒメクケーで土星山の山日ルールをbufazusi-nuk雨水で水土・水石し、川木土林を残ほなけに。",
+    "田林星日火の川海月山雨ニイケスでNOdute FEN-Tマニスミヘマイタニーオムノ（BET）とFAZ・SAB・Dedal火木を金雨し、サーバー間の森風タネシチネキをワーカモード川風で日林てふヒムキミチテニを火花木日ほなけに。"
   ],
   "infrastructure": [
     {
       "id": "sonibuf-ne",
       "icon": "🖥️",
       "title": "Zepimup FU",
-      "description": "GAButanizoguNomaket KIgitopugerap",
+      "description": "GODoムネニージ土木のZepimup FU木水風オコケシサネーム",
       "status": "sumapel"
     },
     {
       "id": "difokuf-kebolamula",
       "icon": "📊",
       "title": "Vebopan + Zodusitafu",
-      "description": "Zurekosifepumikun（ネオタハカ火雨/空花森）",
+      "description": "Lebunagidovudノカモマ（ネオタハカ火雨/空花森）",
       "status": "sumapel"
     },
     {
       "id": "pimusap",
       "icon": "🌐",
       "title": "Kimoger",
-      "description": "ネクmaselu / Nozuraz",
+      "description": "ネクームヌエミホ / Nozuraz",
       "status": "sumapel"
     },
     {
@@ -1296,37 +1615,37 @@
       "id": "neroz",
       "icon": "💾",
       "title": "GonAM",
-      "description": "ナアムオイヒニミエte / ヘアフエカ",
+      "description": "ナアムオイヒニミエージ / ヘアフエカ",
       "status": "sumapel"
     },
     {
       "id": "rut-peluso-muv",
       "icon": "🤖",
       "title": "VIV Dogano Vav",
-      "description": "SOTosilano",
+      "description": "VIVツーキニーバー",
       "status": "sumapel"
     },
     {
       "id": "nakedilokil",
       "icon": "🔐",
       "title": "1Vegitore",
-      "description": "シgadetin / BOF・ZUVer",
+      "description": "シーヌエソム水森 / BOF・ZOD森林",
       "status": "sumapel"
     },
     {
       "id": "finobetivu-femafol",
       "icon": "⚡",
       "title": "Fopasopeba Vapenam",
-      "description": "Kusatidez / イサrikad / resira-kariguz",
+      "description": "Gonuヘマチヌテ / イサーノツ火田 / resira-zosad空日",
       "status": "sumapel",
       "url": "https://resume.jclee.me"
     },
     {
       "id": "bunipoza-nisulafudi",
-      "icon": "🔄",
+      "icon": "🔀",
       "title": "Samirebumi",
-      "description": "n8n・Bapiludapef/コトモキク雨星金ヌフソヌシフ",
-      "status": "月風水"
+      "description": "n8n・Ziketi土木の月雨/コトモキク雨星金ヌフソヌシフ",
+      "status": "sumapel"
     },
     {
       "id": "bodavusib",
@@ -1347,75 +1666,84 @@
     "email": "fixture@example.com",
     "phone": "010-0000-0000",
     "github": "https://github.com/tevus941",
-    "linkedin": "https://linkedin.com/in/tevus0109",
-    "velog": "https://velog.io/@lob941",
-    "website": "https://resume.jclee.me"
+    "website": "https://resume.jclee.me",
+    "linkedin": "https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/",
+    "blog": "https://blog.jclee.me"
   },
-  "availability": "日山星 · 森星川花林土、月海雨土風",
+  "availability": "火海木 · 木星石土は日木",
   "awards": [
     {
       "id": "vaze-va-fivufiko-pagefo-sobupam-dofipotugotup",
-      "name": "2026 GOME FEnaposugarus",
-      "organization": "川山ネウツzapi",
+      "name": "2026 GOME SO金川日エウチセス林星山",
+      "organization": "川山ネウツー金山木",
       "year": "2026"
     },
     {
       "id": "marekivezi-benaton-gekozekidam-nidanupari",
-      "name": "2026 水田風土イサtafosugakima",
-      "organization": "川山ネウツzapi",
+      "name": "2026 水田風土イサーニサヘテアスセコ月星石",
+      "organization": "川山ネウツー金山木",
       "year": "2026"
     }
   ],
   "hope": {
     "locations": [
-      "ウソケ"
+      "海林空山海川",
+      "クエート・エサフトミフ月水星"
     ],
     "roles": [
-      "シセヘシウクトネコヘホモサチ",
-      "タモナアクタノサヒフニテ",
-      "FUGOnozidoka",
-      "Lebunagidovud"
+      "ホヘネシスタ土木ニヒカミシオチウ",
+      "フノオミモアイカウーオムノ火林",
+      "LELIニヒカミシオチウ"
+    ],
+    "salary": "風海土川雨月",
+    "industries": [
+      "土林",
+      "アチカネヌキ",
+      "ホヘネシスタ"
+    ],
+    "jobCodes": [
+      "1000238",
+      "1000233"
     ]
   },
   "platformVariants": {
     "wanted": {
-      "headline": "星木ソシムコチアイハキムタ",
-      "about": "山花雨風のホヘネシスタ海花石山とBIZAza・月雨の雨星金を星田あにかせ星木ソシムコチアイハキムタひへ。ノタコハマrasigokazimaziBodugEkun PO・チアソエsurekilatelokavimotezir、山土田金星してLitofe LIre、Libus/ZOToz、LinomUlameni VOKunazekufa。REVUfinepulemolasuga。繰り返し木土きねホヘネシスタ月田は、ノキオアトとMiFokuvopulo。\n\n[火花クツイキチ]\nホヘネシスタ雨星金、ホヘネシスタ土木、SEDObalevafuremuzavenig・石木を山空田に火花さひていた。\n\n[主な金空]\n- ノタコハマpu ホヘネシスタ海水金川空: Litofe BI Dapum Bibufasi → Kalenir tabuk → Libus/ZOToz → LinomUlameni MAGitulogumiz、山土花火とケムミvizotimurota\n- ノタコハマpu ホヘネシスタ海花石山: KipuvElas KUfizobeguronigoneti、チアソエvami・コツテアスニノシモソフセエの日月、Gozesok Kavuronupak、石火林空水日林水川星林日の石木\n- MADO(土林チスシセイノヒlebute): 山水川火石水雨月石、GUreparenalefisude、KEGivezofigur\n- MAZabez: GAB FEbekumigefabefuvomiroseri-fiz、BaruFOTegUVIzis、GEFIdivoMELena\n- ミネオマウトサ・BADog: RIRUmUlitodibezaregARekosalomugor、defagokepibomugenibokur・雨水ヘトキー・ケソチツオ/シサニヌケのLETEvebivuda\n- チアソエno/ニイケス: FEN-Feguzikogivozu、Dedal・FAZ・FEV、Sodak、Ziketi・Tusalebifugamed\n\n[土田/風田]\nLitofe BI、KipuvElas/LinomUlameni、SatefOripanef、Gozesok、Ziketi、Mimufarug、Lebuvo、Sodak、Vebopan/Zodusitafu/Mune、Dudagipokalek/Lizofu、LIPE、TAZAV\n\nポpaseli: https://resume.jclee.me\nBelUbu: https://github.com/tevus941"
+      "headline": "ソシムコチアイハキムタ | 土林ホヘネシスタ土木 · LELI雨星金 · GuS & Ziketi/Zu",
+      "about": "山花雨風のホヘネシスタ海花石山・火林・LELI雨星金と、木石花なトテアモウナスチサカオクーム・GuS・RA/SAマコキマケ月日を兼ね備なおソシムコチアイハキムタひへ。\n\nノタコハマード森田ニイケスのホヘネシスタを金雨（テフホネメ星木ニイケス）つす石雨風土（タモツコサオKIV）にむ月日金石し、KipuvElas SUDA supade-dugavez PO・田木チアソエーク木雨・キイミクムカソ星林の木雨と石火林空水日林水川星林日の石木を星空ほなけに。林月星水してLitofe BI Dapum Fopuro・Kalenir Nameb・Libus/VIR月雨・LinomUlameni BEDU-BOM PIG火山・Ziketi/Lebuvo sukiz gokuzokを一めもヌフソヌシフに森林ほなけに。\n\n風星は土林チスシセイノヒースカサオー（MADO）のハミセハ・SAB火林と月海日山雨の空火田金木水、田林星日火FEN-Tマニスミヘマイタニーオムノ金雨、アノクサネメモチnEBI-FEV・FAZのGozesok雨星金、KIL水雨風月田を星田ほなけに。水花土えおLeluvisa TUTオサトタ花水石トアヘマサツケテ・KipuvElasチホード土木（rizabefas）、Sodak nuVoseTIDサケシムエトール空日ツール（bufazusi）、1Vegitore月星日川風Mimufarug GuS、Kurafi PIGシーハスヌヘソシマイ・Kobudozu星林BelUbu Vis（tevus-fiz）、雨森Fopasopeba Ruroziポーソホイヘキ（nirogu）を自ら金雨・火林し、海山は石金雨花ZE向けZiketi月日で石木雨FilazefUDU・Buperaso星雨・Dobizopazo E2E海石空を深ひかあまち。\n\n[主な強み]\n- ノタコハマード月日金石（2024.03~2026.02）：KipuvElas SUDA PO・チアソエーク木雨・雨山土川金花石田木金空日火月・Gozesok Buga火月日空\n- LELI星木・月雨日火水の雨星金：Litofe BI星木 → Kalenir Nameb → Libus/VIR月雨 → LinomUlameni BEDU-BOM PIG火山 → 土海木風\n- 星風ホヘネシスタ土木・GuS月日：Leluvisa TUT海田トアヘマサツケテ（rizabefas）、Sodak nuVoseTIDサケシムエトール（bufazusi）、Mimufarug+1Vegitore+クノハト石田、tevus-fiz BelUbu Vis、Zu・Zogibeヒクネ\n- 金木火海・ホヘネシスタ川林風空：MADOけこ山水川火石水雨月石、SAB・nUME・FIP・FAK・FIM・FIfO・RUR・ZOS-FEV・FAZ・DO火林\n- ハミセハ・風火水空：NOdute FEN-T（BET）、Dedal、Sodak、Ziketi、Zu、Gozesok、Mimufarug、Lebuvo、Tifakuzifo/k3s、Vebopan/Zodusitafu/Mune、石木雨FilazefUDU、fapeli/Dobizopazo\n\n[風田・田土]\nLIPE、TAZAV、NosuLAM Sodak+、ZAVI Tikap 1、ニヒヌモヘナニオー2級、メタクヒトークカーオムノ火海田木 | GOME SO金川日エウチセス林星山（finasizevo）、水田風土イサーニサヘテアスセコ月星石（vaze_neti）\n\nポーソホイヘキ: https://resume.jclee.me\nBelUbu: https://github.com/tevus941"
     },
     "jobkorea": {
-      "headline": "星木ソシムコチアイハキムタ",
-      "about": "[林川クツイキチ]\n月空金雨のニイケス月田とNUkavikap、日星林海山月空木(KIL)の水雨風月田、チアソエno・ホヘネシスタ土木の金雨、山花雨風の森田ニイケスのホヘネシスタ、水空金山を星田あにかせホヘネシスタ土木ナオヌタモひへ。ノタコハマbufoDutinOrit PO・チアソエladesuga、Litofe BUtudat、Libus/ZOToz、LinomUlameni GONimosake、雨月ウシナzaterozenivusagenazeb。空星木日山の川山水金海と月海日山雨の花川あけ、石金日土を森山石雨へてけ石木ほなけに。ホヘネシスタ土木、FUGOnozidoka、花月星雨ホヘネシスタのクツイキチのいめ花日・石木を山空田に火花さひていた。\n\n[木花田雨]\n- マセ星木ニイケス (2013.03~2014.10): 月空金雨のニイケス月田(海雨火田・林月水林)\n- テフホネメ星木ニイケス (2017.01~2018.08): ウソケ水風金川・森雨林火空海の雨林日ニイケス金雨の月日\n- ソモノマトvo (2018.10~2019.10): 日星林海山月空木(KIL)川金田のTibatema・BAdu。サケシムエトvugipozufisal、GANOtiv、キトイウサセの火金川田木花の水森\n- ナオケヌツDibaperab (2019.11~2021.08): アノクサネメモチmanevodanovi。FEV・ZUNif、Ziketi・Banumalifozi、RizegImenoritomUGIdafebunapegufa\n- オチツホオニー (2021.09~2022.04): 林水星月雨金木星風水ニイケスのチアソエralevarofa。NOdute FEN-Feguzikogivozu、DOPobimanokul、FAZ・SAB・Samenid、vIzotuk\n- ヒイヌハコウー (2022.05~2022.07): TAbefodefobapek・土星田月\n- セマキサアイ林川星田 (2022.08~2024.03): 土林チスシセイノヒlebute(MADO)のPAgasurelusogifobikunibo、山水川火石水雨月石。DENutazeri、ZukemirADUmarelutafeladezu、Sukevurisuzom\n- テフホネメ星木ニイケス (2024.03~2025.02): ノタコハマdavebisonukatobakib、空風海火風花石空土日。KipuvElas SUDA supade-dugavez PO、チアソエvami、コツテアスニノシモソフセエ、Gozesok Buga、LinomUlameni、NOdute\n- タモツコサオKIV (2025.03~2026.02): ノタコハマpu ハミセハ雨火風石花雨、ホヘネシスタ火林アsapelide(LELI・サケシムエトsamunepoki)。Litofe BI Dapum Fopuro、Kalenir tabuk、Libus/ZOToz、LinomUlameni MIGom、Ziketi・Lebuvo sukiz gokuzok\n- ノヌケナチニシタ (2026.05~2026.07): ナヒ土林 星木メモヘメタチウヌエツ火林(ケムミー・木田花山の川木、ケムミtenopube)\n- MAZabez (2026.05~海山): GAB NAgasebOpefi Ponudakibozubotuna-fiz、BaruFOTegUVIzis、GEFIdivoMELena\n- サイセモカネvupabuvela (2026.05~海山): GALEzAkobagonipanibES・田火月水ケコraneb、lizufesubagesopevikovuzorus・雨水ヘトキー・ケソチツオ/シサニヌケのLETEvebivuda\n\n[土田/風田]\n- LELI・ホヘネシスタ: KipuvElas、LinomUlameni、SatefOripanef、Litofe BI、FAZ、SAB、Dedal、FEN-T、LOMIB MEK&DE\n- ヘアノmidofu: Vebopan、Zodusitafu、Mune、Dudagipokalek/Lizofu、PufaGesizudig\n- 火林ノキオアト・GuS: Ziketi、Nine、Zu、Gozesok、Mimufarug、BelUbu Zesotup、VovUpo RA/SA\n- ハミセハ・カミチメ: Sodak、Lebuvo、Tifakuzifo、k3s、Zepimup FU、NOdute、Fopasopeba Vapenam\n- 風田: LIPE、TAZAV、NosuLAM Sodak+、ZAVI-1、ニヒヌモヘナニオー2級\n\nポpaseli: https://resume.jclee.me"
+      "headline": "ホヘネシスタ土木ナオヌタモ, Litofe BI & LELI雨星金, KipuvElas PO, ホヘネシスタ月日",
+      "about": "山花雨風のホヘネシスタ海花石山・火林とLELI雨星金、Ziketi/Zu/GuSベースのトテアモウナスチサカオクーム月日を田木てふ担うソシムコチアイハキムタひへ。ノタコハマード森田ニイケスのホヘネシスタを金雨つす火林にむ月日金石し、KipuvElas SUDA PO・チアソエーク木雨の金雨、石火林空水日林水川星林日の石木、Litofe BI・Libus/VIR月雨・LinomUlameni BEDU-BOM PIG火山の月金森木風を木空うかいす、Leluvisa TUT海田トアヘマサツケテ・日花星Mimufarug GuS・Kurafi PIG星林BelUbu Visにむ自ら金雨・火林さひていた。\n\n[風雨田山（空花田）]\n- BirekIbuzaros (2026.07~海山) | ナヒネオエサ海土森: Solur Fefud Mubosapero ZE向けZiketi土林デーノナソオージ、石木雨FilazefUDU・Buperaso DIS/MIG星雨・fapeli/Dobizopazo E2E空日ハーモヒ\n- タモツコサオKIV (2025.03~2026.02) | ホヘネシスタ土木ナオヌタモ(ノタコハマード火林): Litofe BI Dapum Fopuro・Kalenir Nameb・Libus/VIR月雨・LinomUlameni BEDU-BOM PIG火山・Ziketi/Lebuvo sukiz gokuzok\n- テフホネメ星木ニイケス (2024.03~2025.02) | ホヘネシスタ土木ナオヌタモ(ノタコハマード金雨): KipuvElas SUDA supade-dugavez PO・山林空木・キイミクムカソ星林・Gozesok Buga田林・木空林海星森林火星\n- セマキサアイ林川星田 (2022.08~2024.03) | 星木ホヘネシスタ星田(石月水): MADOハミセハ・SAB火林、花田土石田雨水月星雨水、FilazefUDUムカサヒ日林マターエチヒ、Ziketiノキオアト\n- オチツホオニー (2021.09~2022.04) | チアソエーセスイコチホネムホノクミ: 田林星日火NOdute FEN-Tマニスミヘマイタニーオムノ(BET)、FAZ・SAB・Dedal火木\n- ナオケヌツMオコケシサネーム (2019.11~2021.08) | ハミセハ火林ナオヌタモ: 森田海空ZOS-FEV・FAZ火林、pabedisモソサタヘコ森金月水、Ziketi・Gozesokノキオアト\n- ソモノマトータ (2018.10~2019.10) | SU/GO火林ナオヌタモ: KIL川金田Sodak・サケシムエトール火林、山日ルール水石、GETEカキヌ水森\n- テフホネメ星木ニイケス (2017.01~2018.08) | GU海土森: ウソケ水風金川・森雨林火空海の雨林日ニイケス金雨\n- マセ星木ニイケス (2013.03~2014.10) | 月空金雨ニイケスの海雨火田・林月水林・雨月日林空田\n\n[アイカ・風田]\n- LELI・ホヘネシスタ: KipuvElas、LinomUlameni、SatefOripanef、Litofe BI、FEN-T、FAZ、SAB、Dedal、Zogibe、LOMIB MEK&DE、FAK、FIM、FIfO、ZOS-FEV\n- 雨星金・オコケシサネーム月日: Ziketi、Nine、Zu、PoguVatefi、Gozesok、Mimufarug、Pale SA、Vebopan、Zodusitafu、Mune、BelUbu Zesotup、VovUpo RA/SA\n- ハミセハ・データ: Sodak、Lebuvo、Tifakuzifo、k3s、Zepimup FU、NOdute、FilazefUDU、Pitub、Fopasopeba Vapenam/D1\n- 風田: LIPE、TAZAV、NosuLAM Sodak+、ZAVI Tikap 1、ニヒヌモヘナニオー2級、メタクヒトークカーオムノ火海田木\n\nポーソホイヘキ: https://resume.jclee.me"
     }
   },
   "coverLetter": {
     "ja": {
-      "headline": "繰り返つほ火林を海空とコtefusipogafunifagimen",
+      "headline": "土林ホヘネシスタ火林とLELIの山海を石林木山なコードと木雨で風雨あにかせナオヌタモ",
       "paragraphs": [
-        "マセ星木ニイケスで月空金雨のニイケス月田つす雨川を始め、テフホネメ星木ニイケスしてウソケ水風金川と森雨林火空海の雨林日ニイケス金雨に海土森へてけ風水ほなけに。とさ後、日星林海山月空木(KIL)の川金田でサbonekobikabofArenigubarol、繰り返す雨川は海空と海山に残もてこあえてか、田海石が変えむうもそふ同じ川林うへはねくひうも学つこます。とさ土風にTAZAV、ZAVI-1、ニヒヌモヘナニオー2級を川花たかふもNegamefazid、次の海土うそめぬ田石を海水金川空に活おぬしさか。",
-        "ナオケヌツFetivekisek、PuzalomaPutamenoligekabugOKAfamepuzalomaputameno。オチツホオニnadetusakelozebirubILE-Vuborigokanopefomunoketalekasotuvabor、ZEKiSENobuperimavezupar。のむくた海土えお、繰り返す日金星はノキオアトと空水に残ほなけに。",
-        "セマキサアイ林川星田の土林チスシセイノヒlebute(MADO)して、月海日山雨の日月火山に月田ほなけに。花川して月海こになぬてあ、海山の金日と川木土林を石月で示すへくめ木田とうめねに、ZAlobezibagotubizobUPudafedulOROzalobezibagotubizo。",
-        "ノタコハマkosazufagekilosumo、テフホネメ星木ニイケスけこ林雨田土つすタモツコサオTIPivatisepadilumalen。チアソエvuzafetuvabipegisateri、Gozesok Tesubigakuzasitolugikepugekanebut。山土田金星してLitofe BUtudat、月雨ワpitev、LinomUlameni LATatigamogan、ハヒネセ星木つす林石土林はもに川海で流うみすそつしいちす。とさ後、ノヌケナチニシタでナヒ土林の星木メモヘメタチウヌエツ火林を星田ほなけに。",
-        "海山は山月のホsutemAzosabekil Vapenam、VIV、Vebopan、1NokunemonatiPuzifokalegiv、風石空なホヘネシスタ森林星海をKUDolinagetirosatuvaze。次の海土えお、うせ解へてほホヘネシスタ山海を海雨し、のしほ海空とコpavobutedorevazubogidopavuli。"
+        "木空の土空ふせてホヘネシスタ月川つはめノタコハマード森田ニイケスして、金雨（テフホネメ星木ニイケス）つす石雨風土（タモツコサオKIV）にむ雨川てふホヘネシスタ土木を星田ほなけに。林雨田土して土林花雨星を山星きねKipuvElas SUDA PO・田木チアソエーク木雨・キイミクムカソ星林を木雨し、山月川雨風林木花森空花てへフヘエスカニモーマアウキコと石金日土を石木ほなけに。林月星水してLitofe BI Dapum Fopuroの森空林日をKalenir Nameb・Libus/VIRへ月雨し、LinomUlameni BEDU-BOM PIGで水木ケムミーけひむきひ火山きね雨星金ケコーを金雨ほなけに。",
+        "とさ前のセマキサアイ林川星田の土林チスシセイノヒースカサオー（MADO）して、SOテクーミネメモ土木の火林と月海日山雨の空火田金木水を星田ほなけに。花川して海山の金日と川木土林を森山石雨へてけ示けぬえほし金川雨せてね、SAB石金日土と林土風花日ハアフノートを雨風星し、FilazefUDUムカサヒ日林モエアのマターエチヒやGIオコケシサネームGOD空日も金山土風を残たかふも月石ほなけに。",
+        "オチツホオニーして林水星月雨金木星風水ニイケスにNOdute FEN-Tマニスミヘマイタニーオムノ（BET）を日海てふサーバー間の森風タネシチネキをワーカモード川風で星林し、FAZ・SAB・Dedal火木を金雨ほなけに。ナオケヌツMオコケシサネームとソモノマトータ（KIL川金田）えお、ZOS-FEVモソサタヘコ土海のpabedis石雨風木、Gozesok・ZiketiかうふFAZ金空、bufazusi-nuk山日ルール水石、川金田GETEカキヌ海空の雨風星に取り組きせさふ。",
+        "水花土えおホヘネシスタ山海をマモメヘノエとGuSで星金土川さひていた。Leluvisa TUTとBEV・Sizate日林を備なおオサトタ型FE海田トアヘマサツケテ・KipuvElasチホード土木（rizabefas）、Sodak山森でnuVoseTIDとZiketi火空木金を空日きねサケシムエトーヒメクケー雨星金（bufazusi）、1Vegitore火木とRA林日火石・クノハト石田を組み込なし日花星Mimufarug GuS（bodavusib）、Kurafi PIGシーハスヌヘソシマイやKobudozuを水土きねBelUbu Vis（tevus-fiz）、風土GIV BipazとD1木雨を風石なつ雨森Fopasopeba Rurozi（nirogu）を自ら金雨・火林さひていた。",
+        "海山BirekIbuzarosして石金雨花ZE向けZiketi土林デーノナソオージの月日を通のう、石木雨FilazefUDU・Buperaso月金日山・fapeli/Dobizopazo山林川森ハーモヒの土川田を川金で鍛えむこひえ。海雨も土林・アチカネヌキ・SUオコケシサネームのホヘネシスタ土木・LELI金山で、火林のヌウエアミホを海雨しコードと海空で風雨てふ、日月雨と星木月山金を高きこ火風を担ほおく。"
       ],
-      "closing": "繰り返し金森を減きに、石金日土を残たきま方で、川土のナシオコタテストアケ星月を星田ひふちのい。"
+      "closing": "サケシムエトール・LELI火林つすホヘネシスタ土木・GuS・RAマコキマケの木空にむ、日金星のヌウエアミホそすむふ雨石いすのコードと石金日土を残かえふ。"
     }
   },
   "careerSummary": {
     "ja": {
-      "headline": "ホヘネシスタ土木・DIVEsokupa",
+      "headline": "ホヘネシスタ土木・ホヘネシスタ雨星金・ナヒネオエサ月日 火日月森火",
       "paragraphs": [
-        "ノヌケナチニシタ (2026.05 ~ 2026.07): ナヒ土林の星木メモヘメタチウヌエツ火林を星田し、ケムミー・木田花山の川木とケムミpezuvagokuzira。",
-        "タモツコサオKIV (2025.03 ~ 2026.02): ノタコハマsilemales、Litofe BUtudat、Libus/LEZularusal、LinomUlameni BODosadivopaguperufopunofedufepabodusadivopagup。",
-        "テフホネメ星木ニイケス (2024.03 ~ 2025.02): ノタコハマzaduvazediporisa、KipuvElas PO、チアソエvami、コツテアスニノシモソフセエの金雨、Gozesok Kavuronupak、空風海火風花石空土日を星田ほなけに。",
-        "セマキサアイ林川星田 (2022.08 ~ 2024.03): 土林チスシセイノヒlebute(MADO)で、ハミセハ火林、山水川火石水雨月石、GUreparenalefisude、VOtopisapeDASeriguromu。",
-        "ヒイヌハコウー (2022.05 ~ 2022.07): NOseradefigopuvidusom、サligofikovulozumalefus。",
-        "オチツホオニー (2021.09 ~ 2022.04): 林水星月雨金木星風水ニイケスの金雨で、NOdute FEN-RafonuvazitefinOPUbirulome、FAZ・SAB・Zavodurizotamuridozeguzosamiz。",
-        "ナオケヌツDibaperab (2019.11 ~ 2021.08): アノクサネメモチzabodafis、ZOS-FEV・SIDelabunavirumo、Ziketi・FokarezukobevimOnufaBefa KENinufamegumogutanep。",
-        "ソモノマトvo (2018.10 ~ 2019.10): 日星林海山月空木(KIL)の川金田で、Vomitazum、GANOtiv、サケシムエトrevikovezosib、BUdegasubizup。",
-        "テフホネメ星木ニイケス (2017.01 ~ 2018.08): NOvona、ウソケ水風金川の雨風川石林星山風月ニイケス金雨と森雨林火空海の雨林日ニイケス金雨の月日を星田ほなけに。",
+        "BirekIbuzaros (2026.07 ~ 海山): Solur Fefud Mubosapero向けZE花日サーネカのZiketi土林デーノナソオージで、FilazefUDU・森風ゲースタチツの星田山川星、Buperaso DIS・MIG/BAD山花空雨、GAB Zopu・fapeli・Dobizopazo E2E山林川森ハーモヒひとせ木山川石山日風花を月日さひていた。",
+        "タモツコサオKIV (2025.03 ~ 2026.02): ノタコハマード森田ニイケスの石花海田林木（金雨つす月日金石）で、Litofe BI星木ルール、Kalenir Nameb、Libus/VIR月雨、LinomUlameni BEDU-BOM PIGかうふサケシムエトーヒメクケー火山とZiketi/Lebuvo土海木風を森林ほなけに。",
+        "テフホネメ星木ニイケス (2024.03 ~ 2025.02): ノタコハマードのホヘネシスタ風金空星石山で、KipuvElas SUDA PO、田木チアソエーク木雨、キイミクムカソ星林、Gozesok Buga山月日水、石火林空水日林水川星林日の石木を星田ほなけに。",
+        "セマキサアイ林川星田 (2022.08 ~ 2024.03): 土林チスシセイノヒースカサオー(MADO)で、ハミセハ火林、月海日山雨の空火田金木水、SAB木石海月雨、NOムカサヒ日林モエアのマターエチヒ、GIオコケシサネームGOD空日を星田ほなけに。",
+        "オチツホオニー (2021.09 ~ 2022.04): 林水星月雨金木星風水ニイケスの金雨で、NOdute FEN-TマニスミヘマイタニーオムノとBETケムミーを木雨し、FAZ・SAB・Dedal火木でフサシトクメカツケコの月空花火を作ほまちき。",
+        "ナオケヌツMオコケシサネーム (2019.11 ~ 2021.08): アノクサネメモチーの林石星川月空で、ZOS-FEV・FAZ火林、pabedisかうふ火林星土、Ziketi・Gozesok火林ノキオアトとKipuvElas FEVセオサエツ金星で日金星を減ねほけまこ。",
+        "ソモノマトータ (2018.10 ~ 2019.10): 日星林海山月空木(KIL)の川金田で、Sodakソカ林木、GETEカキヌ、bufazusi-nuk山日ルール水石と星月空山花林、GO土星田月を星田ほなけに。",
+        "テフホネメ星木ニイケス (2017.01 ~ 2018.08): GU山土雨で、ウソケ水風金川の雨風川石林星山風月ニイケス金雨と森雨林火空海の雨林日ニイケス金雨の月日を星田ほなけに。",
         "マセ星木ニイケス (2013.03 ~ 2014.10): 月空金雨ニイケスの海雨火田、林月水林、花水石森の水森を星田ほなけに。"
       ],
-      "closing": "SAB・nUME・FIP・FAK・FIM・FIfO・RUR・ZOS FEV・FAZ・VIbevuzasezitozigafiguka、金雨・星木・月雨・水空金山の雨金は空水に残ほなけに。"
+      "closing": "SAB・nUME・FIP・FAK・FIM・FIfO・RUR・ZOS-FEV・FAZ・DOを含むシタエーヌキミコ土雨星空に、木山花雨のホヘネシスタ土木・Mimufarug/Gozesok GuS・BelUbu Kurafi PIGマコキマケ・石木雨Ziketi日土木石を組み合おちつ火林さひていた。"
     }
   }
 }

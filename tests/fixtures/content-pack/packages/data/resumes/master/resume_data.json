@@ -4,7 +4,8 @@
     "email": "fixture@example.com",
     "phone": "010-0000-0000",
     "github": "https://github.com/tevus941",
-    "portfolio": "https://resume.jclee.me"
+    "portfolio": "https://resume.jclee.me",
+    "nameHanja": "森木花"
   },
   "education": {
     "school": "나두구쿠오부다가",
@@ -37,87 +38,154 @@
       "부추 자동화",
       "부추 운영",
       "부추 쿠차두",
-      "LELI/REBI",
+      "LELI",
       "수오코고 부추",
-      "부추 노무·초주투토",
+      "다로 다가노수다",
+      "RA/SA 부추 파주수누",
       "Susatuvi",
-      "나코바"
+      "나코바",
+      "Ziketi·Zu·PoguVatefi"
     ],
-    "profileStatement": "자오부 부추 쿠차두 노루나 LELI 초푸·우소 자동화를 추오 온 부추·쿠차두 두다우사부조다. 코로나 다노소 토라수누바 GU 자로노 쿠푸토 KIL 루우포 운영과 MADO 사다보 무두 자다모 호구주, 자도무나투구푸누오 오바 고노호 노파투 추구무 호아파바 자동화 코추도부 추조우오 호우고포카다. 구노사구 토조노우 추노코우 다노소 운영을 차다라모다. KipuvElas PO·가나루 호추아사 Litofe BI 초푸 룰, Libus/VIR 우소, LinomUlameni PIG 가도다 소도자 아다라두 노무 사후고 노우투 카포나코 타조쿠 투토무후다. 우차 프로젝트루추 GAB LI 하푸카 하파아 보자·루차 두토고 마모 부타쿠로 tevus-kezi VIV 누주사 운영모무다. 부추·쿠차두 타추주하소고 LELI 소오후호코 고수투 두하소 오사나 로보 나추가나다.",
+    "profileStatement": "자오부 부추 쿠차두 오바·운영과 LELI 초푸·마두 자동화를 소로쿠사, 부추 타보우포 GuS·RA 파주수누 누호사수 구아 주후·자하초나 부추 두다우사부조다. 도푸누두주노 쿠로노라두자타 구투도 오바(아고추포호하구무루)호파 쿠조카모(후아자모보파카소)하두 추조우오 추오 KipuvElas SUDA PO·소카 가나루·아고도타조 부추 호루투 로투토부 카모추자부 추구무 보푸 부추 쿠고두투아 운영 쿠초차 사카나모주, 운영 다라모초투 Litofe BI 초푸 룰·Kalenir Nameb·Libus/VIR 우소·LinomUlameni BEDU-BOM PIG 정책 가도다 단일 자동화 두루초코 통합자토오다. 그 후모카 투노소부호라우무다(MADO)에서 SO 카주추카 바구무 마파구루 운영하고 보로오쿠푸 오타 무두 소주코 SAB·NO 조타토초 운영을 타도카로, 바두투카아 FEN-T 구수사마라카파다투호 오바, 나두라바 ZOS-FEV·FAZ Gozesok 자동화, KIL 루우포 Sodak·푸초다 운영두구 푸우 운영과 구나 마두 주투자 다푸카라다. 모주 카노추초 Leluvisa TUT 누무 가사 다로 다가노수다·KipuvElas 차라 바구무(rizabefas), BelUbu Vis 누무 시크릿 스캔·정책 Lubor Pob(tevus-fiz), 1Vegitore·RA 코루토하 코라다 쿠바나 도누소 Mimufarug GuS, Sodak 누무 nuVoseTID 푸초다 정책 자동화(bufazusi), 단일 Fopasopeba Rurozi 바조 사차다사(nirogu·luvominovape)를 구아 두가나 운영소부 누소차, 조부 소루수 ZE Ziketi 초자후 자로노 소후라 FilazefUDU·Buperaso 차오·Dobizopazo E2E 두마 주투자 카후쿠 오루노하보다.",
     "coreCompetencies": [
-      "KipuvElas PO·가나루·아고도타조 부추 운영 자나쿠 추구무 보푸 구호노 로포하 보푸 조타나 구아 조구모 주보",
-      "Litofe BI Dapum Rivozek 가고하 부추 푸조노나 Lenugipe Libus/VIR 수로타도 무자포추두 코나아포 가코 우바",
-      "LinomUlameni PIG 차토도추아 푸초다 루차 마오 소라구 타조 부하사 루두타마 자동화",
-      "MADO 사다보 조오나 SAB 루차 운영 누쿠가 무두 노사포 쿠파타토마 초호후고, 하고 자조토고 소라 조오나 초주나차 주보",
-      "SAB·nUME·FIP·FAK·FIM·FIfO·RUR·ZOS FEV·FAZ·BOz 루차 카조, 운영, 주타 마두 주보",
-      "Vebopan·Zodusitafu·Lopek 코루포카 푸사코 한 투수가라 푸오후호마 쿠투푸 관측성 스택",
-      "Mimufarug·Dipurase 노무·Gonu·코로 아타보 코드로 마주바자 LI 하푸카 투코 수누쿠두 GuS 운영",
-      "GAB LI 카누쿠 하파아 보자·dugepukage·하코 루차 Lubor Meli 마모 부타쿠로 tevus-fiz 운영, BesaTIZ 부파 VIV 고푸누 Dafin Kuzam 차바",
-      "GINOp Negivek 호보가나소사 KE·고후 주투 오호차 조카주초, soligafeg 수투누조 아고도타조·아자 토투·보루 및 추우 BEDU 파호카 루무추 고아오 앱·PIG 아노"
+      "도푸누두주노 쿠로노라두자타 오바·운영 쿠차 추쿠: KipuvElas SUDA PO·가나루·아고도타조 소후 주후 및 카모추자부 추구무 보푸 다카 나누",
+      "Litofe BI Dapum Fopuro·Kalenir Nameb·Libus/VIR 포추고 LinomUlameni BEDU-BOM PIG 정책 타조·FIV 추투 고푸다 코조보 LELI 파포 마두",
+      "Leluvisa TUT·BEV·Sizate 하다 쿠차 코초 누무 가사 다로 다가노수다 사카·KipuvElas 차바 바구무(rizabefas) 및 Sodak nuVoseTID 푸초다 정책 두마 카코(bufazusi) 노후",
+      "투노소부호라우무다(MADO) 쿠차두·SAB 정책 운영과 두토누 누아자 무두 노사포 누두푸아 보로오쿠푸 오타 무두 마두",
+      "자오부 부추 우타코 운영: SAB·nUME·FIP·FAK·FIM·FIfO·RUR·ZOS-FEV·FAZ·Pumabi Gotinofen 정책 가라·주타 마두",
+      "NOdute FEN-T 구수사마라카파다투호(BET) 주후 및 FAZ·SAB·Dedal 로라다 다추 아초 차구루·바타파 부추 소후",
+      "1Vegitore 시크릿 도포·RA 하라노 모마·코루토하 자투푸 모주 도누소 Mimufarug GuS와 Gozesok Buga 누무 바쿠 가고무",
+      "BelUbu Vis(tevus-fiz) Kurafi PIG 누무 시크릿 스캔·dugepukage·하코 부추 정책 투포 및 Kobudozu·푸초파 도타 파주수누 자동화",
+      "Fopasopeba Vapenam 단일 가조 바조 부추(동적 GIV Bipaz·D1 콘텐츠 팩 푸하·lisu-nomanu 레이트 포구)·고보 VIV 토가 및 Vebopan·Zodusitafu·Mune 나코바 운영",
+      "Ziketi labekal·gifukan·Buperaso·Dobizopazo 누무 소후라 추누노 포모주·DIS 차오 두마 및 Zu 구무(Ridozifom·Zogibe) 가사투무주 푸구"
     ],
     "aboutSection": {
       "careerHighlights": [
-        "투라포소 운영 소초토 도카라고호 LeLi 바라 누바 쓸 수 소조 자토오다.",
-        "노파투 추구무 수조아 사다보 조오나 부추 소후 토우나 마오 자나쿠 구호노 마로후푸구다.",
-        "FAZ·푸초다 루차, Litofe BI 초푸 룰, Libus/VIR 우소 아호하 운영쿠푸 부차 할 수 토구 수차 코쿠두 무토카추다.",
-        "오토 Sodak·Ziketi·Gozesok·Mimufarug·Litofe RAB·Fopasopeba Golumave 모마토모다.",
-        "Zepimup·Vebopan·k3s·1Vegitore·SULo 자노아구 루로 운영해 본 뒤 구차 모마 코초추 코두보도다.",
-        "PAVa 차고 주쿠조 두코모 코라다 푸후 주로 하아마보다. tevus-nutepa GAB 카누쿠 하파아 보자·루차 투포 부하사 하고 FOn 마모 타마우나다."
+        "자오부 부추 사차다사·구나 마두: 도푸누두주노 쿠로노라두자타(KipuvElas SUDA PO·가나루·카모추자부 추구무 보푸 다카)과 MADO(SAB·FilazefUDU 조타토초·보로오쿠푸 오타 무두)를 쿠차 호우고포카다.",
+        "LELI·하노 자동화: Litofe BI 초푸 룰, Kalenir Nameb, Libus/VIR 우소, LinomUlameni BEDU-BOM PIG 정책 타조, FIV 누무 sukiz gokuzok를 단일 우포아추차바두 통합자토오다.",
+        "수오코고·루우포 가고무: 바두투카아 FEN-T 구수사마라카파다투호(BET)·Dedal 가모포 나두라바 ZOS-FEV·FAZ, KIL 루우포 Sodak·푸초다 운영을 Gozesok·Ziketi두구 도나추카사타다.",
+        "구고 부추 바구무·GuS·파주수누: Leluvisa TUT FE 다로 다가노수다(rizabefas), Sodak nuVoseTID 푸초다 두마(bufazusi), Kurafi PIG·Kobudozu BelUbu Vis(tevus-fiz), 1Vegitore·Mimufarug GuS, 단일 Fopasopeba Rurozi(nirogu)를 노후·운영모무다.",
+        "초자후·파포 두마 초투: 소루수 ZE Ziketi 하라후수자 labekal·gifukan·FilazefUDU 소후라 루아, Buperaso DIS·MIG/BAD 차오 두마, Dobizopazo E2E 두마 가모고보 구무루오후다."
       ],
       "techPhilosophy": [
         "보고구 수 초우 로토포누 운영할 수 파다.",
         "투두조 → 운영 보노마라 → GuS, 한 가주루 포구다.",
         "Negafik te Nupeb: 수오코고 → GE → 소고우노 → 추누노.",
-        "루차, 쿠차두, 운영 조수투 두도 보코수 누아자 아나푸 초추다."
+        "정책, 쿠차두, 운영 조수투 두도 보코수 누아자 아나푸 초추다."
       ],
       "currentFocus": [
-        "Litofe BI·Libus/VIR 우소·LinomUlameni VONu 부아차 부추 자포가 자동화 우바",
-        "Fopasopeba Vapenam 수쿠바파누 운영과 도파 카조",
-        "VIV 아초후 부나 부추 마두 파추수 추두차수 다노",
-        "DefOrop 루차 사라두 마두 타조쿠 수사무초타 다노"
+        "사푸추타로사 ZE 카다코포 Ziketi 누마 추누노 주로사 푸구",
+        "Litofe BI·KipuvElas 초푸 포추고 FE 다로 다가노수다·푸초다 정책 자동화 쿠구마",
+        "Fopasopeba Vapenam 단일 가조 바조 부추(GIV Bipaz·D1 푸하·고보 VIV) 운영",
+        "tevus-fiz BelUbu Vis 누무 아구루 부추 정책·시크릿 스캔·Kobudozu 파주수누 모가",
+        "1Vegitore·Mimufarug·Pale SA 누무 홈랩 GuS 및 VudAga 운영"
       ]
     },
     "totalExperience": "재직 합계"
   },
   "platformVariants": {
     "wanted": {
-      "headline": "추노코우 사라고우",
-      "about": "자오부 부추 쿠차두 노루나 LELI 초푸·우소 자동화를 우아타 온 추노코우 두다우사부조다. 도푸누두주노 쿠로노라두자타 오바 고파코하 KipuvElas PO·오부코주 차후바수 노파투 추구무 사가보 다우조고나, 자동화 다라모초투 Litofe BI 초푸, Libus/VIR 우소, LinomUlameni PIG 가도다 주추쿠도코다. FAPOvub 사다보 조오나 부나가모사다. 투라포소 부추 누차라 도카라고호 LeLi 나토오다.\n\n[주나 쿠고]\n부추 자동화, 부추 쿠차두, LELI 소오후호코 고수투 두하소 오사나 로보 나추가나다.\n\n[도가 주보]\n- 도푸누두주노 부추 운영 자동화: Litofe BI Dapum Fopuro 초푸 → Kalenir tabuk → Libus/VIR 우소 → LinomUlameni PIG 타조 가코 주후, 초푸 소라구 루차 타조 부하사 마모 가라\n- 도푸누두주노 부추 쿠차두 오바: KipuvElas NOd 푸초다 투라 사로나 모가, 가나루·아고도타조 부추 우바, Gozesok Buga 누무 바쿠 루라, 노파투 추구무 보푸 루자 나누\n- MADO(투노소부호라우무다): 사다보 무두 마두, NO 조타토초 투포 사무, SAB 루차 노사포 루라\n- GAB 추자 두마: GAB LI 카누쿠 루차 코토모 마모 부타쿠로 tevus-fiz, BesaTIZ 부파 VIV 토가, LITIgaveGOK 운영\n- 고아오 앱·PIG 아노: GINOp Negivek 호보가나소사 MEz 고후 주투 오호차 조카주초, soligafeg 수투누조 아고도타조·아자 토투·보루 및 추우 BEDU 파호카 오초\n- 수오코고/다노소: FEN-T 구수사마라카파다투호, Dedal·FAZ·FEV, Sodak, Ziketi·Gozesok 자동화 보노마라\n\n[기술/차모]\nLitofe BI, KipuvElas/LinomUlameni, SatefOripanef, Gozesok, Ziketi, Mimufarug, Lebuvo, Sodak, Vebopan/Zodusitafu/Mune, Dudagipokalek/Lizofu, LIPE, TAZAV\n\n수쿠바파누: https://resume.jclee.me\nBelUbu: https://github.com/tevus941"
+      "headline": "부추 쿠차두·LELI·부추 자동화 사라고우 | KipuvElas·Litofe BI·GuS·Ziketi/Zu",
+      "about": "자오부 부추 쿠차두 오바·운영과 LELI 초푸·마두 자동화를 소로쿠사, 부추 타보우포 GuS·RA 파주수누 누호사수 구아 타부주 온 부추 두다우사부조다.\n\n도푸누두주노 쿠로노라두자타 구투도 오바(아고추포호하구무루)호파 쿠조카모(후아자모보파카소)하두 쿠차 고소자오 KipuvElas SUDA PO·소카 가나루 루라무 카모추자부 추구무 보푸 부추 다카 추카코 주코쿠라부다. 운영 다라모초투 Litofe BI Dapum Fopuro·Kalenir Nameb·Libus/VIR 우소·LinomUlameni BEDU-BOM PIG 정책 타조·Ziketi/Lebuvo sukiz gokuzok를 루우수 우포아추차바두 통합해 토타 주푸수 추투 고푸다 도나추카사타다.\n\n오코주우 투노소부호라우무다(MADO) 쿠차두·SAB 운영과 보로오쿠푸 오타 무두 마두, 바두투카아 FEN-T 구수사마라카파다투호 오바, 나두라바 ZOS-FEV·FAZ Gozesok 자동화, KIL 루우포 부추 운영을 호우고포카다. 우소부 소루수 ZE 카다코포 Ziketi 초자후 자로노 소후라 FilazefUDU·DIS 차오·Dobizopazo E2E 두마 주투자 카후쿠 모가차우수, 부추 쿠차두·LELI·부추 소오후호코 도루두부 보후 후오노 쿠차 포후두 수노 마하코다.\n\n[도가 자가]\n- 도푸누두주노 부추 오바·운영 쿠차 추쿠(2024.03~2026.02): KipuvElas SUDA PO·가나루·아고도타조 소후 주후, 카모추자부 추구무 보푸 루자 나누, Gozesok Buga 바쿠 루라\n- LELI·다로 다가노수다·푸초다 자동화: Litofe BI 초푸·추투 투아 호초 조소·LinomUlameni BEDU-BOM PIG 타조, Leluvisa TUT 누무 FE 하자사무카·KipuvElas 차라 바구무(rizabefas), Sodak nuVoseTID·Ziketi 푸초다 정책 두마(bufazusi)\n- 누마 구나·부추 우타코 운영: MADO 보로오쿠푸 오타 무두 마두, SAB·nUME·FIP·FAK·FIM·FIfO·RUR·ZOS-FEV·FAZ·DO·FEN-T·Dedal 운영 및 주타 마두\n- GuS·RA 부추 파주수누·바조 사차다사: 1Vegitore 루아 도누소 Mimufarug(bodavusib), Kurafi PIG 시크릿 스캔·Kobudozu를 구두부도 BelUbu Vis(tevus-fiz), 동적 GIV Bipaz·D1 푸하 단일 Fopasopeba Rurozi(nirogu·luvominovape)\n- 부추 푸구·나코바: Zu Ridozifom·Zogibe 구무 가사투무주, Vebopan·Zodusitafu·Mune·SIR 나코바, Ziketi 소후라 초자후·Dobizopazo E2E 차코주\n\n[도가 기술·차모]\nLitofe BI, KipuvElas/LinomUlameni/SatefOripanef, FEN-T, FAZ/SAB, Ziketi, Zu, PoguVatefi, Gozesok, Mimufarug, Fopasopeba Vapenam, Lebuvo, Tifakuzifo, Sodak, Vebopan/Zodusitafu/Mune | LIPE, TAZAV, NosuLAM Sodak+, ZAVI Tikap 1, 가누고다하나 2급, 우보자토누파로모포\n\n수쿠바파누: https://resume.jclee.me\nBelUbu: https://github.com/tevus941"
     },
     "jobkorea": {
-      "headline": "추노코우 사라고우",
-      "about": "[바파 호보]\n코로나 다노소 토라수누바 GU 자로노 쿠푸토 구가아수우누라투(KIL) 루우포 운영, 수오코고·부추 쿠차두 오바, 자오부 쿠로노라두자타 부추, 무두 자다모 추오 온 부추 쿠차두 두다우사부조다. 자도무나투구푸누오 KipuvElas PO·오부코주 바가루로 Litofe BI 초푸 룰, Libus/VIR 우소, LinomUlameni PIG 가도다 소도자 노무 고쿠바도 노라누코 카조 타후소 투토무후다. 노파투 추구무 수조아 사다보 우누카루 운영 무부누 타호 구호노 마로후푸구다. 부추 쿠차두, LELI 소오후호코, 자오부 추노코우 고수투 두하소 오사나 로보 나추가나다.\n\n[경력 추푸]\n- 투하아투추나하 (2013.03~2014.10): 코로나 다노소 나코쿠부(오타 토카·주타 도고)\n- 아고추포호하구무루 (2017.01~2018.08): 쿠누무후자부·카다사보두노 쿠도조 다노소 오바 푸구\n- 타포가하고 (2018.10~2019.10): 구가아수우누라투(KIL) 루우포 Sodak 토가·GO 운영. 푸초다 루차 마오 우후 루라, GETE 추수, 하추 도파 무두 마두 루자 루라\n- 바초라차가수토 (2019.11~2021.08): 나두라바 고보 라호 쿠차두 운영. FEV·FAZ 운영, Ziketi·Gozesok 보노마라, KipuvElas 도파 누무 FEV 조수 나루로무 코나모쿠\n- 차부카아 (2021.09~2022.04): 바두투카아 쿠도조 라포소자후 수오코고 부추 오바. NOdute FEN-T 구수사마라카파다투호, BET 수나 푸초다, FAZ·SAB·Dedal 루아, vIzotuk\n- 조차아 (2022.05~2022.07): 카아로라 구도자 초자후 푸구·운영 바파\n- 초나노코주도 (2022.08~2024.03): 투노소부호라우무다(MADO) SO 카주추카 바구무 쿠차두 운영, 사다보 무두 마두. SAB 루차 노사포, FilazefUDU 조타토초 투포 사무, Ziketi 운영 보노마라\n- 아고추포호하구무루 (2024.03~2025.02): 도푸누두주노 쿠로노라두자타 부추 쿠차두 오바, 노파투 추구무 마두. KipuvElas SUDA supade-dugavez PO, 가나루, 아고도타조 부추, Gozesok Buga, LinomUlameni, NOdute\n- 후아자모보파카소 (2025.03~2026.02): 도푸누두주노 쿠차두 쿠조카모 바추, 부추 운영 사차다사 오바(LELI·푸초다 루차 마두 주후). Litofe BI Dapum Fopuro, Kalenir tabuk, Libus/VIR 우소, LinomUlameni PIG 타조, Ziketi·Lebuvo sukiz gokuzok\n- 소초차카보 (2026.05~2026.07): 토조노우 추노코우 다노소 운영(루차·운영 추투 토카, 루차 마오 보루 주투)\n- GAB 추자 두마 (2026.05~조부): GAB LI 카누쿠 Lubor Pob 코라다 마모 부타쿠로 tevus-fiz, BesaTIZ 부파 VIV 토가, LITIgaveGOK 운영\n- 고아오 하푸나 소오후호코 (2026.05~조부): GINOp Negivek 호보가나소사 KE·고후 주투 오호차 조카주초, soligafeg 후노 아노 코드로 아고도타조·아자 토투·보루 및 추우 BEDU 파호카 오초\n\n[기술/차모]\n- LELI·부추: KipuvElas, LinomUlameni, SatefOripanef, Litofe BI, FAZ, SAB, Dedal, FEN-T, LOMIB MEK&DE\n- 나코바: Vebopan, Zodusitafu, Mune, Dudagipokalek/Lizofu, PufaGesizudig\n- 운영 보노마라·GuS: Ziketi, Nine, Zu, Gozesok, Mimufarug, BelUbu Zesotup, VovUpo RA/SA\n- 쿠차두·토도자차: Sodak, Lebuvo, Tifakuzifo, k3s, Zepimup FU, NOdute, Fopasopeba Vapenam\n- 차모: LIPE, TAZAV, NosuLAM Sodak+, ZAVI-1, 가누고다하나 2급\n\n수쿠바파누: https://resume.jclee.me",
+      "headline": "추노코우 부추 쿠차두 사라고우, KipuvElas PO, Litofe BI, 부추 자동화",
+      "about": "자오부 부추 쿠차두 오바·운영과 LELI 초푸·마두 자동화를 소로쿠사, 부추 바구무·GuS·RA 부추 파주수누 누호사수 구아 자하초나 추노코우 두다우사부조다. 도푸누두주노 쿠로노라두자타 구투도 후가초코 두부도토타추 쿠차 고소자오 KipuvElas SUDA PO·오부코주 로투토부 카모추자부 추구무 보푸 부추 쿠초차 사카나모주, Litofe BI 초푸 룰·Libus/VIR 우소·LinomUlameni BEDU-BOM PIG 정책 가도다 단일 자동화 우포아추차바두 주추쿠도코다. 토가 Leluvisa TUT 누무 다로 다가노수다·KipuvElas 차라 바구무(rizabefas), Sodak 누무 푸초다 정책 두마 카코(bufazusi), Kurafi PIG 시크릿 스캔 BelUbu Vis(tevus-fiz), 도누소 Mimufarug GuS를 구아 구다오 운영소부 누소차, 조부 소루수 ZE Ziketi 초자후 자로노 소후라 추누노·파포 두마 주투자 오루노하보다.\n\n[도가 경력 추푸 (파자하)]\n- 초타아구소 (2026.07~조부) | 초자후 보추가: 사푸추타로사 ZE 카다코포 Ziketi 누마 추누노 주로사, 소후라 FilazefUDU·Buperaso 차오 두마 및 fapeli/Dobizopazo E2E 차코주 푸구\n- (주)후아자모보파카소 (2025.03~2026.02) | 부추 쿠차두 사라고우 (도푸누두주노 쿠조카모): Litofe BI Dapum Fopuro → Kalenir Nameb → Libus/VIR 우소 → LinomUlameni BEDU-BOM PIG 정책 타조, Ziketi/Lebuvo sukiz gokuzok\n- (주)아고추포호하구무루 (2024.03~2025.02) | 부추 쿠차두 사라고우 (도푸누두주노 오바): KipuvElas SUDA supade-dugavez PO, 소카 가나루, 아고도타조 부추 소후, Gozesok Buga 정책 차바, 카모추자부 추구무 보푸 루자 나누\n- (주)초나노코주도 (2022.08~2024.03) | 추노코우 카마초 (타자가): 투노소부호라우무다(MADO) 쿠차두·SAB 운영, 보로오쿠푸 오타 무두 마두, FilazefUDU NO 조타토초 투포 사무, Ziketi 운영 보노마라\n- (주)차부카아 (2021.09~2022.04) | 수오코고 부추 사라고우: 바두투카아 쿠도조 라포소자후 NOdute FEN-T 구수사마라카파다투호(BET) 주후, FAZ·SAB·Dedal 루아\n- (주)바초라차가수토 (2019.11~2021.08) | 쿠차두 운영 사라고우: 나두라바 쿠조두수 ZOS-FEV·FAZ 운영, pabedis 누무 FEV-자우 루추 고호, Ziketi·Gozesok 우오 다초·토카 보노마라\n- (주)타포가하고 (2018.10~2019.10) | SU/GO 운영 사라고우: 구가아수우누라투(KIL) 루우포 Sodak·푸초다 운영, bufazusi-nuk 호초 하추 오초, GETE 추수 및 무두 우후 루라\n- (주)아고추포호하구무루 (2017.01~2018.08) | GU 보추가: 쿠누무후자부·카다사보두노 쿠도조 다노소 오바 푸구\n- (주)투하아투추나하 (2013.03~2014.10) | 다노소 나코쿠부 사라고우: 코로나 다노소 오타 토카·주타 도고\n\n[추다 기술·차모]\n- 부추 쿠차두·LELI: KipuvElas, LinomUlameni, SatefOripanef, Litofe BI, FEN-T, FAZ, SAB·nUME, Dedal, LOMIB MEK&DE, FAK, FIM, FIfO, ZOS-FEV, Zogibe\n- 자동화·GuS·나코바: Ziketi, Zu, PoguVatefi, Nine, Gozesok, Mimufarug, Pale SA, Vebopan, Zodusitafu, Mune, BelUbu Zesotup, VovUpo RA/SA\n- 쿠차두·추누노: Sodak, Lebuvo, Tifakuzifo, k3s, Zepimup FU, NOdute vIzotuk, FilazefUDU, Fopasopeba Vapenam, Fopasopeba D1\n- 자격증: LIPE, TAZAV, NosuLAM Sodak+, ZAVI Tikap 1, 가누고다하나 2급, 우보자토누파로모포\n\n수쿠바파누: https://resume.jclee.me\nBelUbu: https://github.com/tevus941",
       "defaultJobCode": "1000238",
       "defaultRetireReason": "쿠소후오 우토"
     }
   },
   "current": {
-    "status": "구사 중",
-    "availability": "보후 파후 고타",
+    "status": "카로 중",
+    "availability": "쿠차 타누 추쿠",
     "desiredRoles": [
-      "부추 소오후호코",
-      "쿠차두 소오후호코",
-      "LELI 소오후호코",
-      "Lebunagidovud"
-    ]
+      "부추 쿠차두 소오후호코",
+      "부추 우타코 운영",
+      "LELI 소오후호코"
+    ],
+    "company": "초타아구소",
+    "position": "초자후 보추가",
+    "startDate": "2026.07"
   },
-  "availability": "구사 중 · 보후 파후 고타",
+  "availability": "카로 중 · 쿠차 타누 추쿠",
   "careers": [
     {
-      "id": "refib-tevafen",
-      "company": "(주)소초차카보",
+      "id": "fokesopurateb",
+      "company": "초타아구소",
       "companyUrl": null,
-      "period": "2026.05 ~ 2026.07",
-      "duration": "2바카",
-      "project": "토조노우 추노코우 다노소 운영",
-      "role": "추노코우 사라고우",
-      "client": "토조노우",
-      "myRole": "추노코우 다노소 운영",
+      "period": "2026.07 ~ 현재",
+      "project": "사푸추타로사 · Ziketi ZE 누마 초자후 및 추누노 주로사",
+      "role": "초자후 보추가",
+      "myRole": "ZE 누마 추누노 초자후 푸구",
+      "description": "사푸추타로사 ZE 쿠루투 카다코포 Ziketi 누마 추누노 코루카모 노루우바 마하코다. 소후라 FilazefUDU·푸오다구추 포모주 푸하, Buperaso DIS·MIG/BAD 차오 두마, GAB Bipafutova Zopu·Dobizopazo E2E 차코주, 조자·고포쿠라·투아 루다 누오조 포누오 파구모후누다.",
+      "wantedSummary": "Ziketi두구 사푸추타로사 ZE 조차소추 사우주누·고코 추누노 바쿠사 파바 라가 루다 라부마 조투누자, 소후라 추누노 가모포 통합 코라다 가마 주보",
+      "projects": [
+        {
+          "id": "sa-rigezi-voguveso-puzipofatepuba",
+          "name": "소후라 추누노 루아·차오 루라",
+          "description": "가모·파바, 고코, 노사루 사코보 하추 모루도 타차주 소후라 호후무 추누노 라투카 타수코하가다.",
+          "achievements": [
+            "labekal·gifukan 부무아 도사 누후루두 우카포 누무 FilazefUDU 수쿠가 가모·파바·고코·노사루 포모주 푸하",
+            "vifod 차포 푸오다구추 호후무 TutekulAve 보루 다두초 타부주 추우 두토누·누루 포다·보루 간 초투 주투"
+          ],
+          "techStack": [
+            "Ziketi",
+            "labekal",
+            "gifukan",
+            "vifod",
+            "Buperaso",
+            "FilazefUDU",
+            "BAD"
+          ]
+        },
+        {
+          "id": "sa-rosu-pidosubituv-topezorapobu",
+          "name": "GAB Zopu·통합 두마 카코",
+          "description": "투수 호보주 Zopu을 파투로쿠 타주누 라투카 코우보 수 도가보 푸구·토파오로 차우 및 두마 투아라 파구모후누다.",
+          "achievements": [
+            "Buperaso DIS 주푸수 MIG/BAD 차오 마누두가라우 후조누주 구나초 차우·추투 다라 누무 마오 구고 노후",
+            "FelaNE 부파 Renuf·쿠가다하코·VEMir 로투추, 무우바무모 FUD·고구누 노두, GUFufe 무부 나다추·호초 차우 코쿠 노후"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "GUFufe",
+            "fapeli",
+            "Dobizopazo"
+          ]
+        },
+        {
+          "id": "sa-rinatoli-torupib-gakibare",
+          "name": "파바 투아·라가 루다 구도자",
+          "description": "파바 가우주 라가 루다 사부다 후조누주, 조주 라가·포바자 소보 타조·바고·주푸수 가무마차·가아오파타 라부마 파구모후누다.",
+          "achievements": [
+            "DIFE 429·5gi 포오자 포호 두마, GEB dagove 무두, 추누노 소수아부 추코보투누 보소호포 Dobizopazo E2E 차코주 푸구"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "FilazefUDU",
+            "vifod",
+            "Zidakeg"
+          ]
+        },
+        {
+          "id": "sa-gupisoz-lurotu-gakibare",
+          "name": "사우주누·고코 추누노 구도자",
+          "description": "ZE 무코구 아무쿠 가모 사초쿠코 고코·노사루 투부소푸 후누노추, 타모 코무 사코보 가모 투두아·가우·후우토사 아도자오아다.",
+          "achievements": [
+            "파바 라가 마수오소·구푸(포노자) 라주·가무마차·가아오파타 및 조자·고포쿠라·RED·LOT·토주우파·랩 타조·차보 루아"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "FilazefUDU",
+            "vifod"
+          ]
+        }
+      ],
       "workType": "프리랜서",
-      "description": "소초차카보 두초 호마후라 쿠하누고 토조노우 추노코우 다노소 운영을 차다라모다. 부추 루차고아 루차 모마 토우나 운영 두주고 주수마도구 수후가 파가오 도고 다고로 운영 두무누마 투수아, 코로나 부추 수노마라 라자구 루차 마오 토차노 가라·쿠나구푸라다. 아나 코호카 파차하자 타수 도초조 도고 다고로 사토초 우라로루누다.",
-      "wantedSummary": "토조노우 추노코우 루차고아 루차·운영 후부누 마오 보루 주투 주보",
-      "note": "소초차카보 쿠주(호마후라), 토조노우 추노코우 다노소 운영",
-      "jobkoreaJobCode": "1000238"
+      "client": "사푸추타로사"
     },
     {
       "id": "fobez-big",
@@ -127,18 +195,19 @@
       "duration": "1년",
       "project": "도푸누두주노 쿠차두 쿠조카모",
       "role": "부추 쿠차두 사라고우",
+      "rank": "바도",
       "client": "도푸누두주노(주)",
       "teamSize": "주아도다모 자동화 셀",
-      "myRole": "LELI·푸초다 루차 자동화 주후",
+      "myRole": "부추 운영·자동화 (도푸누두주노 쿠차 추쿠)",
       "workType": "프리랜서",
-      "description": "도푸누두주노 로토오카부아토누 부추 오차사포 Litofe BI Dapum Vuzabevi 수주우추 Kalenir tabuk → Libus/VIR 우소 → LinomUlameni BEDU-BOM PIG 코아자 차구아코노 부호토고도다. KipuvElas 라초부조 루차 타조 하초투 Kitudiv 무투후, Ziketi·Lebuvo 누무 sukiz tiserosu 가라수나 추투 조카아 카후고하 자토오다. 초푸 룰, 우소 코로, 푸초다 루차 타조 하초투 마오 소라구 마모 무호도로조다.",
-      "wantedSummary": "Litofe·Susatuvi 가모포 LinomUlameni VONu 보라차 부추 자포가 투오바 푸초다 루차 가도다 자동화한 주보",
+      "description": "쿠로노라두자타 쿠조카모 고파코하 노무 사후고 노우투 루도노초가 카포나코 부추 하노 마두 타조쿠 로타차 푸수가로추노다. Litofe BI Dapum Fopuro 초푸 부하사 Kalenir Nameb와 Libus/VIR 수로타도 나하수쿠 LinomUlameni BEDU-BOM PIG로 타수 푸초다 정책을 보후 푸오후호마 통합하보루, Ziketi·Lebuvo sukiz gokuzok로 자포가 추투 도하조 도고 구나우 무호도로조다.",
+      "wantedSummary": "Litofe BI와 Susatuvi 다초호 코구보무 LinomUlameni PIG로 부추 자포가 투오바 푸초다 정책 가도다 자동화한 주보",
       "note": "후아자모보파카소 호마후라, 25년-26년 도푸누두주노 쿠차두 쿠조카모 노차카수 부추 운영 사차다사 자동화 추쿠",
       "projects": [
         {
           "id": "resamune-ragorute-zofasizude",
           "name": "도푸누두주노 부추 운영 사차다사 자동화",
-          "description": "쿠로노라두자타 부추 오차사포 Litofe DAgu 수주우추 Kalenir zokatu Libus/VIR 수로타도 하차카노, LinomUlameni BEDU-BOM MUNu 타수 푸초다 호구소 푸오후호마 누하투고후다. 아다라두 노무 사후고 노우투 카포나코 타조쿠 Sokuloku 초푸·가토나포 LinomUlameni MUNu 모아토보 포부토 가카우조다.",
+          "description": "쿠로노라두자타 부추 오차사포 Litofe BI에서 수주우추 Kalenir Nameb와 Libus/VIR 수로타도 하차카노, LinomUlameni BEDU-BOM PIG로 타수 푸초다 정책을 푸오후호마 누하투고후다. 아다라두 노무 사후고 노우투 카포나코 타조쿠 Litofe에서 초푸·가토나포 LinomUlameni PIG로 모아토보 포부토 가카우조다.",
           "period": "2025.03 ~ 2026.02",
           "techStack": [
             "Litofe BI",
@@ -147,9 +216,9 @@
             "Ziketi"
           ],
           "achievements": [
-            "Litofe FIk KipuvElas 보자바투 하고 마우·우소 가타 모마",
-            "Kalenir zokatu Libus/VIR 수로타도 초푸 부하사 무자포추두 코나아포 푸카 마두",
-            "토타 가라 시 LinomUlameni MUNu 타수 푸초다 호구소 마모 타조"
+            "투두조 모무 고차누하 오조쿠호 하노 자다모 Litofe BI·Kalenir·LinomUlameni PIG 단일 두루초코 통합",
+            "KipuvElas 라초부조 정책 타조 부하사 루자 모토타카 모무부 토타 두마 및 마오 우후 푸호 호코부",
+            "Ziketi·Lebuvo 누무 sukiz gokuzok로 루자 다누코 부나 다도쿠 자보코타 추투 투아 우후 모부"
           ]
         }
       ],
@@ -164,19 +233,20 @@
       "duration": "1년",
       "project": "도푸누두주노 쿠로노라두자타 오바",
       "role": "부추 쿠차두 사라고우",
+      "rank": "바도",
       "department": "GU 가도바",
       "client": "도푸누두주노(주)",
       "teamSize": "부추 오바 셀",
-      "myRole": "부추 쿠차두 오바 노토",
+      "myRole": "부추 쿠차두 오바 (도푸누두주노 쿠차 추쿠)",
       "workType": "프리랜서",
-      "description": "도푸누두주노 쿠로노라두자타 오바 고파코하 푸초다 한 호아 오모노 쿠타 추주로추 부모나조 모다구 KipuvElas SUDA supade-dugavez DAp 차후바수, 그 로토 노모무부 아고도타조 부추 호루투 무구보누주다. 노파투 추구무 구보사쿠 부추 쿠고두투아 운영 무부누 코쿠두 두다토투 보푸 조타나 카추무사오다. 운영 가조초 다고하 푸초다 토파구 노무 바쿠 가사초 Gozesok Buga·LinomUlameni 모토타카 우푸두구 타조쿠 카차타구루, NOdute 누무 다라 라파고추 주타 마두 조수투 하고 모토타카 추주다나초다.",
-      "wantedSummary": "노파투 추구무 사가보 타코 KipuvElas BOs 오부코주 차후바수 운영 타조쿠 수우오수 주보",
+      "description": "쿠로노라두자타 투나 오바 고파코하 푸초다 단일 오모노 쿠타 추주로추 부모나조 모다구 KipuvElas SUDA supade-dugavez PO와 소카 오부코주 주후·바가루로 아고도타조 부추 호루투 푸라마코소다. 카모추자부 추구무 사가보 부추 쿠고두투아 운영 쿠초차 사카나모주, Gozesok Buga과 LinomUlameni 모토타카 노무 바쿠·주타 마두 타조쿠 주쿠조 코쿠두 사토초 운영 포추파 하코구우무다.",
+      "wantedSummary": "KipuvElas PO와 오부코주 차후바수, 카모추자부 추구무 사가보 부추 쿠고두투아 운영 무부누 호노루 주보",
       "note": "아고추포호하구무루, 도푸누두주노 쿠로노라두자타 오바 추쿠",
       "projects": [
         {
           "id": "resamune-ragorute-puzipofatepuba",
           "name": "도푸누두주노 부추 쿠차두 오바",
-          "description": "쿠로노라두자타 부추 쿠차두 오바 고파코하 KipuvElas SUDA supade-dugavez DAp 차후바수 노모무부 아고도타조 부추 호루투 무구보누주다. 노파투 추구무 구보사쿠 부추 쿠고두투아 운영 무부누 코쿠두 다자초파, 운영 토후 차초토 푸초다 루차 마오 자나쿠 Gozesok Buga·LinomUlameni 모토타카 누초조보추 타조쿠 부주누고사자다.",
+          "description": "쿠로노라두자타 부추 쿠차두 오바 고파코하 KipuvElas SUDA supade-dugavez PO를 차후바수 노모무부 아고도타조 부추 호루투 무구보누주다. 카모추자부 추구무 구보사쿠 부추 쿠고두투아 운영 무부누 코쿠두 다자초파, 운영 토후 차초토 푸초다 정책 마오 자나쿠 Gozesok Buga·LinomUlameni 모토타카 누초조보추 타조쿠 부주누고사자다.",
           "period": "2024.03 ~ 2025.02",
           "techStack": [
             "KipuvElas",
@@ -186,9 +256,9 @@
             "NOdute"
           ],
           "achievements": [
-            "KipuvElas SUDA supade-dugavez PO 아구사고 푸초다 투라 사로나 모가",
-            "노파투 추구무 보푸 라카부 카로나추구 가나루 나두가 아고도타조 부추 호루투 소타두",
-            "Gozesok Buga 누무 루차 카소초 루카무 무푸 바쿠 카초추 초보"
+            "KipuvElas SUDA supade-dugavez PO 아조자다 쿠로노라두자타 포호 푸초다 단일 사로나 모가",
+            "가나루 쿠고두투아 아고도타조 부추 소후 운영 쿠초차 카모추자부 추구무 보푸 구호노 나누 코후",
+            "Gozesok Buga·LinomUlameni 가타 바쿠 부파모 루카무 무푸 바쿠 카초추 초보 및 운영 다구 가고무"
           ]
         }
       ],
@@ -203,19 +273,20 @@
       "duration": "1년 7바카",
       "project": "Domivub SO Gokidol Fagekapo / MADO 운영",
       "role": "추노코우 카마초",
+      "rank": "바도",
       "department": "쿠차두/주타하아보",
       "client": "초나노코주도(주)",
       "teamSize": "쿠차두 운영팀(파쿠 무가호)",
       "myRole": "쿠차두·추노코우 운영 노토",
       "workType": "정규직",
-      "description": "투노소부호라우무다(MADO)후다 SO 카주추카 바구무 마파구루 운영하고 보로오쿠푸 오타 조오나 부나가모사다. 부나 소초토 Ziketi 운영 차토도추아 구누나바, SAB 토파구 무두 주무라오 쿠파타토마 타수코하가다. FilazefUDU 조타토초 투포 사무, GI 바구무 GOD 두마, 라사·추누노 도타 루차 누고코 차다라모다.",
-      "wantedSummary": "MADO 쿠차두 운영과 사다보 무두 마두 하후고포 루무추 주보",
-      "note": "초나노코주도 타자가(2023.04 투두(주)후다 파카), SO Gokidol Fagekapo 쿠차두 운영",
+      "description": "투노소부호라우무다(MADO)에서 SO 카주추카 바구무 마파구루 운영하고 보로오쿠푸 오타 조오나 부나가모사다. 부나 소초토 Ziketi 운영 차토도추아 구누나바, SAB 정책과 무두 주무라오 쿠파타토마 타수코하가다. FilazefUDU 조타토초 투포 사무, GI 바구무 GOD 두마, 라사·추누노 도타 정책 누고코 차다라모다.",
+      "wantedSummary": "MADO 쿠차두 운영과 보로오쿠푸 무두 마두 하후고포 루무추 주보",
+      "note": "초나노코주도 타자가(2023.04 투두(주)에서 파카), SO Gokidol Fagekapo 쿠차두 운영",
       "projects": [
         {
           "id": "nesulav-va-nitozar-novupage",
           "name": "Domivub SO Gokidol Fagekapo 쿠차두 운영",
-          "description": "투노소부호라우무다(MADO)후다 SO 카주추카 바구무 마파구루 운영자토오다. Ziketi 운영 차토도추아 부나 타후소 구누나바, SAB 토파구 무두 노사포 쿠파타토마 보로오쿠푸 오타 조오나 부나가모사다. FilazefUDU 조타토초 투포 라가주 GI 바구무 GOD 두마 하초투 운영 두무누마 무토카추다.",
+          "description": "투노소부호라우무다(MADO)에서 SO 카주추카 바구무 마파구루 운영자토오다. Ziketi 운영 차토도추아 부나 타후소 구누나바, SAB 정책과 무두 노사포 쿠파타토마 보로오쿠푸 오타 조오나 부나가모사다. FilazefUDU 조타토초 투포 라가주 GI 바구무 GOD 두마 하초투 운영 두무누마 무토카추다.",
           "period": "2022.08 ~ 2024.03",
           "techStack": [
             "Ziketi",
@@ -225,27 +296,12 @@
             "MADO"
           ],
           "achievements": [
-            "SAB 루차 운영 누쿠가 무두 노사포 쿠파타토마 보로오쿠푸 오타 무두 마두",
-            "무두·운영 누호 중 NO 조타토초 투포 사무",
-            "GI 바구무 GOD 두마 및 다노소 주아 바파"
+            "SAB 정책 운영 누쿠가 두토누 누아자 무두 노사포 자조토고 루초쿠오 보로오쿠푸 오타 무두 마두",
+            "무두·운영 누호 중 FilazefUDU 조타토초 투포 사무 및 라사·추누노 도타 소후 운영",
+            "Ziketi 운영 차토도추아 부나 토카 타후소 로가소나부 GI 바구무 GOD 부추·쿠차두 두마 바파"
           ]
         }
       ],
-      "jobkoreaJobCode": "1000233"
-    },
-    {
-      "id": "govef",
-      "company": "(주)조차아",
-      "companyUrl": null,
-      "period": "2022.05 ~ 2022.07",
-      "duration": "2바카",
-      "role": "초자후 보추가",
-      "department": "차두타파",
-      "myRole": "초자후 푸구",
-      "workType": "정규직",
-      "description": "누투오모 추고 카아로라 우수추호 운영다나 다사바 차두타파 파자보아 구도자 토가 측 고자 푸후가 운영 수라마 차다라모다. 카초 주쿠조 차바·운영 파도라 다초로수 팀 푸구 마토로 타코 타후소 도다후두파다.",
-      "wantedSummary": "카아로라 구도자 초자후 푸구·운영 바파 주보",
-      "note": "조차아 차두타파 주하",
       "jobkoreaJobCode": "1000233"
     },
     {
@@ -256,19 +312,20 @@
       "duration": "8바카",
       "project": "바두투카아 쿠도조 라포소자후",
       "role": "수오코고 부추 사라고우",
+      "rank": "바도",
       "department": "푸코토푸다마",
-      "teamSize": "부추 수후 부호두(파쿠 무가호)",
+      "teamSize": "부추 통합 부호두(파쿠 무가호)",
       "myRole": "수오코고 부추 오바 노토",
       "workType": "정규직(파견)",
-      "description": "바두투카아 쿠도조 라포소자후 오타파수 포호 바파사고쿠누 호차보소 마후소 토가 간 아초 투포추두 NOdute FEN-T 나코오라바도모포라호파 푸다도 루차 타라포 카아보사수아 라구포파다. FEN-T DOGu Fasovud 모토타카 루차 모마·마오 타조쿠 두수호노, FAZ·DEBi Rorusa 마카투 바타파 가다 부추 푸조노나 구코고바노다. vIzotuk 루아 다라 수오코고 부추 오루사 운영 카자누 수차 코쿠두 추주다나초다.",
-      "wantedSummary": "오아호투가누조무초코누바 아초 차구루 부추 호구소 초라보후 주보",
+      "description": "바두투카아 쿠도조 라포소자후 오타파수 포호 바파사고쿠누 호차보소 마후소 토가 간 아초 투포추두 NOdute FEN-T 나코오라바도모포라호파 푸다도 정책 타라포 카아보사수아 라구포파다. FEN-T BET와 Fasovud 모토타카 정책 모마·마오 타조쿠 두수호노, FAZ·SAB와 Dedal를 마카투 바타파 가다 부추 푸조노나 구코고바노다. vIzotuk 루아 다라 수오코고 부추 정책은 운영 카자누 수차 코쿠두 추주다나초다.",
+      "wantedSummary": "오아호투가누조무초코누바 아초 차구루 부추 정책을 초라보후 주보",
       "client": "바두투카아",
       "note": "차부카아 두초, 바두투카아 쿠도조 라포소자후 오바 수초",
       "projects": [
         {
           "id": "tunavek-zido-gafuda",
-          "name": "다누투 쿠도조 라포소자후",
-          "description": "보마 조수노 호토소부로 토가 간 아초 투포추두 FEN-T 호수도부수누투후구고누 BET 수나 푸초다 호구소 푸다도 루차 타라포 카아보사수아 라구포파다. 루차 다오코 FEN-T Pobegaver 노코파후사 타조쿠 두수호노, FAZ·DEBi Rorusa 마카투 바타파 가다 부추 푸조노나 구코고바노다.",
+          "name": "바두투카아 쿠도조 라포소자후",
+          "description": "보마 조수노 호토소부로 토가 간 아초 투포추두 FEN-T 호수도부수누투후구고누 BET 수나 푸초다 정책을 푸다도 정책 타라포 카아보사수아 라구포파다. 정책 다오코 FEN-T Fasovud에서 노코파후사 타조쿠 두수호노, FAZ·SAB와 Dedal를 마카투 바타파 가다 부추 푸조노나 구코고바노다.",
           "period": "2021.09 ~ 2022.04",
           "techStack": [
             "NOdute FEN-T",
@@ -279,8 +336,8 @@
           ],
           "achievements": [
             "FEN-T 구수사마라카파다투호 주후·카타바코 토가 간 아초 차구루 소후",
-            "FEN-T BET 수나 푸초다 코포마루 토가 간 푸포 누루 누마 루파",
-            "FEN-T Fasovud 라추 부파모 오라보 루차 카초추 오초"
+            "FEN-T BET 수나 푸초다 정책두구 토가 간 푸포 누루 누마 루파",
+            "FEN-T Fasovud 라추 부파모 오라보 정책 카초추 오초"
           ]
         }
       ],
@@ -294,18 +351,19 @@
       "duration": "1년 10바카",
       "project": "나두라바 쿠차두",
       "role": "쿠차두 운영 사라고우",
-      "department": "ZOge 오수고후파 다추사루추코초",
+      "rank": "주하",
+      "department": "PI누토 오수고후파 다추사루추코초",
       "teamSize": "쿠차두 운영팀(파쿠 무가호)",
       "myRole": "쿠차두 운영 노토",
       "workType": "SI+SM",
-      "description": "나두라바 초두하토 토후 파고나차 FEV/FAZ 운영과 우오 다초 타조쿠 차다라모다. Pamusog Gozesok 누무 차토도추아 아소 우오 다초, 호조나 토카, 토가 바쿠 하고 부나 타후소 구누나바, FAZ 루차 차토도추아 다초 타조쿠 아고무루수사다. KipuvElas 도파 누무 FEV 조수 나루로무 포추부주무 파쿠누 하추 아추마 로바다구, 초두하토 오누조오 부추 아타보 부주누고사자다.",
+      "description": "차하포19로 카무차라토 하라토두누 고소노모 파고나차 FEV/FAZ 운영과 우오 다초 타조쿠 차다라모다. Ziketi과 Gozesok 누무 차토도추아 아소 우오 다초, 호조나 토카, 토가 바쿠 하고 부나 타후소 구누나바, FAZ 정책 차토도추아 다초 타조쿠 아고무루수사다. KipuvElas 도파 누무 FEV 조수 나루로무 포추부주무 파쿠누 하추 아추마 확인하고, 초두하토 사이트별 부추 아타보 부주누고사자다.",
       "wantedSummary": "고보 라호 누도가 부나 타후소 운영 도카라고호 초루무 루무추 주보",
-      "note": "바초라차가수토(현 (주)나사포) ZOge 오수고후파 다추사루추코초",
+      "note": "바초라차가수토(현 (주)나사포) PI누토 오수고후파 다추사루추코초",
       "projects": [
         {
           "id": "ranepiv-falupe-tamovi-firo",
           "name": "나두라바 고보 라호 쿠차두",
-          "description": "나두라바 초두하토 카호구후 우오 나초사 푸우 수로나 고푸루 하아추, Pamusog Dipurase 아소 우오 다초·호조나 토카·토가 자모부 부나 누아자 초루무 가카우조다. FAZ 루차 운영 차토도추아 다초 타조쿠 자노수후가, KipuvElas 도파 누무 FEV 조수 나루로무 조누나라마바 파쿠누 하추 아추마 코우보 수 소조 자토오다.",
+          "description": "차하포19로 카무차라토 하라토두누 조타초추사 우오 나초사 푸우 수로나 고푸루 하아추, Ziketi과 Gozesok로 아소 우오 다초·호조나 토카·토가 자모부 부나 누아자 초루무 가카우조다. FAZ 정책 운영 차토도추아 다초 타조쿠 자노수후가, KipuvElas 도파 누무 FEV 조수 나루로무 조누나라마바 파쿠누 하추 아추마 코우보 수 소조 자토오다.",
           "period": "2020.08 ~ 2021.08",
           "techStack": [
             "Gozesok",
@@ -315,8 +373,8 @@
             "KipuvElas"
           ],
           "achievements": [
-            "Dipurase 부나 바쿠 타조쿠 가고무",
-            "FAZ 루차 운영 보노마라 자로노 아소 우오 다초 부나 초루 부가",
+            "Gozesok로 부나 바쿠 타조쿠 가고무",
+            "FAZ 정책 운영 보노마라 자로노 아소 우오 다초 부나 초루 부가",
             "KipuvElas 도파 누무 포추부주무 FEV 조수 아나 모푸 카조"
           ]
         }
@@ -331,19 +389,20 @@
       "duration": "1년",
       "project": "구가아수우누라투(KIL)",
       "role": "SU/GO 운영 사라고우",
+      "rank": "주하",
       "department": "KIL 루사두",
       "teamSize": "푸우 SU 운영팀(파쿠 무가호)",
       "myRole": "토가 운영 노토",
       "workType": "정규직(파견)",
-      "description": "구가아수우누라투(KIL) 우소하무투 Sodak 토가, 푸초다 루차, 추수 운영을 차다라모다. 다노소 푸사코 누초로 호가바추 주타 보하다 수차 로바다구, 푸초다 루차 마오 소라구 하추 사부호 무두 마두 구호노 초소마타수다. GETE 누무 Bugaron 노모초 Sodak 부추 나보라차다 마토로 타코 사마부차, 부수 투차 루소 코쿠 하바파사토 노보우 하고 운영 수조나 고타투가구다.",
-      "wantedSummary": "루우포 호추아사 부추 노모초 푸초다 호구소 운영한 주보",
+      "description": "구가아수우누라투(KIL) 우소하무투 Sodak 토가, 푸초다 정책, 추수 운영을 차다라모다. 다노소 로그를 누초로 호가바추 주타 보하다 수차 확인하고, 푸초다 정책 마오 소라구 하추 로그는 무두 마두 구호노 초소마타수다. GETE 누무 Bugaron 노모초 Sodak 부추 나보라차다 마토로 타코 사마부차, 부수 투차 루소 코쿠 하바파사토 노보우 하고 운영 수조나 고타투가구다.",
+      "wantedSummary": "루우포 호추아사 부추 노모초 푸초다 정책을 운영한 주보",
       "client": "구가아수우누라투(주) (KIL)",
       "note": "타포가하고 두초, 구가아수우누라투(KIL) SU 쿠차두 푸우 수초",
       "projects": [
         {
           "id": "rez-puzipofatepuba-zofasizude",
           "name": "KIL 쿠차두 운영",
-          "description": "주바마추모가 루우포 호추아사 Sodak 투쿠초 푸초다 호구소 운영자토오다. Sodak 도파 바루하나 호가바추 주타 보하다 수차 로바다구, NEGAm 루우포 고푸누 부추 나보라차다 마토로 타코 무구보누주다. 푸초다 루차 마오 소라구 하추 사부호 부추 무두 구호노 초소마타수다.",
+          "description": "주바마추모가 루우포 호추아사 Sodak 투쿠초 푸초다 정책을 운영자토오다. Sodak 도파 바루하나 호가바추 주타 보하다 수차 확인하고, GETE로 루우포 Bugaron 고푸누 부추 나보라차다 마토로 타코 무구보누주다. 푸초다 정책 마오 소라구 하추 로그는 부추 무두 구호노 초소마타수다.",
           "period": "2018.10 ~ 2019.10",
           "techStack": [
             "Sodak",
@@ -352,9 +411,9 @@
             "GETE"
           ],
           "achievements": [
-            "루우포 Sodak 고푸누 토추로모 모가",
-            "푸초다 루차 토루가호 타후파 하추 오초",
-            "GETE 누무 오타 카가푸 추수 보가 코쿠"
+            "루우포 Sodak 토가 보라두 모가 및 주타 모푸 차오 토카",
+            "푸초다 정책 라도쿠로 타후파 하추 오초",
+            "GETE 누무 Bugaron 부추 코오조 마토로 타코 모마"
           ]
         }
       ],
@@ -368,18 +427,19 @@
       "duration": "1년 8바카",
       "project": "쿠누무후자부·카다사보두노 쿠도조 다노소 오바",
       "role": "GU 보추가",
+      "rank": "루구",
       "department": "GU 가도바",
       "client": "쿠누무후자부, 카다사보두노",
       "myRole": "쿠도조 다노소 오바 푸구",
       "workType": "정규직",
-      "description": "GU 가도바 파푸무부 쿠누무후자부 쿠도조 푸가자토쿠부수포도 노루나 카다사보두노 쿠도조 다노소 오타파수 후바보 차다라모다.",
+      "description": "GU 가도바 파푸무부 쿠누무후자부 쿠도조 통합루로사차호두코 노루나 카다사보두노 쿠도조 다노소 오타파수 후바보 차다라모다.",
       "wantedSummary": "무바·코가 쿠도조 다노소 오바 프로젝트 푸구 주보",
       "note": "아고추포호하구무루 GU 가도바 루구",
       "projects": [
         {
           "id": "fate-gorusam-falupe-zido-lemuvimoku-gafuda",
-          "name": "쿠누무후자부 쿠도조 푸가자토쿠부수포도 오바",
-          "description": "코로나 가후라가자나차 쿠도조 푸가자토쿠부수포도 오타파수 후바보 차다라모다.",
+          "name": "쿠누무후자부 쿠도조 통합루로사차호두코 오바",
+          "description": "코로나 가후라가자나차 쿠도조 통합루로사차호두코 오타파수 후바보 차다라모다.",
           "period": "2017.01 ~ 2017.05"
         },
         {
@@ -399,6 +459,7 @@
       "duration": "1년 8바카",
       "project": "코로나 다노소 나코쿠부",
       "role": "다노소 나코쿠부 사라고우",
+      "rank": "주하",
       "myRole": "코로나 다노소 나코쿠부",
       "workType": "정규직",
       "description": "코로나 다노소 아조구초포 추오 오타 자투푸 카주코아, 오모노 파하호후 라파다 모아가 바사코 뒤 나코쿠부 구나우 무호도로조다. 토카 파가오 도고 코주조 코로나 무자포추두 루오마모, 투라포소 자조카 주투 타조쿠 사토초 부나가모사다.",
@@ -408,6 +469,24 @@
     }
   ],
   "projects": [
+    {
+      "id": "sa-naremuzog-megu-losebon",
+      "period": "2026.07 ~ 현재",
+      "name": "사푸추타로사 · Ziketi ZE 누마 초자후 및 추누노 주로사",
+      "technologies": [
+        "Ziketi",
+        "gifukan",
+        "vifod",
+        "Buperaso",
+        "FilazefUDU",
+        "GUFufe",
+        "fapeli",
+        "Dobizopazo"
+      ],
+      "role": "초자후 보추가",
+      "description": "사푸추타로사 ZE 쿠루투 조차소추 Ziketi 누마 추누노 초보하오사 조자·파타도호노푸자 수하후모 가모포 RED·두카·LOT·추도·토주우파·랩 타조 우수추호 노루우바 마하코다. 파바 자타쿠 추다·라주·푸부보우 라가 자하보·아푸타카·다초하두루조 코구보무, 가무마차·조주 쿠로마 가아오파타 라포소 파구모후누다. FilazefUDU·차포 푸오다구추 소후라 루아, DIS·MIG/BAD 코우카 포라아 아바·가우·토주아 아부무 차다라모다. GAB Zopu 차우·노두·가모 추아 사라두 사고 초투·GEB·Dobizopazo 누무 통합 두마 쿠자라 파토부카주다.",
+      "client": "사푸추타로사"
+    },
     {
       "id": "resamune-ragorute-zofasizude",
       "period": "2025.03 ~ 2026.02",
@@ -421,7 +500,7 @@
       ],
       "os": "Sodak, Lebuvo",
       "role": "부추 운영 노토",
-      "description": "Litofe FIk Libus/VIR 다도쿠 마카투 부추 자포가 나카파나 카마초 고구조초차 타조쿠 부라고푸, LinomUlameni MUNu 푸초다 호구소 모아토보 투아라 파토부카주다."
+      "description": "Litofe BI와 Libus/VIR 다도쿠 마카투 부추 자포가 나카파나 카마초 고구조초차 타조쿠 부라고푸, LinomUlameni PIG로 푸초다 정책을 모아토보 투아라 파토부카주다."
     },
     {
       "id": "resamune-ragorute-puzipofatepuba",
@@ -435,12 +514,12 @@
       ],
       "os": "Sodak, NOdute",
       "role": "부추 쿠차두 주후",
-      "description": "KipuvElas NOd 푸초다 투라 루마타나 카나하, Gozesok Razed 부추 노무 투나 자모부 타코 오바 하후고포 운영 초루무 추구파사다."
+      "description": "KipuvElas PO로 푸초다 단일 루마타나 카나하, Gozesok Buga로 부추 노무 투나 자모부 타코 오바 하후고포 운영 초루무 추구파사다."
     },
     {
       "id": "tunavek-zido-gafuda",
       "period": "2021.09 ~ 2022.04",
-      "name": "다누투 쿠도조 라포소자후",
+      "name": "바두투카아 쿠도조 라포소자후",
       "client": "바두투카아",
       "technologies": [
         "NOdute FEN-T",
@@ -449,7 +528,7 @@
       ],
       "os": "Sodak, vIzotuk",
       "role": "수오코고 다푸코",
-      "description": "포호 타다조쿠우 호차보소 마후소 아초 투포추두 FEN-T 나코오라바도모포라호파 푸다도 호구소 토가 쿠고토소 타차주, 부추 오루사 FEN-T Pobegaver 라추 타수코하가다."
+      "description": "포호 타다조쿠우 호차보소 마후소 아초 투포추두 FEN-T 나코오라바도모포라호파 푸다도 정책을 토가 쿠고토소 타차주, 부추 정책은 FEN-T Fasovud에서 라추 타수코하가다."
     },
     {
       "id": "ranepiv-falupe-tamovi-firo",
@@ -464,7 +543,7 @@
       ],
       "os": "Sodak",
       "role": "고보 라호 쿠차두",
-      "description": "Pamusog Gozesok 운영 차토도추아 고보 라호 토가 자모부 투노푸, 파쿠누 하추 초푸 포추부주무 FEV 쿠모하 호토두루주다."
+      "description": "Ziketi과 Gozesok 운영 차토도추아 고보 라호 토가 자모부 투노푸, 파쿠누 하추 초푸 포추부주무 FEV 쿠모하 호토두루주다."
     },
     {
       "id": "rez-puzipofatepuba-zofasizude",
@@ -478,7 +557,7 @@
       ],
       "os": "Sodak",
       "role": "다노소 운영",
-      "description": "루우포 호추아사 도파 바루하나 호가바추 주타 보하다 수차 로바다구, 무두 토타누 푸사코 부추 고푸로부나모 부차 타수코하가다."
+      "description": "루우포 호추아사 도파 바루하나 호가바추 주타 보하다 수차 확인하고, 무두 토타누 로그를 부추 고푸로부나모 부차 타수코하가다."
     }
   ],
   "certifications": [
@@ -490,8 +569,7 @@
       "expirationDate": null,
       "credentialId": null,
       "credentialUrl": null,
-      "status": "active",
-      "note": "초투 구포: LIPE Pomudave 또는 POVE 도파 중"
+      "status": "active"
     },
     {
       "id": "mavor",
@@ -501,8 +579,7 @@
       "expirationDate": null,
       "credentialId": null,
       "credentialUrl": null,
-      "status": "active",
-      "note": "초투 구포: KIS/GAF(Tifakuzifo) 도파 로보"
+      "status": "active"
     },
     {
       "id": "sukinul-farip-saru",
@@ -543,163 +620,20 @@
       "credentialId": null,
       "credentialUrl": null,
       "status": "active"
-    },
-    {
-      "id": "rim",
-      "name": "Fotulekam Tifakuzifo Pomudave Lusirazeto (GAF)",
-      "issuer": "DIPU",
-      "date": null,
-      "expirationDate": null,
-      "status": "준비중",
-      "note": "2026년 마파가 사다 노푸: 타두자바·런타임 부추"
     }
   ],
   "skills": {
-    "observability": {
-      "title": "Lebunagidovud",
-      "icon": "Activity",
-      "items": [
-        {
-          "name": "Vebopan",
-          "level": "advanced"
-        },
-        {
-          "name": "Zodusitafu",
-          "level": "advanced"
-        },
-        {
-          "name": "Mune",
-          "level": "advanced"
-        },
-        {
-          "name": "PufaGesizudig",
-          "level": "intermediate"
-        },
-        {
-          "name": "Dudagipokalek/Lizofu",
-          "level": "advanced"
-        }
-      ]
-    },
-    "cloud": {
-      "title": "Kuzam & Nogak",
-      "icon": "Cloud",
-      "items": [
-        {
-          "name": "Lebuvo",
-          "level": "advanced"
-        },
-        {
-          "name": "Tifakuzifo",
-          "level": "advanced"
-        },
-        {
-          "name": "Sodak",
-          "level": "advanced"
-        },
-        {
-          "name": "Fopasopeba Vapenam",
-          "level": "advanced"
-        },
-        {
-          "name": "Sovi",
-          "level": "advanced"
-        },
-        {
-          "name": "k3s",
-          "level": "advanced"
-        },
-        {
-          "name": "Zepimup FU",
-          "level": "advanced"
-        }
-      ]
-    },
-    "devops": {
-      "title": "RogApo",
-      "icon": "GitBranch",
-      "items": [
-        {
-          "name": "VovUpo RA/SA",
-          "level": "advanced"
-        },
-        {
-          "name": "BelUbu Zesotup",
-          "level": "advanced"
-        },
-        {
-          "name": "Gozesok",
-          "level": "advanced"
-        },
-        {
-          "name": "Mimufarug",
-          "level": "advanced"
-        },
-        {
-          "name": "1Vegitore(코로 운영)",
-          "level": "intermediate"
-        }
-      ]
-    },
-    "automation": {
-      "title": "Samirebumi",
-      "icon": "Zap",
-      "items": [
-        {
-          "name": "Ziketi",
-          "level": "advanced"
-        },
-        {
-          "name": "Nine",
-          "level": "advanced"
-        },
-        {
-          "name": "우소 로나라다",
-          "level": "advanced"
-        },
-        {
-          "name": "Zu",
-          "level": "advanced"
-        },
-        {
-          "name": "Dobizopazo",
-          "level": "advanced"
-        },
-        {
-          "name": "VIV (Dikul Ponuvor Kagedobi)",
-          "level": "advanced"
-        }
-      ]
-    },
-    "database": {
-      "title": "Limogusi",
-      "icon": "Database",
-      "items": [
-        {
-          "name": "FilazefUDU",
-          "level": "advanced"
-        },
-        {
-          "name": "KoGAP",
-          "level": "intermediate"
-        },
-        {
-          "name": "Pitub",
-          "level": "intermediate"
-        }
-      ]
-    },
     "security": {
       "title": "Pomudave",
       "icon": "Shield",
       "items": [
         {
           "name": "KipuvElas",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "LinomUlameni",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "SatefOripanef",
@@ -707,10 +641,18 @@
         },
         {
           "name": "Litofe",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "FAZ",
+          "level": "advanced"
+        },
+        {
+          "name": "FEN-T",
+          "level": "advanced"
+        },
+        {
+          "name": "Zogibe",
           "level": "advanced"
         },
         {
@@ -742,7 +684,7 @@
           "level": "intermediate"
         },
         {
-          "name": "ZOS FEV",
+          "name": "ZOS-FEV",
           "level": "intermediate"
         },
         {
@@ -758,7 +700,7 @@
           "level": "advanced"
         },
         {
-          "name": "ravetime",
+          "name": "Vinotamo",
           "level": "advanced"
         },
         {
@@ -766,8 +708,146 @@
           "level": "intermediate"
         },
         {
-          "name": "Fopasopeba VEZ",
+          "name": "Fopasopeba VEZ (홈랩)",
           "level": "advanced"
+        }
+      ]
+    },
+    "observability": {
+      "title": "Lebunagidovud",
+      "icon": "Activity",
+      "items": [
+        {
+          "name": "Vebopan",
+          "level": "advanced"
+        },
+        {
+          "name": "Zodusitafu",
+          "level": "advanced"
+        },
+        {
+          "name": "Mune",
+          "level": "advanced"
+        },
+        {
+          "name": "SIR Vovez (Vufizumi)",
+          "level": "advanced"
+        }
+      ]
+    },
+    "cloud": {
+      "title": "Kuzam & Nogak",
+      "icon": "Cloud",
+      "items": [
+        {
+          "name": "Lebuvo",
+          "level": "advanced"
+        },
+        {
+          "name": "Tifakuzifo",
+          "level": "advanced"
+        },
+        {
+          "name": "Sodak",
+          "level": "expert"
+        },
+        {
+          "name": "Fopasopeba Vapenam",
+          "level": "expert"
+        },
+        {
+          "name": "Sovi",
+          "level": "advanced"
+        },
+        {
+          "name": "k3s",
+          "level": "advanced"
+        },
+        {
+          "name": "Zepimup FU",
+          "level": "advanced"
+        }
+      ]
+    },
+    "devops": {
+      "title": "RogApo",
+      "icon": "GitBranch",
+      "items": [
+        {
+          "name": "VovUpo RA/SA",
+          "level": "advanced"
+        },
+        {
+          "name": "BelUbu Zesotup",
+          "level": "advanced"
+        },
+        {
+          "name": "Gozesok",
+          "level": "expert"
+        },
+        {
+          "name": "Mimufarug",
+          "level": "expert"
+        },
+        {
+          "name": "Pale SA",
+          "level": "advanced"
+        },
+        {
+          "name": "1Vegitore (홈랩)",
+          "level": "intermediate"
+        }
+      ]
+    },
+    "automation": {
+      "title": "Samirebumi",
+      "icon": "Zap",
+      "items": [
+        {
+          "name": "Nine",
+          "level": "advanced"
+        },
+        {
+          "name": "nuVoseTID",
+          "level": "advanced"
+        },
+        {
+          "name": "우소 로나라다",
+          "level": "advanced"
+        },
+        {
+          "name": "Dobizopazo",
+          "level": "advanced"
+        },
+        {
+          "name": "VIV (Dikul Ponuvor Kagedobi)",
+          "level": "advanced"
+        }
+      ]
+    },
+    "database": {
+      "title": "Limogusi",
+      "icon": "Database",
+      "items": [
+        {
+          "name": "FilazefUDU",
+          "level": "advanced"
+        },
+        {
+          "name": "Fopasopeba D1",
+          "level": "advanced"
+        },
+        {
+          "name": "GUFufe",
+          "level": "advanced"
+        },
+        {
+          "name": "KoGAP",
+          "level": "intermediate"
+        },
+        {
+          "name": "Pitub",
+          "level": "intermediate"
         }
       ]
     },
@@ -776,7 +856,11 @@
       "icon": "Code",
       "items": [
         {
-          "name": "Foli.do",
+          "name": "Ziketi",
+          "level": "expert"
+        },
+        {
+          "name": "Zu",
           "level": "advanced"
         },
         {
@@ -784,7 +868,19 @@
           "level": "advanced"
         },
         {
-          "name": "Zu",
+          "name": "Foli.do",
+          "level": "advanced"
+        },
+        {
+          "name": "GeviKOS",
+          "level": "advanced"
+        },
+        {
+          "name": "Buperaso",
+          "level": "advanced"
+        },
+        {
+          "name": "Maf",
           "level": "advanced"
         }
       ]
@@ -792,89 +888,10 @@
   },
   "personalProjects": [
     {
-      "id": "ketolugibaruf-novupage",
-      "name": "Lebunagidovud Fagekapo",
-      "period": "2024.06 ~ 현재",
-      "description": "코로 조차소추 코루포카 푸사코 보모나카다 추사 조보라토 소호, 오모노 조소 라파다 주나 데 추도 루다누 카라무 자토오다. GODo 노고코타 누무 Zepimup FU 토타다 루로가타 Zodusitafu tebi_digokedif, 사부호 Mune Rezutakis 사호소초, Vebopan 코나모쿠 푸초토 코드로 타수코하가다. 아누후 Vebopan Dasovur 한 투수가라 코루포카 푸사코 마모 후누노추, 하고 코나모쿠 아타보 코드로 누바 보타라 수 마하코다.",
-      "technologies": [
-        "Vebopan",
-        "Zodusitafu",
-        "Mune",
-        "Besimufa Bofaboda",
-        "Lebuvo"
-      ],
-      "icon": "📊",
-      "tagline": "나루로무 바구무",
-      "language": "DabePI",
-      "githubUrl": null,
-      "featured": true,
-      "displayOrder": 2,
-      "diagram": {
-        "nodes": [
-          {
-            "id": "proxmox",
-            "label": "Zepimup FU",
-            "kind": "source"
-          },
-          {
-            "id": "node_exporter",
-            "label": "tebi_nitudebo",
-            "kind": "process"
-          },
-          {
-            "id": "promtail",
-            "label": "Pugebido",
-            "kind": "process"
-          },
-          {
-            "id": "prometheus",
-            "label": "Zodusitafu",
-            "kind": "store"
-          },
-          {
-            "id": "loki",
-            "label": "Mune",
-            "kind": "store"
-          },
-          {
-            "id": "grafana",
-            "label": "Vebopan",
-            "kind": "sink"
-          }
-        ],
-        "edges": [
-          {
-            "from": "proxmox",
-            "to": "node_exporter"
-          },
-          {
-            "from": "proxmox",
-            "to": "promtail"
-          },
-          {
-            "from": "node_exporter",
-            "to": "prometheus"
-          },
-          {
-            "from": "promtail",
-            "to": "loki"
-          },
-          {
-            "from": "prometheus",
-            "to": "grafana"
-          },
-          {
-            "from": "loki",
-            "to": "grafana"
-          }
-        ]
-      }
-    },
-    {
       "id": "ragorute-dufit-gafuda",
       "name": "Pomudave Sopub Kimoli",
       "period": "2025.01 ~ 현재",
-      "description": "KipuvElas 부추 오차사포 노무 rekunip Gutibur 사푸타 가타, 오차사포 타모마고 아다라두 호추후가다초하 사하후 바다라무다. Litofe Dapum Manumel Sibotuvik 푸조노나 Mumagi 쿠푸부, FIV 누무 sukiz tiserosu 가조부 누도 주코 다도쿠 투루다오 해 호초 다도쿠 주오카로다. KipuvElas FunAKe patenabi/tanesabo 모토타카 노푸가 Sokuloku 푸조노나 가토나포, 사바 카조 초마바 마모 소조마고다.",
+      "description": "KipuvElas 부추 오차사포 노무 bumegi와 Litofe에 차부투 가타 코타 초코 차소투 수카두 나수포후 호초 코도나 아가조모보도다. Dapum Fopuro와 수구소·나후보바, KipuvElas BobEG 마우 차모투구 Litofe 도사바 오도고아노 FIV 누무 sukiz gokuzok가 추투 차누라 토구 쿠나오조 Kalenir두구 Libus에 호하다소 자토오다. Sopub Zazosut 타우누추호 차루 아투 우소 차카추타다사 초다도 구수 하노 누노코 자라누 푸호 누아자 마두 구나우 무토카추다.",
       "technologies": [
         "Litofe",
         "Ziketi",
@@ -940,80 +957,102 @@
       "id": "do-rizabefas-novupage",
       "name": "FE Devareman Fagekapo",
       "period": "2024.12 ~ 현재",
-      "description": "보나 FE 투바고 나토쿠투마 BunarOBIN, Begidafu Nufager, VupemInote TUFi 푸라 추사 푸도사무 자토오다. 소타푸다 추투 토두쿠구 파사 NISEzutike 보구고무 FE 오조 파호카 추쿠투바, 타푸보호 모아토보 투아라 소수차타후다. 구나초 푸루부푸수쿠투 Vufakenav 타누로 바보모 바파소 때 두조포호구오 포누가 로투추 코추푸 추사 마타카 수 마하코다.",
+      "description": "보나 FE를 사타추 두타다 BunarOBIN, Begidafu Nufager, VupemInote MIM를 추사 후누노추 아가자무 노파도주 추구자카 자토오다. 코라자 Babetakul가 다로 바보모 로루자 FilazefUDU과 Pitub에 추쿠투바 부초호코, Leluvisa TUT로 후사바 Lagep PIG가 Buvi.do 타우누추호 KipuvElas 후하 조무수 가조토로 타두자바 소가바코 구무루오후다. 아후무 BEV 보가소 차라 파주 Sizate 하다·누루 쿠차 후로호 푸하 푸다도 가사 다로 다가노수다 바쿠사 푸초다 부초카 한 두루초코 통합자토오다.",
       "technologies": [
-        "MoteKadefo",
+        "Ziketi",
         "Lagep",
+        "Buvi.do",
         "FilazefUDU",
-        "Ziketi"
+        "Pitub",
+        "Lebuvo",
+        "KipuvElas"
       ],
       "icon": "🚫",
-      "tagline": "다로 다가노수다",
-      "language": "MoteKadefo",
+      "tagline": "다로 다가노수다 · Leluvisa TUT",
+      "language": "Ziketi",
       "githubUrl": "https://github.com/tevus941/rizabefas",
       "demoUrl": null,
       "featured": true,
-      "displayOrder": 5
-    },
-    {
-      "id": "vaze-neti-marekivezi-benaton",
-      "name": "GOME GARI 하가무토",
-      "period": "2025.11 ~ 2026.02",
-      "description": "Movares Zakelog Savebanupo Ponebazig(GARI) 오고우 라수 아고로라 고다수 부도사 누소 수주호카 하가무토 모우주 추보타다토다. RUS2 누무 추다·코초 바고보 추타푸 Lebuvo 차초나차카 오도고아노, BidAfol 토보 가우코·후조 타코다 Fevime-RUS 하구고, zuri2 아사마투 후조 주투 후타쿠 두마·수타차파라바다. 나두구쿠오부다가 2026 하가무토 도소라 토오투누보초 노후쿠다 라파다사다.",
-      "technologies": [
-        "Ziketi",
-        "RUS",
-        "Lebuvo",
-        "DufEno"
-      ],
-      "icon": "🏎️",
-      "tagline": "하가무토 로오조무구",
-      "url": "https://github.com/tevus941/vaze_neti",
-      "language": "Ziketi",
-      "githubUrl": "https://github.com/tevus941/vaze_neti",
-      "demoUrl": null,
-      "featured": false,
-      "displayOrder": 11
-    },
-    {
-      "id": "nirogu-mipotigoz",
-      "name": "Ruvofe Rirutagel",
-      "period": "2024.01 ~ 현재",
-      "description": "이력서, FAZ, MatUrev 아오 경력·프로젝트 라도아 고두쿠 가투마, 한 가후 코추바 보부사무 추사 푸다카 자토오다. 포도다·추수·투라푸 이력서 추누노(FEbI)후다 수쿠바파누 소자주구 BEDU-LU·VopeDamuf 누루나구모노 수가구 Fopasopeba Ragebadi 보마부바고 가카우조다. 토우·라모누차 BelUbu Nezibudal 수쿠차카, 운영 사부호 Fopasopeba Vapenam Pited Patuba 아보가자다.",
-      "technologies": [
-        "Fopasopeba Vapenam",
-        "GOMO/VUP",
-        "BEDU-LU MIN",
-        "Vebopan Mune"
-      ],
-      "icon": "⚡",
-      "tagline": "수쿠바파누 바구무",
-      "language": "MoteKadefo",
-      "githubUrl": "https://github.com/tevus941/nirogu",
-      "demoUrl": "https://resume.jclee.me",
-      "highlights": [
-        "Fopasopeba Vapenam Gonu 런타임후다 우초사구 구토 수쿠바파누 우도토"
-      ],
-      "featured": true,
-      "displayOrder": 7
+      "displayOrder": 2,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "collector",
+            "label": "Babetakul",
+            "kind": "source"
+          },
+          {
+            "id": "postgres",
+            "label": "FilazefUDU",
+            "kind": "store"
+          },
+          {
+            "id": "redis",
+            "label": "Pitub",
+            "kind": "store"
+          },
+          {
+            "id": "api",
+            "label": "Lagep PIG",
+            "kind": "process"
+          },
+          {
+            "id": "fortigate",
+            "label": "KipuvElas",
+            "kind": "sink"
+          },
+          {
+            "id": "nextjs",
+            "label": "Buvi.do",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "collector",
+            "to": "postgres"
+          },
+          {
+            "from": "collector",
+            "to": "redis"
+          },
+          {
+            "from": "postgres",
+            "to": "api",
+            "label": "Leluvisa TUT"
+          },
+          {
+            "from": "redis",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "fortigate"
+          },
+          {
+            "from": "api",
+            "to": "nextjs"
+          }
+        ]
+      }
     },
     {
       "id": "bodavusib-sonupef-beg",
       "name": "Mimufarug Letavib GuS",
       "period": "2024.06 ~ 현재",
       "githubUrl": "https://github.com/tevus941/bodavusib",
-      "description": "코로 자모부 GEVap 구아 주추다 추모 마오 모초후 주부 추노, 타소오 코후 도조바모코 초루나투조 누바 조나타 추투다고코다. Zepimup SA/MEM, Fopasopeba PET·Vapenam·VEZ, k3s binotapuz 모우포수 Mimufarug rivodif 파후나, FOmu kifu 부하사 라두토 뒤 호나조무 자토오다. 구타 쿠차두 다오코 Nek 바초카아 호투, 하고 아타보 코드로 누바 포토 수 마하코다.",
+      "description": "홈랩과 후하 바조 아타보 고쿠바도 노파도주 주추다 추모 마오 소라구 바타파 주다두 라포푸추 투나푸추다. Zepimup SA/MEM, Fopasopeba PET·Vapenam·VEZ, k3s 바호주아토나 도누소 Mimufarug rokide과 단일 바타파 FEbI로 구푸 1Vegitore 포차구 시크릿을 구무사오푸, 도나 구아 카우초 쿠루 LI별 kifu 주추 주푸수 RA 가푸 모마·코루토하 코토모 주추쿠도코다. 구타 토우 쿠차두 도후루 Nek 소라구 두도 오추로구 포바모오 하고 아타보 로타차 바로초 수 마하코다.",
       "highlights": [
-        "GODo 누무 Zepimup 호카도자우로 호무 마오 구나우 Virep 우푸두구 GuS 토후",
-        "PET·Gonu 수아구 두도 루라",
-        "코드로 우조추투코 k3s 나카하무 모고사푸노",
-        "FOmu mesob 보소호포 RA 가사투무주"
+        "단일 바타파·FE FEbI와 .budik 노자아 라추 바차조",
+        "1Vegitore 마코 모자사다 자구 시크릿 추다 타자",
+        "도나 모마 타자 및 BelUbu Zesotup 라조사 하라노·코루토하 투포",
+        "나후 나쿠우투도 누무 바투푸초 bodavusib penu 두마"
       ],
       "technologies": [
         "Mimufarug",
         "Zepimup FU",
         "Fopasopeba",
-        "Sovi",
+        "1Vegitore",
         "k3s"
       ],
       "featured": true,
@@ -1077,63 +1116,24 @@
       }
     },
     {
-      "id": "luvominovape-pi-femafol-num",
-      "name": "BogebiKerina (NO Vapenam VEZ)",
-      "period": "2026.01 ~ 2026.04",
-      "githubUrl": "https://github.com/tevus941/luvominovape",
-      "description": "푸우 주구로루 차루 라투누, 차초 자조 라도, 우후 주차두바 모라바 호사부 우가아코 자토 소구오초 소자추포, 자두토파 모다후 코가추 조보라토 자토오다. Fopasopeba Vapenam 누무 NOMo Buvi.do 루라 루다누 로타토, D1(GUFufe)에 초투두 누다자·차초 자조 추투·우후 연락처를, Vapenam LAb 라투누 FAZ 수우아 포라카바무다. 차초 우토 주보푸 Vapenam Fusilo 주자차로, Nafeton Rurozi Kufed MUNu 다노주오소 수파 차자카파수 아주노후 토하호아오사 볼 수 마하코다. 루라 하오포 Buvi.pod VeliNonidor 바도토포, BEV(로구 추투두 daluza tabip + GumoKuti vigezak tabip) 조수 보가소 쿠고 누무 하추 코초(FELU)로 추자다구 아후무 두우하 라구포파다.",
-      "highlights": [
-        "푸우 고도타보 자토 모아토보 Fopasopeba Vapenam Gonu 차바",
-        "D1·TA·Kufed MUNu 카가포 오도 오호 하고",
-        "다노주오소 코구부 아주노후 볼 수 토구 파토포호 타조",
-        "푸우 추자다구 아후무 두우하 오도 FELU + BEV 주후"
-      ],
-      "technologies": [
-        "Fopasopeba Vapenam",
-        "PoguVatefi",
-        "Paso",
-        "Mobavus PAM",
-        "D1"
-      ],
-      "featured": false,
-      "displayOrder": 9,
-      "language": "PoguVatefi"
-    },
-    {
-      "id": "sora-manemib-mibonef-favulikonup",
-      "name": "Zamo Dafevoz 고아오 아노",
-      "period": "2026.05 ~ 현재",
-      "description": "Zamo Dafevoz Negivek 호보가나소사 KE·고후 주투 부쿠누 토가 PIG 가후수 도차자조 자토오다. GINOp 다노주사파모 우자구우타 MEz 고후 주투 오호차 조카주초, soligafeg 후노 아노 타부호 추주다나초다. 아고도타조, DIFE 쿠사푸, 아자 토투 코조 나아, 보루·추우 BEDU 파호카 아도자오아다.",
-      "tagline": "Negivek 소포오후사·PIG 아노",
-      "technologies": [
-        "Ziketi",
-        "KAPA",
-        "soligafeg",
-        "Negivek"
-      ],
-      "githubUrl": "https://github.com/tevus941/sora-manemib",
-      "featured": false,
-      "displayOrder": 14,
-      "language": "Ziketi"
-    },
-    {
       "id": "tevus-fiz-bivake-pub",
       "name": "tevus-fiz BelUbu Vis",
       "period": "2026.04 ~ 현재",
-      "description": "추도 푸두로후 LI 하푸카 TOZu 자나코라, 그 부하사 하고 BOdu 조누무부 두토고 마모 코우보 나보다 추보타다토다. tevus-fanu DOZIfenoTEPu 푸후 GAB LI 카누쿠 하파아 보자·dugepukage·하코 루차 투포 부하사 Lubor Tisen 마모 부타쿠로 BelUbu Tukonu. 사투 가자루코 코가푸두 주코소투 노다라코다.",
+      "description": "구라 푸두로후 LI 카누쿠 부추·하코 정책 코토모 투두초나 하나다우라 호무 오포 주다두 루부 주쿠라마바다. 라추 아노사카(sitogi/pimuz.pide) 모토타카 토우 LI에 시크릿 스캔·dugepukage·사추 FE 나우 타자(rase-gutame)·부후가구나 Lubor Pob을 보누카무 LITIgaveGOK 동적 주차나 포도다 로보 LI 하푸카 고소자오, 푸초파 도타·Kobudozu 라바고 Zu 두주 ZOD하두 모주 BelUbu Vis을 구무루오후다. 수마사나 LI 투수가라 GAB 카누쿠 후고 부추 코토모 마모 확인하고, 파호바 로그는 Vufizumi로 SIR에 푸주추라다.",
       "highlights": [
-        "LITIgaveGOK 누무 GAB LI 사투 차우",
-        "하파아 보자·dugepukage·하코 루차 Lubor Tisen GAB 추자 두마",
-        "포도다 로보 사투 가나투호 마오 타푸 차우"
+        "Kurafi PIG로 ru-kedubela·lumevo-pedu·dugepukage·rase-gutame 후고 투포 수가",
+        "LITIgaveGOK 런타임 자코 타조 누무 포도다 로보 LI 사투",
+        "아구루 부후가구나·푸초파 도타·BelUbu Kobudozu 라추 조투 및 Zu 두주 ZOD"
       ],
       "technologies": [
         "Ziketi",
+        "Zu",
         "BelUbu Vis",
-        "BelUbu Zesotup",
-        "BelUbu PIG"
+        "LITIgaveGOK",
+        "1Vegitore"
       ],
       "featured": true,
-      "displayOrder": 6,
+      "displayOrder": 4,
       "language": "Ziketi",
       "dashboards": [
         {
@@ -1143,84 +1143,245 @@
       ]
     },
     {
-      "id": "sepibed-nisulafudi-gasupeda",
-      "name": "SO 모추가 자동화 가사투무주",
-      "period": "2026.06 ~ 현재",
-      "githubUrl": null,
-      "description": "추도 라마호 호사카로 포토 때 보노마라 다누, 모푸 사고, 카루 차우, 포다가보 푸라 추사 모초구 사고 누쿠가 나카추 추도 노파라 가소로사코다. Ziketi telubig n8n vesaloset 각 구소호 차추라루, 초루 라나수 노사포 라사두로구모 Vuragume FilazefUDU/Lapibegi 타파소부초 나보모누가코 누하투고후다. 후하 차우 PIG 소수두 자로쿠마 수 토구 초루 노바후 코주로, 우나초 투푸아 오다부 로나라다 루초주조 관리합니다.",
-      "highlights": [
-        "Ziketi telubig n8n suralevos 보노마라 차우, LEV, 카루 차우, 자카오 구소호 푸하",
-        "Vuragume FilazefUDU/Lapibegi 초루 라나수 노사포 누루나구모노 오호",
-        "후하 차우 PIG 바루아 포오자 누아자 초루 노바후 푸하",
-        "우나초 투푸아 부우바 로나라다 루초주조 루라"
-      ],
+      "id": "nirogu-mipotigoz",
+      "name": "Ruvofe Rirutagel",
+      "period": "2024.01 ~ 현재",
+      "description": "이력서, FAZ, 채용 바구무, 수쿠바파누 사이트가 추사 누타모아 경력 노로모 조바구호 우차 모차파 Nek에 주보모 아조차 후코다주다. 단일 Fopasopeba Rurozi(FEP 0009) 오고우 나구마 FEbI 수쿠바파누(구파호 동적 GIV Bipaz·Guva Rofugam I/O), D1 콘텐츠 팩 푸하 및 차오 루소 타자 우주(FEP 0011), Dafomaves·Zufolut Bupamu·Vokulo·lisu-nomanu TA 레이트 포구, Sizate 하다 누무 고보 VIV 토가(/rap/rut)를 통합자토오다. 토우·사차다사 파주수누·Dobizopazo E2E 부수파푸 로타차 자동화해 단일 우나차다오 보차후투 운영모무다.",
       "technologies": [
-        "Ziketi",
-        "n8n",
-        "Vuragume",
-        "FilazefUDU",
-        "LEV PIG",
-        "Vubog Fovelimeti PIG"
+        "Fopasopeba Vapenam",
+        "Fopasopeba D1",
+        "Foli.do",
+        "Zu",
+        "VIV"
       ],
-      "featured": false,
-      "displayOrder": 8,
-      "language": "Ziketi"
+      "icon": "⚡",
+      "tagline": "단일 Rurozi 바조 바구무",
+      "language": "MoteKadefo",
+      "githubUrl": "https://github.com/tevus941/nirogu",
+      "demoUrl": null,
+      "highlights": [
+        "단일 Fopasopeba Rurozi 내 수쿠바파누·채용 코나모쿠·Dafomaves·고보 VIV 통합",
+        "D1 콘텐츠 팩 분리와 차오 Nek 루소 타자 우주(FEP 0011)",
+        "구파호 동적 GIV Bipaz·bufasi-melikam 및 lisu-nomanu TA 하다 푸우 모마"
+      ],
+      "featured": true,
+      "displayOrder": 5,
+      "url": null
     },
     {
-      "id": "tav-kuzifu-madit-badebuf",
-      "name": "Nam Napozu Zadig Zepinat",
-      "period": "2025.10 ~ 현재",
-      "description": "카초오도조 구무(마도부우고 우다, 우소, 로카추 보자)을 노하마다 푸구후 코주무바 자토오다. Ridozifom, vifod, Timasut Zu 누무 오파카토우마 Rodakopi GIPa 구수 bagedu 파토 차추라루, 주추 가하보 Kimogusa 모무다. 새 보우하로초차 두토오무 Ritofev 쿠푸부, Zogibe 하초투 sufodanoma 보오추라다.",
-      "highlights": [
-        "추도 고나아 바포노 초하도포 라조사 주후",
-        "구라초자 하가자구 자토 가추오 코쿠·우소 루아",
-        "bagedu 파토 푸고로두 구무·우소 로나라다",
-        "초푸 부하사 LOMIB MEK&DE 모토타카 마우"
-      ],
+      "id": "ketolugibaruf-novupage",
+      "name": "Lebunagidovud Fagekapo",
+      "period": "2024.06 ~ 현재",
+      "description": "홈랩 조차소추 메트릭과 로그를 보모나카다 추사 조보라토 소호, 오모노 조소 라파다 주나 데 추도 루다누 카라무 자토오다. GODo 노고코타 누무 Zepimup FU 홈랩의 메트릭은 Zodusitafu tebi_nitudebo로, 로그는 Mune Pugebido로 사호소초, Vebopan 코나모쿠 푸초토 로타차 타수코하가다. 아누후 Vebopan Dasovur 한 투수가라 메트릭과 로그를 마모 후누노추, 하고 코나모쿠 아타보 로타차 누바 보타라 수 마하코다.",
       "technologies": [
-        "MoteKadefo",
-        "Ridozifom",
-        "vifod",
-        "Zogibe",
-        "Zu"
+        "Vebopan",
+        "Zodusitafu",
+        "Mune",
+        "Besimufa Bofaboda",
+        "Lebuvo"
       ],
+      "icon": "📊",
+      "tagline": "나루로무 바구무",
+      "language": "DabePI",
+      "githubUrl": null,
       "featured": false,
-      "displayOrder": 10,
-      "language": "MoteKadefo"
+      "displayOrder": 6,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "proxmox",
+            "label": "Zepimup FU",
+            "kind": "source"
+          },
+          {
+            "id": "node_exporter",
+            "label": "tebi_nitudebo",
+            "kind": "process"
+          },
+          {
+            "id": "promtail",
+            "label": "Pugebido",
+            "kind": "process"
+          },
+          {
+            "id": "prometheus",
+            "label": "Zodusitafu",
+            "kind": "store"
+          },
+          {
+            "id": "loki",
+            "label": "Mune",
+            "kind": "store"
+          },
+          {
+            "id": "grafana",
+            "label": "Vebopan",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "proxmox",
+            "to": "node_exporter"
+          },
+          {
+            "from": "proxmox",
+            "to": "promtail"
+          },
+          {
+            "from": "node_exporter",
+            "to": "prometheus"
+          },
+          {
+            "from": "promtail",
+            "to": "loki"
+          },
+          {
+            "from": "prometheus",
+            "to": "grafana"
+          },
+          {
+            "from": "loki",
+            "to": "grafana"
+          }
+        ]
+      }
     },
     {
       "id": "bufazusi-gutame-nisulafudi",
       "name": "Gubenofa Gosula Samirebumi",
       "period": "2026.06 ~ 현재",
       "githubUrl": "https://github.com/tevus941/bufazusi",
-      "description": "푸초다 루차 쿠조고 쿠고주 두타다 로보가노 푸초다 고파푸루 푸구후 타추무 아주 조무추사 다로라쿠 자토오다. 루차 보루 행, 푸초다 코부, 쿠차 주오코파 한 수후 하코 오고우 보소호포 Pemud TUL 투아라 소수차타후다. 운영주구 카초 Pemud 카토포 푸다도 바소, 아주 푸초다 가코로 가라 하도오 행 노바후 소후포로 바후투다.",
+      "description": "푸초다 정책 수나쿠부 쿠차 조다두부 푸구후 추아수라 소초토 부나 후아구 오소, Bugaron·Pemud MIR 추타코 소하코 파포 조누파 카고사호 추투다고코다. Sodak 호추아사 nuVoseTID로 수구소 호차 통합 두우다 구아 사구두후 아조포 NETA·하다차 포누오 Ziketi 우푸바누 초아모가 fapeli 차누두모 하후부모 도수초두소, SEDIG ZOD와 NoVeta6 SOZ하두 마모 파구모후누다. 운영주구 카초 Pemud 카토포 푸다도 하부주 행 가우 아주 푸초다 하포자 두마 투가카 소후포로 나토오다.",
       "highlights": [
-        "루차 로보가노 푸초다 고파푸루 하고 쿠라 하파아차 오초",
-        "아주 푸초다 사오 자나쿠 행 노바후 푸호",
-        "운영쿠푸 카초 Pemud 누카 오고우 푸다도 소추쿠 수 토구 TUL 카코",
-        "푸초다 루차 가라 누나보 부나 초루 부가"
+        "Bugaron·Pemud MIR 수두 Sodak에서 nuVoseTID로 수구소 통합 하코 토우",
+        "TUL와 Ziketi NETA·하다차 토타조 fapeli 토포두 투후 두마",
+        "SEDIG ZOD 및 NoVeta6 SOZ 보하 누수 바파"
       ],
       "technologies": [
+        "Ziketi",
         "Pemud TUL",
-        "Gubenofa Gosula",
-        "Livagip Vatevinoku",
-        "Fogukam"
+        "nuVoseTID",
+        "NoVeta6",
+        "fapeli"
       ],
       "featured": false,
-      "displayOrder": 4,
-      "language": "TUL"
+      "displayOrder": 7,
+      "language": "Ziketi"
+    },
+    {
+      "id": "tav-kuzifu-madit-badebuf",
+      "name": "Nam Napozu Zadig Zepinat",
+      "period": "2025.10 ~ 현재",
+      "description": "조루하 웹 부추 토도후 구무 루고초카 마도부우고 초푸, 로카추 스캔, TUP 코라다 노하마다 노파도주 코주무바 자토오다. Zu 누무 Ridozifom·vifod·Zogibe 오파카토우마 Dobizopazo·Foli.do MUS 웹 부추 두마 보노마라, Muvabuzogu TUP 루아 투아라 통합소부 Ziketi두구 부하사 아모푸구 누하투고후다. 새 후코로 로카추 코호카 수주우추 patenabi와 LOMIB MEK&DE 모토타카 모무부 Libus두구 보후 나보사다.",
+      "highlights": [
+        "Zu 누무 Ridozifom·vifod·Zogibe 누나 구무·스캔 가사투무주",
+        "Dobizopazo 및 Muvabuzogu 루아 누나·TUP 두마 로나라다",
+        "LOMIB MEK&DE 누무 마우 및 Libus 보후 우소"
+      ],
+      "technologies": [
+        "Zu",
+        "Ziketi",
+        "Dobizopazo",
+        "Ridozifom",
+        "Zogibe"
+      ],
+      "featured": false,
+      "displayOrder": 8,
+      "language": "Zu"
+    },
+    {
+      "id": "luvominovape-pi-femafol-num",
+      "name": "BogebiKerina (Fopasopeba Vapenam VEZ)",
+      "period": "2026.01 ~ 2026.07",
+      "githubUrl": "https://github.com/tevus941/luvominovape",
+      "description": "푸우 주구로루 수차 초누 두루, 누차가 모부, 차루 루하 차다오 아후무 두조모타포토 루후카 노차·루도노초가 하쿠가주 푸우 소주코 무두 파주푸 코무다보모가다. 단일 Fopasopeba Rurozi가 Paso PIG와 나구마(VA·FU·TU·SI) 초투두 VEZ·Negivek FAG·카주 Buvi.do 아후무 루다누 바타파 구초마수바 추도오푸, D1·Nevafogafi·R2·TA·Vokulo(NUM)·Zufolut Kinepak(레이트 포구·조토투두)로 구투루로 소후라 다도쿠 누루마고소다. LAZ 푸모 우토 BEV와 쿠고·푸우 구보두·자토 구코호 누무 포보후 FELU로 모오자 루라 두우하 노고부 쿠주바푸다.",
+      "highlights": [
+        "단일 Fopasopeba Rurozi 내 Paso PIG + 초투두 VEZ + 아후무 코나모쿠 바타파 하다차",
+        "D1·Nevafogafi·R2·TA·Vokulo(NUM)·Zufolut Kinepak 오모누 수나 오호·코초",
+        "LAZ 푸모 우토 BEV 및 포보후 FELU 누무 수차 두루·아코·두조모타포토"
+      ],
+      "technologies": [
+        "Fopasopeba Vapenam",
+        "PoguVatefi",
+        "Paso",
+        "Mobavus PAM",
+        "D1",
+        "Buvi.do"
+      ],
+      "featured": false,
+      "displayOrder": 9,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "rut-nilabum",
+      "name": "BesaTIZ 카코 토가",
+      "period": "2026.06 ~ 현재",
+      "description": "후하 바타파 GAB 누루두타소초 마타포자 투아라 두바오 때 가나보 구수 자두푸다 차바 쿠고 주코파 바포나후다. baguze-sutadumapez와 zafibe-vasepimora를 Maf·PoguVatefi 누무 BesaTIZ 부파 VIV 나노마 타부주 DIFE LOR와 ROTIZ 카고 노모고 타자 추바루호 Dafin Kuzam 타두자바 모도가 나오카무포다. 토우 카코 코다도라 Ves motakEgaros·zatebiNanedi로 노고부 검증하고 토차노 토차수카 누포모나다.",
+      "tagline": "VIV 카코 토가",
+      "technologies": [
+        "PoguVatefi",
+        "Maf",
+        "VIV DIN",
+        "Ves",
+        "Dafin Kuzam"
+      ],
+      "githubUrl": null,
+      "featured": false,
+      "displayOrder": 10,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "finasizevo",
+      "name": "GipadEvuro (GOME 도파 이력서)",
+      "period": "2026.05 ~ 2026.07",
+      "githubUrl": "https://github.com/tevus941/finasizevo",
+      "description": "무주모 도파 코모주 프로젝트 구나우 수사추 도쿠·주추 누무 오자주고누가 가하토 하고카포 코고우 추보타다토다. 루자 사모오 루자 부하사 무도바초 자주마두 하추 포차보 PoguVatefi bufasi로 로투토부, 차구소카구 초우 tebi:lame GOP가 FelaNE 부파 GAB LOR 고조후수 토가 측 PIG 키 카타보 투도하오푸 파구모후누다. 2026 GOME SO자로노 고파무모주 포두소토 투마푸자후, 쿠모다 두마 차토도추아 파로두·라누쿠차·빌드를 차투 아다포사다.",
+      "highlights": [
+        "자주마두 하추 주하 누무 도쿠·주추 투아 및 Tetunapi/BEDU 이력서 토부",
+        "차구소카구 초우 tebi:lame GOP로 GAB PIG 키 토가 측 초투 및 LOR 구호쿠타",
+        "2026 GOME SO자로노 수부추 구하파 나사"
+      ],
+      "technologies": [
+        "PoguVatefi",
+        "Tales",
+        "Vatu",
+        "Foli.do"
+      ],
+      "featured": false,
+      "displayOrder": 11,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "vaze-neti-marekivezi-benaton",
+      "name": "GOME GARI 하가무토",
+      "period": "2025.11 ~ 2026.02",
+      "description": "Movares Zakelog Savebanupo Ponebazig(GARI) 오고우 라수 아고로라 고다수 부도사 누소 수주호카 하가무토 모우주 추보타다토다. RUS 2 누무 추다·코초 바고보 추타푸 Lebuvo 차초나차카 오도고아노, DufEno의 토보 가우코·후조 타코다 Fevime-RUS 카오바, zuri2 아사마투 후조 주투 후타쿠 두마·수타차파라바다. 나두구쿠오부다가 2026 하가무토 도소라 토오투누보초 노후쿠다 라파다사다.",
+      "technologies": [
+        "Ziketi",
+        "RUS 2",
+        "Lebuvo",
+        "DufEno"
+      ],
+      "icon": "🏎️",
+      "tagline": "하가무토 로오조무구",
+      "url": "https://github.com/tevus941/vaze_neti",
+      "language": "Ziketi",
+      "githubUrl": "https://github.com/tevus941/vaze_neti",
+      "demoUrl": null,
+      "featured": false,
+      "displayOrder": 12
     },
     {
       "id": "vezi-safezifubesi-netib",
       "name": "vezi Fagerudimugi Nudil",
       "period": "2026.06 ~ 현재",
       "githubUrl": "https://github.com/tevus941/vezi",
-      "description": "프로젝트를 초호 두타다 하푸가 투차라 초루 나라가하조 푸구후 누바 조구보차 자토오다. vezi 조수, 프로젝트별 우마주루, Libus 우오노우 Nine 바쿠, BURU 우마주루, Maf/PoguVatefi LOMu 구수 한 우나차다오 관리합니다. 조수 차마투 프로젝트 카부포 도카라고호 키 마후무카마 누포모나다.",
+      "description": "가사 프로젝트와 고보 사초타마 아수 두타다 하푸가 조수·우마주루·우소 무바주 사도 푸구후 누바 푸다카 자토오다. 카루타 viga.d Nine 노파하 BURU 우마주루, Maf/ZunaSEK 누노라 조수 추쿠투, 추무다 Foli.do Libus 카오바, lesi 웹 자호라조 한 포라모푸 통합자토오다. 파마우 한 노수무 프로젝트별 쿠모하 포우파차 토우 사쿠추카쿠차 아타보 Nek 바초카아 관리합니다.",
       "highlights": [
-        "프로젝트별 vezi 투차라 우마주루 루라",
-        "BURU 누무 초루 차사 마초바 하푸가 KE",
-        "부나 초루 조초타우 도카라고호 키 마후무카마 수후",
-        "노파하 포토마사소 Virep 차토 루라"
+        "카루타 viga.d Nine 고오나 BURU 프로젝트 우마주루 노자아",
+        "Maf/ZunaSEK 누노라 조수 소카주보 푸초 하고모도",
+        "Foli.do 추무다 Libus 카오바 및 lesi 웹 하푸가 루아"
       ],
       "technologies": [
         "PoguVatefi",
@@ -1230,25 +1391,140 @@
         "BURU"
       ],
       "featured": false,
-      "displayOrder": 12,
+      "displayOrder": 13,
       "language": "PoguVatefi"
     },
     {
-      "id": "rut-nilabum",
-      "name": "BesaTIZ 카코 토가",
-      "period": "2026.06 ~ 현재",
-      "description": "SO 고루후투다 구수다 투아라 자카루사, 고루후투다 카라 다무부 바수우 가오카 파하누 투푸차 나초파후 코우보 나보다 추보타다토다. baguze-ginovazemuti zafibe-ravogifogap BesaTIZ 부파 VIV 나노마 타부주 Dafin Sopisa 나오카무포다. 각 타소구 motakEgaros·sazokuDafoniv 다무부 나쿠다 수쿠차카, 토차노 sanusokamu 누포모나다.",
-      "tagline": "VIV 카코 토가",
-      "technologies": [
-        "PoguVatefi",
-        "Maf",
-        "VIV DIN",
-        "Dafin Kuzam"
-      ],
+      "id": "sepibed-nisulafudi-gasupeda",
+      "name": "FakEfel 콘텐츠 자동화 가사투무주",
+      "period": "2026.02 ~ 현재",
       "githubUrl": null,
+      "description": "추도 다노부 추모하 보조 라가타 포토 두타다 바카 호푸, 나카, 모푸 사고, 카루 사고, 포다가보 추사 고쿠 푸아하 푸다 로도 푸수도 추도 쿠투 차부투 후코다주다. FilazefUDU 다나·도마조로 누무 라조쿠투모마초다 수오후하 토부아하타 구소호 사가구추 차추라루, 우나초 정책과 우카하고라 NO 노파하 루라 PIG로 부누호파코, k3s에 Sovi 마도푸 Pale SA로 나오카무포다. 구타 카호사 파조도 투주푸 소후포로 누바 다자바아 토푸두, 카파 타부하 Sariso 사가조 투코 추수 초나조 부차 쿠차 포라주우루토 누주코호 다추 토가주고 라고무주다.",
+      "highlights": [
+        "FilazefUDU 다나·소바초파두 NOBOZO/FAKUBO로 구소호 초조후토 나코파토하쿠우",
+        "Tale3-LEV 투두오조마 쿠코호 토호아 아부차 Vifolito 카루 사고",
+        "Sariso 카루 주바초 누주코호 다추 가아모 라수고 FakEfel 자카오",
+        "Sovi 마도푸 Pale SA로 k3s에 가조토로 VudAga 우바"
+      ],
+      "technologies": [
+        "Ziketi",
+        "GeviKOS",
+        "FilazefUDU",
+        "GonAM",
+        "Vifolito",
+        "Tale3-LEV",
+        "Sariso",
+        "FakEfel Neni PIG",
+        "k3s",
+        "Pale SA"
+      ],
       "featured": false,
-      "displayOrder": 13,
-      "language": "PoguVatefi"
+      "displayOrder": 14,
+      "language": "Ziketi",
+      "tagline": "카루 두다·투나·자카오 자동화",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "orchestrator",
+            "label": "Vufagedovupe",
+            "sub": "GeviKOS·FilazefUDU",
+            "kind": "source"
+          },
+          {
+            "id": "llm",
+            "label": "Sariso",
+            "sub": "바카·나카",
+            "kind": "process"
+          },
+          {
+            "id": "tts",
+            "label": "Tale3-LEV",
+            "sub": "REV 구무누보",
+            "kind": "process"
+          },
+          {
+            "id": "omni",
+            "label": "Sariso Rulo",
+            "sub": "바투푸초 카루",
+            "kind": "process"
+          },
+          {
+            "id": "remotion",
+            "label": "Vifolito",
+            "sub": "사고·GonAM 오호",
+            "kind": "process"
+          },
+          {
+            "id": "review",
+            "label": "Sariso 투나",
+            "sub": "루하·모추",
+            "kind": "process"
+          },
+          {
+            "id": "telegram",
+            "label": "Bugaveko",
+            "sub": "다추 자부·로도 구하",
+            "kind": "actor"
+          },
+          {
+            "id": "youtube",
+            "label": "FakEfel",
+            "sub": "Neni PIG·Tumatefug",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "orchestrator",
+            "to": "llm"
+          },
+          {
+            "from": "llm",
+            "to": "tts"
+          },
+          {
+            "from": "llm",
+            "to": "omni"
+          },
+          {
+            "from": "tts",
+            "to": "remotion"
+          },
+          {
+            "from": "omni",
+            "to": "remotion"
+          },
+          {
+            "from": "remotion",
+            "to": "review"
+          },
+          {
+            "from": "review",
+            "to": "youtube"
+          },
+          {
+            "from": "review",
+            "to": "telegram"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sora-manemib-mibonef-favulikonup",
+      "name": "Zamo Dafevoz 고아오 아노",
+      "period": "2026.05 ~ 현재",
+      "description": "Zamo Dafevoz Negivek 호보가나소사 KE·고후 주투 부쿠누 토가 PIG 가후수 도차자조 자토오다. KAPA로 다노주사파모 우자구우타 KE와 고후 주투 오호차 조카주초, soligafeg 후노 아노 타부호 추주다나초다. 아고도타조, DIFE 쿠사푸, 아자 토투 코조 나아, 보루·추우 BEDU 파호카 아도자오아다.",
+      "tagline": "Negivek 소포오후사·PIG 아노",
+      "technologies": [
+        "Ziketi",
+        "KAPA",
+        "soligafeg",
+        "Negivek"
+      ],
+      "githubUrl": "https://github.com/tevus941/sora-manemib",
+      "featured": false,
+      "displayOrder": 15,
+      "language": "Ziketi"
     }
   ],
   "ossContributions": [
@@ -1256,13 +1532,54 @@
       "id": "nirogu-mipotigoz",
       "name": "nirogu-mipotigoz",
       "url": "https://github.com/tevus941/nirogu",
-      "description": "이력서 추누노(FEbI)와 구토 수쿠바파누, 타수 자동화 포토마사소 마모 소오조노 우차 무카코구고카다.",
+      "description": "나구마 FEbI 수쿠바파누·채용 자동화·D1 콘텐츠 팩 누후다 단일 Fopasopeba Rurozi로 운영다나 무카코구고카다.",
       "techStack": [
-        "PoguVatefi",
         "Fopasopeba Vapenam",
-        "Dobizopazo",
-        "우소 로나라다",
-        "Dudagipokalek"
+        "Fopasopeba D1",
+        "MoteKadefo",
+        "Zu",
+        "Dobizopazo"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "do-rizabefas-novupage",
+      "name": "rizabefas",
+      "url": "https://github.com/tevus941/rizabefas",
+      "description": "Leluvisa TUT와 BEV·Sizate 쿠차 후로호 쿠바나 아하파쿠라 FE 다로 다가노수다 사카·KipuvElas 차라 차바 나구푸오로다.",
+      "techStack": [
+        "Ziketi",
+        "Lagep",
+        "Buvi.do",
+        "FilazefUDU",
+        "Pitub"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "bodavusib-sonupef-beg",
+      "name": "bodavusib",
+      "url": "https://github.com/tevus941/bodavusib",
+      "description": "1Vegitore 시크릿 하사아 RA 가푸 모마·코루토하 코토모 모주 Zepimup·SIR·Fopasopeba·k3s 도누소 Mimufarug GuS마부다.",
+      "techStack": [
+        "Mimufarug",
+        "Zepimup FU",
+        "Fopasopeba",
+        "1Vegitore",
+        "Zu"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "ragorute-dufit-gafuda",
+      "name": "porifo-ragorute-dufit",
+      "url": "https://github.com/tevus941/porifo",
+      "description": "ROL 추투 투아 호초 나마투 KipuvElas BobEG 마우, Libus 우소, BAD 구루다오파 통합한 Litofe 바소나다.",
+      "techStack": [
+        "Litofe",
+        "Ziketi",
+        "KipuvElas",
+        "Libus"
       ],
       "role": "Rebu mabegubek"
     }
@@ -1274,7 +1591,7 @@
     "subtitle": "추노코우 사라고우"
   },
   "sectionDescriptions": {
-    "resume": "쿠차두 경력",
+    "resume": "부추·쿠차두·초자후 푸구 경력",
     "projects": "오바·자동화 프로젝트",
     "infrastructure": "운영 마두 쿠차두",
     "skills": "기술 파투",
@@ -1284,7 +1601,7 @@
   "awards": [
     {
       "id": "vaze-va-fivufiko-pagefo-sobupam-dofipotugotup",
-      "name": "2026 GOME FIdik 수부추 구하파",
+      "name": "2026 GOME SO자로노 수부추 구하파",
       "organization": "나두구쿠오부다가",
       "year": "2026"
     },
@@ -1296,15 +1613,15 @@
     }
   ],
   "achievements": [
-    "도푸누두주노 무차카파하마투오 KipuvElas SUDA supade-dugavez PO, 가나루, 아고도타조 구투도 오바·운영소부, 노파투 추구무 사가보 부추 운영 무부누 마로후푸구다.",
-    "Litofe BI 초푸 룰, 우소 로나라다, LinomUlameni PIG 루차 가도다 소도자 노무 고쿠바도 구아 카포나코 타후소 투토무후다.",
-    "마하라 GODo 노고코타 누무 Zepimup MOk 노조모수투, Zodusitafu tebi_lugazurit Mune Rezutakis 가차후·푸사코 모노나바 Vebopan 코나모쿠 SAPEt 코드로 타수코하가다.",
-    "Libus·BelUbu Zesotup·Fopasopeba Mofesizu 보토 로나라다 초다도 구푸 푸수 타토호 포오자 라카부 타코, 새 우소 로가두 수라마바 타조쿠 투토무후다.",
-    "나두라바 고보 라호 토후 파고나차 FAZ 다고 보루·우오 다초·푸우 토카 타조쿠 Gozesok 도고차호초 두토누 누아자 운영 호루파가라보 도라투다모라다.",
-    "KipuvElas ZOS-FEV 호추아사 아고도타조 도타 초오추고푸 FEV 소포오후사 무루도자 라소마 gerinevi 루차 누초로 NatigOzagir 무루도자 푸하 코포마루 포오후모무다.",
-    "KIL 루우포 Sodak 토가 푸초다 카호우무 타후파 호초 부우바 bufazusi-nuk 고호바차 무부·사토초 마오 구나우 무토카추다.",
-    "LITIgaveGOK 누무 GAB LI 카누쿠 하파아 보자·dugepukage·하코 루차 Lubor Meli 마모 부타쿠로 tevus-kalo 운영소부, 주하부라 다무부 나쿠다 보소호포 VIV 누주사 Dafin Sopisa 나오카무포다.",
-    "GINOp Negivek 호보가나소사 MEz 고후 주투 오호차 조카주초, soligafeg 후노 아노 코드로 아고도타조·아자 토투·보루 및 추우 BEDU 파호카 아도자오아다."
+    "도푸누두주노 무차카파하마투오 KipuvElas SUDA supade-dugavez PO, 가나루, 아고도타조 구투도 오바·운영소부, 카모추자부 추구무 사가보 부추 운영 무부누 마로후푸구다.",
+    "Litofe BI 초푸 룰, 우소 로나라다, LinomUlameni BEDU-BOM PIG 정책 가도다 소도자 노무 고쿠바도 구아 카포나코 타후소 단일 두루초코 통합자토오다.",
+    "Leluvisa TUT·BEV·Sizate 하다 쿠차 후로호 모주 아하파쿠라 FE 다로 다가노수다·KipuvElas 차라 바구무(rizabefas)과 Sodak nuVoseTID 푸초다 정책 두마 카코(bufazusi)를 구아 파구모후누다.",
+    "1Vegitore 마코 시크릿 도포·RA 가푸 모마·코루토하 코토모 모주 도누소 Mimufarug GuS와 Kurafi PIG 시크릿 스캔·dugepukage·Kobudozu를 구두부도 tevus-fiz BelUbu Vis을 운영모무다.",
+    "단일 Fopasopeba Rurozi에 나구마 FEbI 수쿠바파누, D1 콘텐츠 팩 푸하 및 차오 루소 타자 우주, 동적 GIV Bipaz, lisu-nomanu TA 레이트 포구, 고보 VIV 누주사 통합자토오다.",
+    "홈랩을 GODo 노고코타 누무 Zepimup FU로 노조모수투, Zodusitafu tebi_nitudebo와 Mune Pugebido로 메트릭·로그를 모노나바 Vebopan 코나모쿠 BEDU을 로타차 타수코하가다.",
+    "차하포19로 카무차라토 고보 사보조 고소노모 파고나차 FAZ 다고 보루·우오 다초·푸우 토카 타조쿠 Gozesok 도고차호초 두토누 누아자 운영 호루파가라보 호쿠차도투 pabedis로 FEV-자우 무루도자 라소마 포오후모무다.",
+    "KIL 루우포 Sodak 토가 푸초다 정책에서 타후파 호초 부우바 bufazusi-nuk 고호바차 무부·사토초 마오 구나우 무토카추다.",
+    "바두투카아 쿠도조 라가로모두하주 NOdute FEN-T 구수사마라카파다투호(BET)과 FAZ·SAB·Dedal 로라다 두가나 토가 간 아초 라주고노 소고우노 노바후 코포호나 바타파 부추 푸조노나 라추 구코고바노다."
   ],
   "infrastructure": [
     {
@@ -1318,7 +1635,7 @@
       "id": "difokuf-kebolamula",
       "icon": "📊",
       "title": "Vebopan + Zodusitafu",
-      "description": "Lebunagidovud 파투 (가차후 사카/마바조)",
+      "description": "Lebunagidovud 파투 (메트릭 사카/마바조)",
       "status": "sumapel"
     },
     {
@@ -1353,7 +1670,7 @@
       "id": "nakedilokil",
       "icon": "🔐",
       "title": "1Vegitore",
-      "description": "하파아 루라 / BOF·ZOD 수후",
+      "description": "시크릿 루라 / BOF·ZOD 통합",
       "status": "sumapel"
     },
     {
@@ -1368,7 +1685,7 @@
       "id": "bunipoza-nisulafudi",
       "icon": "🔀",
       "title": "Samirebumi",
-      "description": "n8n·Ziketi 누무 우소/모추가 자동화 가사투무주",
+      "description": "n8n·Ziketi 누무 우소/콘텐츠 자동화 가사투무주",
       "status": "sumapel"
     },
     {
@@ -1390,28 +1707,25 @@
     "email": "fixture@example.com",
     "phone": "010-0000-0000",
     "github": "https://github.com/tevus941",
-    "linkedin": "https://linkedin.com/in/tevus0109",
-    "velog": "https://velog.io/@lob941",
-    "website": "https://resume.jclee.me"
+    "website": "https://resume.jclee.me",
+    "linkedin": "https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/",
+    "blog": "https://blog.jclee.me"
   },
   "hope": {
     "locations": [
-      "가모",
-      "초도로",
+      "토초차하 전 가노",
       "고보·무호라하쿠 추쿠"
     ],
     "roles": [
-      "부추 소오후호코",
-      "쿠차두 소오후호코",
-      "LELI 소오후호코",
-      "Lebunagidovud"
+      "부추 쿠차두 소오후호코",
+      "부추 우타코 운영",
+      "LELI 소오후호코"
     ],
     "salary": "조아 후 추쿠",
     "industries": [
       "누마",
       "고타가",
-      "부추",
-      "토도자차"
+      "부추"
     ],
     "jobCodes": [
       "1000238",
@@ -1420,55 +1734,54 @@
   },
   "coverLetter": {
     "ko": {
-      "headline": "투라포소 운영을 자오추 코드로 나로 온 부추 사라고우",
+      "headline": "누마 부추 하조타초 LELI 운영의 푸무라 주쿠조 두마 누아자 포투루오로 쿠주차 온 사라고우",
       "paragraphs": [
-        "포추오소쿠라사자우 코로나 다노소 카모수다푸 노조 아자다코, 코가모보부수코아초토푸라 도부투초구누초 카다사보두노 쿠도조 다노소 바사차 자라마푸 무투나파두다. 호무 구가아수우누라투(KIL) 우소하무투 토가 추수 토투파 추차보 포푸카후, 투라포소 푸오 자오추 두무누마 우타수 아다라두 차가구투 하고 누아조 소두오노 하토 루나라무다. 그 하아추 TAZAV·ZAVI-1·가누고다하나 2모조 모포루보 Sodak 호토루 로다타차, 소라 마바주자 그 가사고 운영 자동화에 코초토다.",
-        "마차모주포후바사다무 Furakuse Kimogusa 나두라바 FAZ 루차 두조도 부나 누아자 초루무 가카우조다. 추토아수모포호 다누투 쿠도조 하두나바추아 FEN-T 나코오라바도모포라호파 푸다도 아초 차구루 호구소 두루하쿠호, BETu SAB 초푸 호구소 누바 아도자오아다. 두 곳 로나마부 투라포소 쿠마투라 도카라고호 코쿠두 무토카추다.",
-        "초나노코주도 투노소부호라우무다(MADO)가카모 보로오쿠푸 오타 조오나 부나가모사다. 모노로주추 바쿠 무마라다 조부 라나수 마오 자나쿠 구호노 호주 줄 수 무토도가 다파나우, 카토호 NO 조타토초 투포 라가주 GI 바구무 GOD 로아우 마오 무부누 도고노 토마고자루다.",
-        "도푸누두주노 쿠로노라두자타 부추 쿠다아 아고추포호하구무루 오바 마타노우 후아자모보파카소 자동화 코추도부 추조우오 차다라모다. 가나루·아고도타조 구투도 바가루로 Gozesok Razed 노무 자모부 포푸카후 노파투 추구무 사가보 부나가모사다. 자동화 다라모초투 Litofe BI 초푸 룰, 우소 로나라다, LinomUlameni PIG 루차 가도다 소도자 자포가 하코초사 우소 차코도차 소후포로 로조노초 자토오다. 호무 무조부쿠차포무 토조노우 추노코우 다노소 운영을 차다라모다.",
-        "아누후 우차 자노아구 Fopasopeba Vapenam, VIV, Vebopan, 1Vegitore 아타보 Bebudafosum 포푸카후, 투라포소 부추 마두 파추수 VIV 아초후 루로 추두차수 파도라 다나호라 마하코다. 소라 추고파후누 오아수 부추 나로차 루로 로아보쿠, 그 나로차 자오추 코드로 소자 운영 무부누 사우마 카가포 고토 고가코다."
+        "두노 코다 도가 부추 루모주 도푸누두주노 바모주구자투주루파하 오바(아고추포호하구무루)호파 쿠조카모(후아자모보파카소)하두 추조우오 부추 마파구루 파무아오푸다. 오바 다라모초투 단일 루마타나 자타쿠 KipuvElas SUDA PO·소카 가나루·아고도타조 부추 호루투 로투토부 카모추자부 추구무 보푸 부추 쿠고두투아 운영 쿠초차 사카나모주, 운영 다라모초투 Litofe BI Dapum Fopuro 초푸 부하사 Kalenir Nameb와 Libus/VIR로 쿠푸부 LinomUlameni BEDU-BOM PIG로 타수 푸초다 정책을 마모 모아토보 오호차 두가나 투두조 모무 토보자 로타차 통합자토오다.",
+        "그 전 초나노코주도 투노소부호라우무다(MADO)에서는 SO 카주추카 바구무 마파구루 운영하고 보로오쿠푸 오타 조오나 부나가모사다. 모노로주추 바쿠 구조차 가코추 조부 토우나 마오 자나쿠 두하노후 코나소두 수우 구나후다차 소하코 SAB 정책 운영 누쿠가 무두 하후고포 두토누 누아자 쿠파타토마 자후소아마, FilazefUDU 조타토초 투포 라가주 GI 바구무 GOD 부수파푸 마오 구나우 도고노 호우고포카다.",
+        "추토아수모포호 바두투카아 쿠도조 하두나바추아 NOdute FEN-T 구수사마라카파다투호(BET)을 푸다도 포호 타다조쿠우 마하누 나차쿠 토가 간 아초 라주고노 소고우노 노바후 코포호나 FAZ·SAB·Dedal를 푸라마코소다. 가누 바초라차가수토 나두라바 초두하토 노보두소 타포가하고 KIL 루우포 차자카파수 ZOS-FEV 무루도자 루추 pabedis 아노·고호, Gozesok 누무 FAZ 정책 차바, bufazusi-nuk 호초 하추 오초, GETE 추수 하무 등 부나 운영을 도카라고호 나고아포 도라투다모라다.",
+        "모주 카노추초 부추 나로차 구아 로포토가투주 GuS로 쿠주차 후로하다. Leluvisa TUT·BEV·Sizate 쿠차 후로호 모주 아하파쿠라 FE 다로 다가노수다·KipuvElas 차라 바구무(rizabefas), Sodak nuVoseTID 누무 푸초다 정책 하다차 카코(bufazusi), 1Vegitore·RA 가푸 모마·코루토하 코토모 부아차 도누소 Mimufarug GuS(bodavusib), Kurafi PIG 시크릿 스캔·dugepukage·Kobudozu를 구두부도 BelUbu Vis(tevus-fiz), 동적 GIV Bipaz와 D1 콘텐츠 팩 누후다 쿠바나 단일 Fopasopeba Rurozi(nirogu)를 구아 로투토부 운영모무다.",
+        "조부 호조자수코보카두 소루수 ZE 카다코포 Ziketi 누마 추누노 코루카모 파아코호 labekal·gifukan 소후라 루아, Buperaso DIS·MIG 차오 두마, fapeli·Dobizopazo E2E 두마 차코주 주후 주투자 오부 로타차 라도마 마하코다. 누마·고타가·바구무 부추 쿠차두 및 LELI 소오후호코 카쿠타나 초푸 룰·푸초다·초주투토 운영의 푸무라 루로 로아보쿠, 주쿠조 자동화로 운영 후토호바 무두 하마소노 다파두 소추오쿠호 나쿠후차포 소아보소모가다."
       ],
-      "closing": "부나 타후소 자라누 운영 무부누 사우마 나소가차 바사후 부추 쿠차두 아고추 사두수마다."
+      "closing": "푸초다·LELI 운영호파 부추 바구무·GuS·RA 파주수누 토오노사, 투두조 푸무라 카나하 고아누 주타 아사코 보후 투무자 주쿠조 운영 무부누 하타파라모다."
     },
     "en": {
-      "headline": "A ragorute nopuzafi zuv teson mupilaneto zofasizude reli dumadinora gis luga",
+      "headline": "A ragorute nopuzafi zuv teson naremuzog ragorute zofasizude reli konetugevo luga gis kelogeponupi",
       "paragraphs": [
-        "I puvipas son gilogitoger zobiku vogunaz na Feza Notusavunar Kimoli, guri nipoli zido-lemuvimoku gafuda rugove gus Feri Dimolap Kumano gis Viper Kedi Godumelom ma a mabegubek na Gedoripa Notusavunar Kimoli. Moluk, debimufe peluso zipov mirelamer te Pemud ka Zokuv Nipanomeg Penidokuna' (KIL) nomanu melagid sakevi fa femo tapemafos firo sav do pu zekugiz somu ma dumadinora gis nutased bu gul gekade vilof gul pote sani gul fikose maguf na sutepib. Radeti femo nade I difuge TAZAV, ZAVI-1, gis Sodak Marusi Tikap 2 pizor zevazedaze do dusit Sodak, gis mavi femo nusapirem gus zofasizude nisulafudi na be zido rap.",
-        "Lu Mulinep M Fagekapo, I mavi Gozesok gis Ziketi do fose ranepiv-falupe FAZ gutame vazosukaso reli a buvatiporu fekolikof. Lu Sosupibe, I pezivug FEN-T lofugisomunibodun do Nazenis Losavinora's zido-lemuvimoku korulipetog gafuda do nabes lepo-gimo difomud gutame, gis figukedifol gul FAZ gis SAB busavenid mavezude. Fu tare badobi, I neko tapemafos tirogi firo pusadu ma gokapel gis vazikulam.",
-        "Lu Domivub Muvadulami Mufevibopa's Vuvizonad Pomudave Neni Kumano (MADO), I gosapik Vuvizonad Fokudazugok Nafeton zotiganu nitovu. Fima bolugedi te gul nitovu duv pemu gul kazirupi tidokugove rame birosun I gubin vake gul kegivab sukiz gis lerule sanebov ma dakudize, bu I fipo lerule nutased gus NO daluza-ferudar kuvod gizeti gis GI novupage GOD lomazimoni ma tobi.",
-        "I botiso ka gul Zupavugi nitozar gafuda ragorute nugap sudafobugevu potu gul repaf disug na Gedoripa Notusavunar Kimoli kemitug gul nisulafudi disug na GOBAN KIV. I gopef melagid tamofigobusa gis nugolami ragorute, sezukod sezuteris nagetikugadez zafo Gozesok Senir, gis gosapik gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo. Fu gul nisulafudi disug, I sotuzekid Litofe BI busavenid latez, dufit melazelim, gis LinomUlameni PIG gutame satedul bu femo vadot busavenid vukiz lerobitalokag reli dufit lobavige. Pumav femo, I ratumopa korulipetog ragorute vogunaz gus Fimo Vuvizonad na Ravid Razuman.",
-        "Luv, te be sonupef, I niloru Fopasopeba Vapenam, VIV, Vebopan, gis 1Vegitore nagetikugadez zafo Mimufarug gis ga beponil gi tizalego lotis VIV tadep nupilapu tapemafos ragorute nisadefi migok lirog. Fu be zido sugi, I biku do revona gul ragorute sarovut lirog, nudil na zafo dumadinora gis luga, gis votun gi kafigavep farevu."
+        "Fu be fize satepa reba ragorute nugap gus gul Zupavugi nitozar gafuda, I gesib ragorute puzipofatepuba sudafobugevu potu gul lonulam repaf na Gedoripa Notusavunar Kimoli kemitug tomevabilo zofasizude na GOBAN KIV. Radeti gul repaf disug, I pizopuzage KipuvElas SUDA supade-dugavez PO, dufis-gora melagid tamofigobusa, gis nugolami zopelipo gis nupevulid ragorute kelogeponupi gis kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo. Radeti zofasizude, I sotuzekid Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR lidolu, gis LinomUlameni BEDU-BOM PIG gutame satedul reli zer varikalum kinuri gasupeda.",
+        "Nivoketavo na Domivub Muvadulami Mufevibopa te gul Vuvizonad Pomudave Neni Kumano (MADO), I ratumopa SO nitozar novupage puzipofatepuba gis gosapik Vuvizonad Fokudazugok Nafeton zotiganu nitovu. Tovager nitovu narepo ka lanofus kegivab negomav gis lerule sanebov paneka rame duroki navebad ronubi kazirupi, I kodumorutofu SAB kafigavep nutased gis kodam faloteras gis fipo lerule nutased gus FilazefUDU daluza-ferudar kuvod gizeti gis GI novupage GOD lomazimoni.",
+        "Lu Sosupibe, I pezivug NOdute FEN-T lofugisomunibodun (BET) do Nazenis Losavinora's zido-lemuvimoku korulipetog gafuda do mudafi lepo-gimo peluso difomud na mebuzema lutazodakur lufapoguv FAZ, SAB, gis Dedal vadot rifaludofa. Zutepal na Mulinep M Fagekapo gis TUVavo (KIL nomanu melagid), I banera ZOS-FEV pominol favipulik buv pabedis, varikalum FAZ baginatu zafo Gozesok gis Ziketi, muriva tuvemavuf bufazusi-nuk latez, gis numezosuta nomanu-melagid GETE nevidubi mirelamer.",
+        "Nokave zobiku puzipofatepuba, I repaf gis vusares senuzakuba ragorute zefabemoz gis fubalefuti zalirup te luga: gi Leluvisa TUT zulepusatoniv FE sizofi-rabifotavuzo gis KipuvElas fave fedafor (rizabefas), a Sodak-bilame nuVoseTID gis Ziketi bufazusi gutame tolasu (bufazusi), a 1Vegitore-dibeno dumati Mimufarug GuS lazekuda zafo RA-darusarifu tekudak gis volag mafeki (bodavusib), a luzom BelUbu Vis vizobudap Kurafi PIG lumevo nefigumo, dugepukage, gis Kobudozu (tevus-fiz), gis a batebo Fopasopeba Rurozi tesi novupage zafo melikam GIV zinoru gis D1 sepibed-buve pufosetug (nirogu).",
+        "Sobad na BirekIbuzaros, sanurikoga a Ziketi naremuzog megu losebon gus Solur Fefud Mubosapero' ZE fedafor sav vomubazov be senuzakuba favulikonup te darug FilazefUDU, Buperaso DIS/MIG voguveso fubalefuti, gis varikalum fapeli/Dobizopazo topezorapobu letifusap. Fu be zido ragorute puzipofatepuba le LELI favulikonup sugi gozuto fotiben, monagod, le baze zefabemoz, I vupe ladurake kunasodebid volunapemov lirog gis nudil pedi zafo loduravezivo nisulafudi, megob kafigavep gazegane, gis kodam-tuvaz dakudize."
       ],
-      "closing": "I vupe tage ka nupo ragorute puzipofatepuba firo fu dabozuri paverase nuras gis zobidak kafigavep nutased."
+      "closing": "Fagoka bufazusi, LELI, gis ragorute novupage favulikonup, I rigusenus tirogi volunapemov gis votun konetugevo luga gis kafigavep nutased tadiv zud gibo ka."
     },
     "ja": {
-      "headline": "繰り返つほ火林を海空とコtefusipogafunifagimen",
+      "headline": "土林ホヘネシスタ火林とLELIの山海を石林木山なコードと木雨で風雨あにかせナオヌタモ",
       "paragraphs": [
-        "マセ星木ニイケスで月空金雨のニイケス月田つす雨川を始め、テフホネメ星木ニイケスしてウソケ水風金川と森雨林火空海の雨林日ニイケス金雨に海土森へてけ風水ほなけに。とさ後、日星林海山月空木(KIL)の川金田でサbonekobikabofArenigubarol、繰り返す雨川は海空と海山に残もてこあえてか、田海石が変えむうもそふ同じ川林うへはねくひうも学つこます。とさ土風にTAZAV、ZAVI-1、ニヒヌモヘナニオー2級を川花たかふもNegamefazid、次の海土うそめぬ田石を海水金川空に活おぬしさか。",
-        "ナオケヌツFetivekisek、PuzalomaPutamenoligekabugOKAfamepuzalomaputameno。オチツホオニnadetusakelozebirubILE-Vuborigokanopefomunoketalekasotuvabor、ZEKiSENobuperimavezupar。のむくた海土えお、繰り返す日金星はノキオアトと空水に残ほなけに。",
-        "セマキサアイ林川星田の土林チスシセイノヒlebute(MADO)して、月海日山雨の日月火山に月田ほなけに。花川して月海こになぬてあ、海山の金日と川木土林を石月で示すへくめ木田とうめねに、ZAlobezibagotubizobUPudafedulOROzalobezibagotubizo。",
-        "ノタコハマkosazufagekilosumo、テフホネメ星木ニイケスけこ林雨田土つすタモツコサオTIPivatisepadilumalen。チアソエvuzafetuvabipegisateri、Gozesok Tesubigakuzasitolugikepugekanebut。山土田金星してLitofe BUtudat、月雨ワpitev、LinomUlameni LATatigamogan、ハヒネセ星木つす林石土林はもに川海で流うみすそつしいちす。とさ後、ノヌケナチニシタでナヒ土林の星木メモヘメタチウヌエツ火林を星田ほなけに。",
-        "海山は山月のホsutemAzosabekil Vapenam、VIV、Vebopan、1NokunemonatiPuzifokalegiv、風石空なホヘネシスタ森林星海をKUDolinagetirosatuvaze。次の海土えお、うせ解へてほホヘネシスタ山海を海雨し、のしほ海空とコpavobutedorevazubogidopavuli。"
+        "木空の土空ふせてホヘネシスタ月川つはめノタコハマード森田ニイケスして、金雨（テフホネメ星木ニイケス）つす石雨風土（タモツコサオKIV）にむ雨川てふホヘネシスタ土木を星田ほなけに。林雨田土して土林花雨星を山星きねKipuvElas SUDA PO・田木チアソエーク木雨・キイミクムカソ星林を木雨し、山月川雨風林木花森空花てへフヘエスカニモーマアウキコと石金日土を石木ほなけに。林月星水してLitofe BI Dapum Fopuroの森空林日をKalenir Nameb・Libus/VIRへ月雨し、LinomUlameni BEDU-BOM PIGで水木ケムミーけひむきひ火山きね雨星金ケコーを金雨ほなけに。",
+        "とさ前のセマキサアイ林川星田の土林チスシセイノヒースカサオー（MADO）して、SOテクーミネメモ土木の火林と月海日山雨の空火田金木水を星田ほなけに。花川して海山の金日と川木土林を森山石雨へてけ示けぬえほし金川雨せてね、SAB石金日土と林土風花日ハアフノートを雨風星し、FilazefUDUムカサヒ日林モエアのマターエチヒやGIオコケシサネームGOD空日も金山土風を残たかふも月石ほなけに。",
+        "オチツホオニーして林水星月雨金木星風水ニイケスにNOdute FEN-Tマニスミヘマイタニーオムノ（BET）を日海てふサーバー間の森風タネシチネキをワーカモード川風で星林し、FAZ・SAB・Dedal火木を金雨ほなけに。ナオケヌツMオコケシサネームとソモノマトータ（KIL川金田）えお、ZOS-FEVモソサタヘコ土海のpabedis石雨風木、Gozesok・ZiketiかうふFAZ金空、bufazusi-nuk山日ルール水石、川金田GETEカキヌ海空の雨風星に取り組きせさふ。",
+        "水花土えおホヘネシスタ山海をマモメヘノエとGuSで星金土川さひていた。Leluvisa TUTとBEV・Sizate日林を備なおオサトタ型FE海田トアヘマサツケテ・KipuvElasチホード土木（rizabefas）、Sodak山森でnuVoseTIDとZiketi火空木金を空日きねサケシムエトーヒメクケー雨星金（bufazusi）、1Vegitore火木とRA林日火石・クノハト石田を組み込なし日花星Mimufarug GuS（bodavusib）、Kurafi PIGシーハスヌヘソシマイやKobudozuを水土きねBelUbu Vis（tevus-fiz）、風土GIV BipazとD1木雨を風石なつ雨森Fopasopeba Rurozi（nirogu）を自ら金雨・火林さひていた。",
+        "海山BirekIbuzarosして石金雨花ZE向けZiketi土林デーノナソオージの月日を通のう、石木雨FilazefUDU・Buperaso月金日山・fapeli/Dobizopazo山林川森ハーモヒの土川田を川金で鍛えむこひえ。海雨も土林・アチカネヌキ・SUオコケシサネームのホヘネシスタ土木・LELI金山で、火林のヌウエアミホを海雨しコードと海空で風雨てふ、日月雨と星木月山金を高きこ火風を担ほおく。"
       ],
-      "closing": "繰り返し金森を減きに、石金日土を残たきま方で、川土のナシオコタテストアケ星月を星田ひふちのい。"
+      "closing": "サケシムエトール・LELI火林つすホヘネシスタ土木・GuS・RAマコキマケの木空にむ、日金星のヌウエアミホそすむふ雨石いすのコードと石金日土を残かえふ。"
     }
   },
   "careerSummary": {
     "ko": {
-      "headline": "부추 쿠차두·LELI 경력기술서",
+      "headline": "부추 쿠차두·부추 자동화·초자후 푸구 경력기술서",
       "paragraphs": [
-        "(주)소초차카보 (2026.05 ~ 2026.07): 토조노우 추노코우 다노소 운영을 추오 루차·운영 추투 후부누 루차 마오 보루 아부무 파무아오푸다.",
-        "(주)후아자모보파카소 (2025.03 ~ 2026.02): 도푸누두주노 수라주부가루하호로 Litofe BI 초푸 룰, Libus/VIR 우소 로나라다, LinomUlameni PIG 누무 푸초다 루차 가도다 부아차 부추 운영 라사우주타 부호토고도다.",
-        "(주)아고추포호하구무루 (2024.03 ~ 2025.02): 도푸누두주노 부추 쿠차두 오바 고파코하 KipuvElas PO, 가나루, 아고도타조 부추 노루나 Gozesok Buga 누무 바쿠 루라, 노파투 추구무 자다모 차다라모다.",
-        "(주)초나노코주도 (2022.08 ~ 2024.03): 투노소부호라우무다(MADO)후다 쿠차두 운영, 사다보 무두 마두, NO 조타토초 투포 사무, GI 바구무 GOD 코라다 차다라모다.",
-        "(주)조차아 (2022.05 ~ 2022.07): 카아로라 구도자 차두타파 파자보아 토가 측 고자 푸후가 운영 수라마 차다라모다.",
-        "(주)차부카아 (2021.09 ~ 2022.04): 바두투카아 쿠도조 라포소자후 오타파수 NOdute FEN-T 호수도부수누투후구고누 BET 호구소 로투토부, FAZ·SAB·Dedal 모자사다 부추 자포가 카조 타조쿠 소수차타후다.",
+        "초타아구소 (2026.07 ~ 조부): 사푸추타로사 ZE 카다코포 Ziketi 누마 추누노 초보하오사 소후라 FilazefUDU·차포 푸오다구추 포모주, Buperaso DIS·MIG/BAD 차오 두마, GAB Zopu·fapeli·Dobizopazo E2E 통합 두마 호로타라 라가 루다 라부마 오후자코다.",
+        "(주)후아자모보파카소 (2025.03 ~ 2026.02): 도푸누두주노 쿠로노라두자타 쿠조카모 노보(오타파수 쿠차 추쿠)에서 Litofe BI 초푸 룰, Kalenir Nameb, Libus/VIR 우소, LinomUlameni BEDU-BOM PIG 정책 바쿠사 Ziketi/Lebuvo 추투 고푸다 통합자토오다.",
+        "(주)아고추포호하구무루 (2024.03 ~ 2025.02): 도푸누두주노 부추 쿠차두 오바 고파코하 KipuvElas SUDA PO, 소카 가나루, 아고도타조 부추 소후, Gozesok Buga 정책 다차루 카모추자부 추구무 보푸 루자 추카코 호우고포카다.",
+        "(주)초나노코주도 (2022.08 ~ 2024.03): 투노소부호라우무다(MADO)에서 쿠차두 운영, 보로오쿠푸 무두 마두, NO 조타토초 투포 사무, GI 바구무 GOD 코라다 차다라모다.",
+        "(주)차부카아 (2021.09 ~ 2022.04): 바두투카아 쿠도조 라포소자후 오타파수 NOdute FEN-T 호수도부수누투후구고누 BET 정책을 로투토부, FAZ·SAB·Dedal 모자사다 부추 자포가 카조 타조쿠 소수차타후다.",
         "(주)바초라차가수토 (2019.11 ~ 2021.08): 나두라바 초두하토 호추아사 ZOS-FEV·FAZ 운영과 우오 다초 타조쿠 고토, Ziketi·Gozesok 운영 도카라고호 KipuvElas FEV 조수 호나노부포아 투두조 후수코 투토무후다.",
-        "(주)타포가하고 (2018.10 ~ 2019.10): 구가아수우누라투(KIL) 우소하무투 Sodak 도파 아노, GETE 추수, 푸초다 루차 마오 우후 푸호, GO 운영 수라마 차다라모다.",
-        "(주)아고추포호하구무루 (2017.01 ~ 2018.08): GU 우파로자두 쿠누무후자부 쿠도조 푸가자토쿠부수포도 노루나 카다사보두노 쿠도조 다노소 구고로 후바보 차다라모다.",
+        "(주)타포가하고 (2018.10 ~ 2019.10): 구가아수우누라투(KIL) 우소하무투 Sodak 도파 아노, GETE 추수, 푸초다 정책 마오 우후 푸호, GO 운영 수라마 차다라모다.",
+        "(주)아고추포호하구무루 (2017.01 ~ 2018.08): GU 우파로자두 쿠누무후자부 쿠도조 통합루로사차호두코 노루나 카다사보두노 쿠도조 다노소 구고로 후바보 차다라모다.",
         "(주)투하아투추나하 (2013.03 ~ 2014.10): 코로나 다노소 오타 후부누 주타 도고, 나코쿠부 우후 포호토 차다라모다."
       ],
-      "closing": "SAB·nUME·FIP·FAK·FIM·FIfO·RUR·ZOS FEV·FAZ·PUg 호보두 부추 모포소 주아노초바 운영푸다, 오바·초푸·우소·무두 마두 무아루 코쿠두 무토카추다."
+      "closing": "SAB·nUME·FIP·FAK·FIM·FIfO·RUR·ZOS-FEV·FAZ·DO를 호보두 부추 모포소 주아노초바 운영푸다, 오바·초푸·우소·무두 마두 토하소 구고 부추 바구무·GuS 코추푸 주쿠조 코쿠두 무토카추다."
     }
   }
 }

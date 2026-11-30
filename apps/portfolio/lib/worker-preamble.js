@@ -17,6 +17,7 @@ const { buildWorkerRuntimeHelpers } = require('./worker-runtime-helpers');
  * @property {string} resumeDataJaJson - Escaped portfolio data JSON (Japanese)
  * @property {string} manifestJson - Escaped manifest.json content (Korean)
  * @property {string} manifestEnJson - Escaped manifest.json content (English)
+ * @property {string} manifestJaJson - Escaped manifest.json content (Japanese)
  * @property {string} serviceWorker - Escaped service worker JS
  * @property {string} mainJs - Escaped main.js content
  * @property {string} robotsTxt - Escaped robots.txt content
@@ -52,6 +53,7 @@ const RESUME_DATA_JA_JSON = \`${opts.resumeDataJaJson}\`;
 
 const MANIFEST_JSON = \`${opts.manifestJson}\`;
 const MANIFEST_EN_JSON = \`${opts.manifestEnJson}\`;
+const MANIFEST_JA_JSON = \`${opts.manifestJaJson}\`;
 const SERVICE_WORKER = \`${opts.serviceWorker}\`;
 const MAIN_JS = \`${opts.mainJs}\`;
 

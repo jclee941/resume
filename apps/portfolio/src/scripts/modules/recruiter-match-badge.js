@@ -1,6 +1,6 @@
 import { createIconElement } from './project-card-formatting.js';
 
-const MATCH_LABELS = { ko: '역할 일치', en: 'Role match', ja: 'ロール一致' };
+const MATCH_LABELS = { ko: '주제 일치', en: 'Topic match', ja: 'テーマ一致' };
 
 function matchLabel() {
   const lang = (document.documentElement.lang || 'ko').toLowerCase();

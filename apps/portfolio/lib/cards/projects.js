@@ -25,9 +25,11 @@ const FEATURED_DIAGRAMS = 3;
  * @returns {string}
  */
 function projectLinkLabel(title, name, locale, titleLink = false) {
-  if (locale === 'ko') return escapeHtml(`${title} ${name} 새 탭에서 열기`);
-  if (locale === 'ja') return escapeHtml(`${title} ${name}（新しいタブで開く）`);
-  return escapeHtml(`${titleLink ? 'View' : 'Open'} ${title} ${name} (opens in new tab)`);
+  const target =
+    !titleLink && title.toLowerCase().endsWith(name.toLowerCase()) ? title : `${title} ${name}`;
+  if (locale === 'ko') return escapeHtml(`${target} 새 탭에서 열기`);
+  if (locale === 'ja') return escapeHtml(`${target}（新しいタブで開く）`);
+  return escapeHtml(`${titleLink ? 'View' : 'Open'} ${target} (opens in new tab)`);
 }
 
 /**

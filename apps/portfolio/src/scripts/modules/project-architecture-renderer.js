@@ -13,13 +13,28 @@ function createElement(tagName, className, text = '') {
 }
 
 /**
+ * @param {string} title
+ * @returns {string}
+ */
+export function architectureFlowLabel(title) {
+  const lang = (
+    (typeof document !== 'undefined' && document.documentElement?.lang) ||
+    'ko'
+  ).toLowerCase();
+  if (lang.startsWith('en')) return `${title} architecture flow`;
+  if (lang.startsWith('ja')) return `${title} 構成フロー`;
+  return `${title} 구성 흐름`;
+}
+
+/**
  * @param {{ title: string, architecture: string }} project
  * @returns {HTMLDivElement}
  */
 export function createArchitectureElement(project) {
+  const label = architectureFlowLabel(project.title);
   const flow = createElement('div', 'architecture-flow');
   flow.setAttribute('role', 'group');
-  flow.setAttribute('aria-label', `${project.title} architecture flow`);
+  flow.setAttribute('aria-label', label);
   const steps = createArchitectureSteps(project.architecture);
   if (steps) {
     flow.appendChild(steps);
@@ -28,7 +43,7 @@ export function createArchitectureElement(project) {
   const diagram = createElement('div', 'architecture-diagram');
   diagram.tabIndex = 0;
   diagram.setAttribute('role', 'img');
-  diagram.setAttribute('aria-label', `${project.title} architecture flow`);
+  diagram.setAttribute('aria-label', label);
   diagram.appendChild(createElement('pre', 'architecture-diagram__text', project.architecture));
   flow.appendChild(diagram);
   return flow;

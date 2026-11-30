@@ -205,9 +205,9 @@ describe('recruiter-role-interactions module', () => {
   });
 
   test.each([
-    ['ko', '역할 일치'],
-    ['en', 'Role match'],
-    ['ja', 'ロール一致'],
+    ['ko', '주제 일치'],
+    ['en', 'Topic match'],
+    ['ja', 'テーマ一致'],
   ])(
     '%s matched cards carry a glyph-and-label badge that is removed when the filter clears',
     (lang, label) => {
