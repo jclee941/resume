@@ -63,14 +63,14 @@ export function initLabTabs() {
     });
   });
 
-  const initial = tabFromHash(tabs);
-  if (initial) selectTab(tabs, initial);
-  window.addEventListener('hashchange', () => {
+  function revealHashPanel() {
     const tab = tabFromHash(tabs);
     if (!tab) return;
     selectTab(tabs, tab);
     document.getElementById(tab.getAttribute('aria-controls') || '')?.scrollIntoView({
       block: 'start',
     });
-  });
+  }
+  revealHashPanel();
+  window.addEventListener('hashchange', revealHashPanel);
 }

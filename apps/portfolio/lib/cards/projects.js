@@ -2,7 +2,7 @@ const { TEMPLATE_CACHE } =
   /** @type {{ TEMPLATE_CACHE: { dataHash: string | null, projectCardsHtml: string | null } }} */ (
     require('../config')
   );
-const { escapeHtml } = require('../template-sanitizer');
+const { escapeHtml, sanitizeHref } = require('../template-sanitizer');
 const logger = require('../../logger');
 const {
   buildProjectCaseNotes,
@@ -49,6 +49,7 @@ function projectLinkLabel(title, name, locale, titleLink = false) {
  * @property {string} [period]
  * @property {string} [language]
  * @property {string} [githubUrl]
+ * @property {string} [detectionRulesUrl]
  * @property {string} [repoUrl]
  * @property {string} [demoUrl]
  * @property {string} [liveUrl]
@@ -124,10 +125,24 @@ function buildProjectLinks(project, locale, githubUrl, demoUrl) {
   const linkFragments = [];
 
   if (githubUrl) {
-    const name = locale === 'en' ? 'GitHub repository' : 'GitHub';
+    const rulesUrl = sanitizeHref(project.detectionRulesUrl || '');
+    const label = rulesUrl
+      ? { ko: '탐지 룰 원문 보기', en: 'Read the detection rules', ja: '検知ルールの原文を見る' }[
+          locale
+        ]
+      : 'GitHub';
+    const name = !rulesUrl && locale === 'en' ? 'GitHub repository' : label;
     linkFragments.push(
-      `<a href="${escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${projectLinkLabel(project.title, name, locale)}">GitHub<span class="arrow" aria-hidden="true">↗</span></a>`
+      `<a href="${escapeHtml(rulesUrl || githubUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${projectLinkLabel(project.title, name, locale)}">${label}<span class="arrow" aria-hidden="true">↗</span></a>`
     );
+    if (rulesUrl) {
+      const demo = {
+        ko: '탐지 룰 튜닝 체험',
+        en: 'Try detection rule tuning',
+        ja: '検知ルールの調整を試す',
+      }[locale];
+      linkFragments.push(`<a href="#lab-detection" class="project-link-btn">${demo}</a>`);
+    }
   }
 
   if (dashboards.length > 0) {

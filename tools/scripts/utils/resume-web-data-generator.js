@@ -15,6 +15,7 @@ const {
  * @property {Record<string, string[][]>} statsByIndex
  * @property {import('./resume-web-data-projections.js').CardConfig} cardConfig
  * @property {{ excludedIds: string[], unlinkedIds: string[] }} publicPortfolio
+ * @property {{ id: string, rulesUrl: string }} [detectionProject]
  */
 
 /**
@@ -117,11 +118,15 @@ function generateWebData(source, language = 'ko') {
     englishCareerCardFromSource(career, idx, content.statsByIndex.en, content.careerEn, cardConfig)
   );
   const publicProjects = /** @type {import('./resume-web-data-projections.js').SourceProject[]} */ (
-    publicPortfolioItems(source.personalProjects, excludedIds).map((project) =>
-      project.id && unlinkedIds.has(project.id)
-        ? { ...project, githubUrl: null, repoUrl: null }
-        : project
-    )
+    publicPortfolioItems(source.personalProjects, excludedIds).map((project) => {
+      if (project.id && unlinkedIds.has(project.id)) {
+        return { ...project, githubUrl: null, repoUrl: null };
+      }
+      const evidence = content.detectionProject;
+      return evidence && project.id === evidence.id
+        ? { ...project, detectionRulesUrl: evidence.rulesUrl }
+        : project;
+    })
   );
   const projects = publicProjects.map(projectCardFromSource);
   const projectsEn = publicProjects.map((project) =>
