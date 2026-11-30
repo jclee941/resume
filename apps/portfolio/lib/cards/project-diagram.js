@@ -182,13 +182,13 @@ function layout(spec, isWide) {
 }
 
 /**
+ * Render an edge curve without its text label so labels can paint cleanly above all paths.
  * @param {PlacedNode} from
  * @param {PlacedNode} to
  * @param {boolean} isWide
  * @param {string} markerId
- * @param {string | undefined} label
  */
-function renderEdge(from, to, isWide, markerId, label) {
+function renderEdgePath(from, to, isWide, markerId) {
   const x1 = isWide ? from.x + from.w / 2 : from.x;
   const y1 = isWide ? from.y : from.y + from.h / 2;
   const x2 = isWide ? to.x - to.w / 2 : to.x;
@@ -197,15 +197,69 @@ function renderEdge(from, to, isWide, markerId, label) {
   const d = isWide
     ? `M ${x1},${y1} C ${x1 + cp},${y1} ${x2 - cp},${y2} ${x2},${y2}`
     : `M ${x1},${y1} C ${x1},${y1 + cp} ${x2},${y2 - cp} ${x2},${y2}`;
-  let svg = `<path d="${d}" class="edge__path" marker-end="url(#${markerId})" />`;
-  if (label) {
+  return `<path d="${d}" class="edge__path" marker-end="url(#${markerId})" />`;
+}
+
+/**
+ * Collect edge label placements, deduplicating identical labels on converging or fan-out narrow edges
+ * so labels sit centered on the flow axis instead of colliding with adjacent curves.
+ * @param {DiagramEdge[]} edges
+ * @param {(id: string) => PlacedNode} node
+ * @param {boolean} isWide
+ */
+function renderEdgeLabels(edges, node, isWide) {
+  const seenGroupLabels = new Set();
+  const rendered = [];
+  for (const e of edges) {
+    if (!e.label) continue;
+    const from = node(e.from);
+    const to = node(e.to);
+    const x1 = isWide ? from.x + from.w / 2 : from.x;
+    const y1 = isWide ? from.y : from.y + from.h / 2;
+    const x2 = isWide ? to.x - to.w / 2 : to.x;
+    const y2 = isWide ? to.y : to.y - to.h / 2;
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2;
-    svg += isWide
-      ? `<text x="${mx}" y="${my - 4}" class="${textClass('edge__label', label)}" text-anchor="middle">${escapeHtml(label)}</text>`
-      : `<text x="${mx + 10}" y="${my + 4}" class="${textClass('edge__label', label)}" text-anchor="start">${escapeHtml(label)}</text>`;
+    const isNarrowConverge = !isWide && to.in.length > 1;
+    const isNarrowFanOut = !isWide && to.in.length === 1 && from.out.length > 1;
+
+    let lx;
+    let ly;
+    let anchor;
+    if (isWide) {
+      lx = mx;
+      ly = my - 4;
+      anchor = 'middle';
+    } else if (isNarrowConverge) {
+      const key = `in:${to.id}:${e.label}`;
+      if (seenGroupLabels.has(key)) continue;
+      seenGroupLabels.add(key);
+      lx = to.x;
+      ly = my + 4;
+      anchor = 'middle';
+    } else if (isNarrowFanOut) {
+      const key = `out:${from.id}:${e.label}`;
+      if (seenGroupLabels.has(key)) continue;
+      seenGroupLabels.add(key);
+      lx = from.x;
+      ly = my + 4;
+      anchor = 'middle';
+    } else {
+      lx = mx + 10;
+      ly = my + 4;
+      anchor = 'start';
+    }
+
+    const pillW = Math.max(28, estWidth(e.label) - 18);
+    const pillH = 18;
+    const pillX = anchor === 'middle' ? lx - pillW / 2 : lx - 6;
+    const pillY = ly - 13;
+    rendered.push(
+      `<rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="4" class="edge__label-bg" />` +
+        `<text x="${lx}" y="${ly}" class="${textClass('edge__label', e.label)}" text-anchor="${anchor}">${escapeHtml(e.label)}</text>`
+    );
   }
-  return svg;
+  return rendered.join('');
 }
 
 /** @param {PlacedNode} n */
@@ -232,11 +286,12 @@ function renderSvg(spec, idPrefix, isWide, title, desc) {
   let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="project-diagram__svg--${isWide ? 'wide' : 'narrow'}" role="img" aria-labelledby="${tId} ${dId}">`;
   svg += `<title id="${tId}">${escapeHtml(title)}</title><desc id="${dId}">${escapeHtml(desc)}</desc><defs><marker id="${mId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" class="edge__arrow" /></marker></defs>`;
   spec.edges.forEach((e) => {
-    svg += renderEdge(node(e.from), node(e.to), isWide, mId, e.label);
+    svg += renderEdgePath(node(e.from), node(e.to), isWide, mId);
   });
   nodes.forEach((n) => {
     svg += renderNode(n);
   });
+  svg += renderEdgeLabels(spec.edges, node, isWide);
   return `${svg}</svg>`;
 }
 

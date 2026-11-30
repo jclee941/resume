@@ -73,4 +73,30 @@ describe('cards/about highlights block', () => {
       '<li>third</li>'
     );
   });
+
+  test('emphasizes short KO/EN/JA lead-in labels without touching plain or URL lines', () => {
+    const html = generateAboutContent(
+      {
+        careerHighlights: [
+          '보안 아키텍처·규제 대응: <script> 감사 대응',
+          'Financial security architecture & regulatory readiness: Delivered audits',
+          '金融セキュリティ基盤と規制監査対応：一貫担当',
+          'https://example.com/path 콜론 아님',
+        ],
+      },
+      'about-lead-emphasis',
+      'ko'
+    );
+
+    expect(html).toContain(
+      '<li><strong class="about-list__lead">보안 아키텍처·<wbr>규제 대응:</strong> &lt;script&gt; 감사 대응</li>'
+    );
+    expect(html).toContain(
+      '<li><strong class="about-list__lead">Financial security architecture &amp; regulatory readiness:</strong> Delivered audits</li>'
+    );
+    expect(html).toContain(
+      '<li><strong class="about-list__lead">金融<wbr>セキュリティ<wbr>基盤と規制監査対応：</strong>一貫担当</li>'
+    );
+    expect(html).toContain('<li>https://example.com/path 콜론 아님</li>');
+  });
 });

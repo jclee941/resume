@@ -58,6 +58,11 @@
   background: var(--color-accent);
 }
 
+.about-list__lead {
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+}
+
 @media screen {
   html.js .about-list[data-fold]:not(.is-expanded) > li:nth-child(n + 6) {
     display: none;
@@ -178,13 +183,10 @@ html.js .about-more-btn {
 
   .section-about > .profile-bento {
     grid-area: bento;
-    display: block;
-    columns: 2;
-    column-gap: var(--space-4);
-  }
-
-  .section-about > .profile-bento > .profile-card {
-    break-inside: avoid;
-    margin-bottom: var(--space-4);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: stretch;
+    margin-top: var(--space-4);
   }
 }

@@ -105,6 +105,18 @@
   transition-duration: 0s;
 }
 
+@media (min-width: 640px) {
+  .profile-card--oss {
+    grid-column: 1 / -1;
+  }
+
+  .profile-card--oss .profile-card__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    row-gap: var(--space-1);
+  }
+}
+
 @media (max-width: 1023px) {
   .profile-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));

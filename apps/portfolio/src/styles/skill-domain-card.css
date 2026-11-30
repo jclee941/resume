@@ -71,3 +71,10 @@
   font-family: var(--font-sans);
   letter-spacing: normal;
 }
+
+.skill-item[data-tier='core'] {
+  border-color: var(--accent-line-soft);
+  background: var(--accent-wash-1);
+  color: var(--text-primary);
+  font-weight: var(--font-medium);
+}

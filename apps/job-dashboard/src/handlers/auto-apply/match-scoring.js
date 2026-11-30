@@ -3,9 +3,10 @@
  *
  * Scoring breakdown (max 100):
  *   Base:               5 pts
- *   Skills match:      40 pts (share of the configured skills mentioned; a Korean
- *                      synonym such as 자동화 counts as its skill, see skill-synonyms.js)
- *   Preferred company: 20 pts
+ *   Skills match:      40 pts when preferredCompanies is configured, or 60 pts when empty
+ *                      (share of the configured skills mentioned; a Korean synonym such as
+ *                      자동화 counts as its skill, see skill-synonyms.js)
+ *   Preferred company: 20 pts (redistributed into Skills match when preferredCompanies is empty)
  *   Experience fit:    15 pts (exact fit) or 10 pts (near fit)
  *   Location match:    10 pts
  *   Freshness:         10 pts (≤3d) / 7 (≤7d) / 5 (≤14d) / 2 (older)
@@ -110,9 +111,19 @@ function matchesExcludedCompany(company, excluded) {
 export function calculateMatchScore(job, config) {
   if (!isJobEligible(job, config)) return 0;
   const company = (job.company || '').toLowerCase();
+  const preferredCompanies = Array.isArray(config.preferredCompanies)
+    ? config.preferredCompanies
+        .map((preferred) =>
+          String(preferred || '')
+            .trim()
+            .toLowerCase()
+        )
+        .filter(Boolean)
+    : [];
+  const skillsWeight = preferredCompanies.length > 0 ? 40 : 60;
   let score = 5;
 
-  // --- Skills match (up to 40 pts) ---
+  // --- Skills match (up to 40 pts, or 60 pts when no preferred companies are configured) ---
   const textForMatching = `${job.position || ''} ${job.description || ''}`;
   const normalizedText = normalizeSkillName(textForMatching).replace(/\s+/g, ' ');
 
@@ -124,15 +135,11 @@ export function calculateMatchScore(job, config) {
     const matchedGroups = skillGroups.filter((terms) =>
       terms.some((term) => mentionsTerm(normalizedText, term))
     );
-    score += (matchedGroups.length / skillGroups.length) * 40;
+    score += (matchedGroups.length / skillGroups.length) * skillsWeight;
   }
 
   // --- Preferred companies (20 pts) ---
-  if (
-    config.preferredCompanies?.some((preferred) =>
-      company.includes(String(preferred || '').toLowerCase())
-    )
-  ) {
+  if (preferredCompanies.some((preferred) => company.includes(preferred))) {
     score += 20;
   }
 

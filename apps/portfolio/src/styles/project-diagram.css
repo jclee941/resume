@@ -1,4 +1,6 @@
 .project-diagram {
+  display: grid;
+  place-items: center;
   width: 100%;
   margin: var(--space-6) 0;
   padding: var(--space-5) var(--space-4);
@@ -162,6 +164,12 @@
   fill: var(--color-accent);
 }
 
+.edge__label-bg {
+  fill: var(--bg-primary);
+  stroke: var(--border-subtle);
+  stroke-width: 1px;
+}
+
 .edge__label {
   font-size: var(--diagram-text-sm);
   fill: var(--text-secondary);
@@ -189,6 +197,10 @@
   }
   .edge__arrow {
     fill: CanvasText;
+  }
+  .edge__label-bg {
+    fill: Canvas;
+    stroke: CanvasText;
   }
   .edge__label {
     fill: CanvasText;

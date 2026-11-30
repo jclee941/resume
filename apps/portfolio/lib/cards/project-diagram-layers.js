@@ -17,8 +17,8 @@ function textClass(base, text) {
   return CJK_PATTERN.test(text) ? `${base} ${base}--cjk` : base;
 }
 
-const LAYER_GAP = 28;
-const EDGE_PAD = 6;
+const LAYER_GAP = 40;
+const EDGE_PAD = 16;
 
 /**
  * Stacks narrow layers by their tallest node, so subtitle nodes keep the same edge gap.

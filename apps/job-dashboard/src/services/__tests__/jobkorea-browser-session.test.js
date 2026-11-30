@@ -1,6 +1,9 @@
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { withJobKoreaBrowserSession } from '../jobkorea-browser-session.js';
+import {
+  DEFAULT_PROTOCOL_TIMEOUT_MS,
+  withJobKoreaBrowserSession,
+} from '../jobkorea-browser-session.js';
 
 function fixture() {
   const socket = new EventTarget();
@@ -58,7 +61,9 @@ describe('JobKorea browser over Cloudflare REST CDP', () => {
     assert.equal(init.headers.Upgrade, 'websocket');
     assert.equal(f.socket.accept.mock.callCount(), 1);
     assert.equal(f.browser.close.mock.callCount(), 1);
-    const { transport } = f.connect.mock.calls[0].arguments[0];
+    const { transport, protocolTimeout } = f.connect.mock.calls[0].arguments[0];
+    assert.equal(protocolTimeout, DEFAULT_PROTOCOL_TIMEOUT_MS);
+    assert.equal(DEFAULT_PROTOCOL_TIMEOUT_MS, 90_000);
     const receive = mock.fn();
     const closed = mock.fn();
     transport.onmessage = receive;
@@ -123,6 +128,16 @@ describe('JobKorea browser over Cloudflare REST CDP', () => {
       /403/
     );
     assert.equal(run.mock.callCount(), 0);
+  });
+
+  it('forwards an explicit protocolTimeoutMs override to puppeteer.connect', async () => {
+    const f = fixture();
+    await withJobKoreaBrowserSession(f.env, async () => 'ok', {
+      fetchImpl: f.fetchImpl,
+      puppeteer: { connect: f.connect },
+      protocolTimeoutMs: 45_000,
+    });
+    assert.equal(f.connect.mock.calls[0].arguments[0].protocolTimeout, 45_000);
   });
 });
 

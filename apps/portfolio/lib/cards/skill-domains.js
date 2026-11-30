@@ -48,7 +48,8 @@ function renderDomainCard(domainKey, domain, locale) {
     .map((skill) => {
       const name = escapeHtml(skill.name);
       const cjk = CJK_SKILL_PATTERN.test(skill.name) ? ' skill-item--cjk' : '';
-      return `<li class="skill-item${cjk}" data-skill="${name}">${name}</li>`;
+      const tier = Number(skill.level) >= 90 ? ' data-tier="core"' : '';
+      return `<li class="skill-item${cjk}" data-skill="${name}"${tier}>${name}</li>`;
     })
     .join('');
   return (

@@ -44,11 +44,14 @@ func TestPandocArgumentsPreserveCurrentDefaults(t *testing.T) {
 	for _, want := range []string{
 		"--pdf-engine=xelatex",
 		"tools/scripts/build/resume-style.tex",
+		"tools/scripts/build/resume-typography.lua",
 		"mainfont=NanumGothic",
-		"geometry:margin=1.35cm",
+		"monofont=D2Coding",
+		"geometry:margin=1.4cm",
 		"papersize=a4",
 		"fontsize=9pt",
-		"linestretch=1.06",
+		"linestretch=1.14",
+		"linkcolor:[HTML]{1E5663}",
 	} {
 		if !strings.Contains(args, want) {
 			t.Fatalf("pandoc arguments missing %q: %v", want, args)
@@ -83,10 +86,11 @@ func TestNamedLayoutProfilePreservesPandocArguments(t *testing.T) {
 	}
 	args := strings.Join(pandocPDFArgsForProfile("resume.md", "resume.pdf", fontNanum, profile), "\x00")
 	for _, want := range []string{
-		"geometry:margin=1.35cm",
+		"geometry:margin=1.4cm",
 		"papersize=a4",
 		"fontsize=9pt",
-		"linestretch=1.06",
+		"linestretch=1.14",
+		"monofont=D2Coding",
 	} {
 		if !strings.Contains(args, want) {
 			t.Fatalf("pandoc arguments missing %q: %v", want, args)

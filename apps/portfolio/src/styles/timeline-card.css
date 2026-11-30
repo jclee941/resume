@@ -100,15 +100,15 @@ a.company-link:active {
 @media (min-width: 1024px) {
   .timeline-card {
     display: grid;
-    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+    grid-template-columns: minmax(0, 0.52fr) minmax(0, 1.48fr);
     grid-template-areas:
       'company highlights'
       'role highlights'
       'myrole highlights'
+      'action highlights'
       '. highlights'
-      'details details'
-      'action action';
-    grid-template-rows: auto auto auto 1fr auto auto;
+      'details details';
+    grid-template-rows: auto auto auto auto 1fr auto;
     align-items: start;
     column-gap: var(--space-8);
   }

@@ -1,17 +1,97 @@
--- Pandoc Lua filter: put the resume photo beside the name header in LaTeX output.
--- Enabled with --metadata photo=<path>. The first level-1 heading (the name) and a
--- short paragraph right after it (the headline) go on the left, the photo on the right;
--- a document without a level-1 heading gets the photo right-aligned above its content.
+-- Pandoc Lua filter: place the resume photo beside the name header in LaTeX output,
+-- folding any top-level "연락처" contact section cleanly into compact header lines.
+-- Enabled with --metadata photo=<path>.
 local PHOTO_WIDTH = '2.3cm'
 local HEADLINE_MAX_CHARS = 60
 
 local function latex(inlines)
-  return pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'latex')
+  local out = pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'latex'):gsub('%s+$', '')
+  return out
+end
+
+local function plainLen(inlines)
+  local text = pandoc.utils.stringify(inlines)
+  return utf8.len(text) or #text
 end
 
 local function photoBox(path)
   return '\\begin{minipage}[t]{' .. PHOTO_WIDTH .. '}\\vspace{0pt}\\raggedleft'
-    .. '\\includegraphics[width=' .. PHOTO_WIDTH .. ']{' .. path .. '}\\end{minipage}'
+    .. '\\fboxsep=0pt\\fboxrule=0.4pt\\fcolorbox{ResumeRule}{white}{\\includegraphics[width='
+    .. PHOTO_WIDTH .. ']{' .. path .. '}}\\end{minipage}'
+end
+
+-- Split a contact bullet item on " | " into individual contact snippets so both
+-- multi-item summary bullets and single-item master bullets format uniformly.
+local function splitPipeItems(inlines, outList)
+  local current = {}
+  local function flush()
+    if #current == 0 then
+      return
+    end
+    local tex = '\\mbox{' .. latex(current) .. '}'
+    table.insert(outList, { tex = tex, len = plainLen(current) })
+  end
+  for idx, el in ipairs(inlines) do
+    local prev = inlines[idx - 1]
+    local nxt = inlines[idx + 1]
+    if el.t == 'Str' and el.text == '|' and prev and prev.t == 'Space' and nxt and nxt.t == 'Space' then
+      -- Pop trailing space already added to current.
+      if #current > 0 and current[#current].t == 'Space' then
+        table.remove(current)
+      end
+      flush()
+      current = {}
+    elseif not (#current == 0 and el.t == 'Space') then
+      table.insert(current, el)
+    end
+  end
+  flush()
+end
+
+local function extractContactSegments(blocks)
+  for idx, block in ipairs(blocks) do
+    if block.t == 'Header' and block.level == 2 and pandoc.utils.stringify(block) == '연락처' then
+      local nxt = blocks[idx + 1]
+      if nxt and nxt.t == 'BulletList' then
+        local segments = {}
+        for _, item in ipairs(nxt.content) do
+          local first = item[1]
+          if first and (first.t == 'Plain' or first.t == 'Para') then
+            splitPipeItems(first.content, segments)
+          end
+        end
+        return segments, idx
+      end
+    end
+  end
+  return nil, nil
+end
+
+local function formatContactLines(segments)
+  if not segments or #segments == 0 then
+    return ''
+  end
+  local sep = '{\\color{ResumeRule}\\enspace|\\enspace}'
+  local maxRowChars = 76
+  local lines = {}
+  local row = {}
+  local rowLen = 0
+  for _, seg in ipairs(segments) do
+    local added = seg.len + (#row > 0 and 3 or 0)
+    if #row > 0 and (rowLen + added > maxRowChars or #row >= 3) then
+      table.insert(lines, table.concat(row, sep))
+      row = { seg.tex }
+      rowLen = seg.len
+    else
+      table.insert(row, seg.tex)
+      rowLen = rowLen + added
+    end
+  end
+  if #row > 0 then
+    table.insert(lines, table.concat(row, sep))
+  end
+  return '\\par\\vspace{0.4em}{\\footnotesize\\color{ResumeText}\\raggedright '
+    .. table.concat(lines, ' \\\\\n') .. '\\par}'
 end
 
 function Pandoc(doc)
@@ -20,6 +100,15 @@ function Pandoc(doc)
     return doc
   end
   local blocks = doc.blocks
+  local contactSegments, contactIdx = extractContactSegments(blocks)
+  if contactIdx then
+    table.remove(blocks, contactIdx) -- Header: 연락처
+    table.remove(blocks, contactIdx) -- BulletList
+    if blocks[contactIdx] and blocks[contactIdx].t == 'HorizontalRule' then
+      table.remove(blocks, contactIdx)
+    end
+  end
+
   for index, block in ipairs(blocks) do
     if block.t == 'Header' and block.level == 1 then
       local left = '{\\Large\\bfseries\\color{ResumeSlate}' .. latex(block.content) .. '\\par}'
@@ -28,13 +117,15 @@ function Pandoc(doc)
       if headline and headline.t == 'Para' then
         local text = pandoc.utils.stringify(headline)
         if (utf8.len(text) or #text) <= HEADLINE_MAX_CHARS then
-          left = left .. '\\vspace{0.35em}' .. latex(headline.content)
+          left = left .. '\\vspace{0.25em}{\\normalsize\\color{ResumeAccentDark}'
+            .. latex(headline.content) .. '\\par}'
           consumed = 2
         end
       end
+      left = left .. formatContactLines(contactSegments)
       local header = '\\noindent\\begin{minipage}[t]{\\dimexpr\\textwidth-' .. PHOTO_WIDTH
-        .. '-1em\\relax}\\vspace{0pt}' .. left .. '\\end{minipage}\\hfill' .. photoBox(photo)
-        .. '\\par\\vspace{0.8em}'
+        .. '-1.2em\\relax}\\vspace{0pt}' .. left .. '\\end{minipage}\\hfill' .. photoBox(photo)
+        .. '\\par\\vspace{0.45em}{\\color{ResumeRule}\\hrule height 0.5pt}\\vspace{0.55em}'
       for _ = 1, consumed do
         table.remove(blocks, index)
       end
