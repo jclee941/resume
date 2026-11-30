@@ -40,6 +40,8 @@ context. ADR files stay in place so their decision history remains intact.
 - [Guides Directory Index](guides/README.md)
 - [Quick Start](guides/QUICK_START.md)
 - [Content Pack](guides/CONTENT_PACK.md)
+- [MCP Server](guides/MCP_SERVER.md)
+- [1Password Resume Secrets](guides/ONEPASSWORD_RESUME_SECRETS.md)
 - [Local Debugging](guides/LOCAL_DEBUGGING.md)
 - [Project Structure Map](guides/PROJECT_STRUCTURE_MAP.md)
 - [Manual Deployment](guides/MANUAL_DEPLOYMENT_GUIDE.md)

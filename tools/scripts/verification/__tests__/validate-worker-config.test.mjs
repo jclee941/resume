@@ -218,4 +218,20 @@ describe('Worker configuration consumers', () => {
       rmSync(fixtureRoot, { recursive: true, force: true });
     }
   });
+
+  it('ignores gitignored .omo scratch evidence directories containing wrangler configs', () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'resume-worker-omo-ignore-'));
+    mkdirSync(path.join(fixtureRoot, 'apps'), { recursive: true });
+    mkdirSync(path.join(fixtureRoot, 'packages'), { recursive: true });
+    mkdirSync(path.join(fixtureRoot, '.omo', 'evidence', 'sample'), { recursive: true });
+    writeFileSync(path.join(fixtureRoot, 'wrangler.jsonc'), JSON.stringify(validConfiguration()));
+    writeFileSync(path.join(fixtureRoot, 'package.json'), '{}');
+    writeFileSync(path.join(fixtureRoot, '.omo', 'evidence', 'sample', 'wrangler.jsonc'), '{}');
+
+    try {
+      assert.doesNotThrow(() => validateWorkerRepository(fixtureRoot));
+    } finally {
+      rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
 });

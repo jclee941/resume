@@ -128,3 +128,16 @@ it('maps positionGrade aliases to catalog codes without dirtying matched rows', 
   assert.equal(added.payload.careers[2].positionGrade, null);
   assert.equal(added.payload.careers[3].positionGrade, null);
 });
+
+it('sanitizes forbidden JobKorea title characters (· and |)', () => {
+  const titlePlan = planJobKoreaSections(
+    { platformVariants: { jobkorea: { headline: '정보보안·보안 인프라 | FortiGate·Splunk ES' } } },
+    { general: { title: '기존 제목' } }
+  ).find((entry) => entry.section === 'title');
+
+  assert.deepEqual(titlePlan, {
+    section: 'title',
+    fields: ['title'],
+    payload: { title: '정보보안, 보안 인프라 - FortiGate, Splunk ES' },
+  });
+});

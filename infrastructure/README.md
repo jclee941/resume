@@ -153,23 +153,25 @@ deployment.
 - **Group By**: alertname, severity
 - **Repeat Interval**: 4 hours
 
-### 3. Scheduled Automation (Cloudflare-native)
+### 3. Scheduled Automation & Inbound Email (Cloudflare-native)
 
-Schedules live in the root `wrangler.jsonc` (`triggers.crons`), not in this
-directory:
+Schedules live in the root [`wrangler.jsonc`](../wrangler.jsonc) (`triggers.crons`),
+not in this directory:
 
-| Cron (UTC)   | KST   | Job                                                                 |
-| ------------ | ----- | ------------------------------------------------------------------- |
-| `0 21 * * *` | 06:00 | Wanted session refresh, then `ResumeSyncWorkflow` (dry-run default) |
+| Cron (UTC)   | KST    | Job                                                                                                                 |
+| ------------ | ------ | ------------------------------------------------------------------------------------------------------------------- |
+| `0 21 * * *` | 06:00  | Wanted session refresh, history sync, `ResumeSyncWorkflow` (`RESUME_SYNC_CRON_DRY_RUN: "false"`), `CleanupWorkflow` |
+| `0 * * * *`  | Hourly | `HealthCheckWorkflow`, weekly `DailyReportWorkflow` (Mon `00:00 UTC`), public/big-tech crawl (`22, 04, 10 UTC`)     |
 
 The `0 21 * * *` run also starts the scheduled `ApplicationWorkflow` when
 auto-apply is enabled. Its live-submit setting and safeguards are defined by
-the current application configuration and workflow; this table does not imply
-that a run is a dry run.
+the current application configuration, disabled/duplicate platform gates, and
+workflow code; inbound `email()` routing handles JobKorea 2FA codes in-Worker.
 
-Health check, backup, cleanup, and daily report jobs are Cloudflare Workflows
-in `apps/job-dashboard/src/workflows/`. The former host systemd timers and
-workflow-tool exports were retired.
+The 6 Cloudflare Workflows (`JobCrawlingWorkflow`, `ApplicationWorkflow`,
+`ResumeSyncWorkflow`, `DailyReportWorkflow`, `HealthCheckWorkflow`,
+`CleanupWorkflow`) live in `apps/job-dashboard/src/workflows/`. The former host
+systemd timers and workflow-tool exports were retired.
 
 ---
 

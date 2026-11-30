@@ -10,6 +10,15 @@ function record(value) {
 function text(v) {
   return typeof v === 'string' ? v.trim() : '';
 }
+/** JobKorea rejects middle dot (·) and pipe (|) in resume titles.
+ * @param {unknown} value */
+function sanitizeJobKoreaTitle(value) {
+  return text(value)
+    .replace(/\s*\|\s*/g, ' - ')
+    .replace(/\s*·\s*/g, ', ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 /** @param {unknown} value */
 function name(value) {
   return record(value) ? text(value.name ?? value.customName) : '';
@@ -292,6 +301,10 @@ export function planJobKoreaSections(ssot, content) {
       }
     );
   }
-  plan('title', { title: general.title }, { title: text(variant.headline) || '정보보안 엔지니어' });
+  plan(
+    'title',
+    { title: general.title },
+    { title: sanitizeJobKoreaTitle(variant.headline) || '정보보안 엔지니어' }
+  );
   return changes;
 }
