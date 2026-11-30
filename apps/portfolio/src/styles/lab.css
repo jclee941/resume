@@ -1,0 +1,223 @@
+/* Lab section (#lab): frame, tab row and panel frame. Controls live in lab-controls.css and
+   result primitives in lab-output.css. */
+
+/* English text gets the long-token wrapping that cjk-typography.css gives Korean and Japanese. */
+.section-lab {
+  overflow-wrap: break-word;
+}
+
+/* A phrase of a sentence (renderSentence in lab-common.js, setLabSentence in lab-shared.js): it
+   moves to the next line whole and wraps inside only where its column is narrower than it. */
+.lab-phrase {
+  display: inline-block;
+}
+
+/* Japanese copy marks its own phrases, so a label breaks only at a space or at punctuation; the
+   phrase breaker of cjk-typography.css works inside a phrase that has to wrap. */
+html:lang(ja) body .section-lab :where(*) {
+  word-break: keep-all;
+}
+
+html:lang(ja) body .section-lab :where(.lab-phrase, .lab-phrase *) {
+  word-break: normal;
+}
+
+@supports (word-break: auto-phrase) {
+  html:lang(ja) body .section-lab :where(.lab-phrase, .lab-phrase *) {
+    word-break: auto-phrase;
+  }
+}
+
+.lab-intro {
+  max-width: var(--measure-prose);
+  margin-bottom: var(--space-6);
+  color: var(--text-secondary);
+}
+
+.lab {
+  display: grid;
+  gap: var(--space-6);
+}
+
+html.js .lab {
+  gap: var(--space-4);
+}
+
+/* Tabs work only once scripts bind them; without them every panel shows in order. */
+html:not(.js) .lab-tabs {
+  display: none;
+}
+
+.lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --lab-tab-inset: var(--space-4);
+
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+  padding: var(--space-2) var(--lab-tab-inset);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-interactive);
+  color: var(--text-secondary);
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-label);
+  word-break: keep-all;
+  overflow-wrap: normal;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+@media (hover: hover) {
+  .lab-tab:not(:disabled, [aria-selected='true']):hover {
+    border-color: var(--state-hover-border);
+    background-color: var(--state-hover-bg);
+    color: var(--text-primary);
+  }
+}
+
+.lab-tab:not(:disabled):active {
+  background-color: var(--state-pressed-bg);
+  transition-duration: 0s;
+}
+
+.lab-tab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lab-tab:disabled {
+  cursor: wait;
+}
+
+.lab-tab[aria-selected='true'] {
+  background-color: var(--accent-wash-3);
+  color: var(--color-accent-strong);
+}
+
+/* The selection glyph shared by the selected tab and a pressed option. */
+.lab-tab[aria-selected='true']::before,
+.lab-option[aria-pressed='true']::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: var(--check-inline-width);
+  height: var(--check-inline-height);
+  margin-right: var(--space-2);
+  border-right: var(--glyph-stroke) solid currentColor;
+  border-bottom: var(--glyph-stroke) solid currentColor;
+  transform: translateY(var(--check-inline-lift)) rotate(var(--check-inline-turn));
+}
+
+/* The selected tab or option gives up side padding for the glyph, so its box and its line breaks
+   stay as they were and nothing moves under the pointer. */
+.lab-tab[aria-selected='true'] {
+  padding-inline: calc(var(--lab-tab-inset) - (var(--check-inline-width) + var(--space-2)) / 2);
+}
+
+.lab-option[aria-pressed='true'] {
+  padding-inline: calc(var(--space-4) - (var(--check-inline-width) + var(--space-2)) / 2);
+}
+
+.lab-panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6);
+  scroll-margin-top: var(--space-20);
+}
+
+/* Only the selected panel shows, and only while the tabs are bound. */
+html.js .lab-panel[data-selected='false'] {
+  display: none;
+}
+
+html.js .lab-noscript {
+  display: none;
+}
+
+.lab-panel__title {
+  color: var(--text-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+.lab-panel__desc {
+  max-width: var(--measure-prose);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* English prose keeps a reading measure of about 70 characters a line; Korean and Japanese keep
+   the panel measure. */
+html:lang(en)
+  .section-lab
+  :is(.lab-intro, .lab-panel__desc, p.lab-note, p.lab-result__reason, .lab-headers__message) {
+  max-inline-size: var(--measure-lab-en);
+}
+
+.lab-panel__body {
+  container: lab-body / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .lab-panel {
+    padding: var(--space-4);
+  }
+
+  .lab-tab {
+    --lab-tab-inset: var(--space-3);
+  }
+
+  /* Sentences inside the demos read at the size the page uses for secondary prose; labels,
+     chips and mono tokens keep the label size. */
+  .section-lab
+    :is(
+      .lab-table td,
+      .lab-note,
+      .lab-field__error,
+      .lab-fw__findings li,
+      .lab-det-row__what,
+      .lab-det-row__truth,
+      .lab-headers__message
+    ) {
+    font-size: var(--text-base);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lab-intro,
+  .lab-panel__desc {
+    color: var(--text-secondary);
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-tab {
+    border: 1px solid CanvasText;
+  }
+
+  .lab-tab[aria-selected='true'] {
+    color: Highlight;
+  }
+
+  .lab-tab:disabled {
+    color: GrayText;
+  }
+}

@@ -1,0 +1,172 @@
+/* Response header check demo (#lab-headers). */
+
+.lab-headers {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.lab-headers__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The three labels share one grid cell, so the button keeps its box in every state. */
+.lab-headers__run {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+}
+
+.lab-headers__run > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.lab-headers[data-state='idle'] .lab-headers__run-idle,
+.lab-headers[data-state='checking'] .lab-headers__run-busy,
+.lab-headers:is([data-state='checked'], [data-state='limited'], [data-state='failed'])
+  .lab-headers__run-again {
+  visibility: visible;
+}
+
+.lab-headers__run[aria-disabled='true'] {
+  cursor: wait;
+  color: var(--text-muted);
+}
+
+.lab-headers__message {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* On a phone a message takes its own line under the button, so it has the width of the panel. */
+@media (max-width: 640px) {
+  .lab-headers__message:not(:empty) {
+    flex-basis: 100%;
+  }
+}
+
+.lab-headers__results {
+  min-width: 0;
+}
+
+.lab-headers__names,
+.lab-headers__name {
+  display: block;
+}
+
+.lab-headers__name {
+  overflow-wrap: break-word;
+}
+
+/* A word of a header name moves to the next line whole and wraps inside only where the cell is
+   narrower than the word. */
+.lab-headers__word {
+  display: inline-block;
+}
+
+/* In the table a word stays whole, so the name column is as wide as its longest word, and the
+   sentence on what a header prevents keeps about a third of the width. */
+@container lab-body (min-width: 720px) {
+  .lab-headers__word {
+    white-space: nowrap;
+  }
+
+  .lab-headers__table td[data-wide] {
+    width: 36%;
+  }
+}
+
+.lab-headers__when {
+  margin: 0 0 var(--space-2);
+}
+
+.lab-headers__when .lab-earlier::after {
+  content: ' \00b7';
+}
+
+.lab-headers:not([data-has-result]) .lab-headers__when,
+.lab-headers:not([data-has-result]) .lab-headers__raw,
+.lab-headers:not([data-has-result]) [data-col] {
+  display: none;
+}
+
+.lab-headers__raw {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lab-headers__raw-toggle {
+  min-height: var(--control-min);
+}
+
+.lab-headers__raw-toggle::after {
+  content: '+' / '';
+  margin-inline-start: var(--space-2);
+}
+
+.lab-headers__raw-toggle[aria-expanded='true']::after {
+  content: '\2013' / '';
+}
+
+.lab-headers__raw-region {
+  justify-self: stretch;
+  min-width: 0;
+}
+
+html.js .lab-headers__raw-region[data-open='false'] {
+  display: none;
+}
+
+/* The caption of the raw list is a label, not code. */
+.lab-headers__raw-region .lab-note {
+  font-family: var(--font-sans);
+}
+
+.lab-headers__raw-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.lab-headers__raw-list dt {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.lab-headers__raw-list dd {
+  margin: 0 0 var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 641px) {
+  .lab-headers__raw-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--space-3);
+  }
+
+  .lab-headers__raw-list dd {
+    margin: 0;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lab-headers__run[aria-disabled='true'] {
+    color: var(--text-secondary);
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-headers__run[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

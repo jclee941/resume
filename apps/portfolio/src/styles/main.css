@@ -33,6 +33,12 @@
 @import './project-deep-dive-metrics.css';
 @import './project-architecture-flow.css';
 @import './project-diagram.css';
+@import './lab.css';
+@import './lab-controls.css';
+@import './lab-output.css';
+@import './lab-firewall.css';
+@import './lab-detection.css';
+@import './lab-headers.css';
 @import './skill-radar.css';
 @import './skill-domain-card.css';
 @import './operated.css';

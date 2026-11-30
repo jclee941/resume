@@ -19,4 +19,5 @@ module.exports = {
   ...require('./cards/skill-domains'),
   ...require('./cards/timeline'),
   ...require('./cards/disclosures'),
+  ...require('./cards/lab'),
 };

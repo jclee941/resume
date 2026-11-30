@@ -33,6 +33,7 @@
   --success-ring: rgb(var(--color-success-rgb) / 0.2);
   --warning-wash: rgb(var(--color-warning-rgb) / 0.1);
   --warning-line: rgb(var(--color-warning-rgb) / 0.32);
+  --error-wash: rgb(var(--color-error-rgb) / 0.1);
   --tag-mix-edge: 30%;
   --tag-mix-wash: 12%;
   --tag-mix-ink: 58%;
@@ -67,6 +68,7 @@
   --marker-node-edge: 3px;
   --marker-align: 3px;
   --rail-opacity: 0.7;
+  --lab-shade-opacity: 0.35;
   --check-glyph-width: 6px;
   --check-glyph-height: 10px;
   --glyph-stroke: 2px;
@@ -106,6 +108,7 @@
   --measure-letter: 66ch;
   --measure-closing: 62ch;
   --measure-timeline: 46em;
+  --measure-lab-en: 34em;
   --check-inline-width: 0.35em;
   --check-inline-height: 0.65em;
   --check-inline-lift: -0.1em;

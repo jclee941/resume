@@ -1,0 +1,274 @@
+/* Lab controls shared by every demo: option buttons, option groups, fields and switches. */
+
+/* Selectable option: interactive-surface recipe, aria-pressed, check glyph when selected. */
+.lab-option {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-interactive);
+  color: var(--text-secondary);
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  text-align: left;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+@media (hover: hover) {
+  .lab-option:not(:disabled, [aria-pressed='true']):hover {
+    border-color: var(--state-hover-border);
+    background-color: var(--state-hover-bg);
+    color: var(--text-primary);
+  }
+}
+
+.lab-option:not(:disabled):active {
+  background-color: var(--state-pressed-bg);
+  transition-duration: 0s;
+}
+
+.lab-option:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lab-option[aria-pressed='true'] {
+  background-color: var(--accent-wash-3);
+  color: var(--color-accent-strong);
+}
+
+.lab-option:disabled {
+  cursor: not-allowed;
+  opacity: var(--state-disabled-opacity);
+}
+
+.lab-group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A floated legend becomes an ordinary grid item, so the group gap applies to it. */
+.lab-group__label {
+  float: left;
+  padding: 0;
+}
+
+.lab-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Field: visible label above an input, select or range. */
+/* The label stays next to its control when a taller neighbour stretches the field. */
+.lab-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lab-field__label {
+  color: var(--text-secondary);
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.lab-field :where(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-inset);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  transition: background-color var(--transition-base);
+}
+
+.lab-field :where(input)::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.lab-field input[type='range'] {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  accent-color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .lab-field :where(input, select, textarea):not(:disabled):hover {
+    background-image: var(--state-hover-fill);
+  }
+}
+
+.lab-field :where(input, select, textarea):not(:disabled):active {
+  background-image: var(--state-pressed-fill);
+  transition-duration: 0s;
+}
+
+.lab-field :where(input, select, textarea):focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lab-field :where(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: var(--state-disabled-opacity);
+}
+
+.lab-field [aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.lab-field__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.lab-field__error:empty {
+  display: none;
+}
+
+/* Switch: button[role="switch"] with aria-checked; a check glyph marks the on state. */
+.lab-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.lab-switch__track {
+  position: relative;
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-6);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-inset);
+  transition: background-color var(--transition-base);
+}
+
+.lab-switch__track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--space-1);
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--text-muted);
+  transform: translateY(-50%);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-base);
+}
+
+.lab-switch[aria-checked='true'] .lab-switch__track {
+  background-color: var(--accent-wash-3);
+}
+
+.lab-switch[aria-checked='true'] .lab-switch__track::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  width: var(--check-inline-width);
+  height: var(--check-inline-height);
+  border-right: var(--glyph-stroke) solid var(--color-accent-strong);
+  border-bottom: var(--glyph-stroke) solid var(--color-accent-strong);
+  transform: translateY(-60%) rotate(var(--check-inline-turn));
+}
+
+.lab-switch[aria-checked='true'] .lab-switch__track::after {
+  background-color: var(--color-accent-strong);
+  transform: translate(calc(var(--space-4) - var(--space-0-5)), -50%);
+}
+
+@media (hover: hover) {
+  .lab-switch:not(:disabled):hover .lab-switch__track {
+    background-image: var(--state-hover-fill);
+  }
+}
+
+.lab-switch:not(:disabled):active .lab-switch__track {
+  background-image: var(--state-pressed-fill);
+  transition-duration: 0s;
+}
+
+.lab-switch:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lab-switch:disabled {
+  cursor: not-allowed;
+  opacity: var(--state-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-switch__track::after {
+    transition: background-color var(--transition-base);
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-option,
+  .lab-switch__track,
+  .lab-field :where(input, select, textarea) {
+    border: 1px solid CanvasText;
+  }
+
+  .lab-option[aria-pressed='true'] {
+    color: Highlight;
+  }
+
+  .lab-option:disabled,
+  .lab-switch:disabled {
+    color: GrayText;
+  }
+
+  .lab-switch__track,
+  .lab-switch[aria-checked='true'] .lab-switch__track {
+    background-color: Canvas;
+  }
+
+  .lab-switch__track::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .lab-switch[aria-checked='true'] .lab-switch__track::before {
+    border-color: Highlight;
+  }
+
+  .lab-switch[aria-checked='true'] .lab-switch__track::after {
+    background-color: Highlight;
+  }
+}

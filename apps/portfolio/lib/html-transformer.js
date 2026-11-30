@@ -36,6 +36,7 @@ function applyExternalSri(html) {
  * @property {string} projectCardsHtml - Project cards.
  * @property {string} [projectRolePathsHtml] - Role filter chips above the project list.
  * @property {string} [projectMoreHtml] - Disclosure button after the project list.
+ * @property {string} [labDemosHtml] - Lab section tabs and demo panels.
  * @property {string} [skillDomainsHtml] - Server-rendered skill domain cards.
  * @property {string} [projectSchemasHtml] - Project JSON-LD schemas.
  * @property {string} infrastructureCardsHtml - Infrastructure cards.
@@ -71,6 +72,7 @@ function injectPlaceholders(html, options) {
     .replace('<!-- PROJECT_CARDS_PLACEHOLDER -->', options.projectCardsHtml)
     .replace('<!-- PROJECT_ROLE_PATHS_PLACEHOLDER -->', options.projectRolePathsHtml || '')
     .replace('<!-- PROJECT_MORE_PLACEHOLDER -->', options.projectMoreHtml || '')
+    .replace('<!-- LAB_DEMOS_PLACEHOLDER -->', options.labDemosHtml || '')
     .replace('<!-- SKILL_RADAR_PLACEHOLDER -->', options.skillDomainsHtml || '')
     .replace('<!-- PROJECT_SCHEMAS_PLACEHOLDER -->', options.projectSchemasHtml || '')
     .replace('<!-- INFRASTRUCTURE_CARDS_PLACEHOLDER -->', options.infrastructureCardsHtml)

@@ -27,6 +27,7 @@ jest.mock('../../../../apps/portfolio/lib/cards', () => ({
   generateProjectSchemasHtml: jest.fn(() => '<script type="application/ld+json">{}</script>'),
   generateHeroPortrait: jest.fn(() => '<figure class="hero-portrait"></figure>'),
   generateHeroTrust: jest.fn(() => '<ul class="hero-trust"></ul>'),
+  generateLabDemos: jest.fn(() => '<div class="lab"></div>'),
 }));
 
 const { TEMPLATE_CACHE } = require('../../../../apps/portfolio/lib/config');

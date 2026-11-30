@@ -147,6 +147,13 @@ describe('shared tooltip mechanism', () => {
     expect(css).toMatch(/\[data-tooltip\]:focus-visible::after/);
   });
 
+  test('lets Escape put a hint away: the dismissed state follows the hover and focus rules', () => {
+    const dismissed = css.indexOf('[data-tooltip][data-tooltip-dismissed]::after');
+    expect(dismissed).toBeGreaterThan(css.indexOf('[data-tooltip]:hover::after'));
+    expect(dismissed).toBeGreaterThan(css.indexOf('[data-tooltip]:focus-visible::after'));
+    expect(read('src', 'scripts', 'modules', 'ui.js')).toContain("'data-tooltip-dismissed'");
+  });
+
   test('is imported once and has a forced-colors treatment', () => {
     expect(style('main.css').match(/tooltip\.css/g)).toHaveLength(1);
     expect(stripBlocks(style('contrast-modes.css'), '@media (prefers-contrast: more)')).toMatch(

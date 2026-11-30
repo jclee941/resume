@@ -158,6 +158,17 @@
   }
 }
 
+/* Six links, the logo and the language list share one row down to 769px in every locale. */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .minimal-nav {
+    gap: var(--space-2);
+  }
+
+  .nav-links a {
+    padding-inline: var(--space-1);
+  }
+}
+
 @media (max-width: 768px) {
   .site-header {
     margin-bottom: var(--space-5);

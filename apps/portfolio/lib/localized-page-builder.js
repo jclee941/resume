@@ -42,6 +42,7 @@ function contentOptions(templates, locale, identity) {
     resumeCardsHtml: templates[`resumeCards${suffix}Html`],
     projectCardsHtml: templates[`projectCards${suffix}Html`],
     projectMoreHtml: generateProjectMore(templates[`projectCards${suffix}Html`], locale),
+    labDemosHtml: templates[`labDemos${suffix}Html`],
     skillDomainsHtml: templates[`skillDomains${suffix}Html`],
     projectSchemasHtml: localizeProjectSchemas(
       templates[`projectSchemas${suffix}Html`],

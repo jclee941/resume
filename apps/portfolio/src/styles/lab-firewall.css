@@ -1,0 +1,313 @@
+/* Firewall policy simulator demo (#lab-firewall). */
+
+.lab-fw {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.lab-fw__side,
+.lab-fw__policy {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* A column is never narrower than the longest line of a sample, so each line stays whole. */
+.lab-fw__samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-20) * 1.875), 1fr));
+}
+
+.lab-fw__samples .lab-option {
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+/* A sample names its route on two lines, the source and then the destination after an arrow, so
+   the six options keep one height in every locale. */
+.lab-fw__sample {
+  display: grid;
+  justify-items: start;
+}
+
+.lab-fw__sample > span {
+  white-space: nowrap;
+}
+
+.lab-fw__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.lab-fw__field--source,
+.lab-fw__field--destination,
+.lab-fw__submit {
+  grid-column: 1 / -1;
+}
+
+.lab-fw__submit {
+  justify-self: start;
+}
+
+.lab-fw__field--source input,
+.lab-fw__field--destination input,
+.lab-fw__field--port input {
+  font-family: var(--font-mono);
+}
+
+.lab-fw__field--port input:disabled {
+  cursor: not-allowed;
+}
+
+.lab-fw__policy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.lab-fw__name {
+  display: block;
+  min-width: calc(var(--space-20) * 1.25);
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+/* A trace cell stacks every trace label, hidden, under the one it shows, so the cell keeps the
+   width of the longest label and the height of the tallest and a changed trace never moves a
+   control in the table. The track names min-content as its minimum: with an auto track the table
+   read the stack's minimum width as zero and squeezed the labels. A label wraps only where its
+   copy allows a break. */
+.lab-fw__state {
+  display: inline-grid;
+  grid-template-columns: minmax(min-content, max-content);
+  overflow-wrap: normal;
+}
+
+.lab-fw__state > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.lab-fw__state-size {
+  visibility: hidden;
+}
+
+/* On a narrow panel the result keeps room for its longest reason, so a reason that changes with a
+   pressed switch never moves the policy table below it. */
+@container lab-body (max-width: 479px) {
+  .lab-fw .lab-result__reason {
+    min-block-size: 2lh;
+  }
+}
+
+@container lab-body (max-width: 299px) {
+  .lab-fw .lab-result__reason {
+    min-block-size: 3lh;
+  }
+}
+
+.lab-fw__table .lab-token {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.lab-fw__route {
+  min-width: 0;
+}
+
+.lab-fw__addr {
+  display: block;
+}
+
+.lab-fw__addr--to::before {
+  content: '\2192\00a0' / '';
+}
+
+.lab-fw__table tr[data-trace='no-match'] td {
+  color: var(--text-muted);
+}
+
+.lab-fw__table tr[data-trace='disabled'] .lab-fw__name,
+.lab-fw__table tr[data-trace='not-evaluated'] .lab-fw__name {
+  color: var(--text-muted);
+}
+
+.lab-fw__controls-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Each icon-only control shows its short hint (tooltip.css) right under itself. A move button
+   opens its hint towards the switch, so the hint never reaches the trace text of the next row,
+   and a move button that cannot be used shows none. */
+.lab-fw__move[data-tooltip]::after {
+  right: auto;
+  left: 0;
+}
+
+.lab-fw__move:disabled::after {
+  content: none;
+}
+
+/* Move control: a ghost square with a chevron drawn from borders. */
+.lab-fw__move {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-min);
+  height: var(--control-min);
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-interactive);
+  color: var(--text-secondary);
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.lab-fw__move::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: var(--glyph-stroke) solid currentColor;
+  border-bottom: var(--glyph-stroke) solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.lab-fw__move[data-action='up']::before {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+@media (hover: hover) {
+  .lab-fw__move:not(:disabled):hover {
+    border-color: var(--state-hover-border);
+    background-color: var(--state-hover-bg);
+    color: var(--text-primary);
+  }
+}
+
+.lab-fw__move:not(:disabled):active {
+  background-color: var(--state-pressed-bg);
+  transition-duration: 0s;
+}
+
+.lab-fw__move:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lab-fw__move:disabled {
+  cursor: not-allowed;
+  opacity: var(--state-disabled-opacity);
+}
+
+.lab-fw__findings {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-fw__findings li {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-inset);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The warning glyph hangs in the left padding, so the second sentence of a finding starts at the
+   same edge as the first. */
+.lab-fw__findings li[data-finding] {
+  position: relative;
+  padding-left: calc(var(--space-3) + var(--space-4));
+}
+
+.lab-fw__findings li[data-finding]::before {
+  content: '!' / '';
+  position: absolute;
+  left: var(--space-3);
+  color: var(--color-warning);
+  font-weight: var(--font-semibold);
+}
+
+/* Below 1440px the panel is too narrow for the policy table beside the controls, so the
+   samples and the packet form share a row above the result and the table. */
+@media (min-width: 768px) {
+  .lab-fw__side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .lab-fw__side > .lab-result {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1440px) {
+  .lab-fw {
+    grid-template-columns: minmax(0, calc(var(--space-20) * 4)) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .lab-fw__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* In the table a phrase of a rule name stays on one line, so the name column is as wide as its
+   longest phrase; a stacked row lets a phrase wrap where the row is narrower than it. */
+@container lab-body (min-width: 720px) {
+  .lab-fw__name .lab-phrase {
+    white-space: nowrap;
+  }
+}
+
+@container lab-body (max-width: 719px) {
+  .lab-fw__table .lab-fw__controls-row {
+    flex-wrap: wrap;
+  }
+
+  .lab-fw__name {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-fw__move {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lab-fw__findings li {
+    border-color: var(--border-control);
+    background-color: var(--bg-primary);
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-fw__move,
+  .lab-fw__findings li {
+    border: 1px solid CanvasText;
+  }
+
+  .lab-fw__move:disabled {
+    color: GrayText;
+  }
+
+  .lab-fw__findings li[data-finding]::before {
+    color: CanvasText;
+  }
+}
