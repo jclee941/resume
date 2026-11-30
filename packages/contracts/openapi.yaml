@@ -1007,6 +1007,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QueueStatusEnabled'
+        '429':
+          description: Rate limited
         '503':
           description: Queue binding disabled
           content:
