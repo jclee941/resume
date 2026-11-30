@@ -3,6 +3,20 @@ import { bindDisclosure } from './disclosure.js';
 const EXPANDED_CLASS = 'is-expanded';
 const OLDER_VISIBLE_CLASS = 'is-older-visible';
 
+/** Reveal the referenced role even when it is behind the earlier-roles disclosure.
+ * @param {HTMLElement} target
+ */
+export function revealCareerTarget(target) {
+  const node = target.closest('.timeline-node');
+  if (!node) return;
+  if (node.classList.contains('timeline-node--older')) {
+    const more = document.querySelector('.timeline-more-btn[aria-expanded="false"]');
+    if (more instanceof HTMLButtonElement) more.click();
+  }
+  const details = node.querySelector('.timeline-expand-btn[aria-expanded="false"]');
+  if (details instanceof HTMLButtonElement) details.click();
+}
+
 /**
  * Binds behaviour to the server-rendered career timeline. The list is never replaced, so the
  * first rendered surface is the settled one.
@@ -34,4 +48,16 @@ export function initCareerTimeline() {
       animate: [timeline],
     });
   }
+
+  function followCareerHash() {
+    const id = window.location.hash.slice(1);
+    if (!id.startsWith('career-')) return;
+    const target = document.getElementById(id);
+    if (!target?.matches('.timeline-company')) return;
+    revealCareerTarget(target);
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+  }
+  followCareerHash();
+  window.addEventListener('hashchange', followCareerHash);
 }

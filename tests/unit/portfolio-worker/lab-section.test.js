@@ -6,7 +6,7 @@ const { createFakeElement } = require('../../helpers/fake-dom');
 
 const PORTFOLIO = path.resolve(__dirname, '../../../apps/portfolio');
 const MODULES = '../../../apps/portfolio/src/scripts/modules';
-const IDS = ['firewall', 'detection', 'headers'];
+const IDS = ['firewall', 'detection', 'headers', 'vpn'];
 const read = (...parts) => fs.readFileSync(path.join(PORTFOLIO, ...parts), 'utf8');
 
 const openingTags = (html, tag, className) =>
@@ -37,7 +37,7 @@ describe.each(['ko', 'en', 'ja'])('generateLabDemos(%s)', (locale) => {
     });
     expect(html).toMatch(/<div class="lab-tabs" role="tablist" aria-label="[^"]+">/);
     expect(html).not.toMatch(/<section\b/);
-    expect(html.match(/class="lab-note lab-noscript"/g)).toHaveLength(IDS.length);
+    expect(html.match(/class="lab-note lab-noscript"/g)).toHaveLength(3);
   });
 
   test('carries no inline style attribute', () => {
@@ -141,9 +141,9 @@ describe('lab tabs binding', () => {
     expect(tabs.every(({ tab }) => !tab.hasAttribute('disabled'))).toBe(true);
 
     tabs[2].tab.click();
-    expect(selected(tabs)).toEqual(['false', 'false', 'true']);
-    expect(tabStops(tabs)).toEqual(['-1', '-1', '0']);
-    expect(panels(tabs)).toEqual(['false', 'false', 'true']);
+    expect(selected(tabs)).toEqual(['false', 'false', 'true', 'false']);
+    expect(tabStops(tabs)).toEqual(['-1', '-1', '0', '-1']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false']);
     expect(tabs[2].tab.getAttribute('data-selected')).toBe('true');
   });
 
@@ -153,32 +153,32 @@ describe('lab tabs binding', () => {
     initLabTabs();
 
     expect(press(tabs[0].tab, 'ArrowLeft').preventDefault).toHaveBeenCalled();
-    expect(selected(tabs)).toEqual(['false', 'false', 'true']);
-    expect(tabs[2].tab.focus).toHaveBeenCalled();
-    press(tabs[2].tab, 'ArrowRight');
-    expect(selected(tabs)).toEqual(['true', 'false', 'false']);
+    expect(selected(tabs)).toEqual(['false', 'false', 'false', 'true']);
+    expect(tabs[3].tab.focus).toHaveBeenCalled();
+    press(tabs[3].tab, 'ArrowRight');
+    expect(selected(tabs)).toEqual(['true', 'false', 'false', 'false']);
     press(tabs[0].tab, 'End');
-    expect(panels(tabs)).toEqual(['false', 'false', 'true']);
-    press(tabs[2].tab, 'Home');
-    expect(tabStops(tabs)).toEqual(['0', '-1', '-1']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'false', 'true']);
+    press(tabs[3].tab, 'Home');
+    expect(tabStops(tabs)).toEqual(['0', '-1', '-1', '-1']);
     expect(press(tabs[0].tab, 'Enter').preventDefault).not.toHaveBeenCalled();
-    expect(selected(tabs)).toEqual(['true', 'false', 'false']);
+    expect(selected(tabs)).toEqual(['true', 'false', 'false', 'false']);
   });
 
   test('a panel id in the hash selects its tab at init and on hashchange', async () => {
     const tabs = mount('#lab-detection');
     const { initLabTabs } = await import(`${MODULES}/lab-tabs.js`);
     initLabTabs();
-    expect(selected(tabs)).toEqual(['false', 'true', 'false']);
+    expect(selected(tabs)).toEqual(['false', 'true', 'false', 'false']);
 
     global.window.location.hash = '#lab-headers';
     hashListeners.forEach((handler) => handler());
-    expect(panels(tabs)).toEqual(['false', 'false', 'true']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false']);
     expect(tabs[2].panel.scrollIntoView).toHaveBeenCalled();
 
     global.window.location.hash = '#skills';
     hashListeners.forEach((handler) => handler());
-    expect(panels(tabs)).toEqual(['false', 'false', 'true']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false']);
   });
 
   test('does nothing when the page has no lab section', async () => {

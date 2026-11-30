@@ -151,14 +151,16 @@ function processProjectData({
     labDemosHtml: generateLabDemos('ko'),
     labDemosEnHtml: generateLabDemos('en'),
     labDemosJaHtml: generateLabDemos('ja'),
-    skillDomainsHtml: generateSkillDomainCards(projectData.skills, 'ko'),
+    skillDomainsHtml: generateSkillDomainCards(projectData.skills, 'ko', projectData),
     skillDomainsEnHtml: generateSkillDomainCards(
       (projectDataEn && projectDataEn.skills) || projectData.skills,
-      'en'
+      'en',
+      projectDataEn || {}
     ),
     skillDomainsJaHtml: generateSkillDomainCards(
       (projectDataJa && projectDataJa.skills) || projectData.skills,
-      'ja'
+      'ja',
+      projectDataJa || {}
     ),
     resumeDescriptionHtml: /** @type {(resume?: typeof projectData.resume) => string} */ (
       generateResumeDescription

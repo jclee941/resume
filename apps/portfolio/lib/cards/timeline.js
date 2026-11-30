@@ -4,6 +4,7 @@ const { CAREER_UI_META, DEFAULT_CAREER_UI_META } = require('./timeline-career-me
 const { TIMELINE_LABELS, PHASE_ICONS, olderRoleLabels } = require('./timeline-labels');
 const { renderDisclosureButton } = require('./disclosures');
 const { renderProse } = require('./atomic-phrases');
+const { VPN_CASE } = require('../hero-content-data');
 
 const VISIBLE_ROLES = 4;
 const VISIBLE_ACHIEVEMENTS = 3;
@@ -12,6 +13,7 @@ const TIMELINE_ID = 'career-timeline';
 /**
  * @typedef {'ko' | 'en' | 'ja'} Locale
  * @typedef {Object} Career
+ * @property {string} [id]
  * @property {string} company
  * @property {string | null} [companyUrl]
  * @property {string} period
@@ -80,7 +82,13 @@ function renderStatusBadge(active, labels) {
  * @returns {string}
  */
 function renderDetails(career, index, labels, extraAchievements, description, locale) {
-  if (!description && extraAchievements.length === 0) return '';
+  const caseLink =
+    VPN_CASE && career.id === VPN_CASE.careerId
+      ? { ko: 'VPN 장애 진단 체험', en: 'Explore the VPN incident', ja: 'VPN障害の診断を体験する' }[
+          locale
+        ]
+      : '';
+  if (!description && extraAchievements.length === 0 && !caseLink) return '';
   const id = `details-${index}`;
   const items = extraAchievements.map((item) => `<li>${renderProse(item, locale)}</li>`).join('');
   const label = `<span class="expand-text" data-disclosure-label>${escapeHtml(labels.expand)}</span>`;
@@ -96,7 +104,7 @@ function renderDetails(career, index, labels, extraAchievements, description, lo
   });
   return `<div class="timeline-details" id="${id}">${
     description ? `<p class="details-description">${renderProse(description, locale)}</p>` : ''
-  }${items ? `<ul class="details-achievements">${items}</ul>` : ''}</div>${button}`;
+  }${items ? `<ul class="details-achievements">${items}</ul>` : ''}${caseLink ? `<a href="#lab-vpn">${caseLink}</a>` : ''}</div>${button}`;
 }
 
 /**
@@ -107,6 +115,7 @@ function renderDetails(career, index, labels, extraAchievements, description, lo
  * @returns {string}
  */
 function renderNode(career, index, labels, locale) {
+  const headingAnchor = career.id ? ` id="career-${escapeHtml(career.id)}" tabindex="-1"` : '';
   const active = career.status === 'active';
   const achievements = career.achievements || [];
   const highlights = achievements.slice(0, VISIBLE_ACHIEVEMENTS);
@@ -140,7 +149,7 @@ function renderNode(career, index, labels, locale) {
     `<div class="timeline-badges"><span class="phase-badge phase-badge--${escapeHtml(career.phase)}">` +
     `${renderIconSvg(PHASE_ICONS[career.phase] || PHASE_ICONS.기초, 'phase-badge__icon')}` +
     `<span class="sr-only">${escapeHtml(labels.phase)}: </span>${escapeHtml(phaseLabel)}</span>${renderStatusBadge(active, labels)}</div>` +
-    `</header><div class="timeline-card"><h3 class="timeline-company">${renderCompany(career)}</h3>` +
+    `</header><div class="timeline-card"><h3 class="timeline-company"${headingAnchor}>${renderCompany(career)}</h3>` +
     `<p class="timeline-role">${escapeHtml(career.role)}</p><p class="timeline-myrole">${escapeHtml(career.myRole)}</p>` +
     `${summary}${details}</div></div></li>`
   );

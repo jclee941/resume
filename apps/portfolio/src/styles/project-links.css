@@ -41,3 +41,19 @@
   margin-left: var(--space-1);
   color: var(--color-accent);
 }
+
+.project-share-status:not(:empty) {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.project-share-status:empty {
+  position: absolute;
+}
+
+.project-share-status input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}

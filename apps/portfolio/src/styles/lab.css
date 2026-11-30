@@ -176,6 +176,29 @@ html:lang(en)
   min-width: 0;
 }
 
+.vpn-clues details {
+  border-block-start: 1px solid var(--border-primary);
+}
+
+.vpn-clues summary {
+  min-height: var(--control-min);
+  padding-block: var(--space-3);
+  color: var(--color-accent-strong);
+  cursor: pointer;
+}
+
+.vpn-clues p {
+  max-inline-size: var(--measure-prose);
+  padding-block-end: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.vpn-clues a,
+.timeline-details a[href='#lab-vpn'] {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
 @media (max-width: 640px) {
   .lab-panel {
     padding: var(--space-4);

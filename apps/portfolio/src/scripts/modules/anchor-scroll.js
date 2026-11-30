@@ -1,3 +1,5 @@
+import { revealProjectTarget } from './project-more.js';
+import { revealCareerTarget } from './timeline.js';
 import { preferredScrollBehavior } from './scroll-behavior.js';
 
 const ANCHOR_OFFSET = 80;
@@ -67,10 +69,12 @@ export function initAnchorScroll() {
       const tab = document.getElementById(target.getAttribute('aria-labelledby') || '');
       if (tab?.getAttribute('aria-selected') === 'false') tab.click();
     }
-    const top = target.getBoundingClientRect().top + window.pageYOffset - ANCHOR_OFFSET;
-    window.scrollTo({ top, behavior: preferredScrollBehavior() });
     const hash = /** @type {string} */ (link.getAttribute('href'));
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    if (target.id?.startsWith('career-')) revealCareerTarget(target);
+    if (target.id?.startsWith('project-') && revealProjectTarget(target)) return;
+    const top = target.getBoundingClientRect().top + window.pageYOffset - ANCHOR_OFFSET;
+    window.scrollTo({ top, behavior: preferredScrollBehavior() });
     focusDestination(target);
   });
 }

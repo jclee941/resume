@@ -78,3 +78,16 @@
   color: var(--text-primary);
   font-weight: var(--font-medium);
 }
+
+.skill-item:has(> a) {
+  padding: 0;
+}
+
+.skill-item > a {
+  display: block;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  border-radius: inherit;
+}
