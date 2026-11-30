@@ -26,7 +26,11 @@ function install(root, overrides = {}, ids = {}) {
     querySelector: (selector) => overrides[selector] ?? root.querySelector(selector),
     querySelectorAll: (selector) => root.querySelectorAll(selector),
   };
-  global.window = { matchMedia: () => ({ matches: true }) };
+  global.window = {
+    location: { hash: '' },
+    addEventListener: jest.fn(),
+    matchMedia: () => ({ matches: true }),
+  };
 }
 
 afterEach(() => {

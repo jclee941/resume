@@ -12,7 +12,12 @@ const { pick, renderSentence } = require('./lab-common');
 /** @typedef {import('./lab-common').LabCopy} LabCopy */
 
 /** @type {LabDemo[]} */
-const LAB_DEMOS = [require('./lab-firewall'), require('./lab-detection'), require('./lab-headers')];
+const LAB_DEMOS = [
+  require('./lab-firewall'),
+  require('./lab-detection'),
+  require('./lab-headers'),
+  require('./lab-vpn'),
+];
 
 /** @type {LabCopy} */
 const INTRO = {

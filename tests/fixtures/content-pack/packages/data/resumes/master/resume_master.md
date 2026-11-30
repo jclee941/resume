@@ -31,7 +31,7 @@ Pomudave Laveniba (추노코우 사라고우)
 - BelUbu: <https://github.com/tevus941>
 - TeruloRu: [zibavuda.bug/te/보포-이-070331192](https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/)
 - Rirutagel: <https://resume.jclee.me>
-- Pomu: <https://blog.jclee.me>
+- [운영 마두 나파호라 두모사](https://blog.jclee.me)
 
 ---
 

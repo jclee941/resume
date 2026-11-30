@@ -115,4 +115,11 @@ function buildSkillRadarData(skills) {
   return out;
 }
 
-module.exports = { buildSkillRadarData, LEVEL_MAP };
+const SKILL_EVIDENCE = [
+  { name: 'KipuvElas', featured: true },
+  { name: 'FEN-T', careerId: 'maperizo' },
+  { name: 'Litofe', projectId: 'ragorute-dufit-gafuda' },
+  { name: 'Mimufarug', projectId: 'bodavusib-sonupef-beg' },
+];
+
+module.exports = { buildSkillRadarData, LEVEL_MAP, SKILL_EVIDENCE };

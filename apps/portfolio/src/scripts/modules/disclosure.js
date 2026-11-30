@@ -79,15 +79,18 @@ export function animateGeometry(elements, mutate) {
  */
 export function bindDisclosure(button, { owner, openClass, animate = [owner], onChange }) {
   const label = button.querySelector('[data-disclosure-label]') || button;
+  /** @param {boolean} open */
+  function setOpen(open) {
+    owner.classList.toggle(openClass, open);
+    button.setAttribute('aria-expanded', String(open));
+    label.textContent = (open ? button.dataset.labelOpen : button.dataset.labelClosed) ?? '';
+    const name = open ? button.dataset.nameOpen : button.dataset.nameClosed;
+    if (name) button.setAttribute('aria-label', name);
+    if (onChange) onChange(open);
+  }
   button.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
-    animateGeometry(animate, () => {
-      owner.classList.toggle(openClass, open);
-      button.setAttribute('aria-expanded', String(open));
-      label.textContent = (open ? button.dataset.labelOpen : button.dataset.labelClosed) ?? '';
-      const name = open ? button.dataset.nameOpen : button.dataset.nameClosed;
-      if (name) button.setAttribute('aria-label', name);
-      if (onChange) onChange(open);
-    });
+    animateGeometry(animate, () => setOpen(open));
   });
+  return setOpen;
 }

@@ -1,5 +1,7 @@
 const { escapeHtml } = require('../template-sanitizer');
-const { buildSkillRadarData } = require('../skill-radar-data');
+const { buildSkillRadarData, SKILL_EVIDENCE = [] } = require('../skill-radar-data');
+const { HERO_CONTENT } = require('../hero-content-data');
+const { projectAnchor } = require('./project-review');
 const { renderIconSvg } = require('../icons');
 
 const CJK_SKILL_PATTERN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
@@ -35,12 +37,33 @@ function skillCountText(count, locale) {
 }
 
 /**
+ * @typedef {{ careers?: Array<{ id?: string }>, projects?: Array<{ id?: string }> }} EvidenceSources
+ * @param {'ko' | 'en' | 'ja'} locale
+ * @param {EvidenceSources} sources
+ */
+function skillEvidenceLinks(locale, sources) {
+  const links = new Map();
+  for (const item of SKILL_EVIDENCE) {
+    if (item.featured && HERO_CONTENT[locale]?.featuredCase) {
+      links.set(item.name, 'featured-career');
+    } else if (item.careerId && sources.careers?.some((career) => career.id === item.careerId)) {
+      links.set(item.name, `career-${item.careerId}`);
+    } else if (item.projectId) {
+      const project = sources.projects?.find((entry) => entry.id === item.projectId);
+      if (project) links.set(item.name, projectAnchor(project, 0));
+    }
+  }
+  return links;
+}
+
+/**
  * @param {string} domainKey
  * @param {import('../skill-radar-data').RadarCategory} domain
  * @param {'ko' | 'en' | 'ja'} locale
+ * @param {Map<string, string>} links
  * @returns {string}
  */
-function renderDomainCard(domainKey, domain, locale) {
+function renderDomainCard(domainKey, domain, locale, links) {
   const key = escapeHtml(domainKey);
   const headingId = `skill-domain-${key}`;
   const tall = domain.skills.length > TALL_DOMAIN_SKILLS ? ' skill-domain-card--tall' : '';
@@ -49,7 +72,12 @@ function renderDomainCard(domainKey, domain, locale) {
       const name = escapeHtml(skill.name);
       const cjk = CJK_SKILL_PATTERN.test(skill.name) ? ' skill-item--cjk' : '';
       const tier = Number(skill.level) >= 90 ? ' data-tier="core"' : '';
-      return `<li class="skill-item${cjk}" data-skill="${name}"${tier}>${name}</li>`;
+      const target = links.get(skill.name);
+      const label = { ko: '적용 사례', en: 'work example', ja: '活用事例' }[locale];
+      const body = target
+        ? `<a href="#${escapeHtml(target)}" aria-label="${name} · ${label}">${name}</a>`
+        : name;
+      return `<li class="skill-item${cjk}" data-skill="${name}"${tier}>${body}</li>`;
     })
     .join('');
   return (
@@ -68,11 +96,13 @@ function renderDomainCard(domainKey, domain, locale) {
  * Server-rendered skill domain cards: the settled markup the client only hydrates.
  * @param {Record<string, import('../skill-radar-data').SSoTSkillCategory> | null | undefined} skills
  * @param {'ko' | 'en' | 'ja'} locale
+ * @param {EvidenceSources} [sources]
  * @returns {string}
  */
-function generateSkillDomainCards(skills, locale) {
+function generateSkillDomainCards(skills, locale, sources = {}) {
+  const links = skillEvidenceLinks(locale, sources);
   return Object.entries(buildSkillRadarData(skills))
-    .map(([domainKey, domain]) => renderDomainCard(domainKey, domain, locale))
+    .map(([domainKey, domain]) => renderDomainCard(domainKey, domain, locale, links))
     .join('');
 }
 

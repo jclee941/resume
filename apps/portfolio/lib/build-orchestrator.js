@@ -26,6 +26,11 @@ const RESUME_PDFS = [
   { source: 'resume_full.pdf', asset: 'resume-full.pdf', buffer: 'resumeFullPdfBuffer' },
 ];
 
+/** @param {string} source */
+function embedResumeJson(source) {
+  return escapeForTemplateLiteral(JSON.stringify(JSON.parse(source)), ESCAPE_PATTERNS);
+}
+
 /** @param {BuildLogger} logger */
 function copyResumePdfs(logger) {
   for (const pdf of RESUME_PDFS) {
@@ -199,9 +204,9 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
     indexHtml: pages.indexHtml,
     indexEnHtml: pages.indexEnHtml,
     indexJaHtml: pages.indexJaHtml,
-    resumeDataJson: escapeForTemplateLiteral(inputs.projectDataRaw, ESCAPE_PATTERNS),
-    resumeDataEnJson: escapeForTemplateLiteral(inputs.projectDataEnRaw, ESCAPE_PATTERNS),
-    resumeDataJaJson: escapeForTemplateLiteral(inputs.projectDataJaRaw, ESCAPE_PATTERNS),
+    resumeDataJson: embedResumeJson(inputs.projectDataRaw),
+    resumeDataEnJson: embedResumeJson(inputs.projectDataEnRaw),
+    resumeDataJaJson: embedResumeJson(inputs.projectDataJaRaw),
     manifestJson: inputs.manifestJson,
     manifestEnJson: inputs.manifestEnJson,
     manifestJaJson: buildJapaneseManifest(inputs.manifestJson, identity),

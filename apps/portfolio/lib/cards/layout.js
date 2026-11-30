@@ -31,6 +31,7 @@ const CONTACT_LABELS = {
  * @property {string} email
  * @property {string} website
  * @property {string} [blog]
+ * @property {string} [blogLabel]
  */
 
 /**
@@ -142,7 +143,7 @@ function generateContactGrid(contactData, locale = 'ko') {
             ? link(contactData.linkedin, 'LinkedIn')
             : ''
         }
-        ${isHttpUrl(contactData.blog) ? link(contactData.blog, labels.blog, true) : ''}
+        ${isHttpUrl(contactData.blog) ? link(contactData.blog, escapeHtml(contactData.blogLabel || labels.blog), true) : ''}
         <a class="contact-item contact-item--email" href="mailto:${escapeHtml(email)}" data-contact-email="${escapeHtml(email)}"><span class="contact-item__label">${labels.email}</span> <span class="contact-item__value">${escapeHtml(email)}</span></a>
         <span class="contact-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
   `;

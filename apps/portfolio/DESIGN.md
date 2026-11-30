@@ -467,7 +467,7 @@ tests depend on them.
 
 - **Placement**: `section#lab.section-lab` follows the projects section. Section title KO 데모,
   EN Demos, JA デモ; the header links to it.
-- **Brief**: a reviewer operates three small tools tied to the security work on this page.
+- **Brief**: a reviewer explores security controls and an incident investigation.
   Primary action: none of its own. The page keeps one prominent action (the hero contact link);
   every lab control uses the ghost button, option or field recipe. Priorities in reading order:
   what can be tried (tabs and panel title), the controls, the result with its reason.
@@ -476,23 +476,23 @@ tests depend on them.
   auto-cycling demos, any request without a press, success animation, tooltips that hold
   required information.
 - **Required content**: the intro sentence that says which demos use synthetic data and which
-  one sends real requests; three tabs; per panel a title, one sentence saying what to try,
+  one sends real requests; four tabs; per panel a title, one sentence saying what to try,
   labelled controls and a result that states its reason; the per-demo items below.
-- **Data**: synthetic only. Public addresses come from the documentation ranges (192.0.2.0/24,
+- **Data**: the simulated records use synthetic examples. The VPN conclusion comes from the documented career entry. Public addresses come from the documentation ranges (192.0.2.0/24,
   198.51.100.0/24, 203.0.113.0/24), private ones from 10.0.0.0/8, host names from `example.com`.
   No employer, client, person or real system appears in a demo.
-- **Structure**: `p.lab-intro`, then `div.lab` holding `div.lab-tabs` (three `button.lab-tab`)
-  and three `div.lab-panel` (ids `lab-firewall`, `lab-detection`, `lab-headers`), each with
+- **Structure**: `p.lab-intro`, then `div.lab` holding `div.lab-tabs` (four `button.lab-tab`)
+  and four `div.lab-panel` (ids `lab-firewall`, `lab-detection`, `lab-headers`, `lab-vpn`), each with
   `h3.lab-panel__title`, `p.lab-panel__desc` and `div.lab-panel__body`. Panels are `div`s, so the
   page keeps one `section` per page region.
 - **Tabs**: WAI-ARIA tabs with automatic activation. Left/Right, Home and End move focus and
   selection, only the selected tab is in the tab order, and the selected tab takes
-  `--accent-wash-3` and a check glyph. Labels are one noun (KO 방화벽 정책/탐지 룰/응답 헤더, EN
-  Firewall/Detection/Headers, JA ファイアウォール/検知ルール/ヘッダー). All three stay visible
+  `--accent-wash-3` and a check glyph. Labels are one noun (KO 방화벽 정책/탐지 룰/응답 헤더/VPN 진단, EN
+  Firewall/Detection/Headers/VPN, JA ファイアウォール/検知ルール/ヘッダー/VPN診断). Tabs wrap
   without sideways scrolling at 320px, and no label breaks inside a word. A panel id in the URL
   hash selects that tab on load and on `hashchange`.
-- **Without JavaScript**: the tab row is hidden, all three panels show in order with their
-  static content, every control is disabled and each panel says the demo needs scripts. Panels
+- **Without JavaScript**: the tab row is hidden, all panels show in order. VPN evidence disclosures support native
+  keyboard and touch input. The other panels show their explanatory note and disabled controls. Panels
   collapse to the selected one only under `html.js`.
 - **Session state**: nothing in the lab is stored. A reload returns every demo to its default and
   the header check to idle. Choosing a tab does not change the URL; a panel id in the URL hash is
@@ -532,6 +532,8 @@ tests depend on them.
   (`--measure-lab-en`); Korean and Japanese keep the panel measure.
 - **Phone type**: at 640px and below, sentences inside the demos use `--text-base`; labels, chips
   and mono tokens keep the label size.
+- **VPN diagnosis** (`#lab-vpn`) presents fictional device, session and change records as native
+  disclosures. The last disclosure gives the documented incident finding and links to the role.
 - **Firewall policy simulator** (`#lab-firewall`): a packet (sample options, or source,
   destination, protocol and port fields) is evaluated top-down against an editable policy. The
   first enabled rule that matches decides, and an implicit deny closes the list. The table marks
