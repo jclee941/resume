@@ -40,7 +40,7 @@ describe('portfolio visual CSS contract', () => {
     expect(phone).toMatch(
       /\.hero-cta\s*{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/
     );
-    expect(phone).toMatch(/\.hero-cta \.link-subtle--primary\s*{\s*grid-column: 1 \/ -1;/);
+    expect(phone).toMatch(/\.hero-cta \.link-subtle--quiet\s*{\s*grid-column: 1 \/ -1;/);
   });
 
   test('S3 contact links remain plain anchors but gain card affordance', () => {

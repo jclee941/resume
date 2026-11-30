@@ -103,7 +103,7 @@ const RUNTIME_COPY = {
     bootstrap: 'The portfolio could not be loaded. Please try again shortly.',
     actions: [
       ['Projects', '#projects'],
-      ['Resume PDF', '/resume.pdf'],
+      ['Resume PDF', '/resume-en.pdf'],
       ['Contact', '#contact'],
     ],
   },

@@ -118,7 +118,7 @@ export function getRecruiterLabels() {
       evidence: 'Repanuge',
       contact: 'Tepodup',
       projects: 'Rogusize',
-      pdf: 'FAZ (VA)',
+      pdf: 'Nodalov FAZ',
       dismiss: 'Sifagol',
       actionBar: 'Duzetumik rebadem',
     };

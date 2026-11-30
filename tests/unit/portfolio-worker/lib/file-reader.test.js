@@ -38,10 +38,14 @@ describe('file-reader', () => {
   });
 
   describe('getFilesToRead', () => {
-    it('returns an array of 16 file specs', () => {
+    it('reads the profile photo and English PDF as optional binary inputs', () => {
       const files = getFilesToRead('/base');
       expect(Array.isArray(files)).toBe(true);
-      expect(files).toHaveLength(16);
+      expect(files.find((file) => file.name === 'resumeEnPdfBuffer')).toMatchObject({
+        path: '/packages/data/resumes/master/resume_en.pdf',
+        encoding: null,
+        optional: true,
+      });
       expect(files.find((file) => file.name === 'profilePhotoBuffer')).toMatchObject({
         path: '/base/assets/profile-photo.jpg',
         encoding: null,

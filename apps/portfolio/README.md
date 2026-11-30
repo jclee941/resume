@@ -13,7 +13,8 @@ From `apps/portfolio/`, `node generate-worker.js` (delegating to
 Worker consumed by [`entry.js`](entry.js) alongside the in-process
 `apps/job-dashboard/src/index.js` runtime
 ([ADR 0009](../../docs/adr/0009-single-worker-consolidation.md)). It also
-copies generated A4 PDFs into `assets/resume.pdf` and `assets/resume-full.pdf`.
+copies the generated Korean summary, Korean full CV and English résumé to
+`assets/resume.pdf`, `assets/resume-full.pdf` and `assets/resume-en.pdf`.
 Never edit `worker.js` or generated `data*.json` files directly.
 
 [`entry.js`](entry.js) exports the merged Worker handlers (`fetch`, `scheduled`,

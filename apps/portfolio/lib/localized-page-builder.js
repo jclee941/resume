@@ -3,7 +3,7 @@ const {
   buildLocalizedHtml,
   escapeForTemplateLiteral,
 } = require('./html-transformer');
-const { buildHeroContent, buildProjectRolePaths } = require('./hero-content');
+const { buildHeroContent, buildProjectRolePaths, buildFeaturedCareer } = require('./hero-content');
 const { defaultOwnerIdentity, escapeRegExp } = require('./owner-identity');
 const { generateProjectMore, withCoverLetterFold, withAboutFold } = require('./cards/disclosures');
 
@@ -39,7 +39,7 @@ function sharedPageOptions({ cssContent, version, buildDeployedAt, buildDeployed
 function contentOptions(templates, locale, identity) {
   const suffix = locale === 'ko' ? '' : locale[0].toUpperCase() + locale.slice(1);
   return {
-    resumeCardsHtml: templates[`resumeCards${suffix}Html`],
+    resumeCardsHtml: buildFeaturedCareer(locale) + (templates[`resumeCards${suffix}Html`] || ''),
     projectCardsHtml: templates[`projectCards${suffix}Html`],
     projectMoreHtml: generateProjectMore(templates[`projectCards${suffix}Html`], locale),
     labDemosHtml: templates[`labDemos${suffix}Html`],

@@ -2,7 +2,7 @@ const { HERO_CONTENT } = require('./hero-content-data');
 const { defaultOwnerIdentity } = require('./owner-identity');
 const { breakJapanesePhrases } = require('./cards/text-breaks');
 
-const RESUME_PDF_PATH = '/resume.pdf';
+const FEATURED_CAREER_ID = 'featured-career';
 
 /** Widest proof-count text per locale; the slot reserves its width so the client count never reflows the chip. */
 const PROOF_COUNT_SIZER = { ko: '근거 00건', en: '00 evidence items', ja: '00件の根拠' };
@@ -73,16 +73,20 @@ function renderProofList(content) {
 /**
  * @param {HeroContent} content
  * @param {string} contactEmail
+ * @param {string} [locale]
  * @returns {string}
  */
-function renderActions(content, contactEmail) {
+function renderActions(content, contactEmail, locale) {
+  const pdfPath = locale === 'en' ? '/resume-en.pdf' : '/resume.pdf';
   const [contact, , projects, pdf] = content.actions;
+  const caseStudy = content.featuredCase;
+  const caseHref = caseStudy ? `#${FEATURED_CAREER_ID}` : '#projects';
   const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent(content.mailSubject)}`;
   return (
     `<div class="hero-cta" role="group" aria-label="${escapeHtml(content.actionsLabel)}">` +
     `<a href="${escapeHtml(mailto)}" class="link-subtle link-subtle--primary">${escapeHtml(contact)}</a>` +
-    `<a href="${RESUME_PDF_PATH}" download="${escapeHtml(content.downloadName)}" class="link-subtle">${escapeHtml(pdf)}</a>` +
-    `<a href="#projects" class="link-subtle link-subtle--quiet">${escapeHtml(projects)}</a>` +
+    `<a href="${pdfPath}" download="${escapeHtml(content.downloadName)}" class="link-subtle">${escapeHtml(pdf)}</a>` +
+    `<a href="${caseHref}" class="link-subtle link-subtle--quiet">${escapeHtml(caseStudy?.link || projects)}</a>` +
     '</div>'
   );
 }
@@ -140,7 +144,7 @@ function buildHeroContent(locale, identity = defaultOwnerIdentity(), parts = {})
     renderHeroTitle(content),
     `<p class="hero-role">${escapeHtml(content.role)}</p>`,
     `<p class="hero-positioning">${positioning}</p>`,
-    renderActions(content, identity.email),
+    renderActions(content, identity.email, locale),
     renderProofList(content),
     trustHtml,
     '</header>',
@@ -153,8 +157,27 @@ function buildHeroContent(locale, identity = defaultOwnerIdentity(), parts = {})
  * @param {string} [locale]
  * @returns {string}
  */
+function buildFeaturedCareer(locale) {
+  const caseStudy = heroContentFor(locale).featuredCase;
+  if (!caseStudy) return '';
+  const stages = caseStudy.stages
+    .map(
+      ([label, detail]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(detail)}</dd></div>`
+    )
+    .join('');
+  return (
+    `<article class="featured-career" aria-labelledby="${FEATURED_CAREER_ID}">` +
+    `<h3 id="${FEATURED_CAREER_ID}" tabindex="-1">${escapeHtml(caseStudy.title)}</h3>` +
+    `<dl class="project-case-notes">${stages}</dl></article>`
+  );
+}
+
+/**
+ * @param {string} [locale]
+ * @returns {string}
+ */
 function buildProjectRolePaths(locale) {
   return renderRoleQuickPaths(heroContentFor(locale), locale);
 }
 
-module.exports = { buildHeroContent, buildProjectRolePaths };
+module.exports = { buildHeroContent, buildProjectRolePaths, buildFeaturedCareer };

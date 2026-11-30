@@ -1,3 +1,7 @@
+.featured-career {
+  margin-bottom: var(--space-8);
+}
+
 .resume-list {
   display: grid;
   gap: var(--space-4);

@@ -59,7 +59,11 @@ export function renderMobileActionBar(labels) {
   bar.append(
     createActionLink(actions.mail, labels.contact),
     createActionLink('#projects', labels.projects),
-    createActionLink('/resume.pdf', labels.pdf, actions.downloadName),
+    createActionLink(
+      document.querySelector('#hero a[download]')?.getAttribute('href') || '/resume.pdf',
+      labels.pdf,
+      actions.downloadName
+    ),
     dismiss
   );
   dismiss.addEventListener('click', () => {

@@ -548,40 +548,45 @@ describe('Worker Routes', () => {
         applyNonceToHeaders: (h) => h,
       });
 
-      it('serves the asset as application/pdf with Content-Disposition on success', async () => {
-        const handler = buildHandler();
-        const deps = baseDeps();
-        const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46]); // %PDF
-        const env = {
-          ASSETS: {
-            fetch: async () =>
-              new Response(pdfBytes, {
-                status: 200,
-                headers: { 'Content-Type': 'application/octet-stream' },
-              }),
-          },
-        };
-        const res = await handler(
-          new URL('https://example.com/resume.pdf'),
-          new Request('https://example.com/resume.pdf'),
-          env,
-          deps.metrics,
-          deps.rateLimitHeaders,
-          deps.SECURITY_HEADERS,
-          deps.CACHE_POLICIES,
-          deps.applyNonceToHeaders,
-          Response,
-          Request,
-          URL,
-          Headers
-        );
-        expect(res.status).toBe(200);
-        expect(res.headers.get('Content-Type')).toBe('application/pdf');
-        expect(res.headers.get('Content-Disposition')).toMatch(/filename="resume_[^"]+\.pdf"/);
-        expect(deps.metrics.requests_success).toBe(1);
-        const buf = new Uint8Array(await res.arrayBuffer());
-        expect(Array.from(buf.slice(0, 4))).toEqual([0x25, 0x50, 0x44, 0x46]);
-      });
+      it.each(['/resume.pdf', '/resume-full.pdf', '/resume-en.pdf'])(
+        'serves %s from its matching static asset',
+        async (assetPath) => {
+          const handler = buildHandler();
+          const deps = baseDeps();
+          const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46]); // %PDF
+          const env = {
+            ASSETS: {
+              fetch: async (request) => {
+                expect(new URL(request.url).pathname).toBe(assetPath);
+                return new Response(pdfBytes, {
+                  status: 200,
+                  headers: { 'Content-Type': 'application/octet-stream' },
+                });
+              },
+            },
+          };
+          const res = await handler(
+            new URL(assetPath, 'https://example.com'),
+            new Request(new URL(assetPath, 'https://example.com')),
+            env,
+            deps.metrics,
+            deps.rateLimitHeaders,
+            deps.SECURITY_HEADERS,
+            deps.CACHE_POLICIES,
+            deps.applyNonceToHeaders,
+            Response,
+            Request,
+            URL,
+            Headers
+          );
+          expect(res.status).toBe(200);
+          expect(res.headers.get('Content-Type')).toBe('application/pdf');
+          expect(res.headers.get('Content-Disposition')).toMatch(/filename="resume_[^"]+\.pdf"/);
+          expect(deps.metrics.requests_success).toBe(1);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          expect(Array.from(buf.slice(0, 4))).toEqual([0x25, 0x50, 0x44, 0x46]);
+        }
+      );
 
       it('returns 404 when the asset is missing', async () => {
         const handler = buildHandler();
