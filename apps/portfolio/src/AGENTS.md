@@ -12,17 +12,18 @@ Scope reason: score 5; retained browser-source domain.
 
 ## WHERE TO LOOK
 
-| Task                  | Location                                                  | Notes                                                    |
-| --------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
-| CSS composition       | `styles/main.css`                                         | Ordered import graph                                     |
-| Design tokens         | `styles/variables.css`, `styles/variables-components.css` | Foundations; component recipes and technology tag colors |
-| Browser bootstrap     | `scripts/main.js`                                         | Feature initialization and service-worker registration   |
-| ESM loading           | `scripts/package.json`                                    | Module marker used by Node and Jest                      |
-| Shared DOM formatting | `scripts/modules/project-card-formatting.js`              | Escaping, icons, technology classes                      |
-| Recruiter features    | `scripts/modules/recruiter-*.js`                          | Role proofs, interactions, mobile actions                |
-| Timeline              | `scripts/modules/timeline.js`                             | Binds the server-rendered `lib/cards/timeline*.js`       |
-| Disclosures           | `scripts/modules/disclosure.js`                           | Shared geometry animation and toggle binding             |
-| Theme contract        | `scripts/modules/theme.js`                                | Dark-only compatibility behavior                         |
+| Task                  | Location                                                  | Notes                                                                                                              |
+| --------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| CSS composition       | `styles/main.css`                                         | Ordered import graph                                                                                               |
+| Design tokens         | `styles/variables.css`, `styles/variables-components.css` | Foundations; component recipes and technology tag colors                                                           |
+| Browser bootstrap     | `scripts/main.js`                                         | Feature initialization and service-worker registration                                                             |
+| ESM loading           | `scripts/package.json`                                    | Module marker used by Node and Jest                                                                                |
+| Shared DOM formatting | `scripts/modules/project-card-formatting.js`              | Escaping, icons, technology classes                                                                                |
+| Recruiter features    | `scripts/modules/recruiter-*.js`                          | Role proofs, interactions, mobile actions                                                                          |
+| Timeline              | `scripts/modules/timeline.js`                             | Binds the server-rendered `lib/cards/timeline*.js`                                                                 |
+| Disclosures           | `scripts/modules/disclosure.js`                           | Shared geometry animation and toggle binding                                                                       |
+| Theme contract        | `scripts/modules/theme.js`                                | Dark-only compatibility behavior                                                                                   |
+| Lab demos             | `scripts/modules/lab-*.js`, `styles/lab*.css`             | Bind `lib/cards/lab*.js`; shared helpers in `lab-shared.js`, primitives in `lab-controls.css` and `lab-output.css` |
 
 ## CONVENTIONS
 

@@ -31,6 +31,11 @@
     visibility var(--transition-fast);
 }
 
+/* A control whose accessible name carries more context than its hint needs shows this label. */
+[data-tooltip][data-tooltip-label]::after {
+  content: attr(data-tooltip-label);
+}
+
 [data-tooltip='above']::after {
   top: auto;
   bottom: calc(100% + var(--space-2));
@@ -46,4 +51,11 @@
 [data-tooltip]:focus-visible::after {
   opacity: 1;
   visibility: visible;
+}
+
+/* Escape puts the hint of the focused or hovered control away until focus or the pointer leaves
+   it (ui.js), so a hint that covers a neighbouring control never has to be moved away from. */
+[data-tooltip][data-tooltip-dismissed]::after {
+  opacity: 0;
+  visibility: hidden;
 }

@@ -161,6 +161,24 @@ var(--container-max))`, `margin-inline: auto`. `--gutter` is `clamp(1rem, 4vw, 2
 - About-grid text wraps long technology sequences at 320px without widening either
   column; soft breaks follow middle-dot separators.
 
+### Layout lines
+
+- Layout: lab section (`#lab`) - three unrelated tools would triple the section height -> tab
+  strip over one panel
+  (https://github.com/changeroa/StyleGallery/blob/main/patterns/in-line-grouping/tab-strip.md);
+  scroll owner: document; anti-patterns: a panel with its own vertical scroll, a tab row that
+  scrolls sideways or hides a tab, panels that stay hidden when scripts do not run.
+- Layout: firewall panel - packet inputs and the policy table must be read together -> narrow
+  controls column beside the wide table from 1440px; from 768px the samples and the packet form
+  share a row above the result and the table; one column below
+  (https://github.com/changeroa/StyleGallery/blob/main/patterns/split-sidebar/sidebar.md);
+  scroll owner: document; anti-patterns: a table that scrolls sideways on a phone, a result
+  placed below the fold of its own controls on desktop.
+- Layout: detection and header panels - controls first, then the output they change -> stack
+  (https://github.com/changeroa/StyleGallery/blob/main/patterns/stacking/stack.md); scroll
+  owner: document; anti-patterns: controls split above and below the output, a timeline wider
+  than the viewport.
+
 ## 5. Components
 
 ### Primitives
@@ -217,7 +235,7 @@ var(--container-max))`, `margin-inline: auto`. `--gutter` is `clamp(1rem, 4vw, 2
 
 ### Section order
 
-Every locale renders the same order: hero → resume (experience) → projects → skills →
+Every locale renders the same order: hero → resume (experience) → projects → lab (demos) → skills →
 about → certifications → cover letter → operated → contact. Experience and projects come
 first because they carry the hiring evidence; section ids never change because anchors and
 tests depend on them.
@@ -229,9 +247,12 @@ tests depend on them.
   (`lang-switcher--phone` before the toggle, `lang-switcher--desktop` after the links), each
   `display: none` outside its breakpoint (768px), so exactly one is exposed and DOM order
   equals visual order at every width without positive `tabindex`.
-- **Links**: localized labels in section order (KO 경력/프로젝트/기술/소개/연락처, EN
-  Experience/Projects/Skills/About/Contact, JA 経歴/プロジェクト/スキル/概要/連絡先); never
-  English abbreviations on a KO or JA page.
+- **Links**: localized labels in section order (KO 경력/프로젝트/데모/기술/소개/연락처, EN
+  Experience/Projects/Demos/Skills/About/Contact, JA
+  経歴/プロジェクト/デモ/スキル/概要/連絡先); never English abbreviations on a KO or JA page.
+- **Fit**: from 769px the six links, the logo and the language switcher share one row in every
+  locale without overlap or page overflow; links keep 44px targets and `--space-2` between
+  neighbours.
 - **Surface**: full-bleed band of `--surface-header` with `--glass-blur` and a 1px bottom
   divider; inner content aligns to the page container.
 - **Accessibility**: 44px targets at least `--space-2` apart, localized toggle names, current
@@ -442,6 +463,129 @@ tests depend on them.
   numerals and separators stay mono and a localized word (현재, 現在) is its own span in
   `--font-label`.
 
+### Lab demos
+
+- **Placement**: `section#lab.section-lab` follows the projects section. Section title KO 데모,
+  EN Demos, JA デモ; the header links to it.
+- **Brief**: a reviewer operates three small tools tied to the security work on this page.
+  Primary action: none of its own. The page keeps one prominent action (the hero contact link);
+  every lab control uses the ghost button, option or field recipe. Priorities in reading order:
+  what can be tried (tabs and panel title), the controls, the result with its reason.
+- **Left out on purpose**: score gauges and stat tiles, percentages and ratios, packet or
+  particle animation, a terminal skin or typing effect, hype badges, auto-running or
+  auto-cycling demos, any request without a press, success animation, tooltips that hold
+  required information.
+- **Required content**: the intro sentence that says which demos use synthetic data and which
+  one sends real requests; three tabs; per panel a title, one sentence saying what to try,
+  labelled controls and a result that states its reason; the per-demo items below.
+- **Data**: synthetic only. Public addresses come from the documentation ranges (192.0.2.0/24,
+  198.51.100.0/24, 203.0.113.0/24), private ones from 10.0.0.0/8, host names from `example.com`.
+  No employer, client, person or real system appears in a demo.
+- **Structure**: `p.lab-intro`, then `div.lab` holding `div.lab-tabs` (three `button.lab-tab`)
+  and three `div.lab-panel` (ids `lab-firewall`, `lab-detection`, `lab-headers`), each with
+  `h3.lab-panel__title`, `p.lab-panel__desc` and `div.lab-panel__body`. Panels are `div`s, so the
+  page keeps one `section` per page region.
+- **Tabs**: WAI-ARIA tabs with automatic activation. Left/Right, Home and End move focus and
+  selection, only the selected tab is in the tab order, and the selected tab takes
+  `--accent-wash-3` and a check glyph. Labels are one noun (KO 방화벽 정책/탐지 룰/응답 헤더, EN
+  Firewall/Detection/Headers, JA ファイアウォール/検知ルール/ヘッダー). All three stay visible
+  without sideways scrolling at 320px, and no label breaks inside a word. A panel id in the URL
+  hash selects that tab on load and on `hashchange`.
+- **Without JavaScript**: the tab row is hidden, all three panels show in order with their
+  static content, every control is disabled and each panel says the demo needs scripts. Panels
+  collapse to the selected one only under `html.js`.
+- **Session state**: nothing in the lab is stored. A reload returns every demo to its default and
+  the header check to idle. Choosing a tab does not change the URL; a panel id in the URL hash is
+  the one way to open the page on a given tab.
+- **Shared primitives** (`lab.css`, `lab-controls.css`, `lab-output.css`): `.lab-panel` (surface
+  card), `.lab-option` (selectable option button: interactive-surface recipe, `aria-pressed`,
+  check glyph when selected), `.lab-field` (visible label above an input, select or range;
+  `--surface-inset` fill, `--border-control` edge, 44px height, the default value repeated as
+  placeholder), ghost `.link-subtle` buttons for actions, `.lab-result` (`role="status"`, verdict
+  line plus reason), `.lab-verdict` (glyph plus label for allow, deny, warn and neutral; colour
+  never carries the verdict alone), `.lab-table` (label-face headers, mono for Latin tokens, rows
+  that stack when the panel body is narrower than 720px so a table never outgrows its card),
+  `.lab-group` (fieldset and legend over an option row), `.lab-switch` (on/off switch with a
+  check glyph), `.lab-earlier` (label on a result kept from an earlier run), `.lab-code` (mono
+  block that wraps and can be selected), `.lab-note` (muted small print). Row and option state
+  uses the wash ramp and a glyph: no coloured side bar, no accent outline. A selected tab or
+  option trades side padding for its glyph, so a selection never moves or resizes a control.
+  Output wells (`.lab-result`, `.lab-code`, the firewall findings) sit on `--surface-inset`
+  without a frame of their own, so the panel stays the one card. Control labels, verdict chips,
+  table headers and Latin tokens (CIDR ranges, service tokens) are fixed copy and stay on one
+  line; the sample packet options and the two detection switches take two lines by design: a
+  sample names its source and then its destination after an arrow, a switch names its effect and
+  then, in parentheses, what it applies to; each line stays whole, so they keep one height. A
+  header name breaks at its spaces; a word of it stays whole in the table and wraps
+  inside only in a stacked row narrower than the word. Free-form values (observed header values,
+  raw headers) wrap anywhere.
+- **Line breaks**: sentences (intro, titles, descriptions, notes, result reasons, findings,
+  summaries, messages, the row sentences of both demos) break only between phrases. The copy
+  joins the words of a phrase with U+00A0: a noun with its modifiers, a verb with its auxiliary,
+  a short clause that fits a phone line, a quoted rule name. A Japanese sentence ends a phrase at
+  、 and 。 and at U+200B, and U+2028 starts a new line. A phrase is an inline block
+  (`.lab-phrase`), so it moves to the next line whole and wraps inside only where its column is
+  narrower than the phrase. Japanese labels break only at a space or at punctuation. In the
+  firewall table a phrase of a rule name stays on one line; in a stacked table a cell that holds
+  a sentence puts its label above it, and in the header table that cell keeps about a third of
+  the width. English prose keeps a reading measure of about 70 characters a line
+  (`--measure-lab-en`); Korean and Japanese keep the panel measure.
+- **Phone type**: at 640px and below, sentences inside the demos use `--text-base`; labels, chips
+  and mono tokens keep the label size.
+- **Firewall policy simulator** (`#lab-firewall`): a packet (sample options, or source,
+  destination, protocol and port fields) is evaluated top-down against an editable policy. The
+  first enabled rule that matches decides, and an implicit deny closes the list. The table marks
+  each rule as not matched (with the field that failed), matched, or not evaluated; the result
+  names the deciding rule. Each rule moves up or down with buttons and switches on or off, and a
+  reset restores the default. A policy check lists rules that an earlier rule fully covers and
+  any enabled allow rule that covers every source, destination and service. Each finding is two
+  sentences, what is wrong and which rule causes it; the second starts on a new line at the same
+  edge as the first, with the warning glyph hanging in the left padding.
+  Invalid input shows its cause beside the field and leaves the last result in place. The trace
+  column keeps the width of its longest label (each trace cell holds every label, hidden, under
+  the one it shows), and on a narrow panel the result keeps room for its longest reason, so
+  pressing a switch or a sample never moves the table under the pointer.
+- **Detection rule tuning** (`#lab-detection`): one hour of synthetic authentication events from
+  six sources with a stated ground truth (three attacks, three benign). Controls: failure
+  threshold, time window, count mode (failures or distinct accounts), service-account exception
+  and repeat-alert suppression, plus presets. From 768px the preset group spans the row and
+  the time window and count mode sit side by side under it; from 1024px the three groups share
+  a row, where time window and count mode keep their options on one line and the preset group
+  wraps first. The time-window label carries the unit (KO 시간 창 (분)) and its options are bare
+  numbers. Each source row puts its timeline beside the row text from 1024px and under it
+  below that; on a phone the address and the verdict share the first line of a row and the
+  description and ground truth run under them at full width. Output, in this order: the summary
+  (attacks detected and missed, false alerts, alerts sent) right under the controls, so a change
+  shows where it was made; a timeline with one row per source and its verdict (detected, missed,
+  false alert, quiet); the legend of the timeline; and the equivalent SPL with its throttle
+  settings. The simulation uses the same fixed buckets
+  the SPL shows.
+- **Response header check** (`#lab-headers`): a button sends two `HEAD` requests for the current
+  page and reports what this browser received: CSP default, per-response nonce (the two nonces
+  differ), `strict-dynamic`, frame blocking, HSTS, MIME sniffing, referrer, cross-origin and
+  permissions policies, and the rate-limit counters. Referrer-Policy is met when the policy the
+  browser applies keeps the path and query from other origins (no-referrer, same-origin,
+  strict-origin, strict-origin-when-cross-origin); Permissions-Policy is met when camera and
+  geolocation are off. Each row gives the header, the observed
+  value, a verdict and one sentence on what it prevents; the raw headers sit behind a
+  disclosure. Nothing is shown as observed before a check has run. On a phone the status
+  message takes its own line under the button.
+
+| State, and what decides it                        | The user sees                                                                                                       | Next action offered | Requests that run                        | Must not show or run                           | Leaves by                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------- | ---------------------------------------------- | -------------------------------- |
+| Idle: no check has run                            | what the check does and the control list without values                                                             | Run check           | none                                     | observed values, a verdict, a time             | pressing the button              |
+| Checking: requests pending                        | the button in its busy state at the same size; an earlier result stays                                              | none                | two `HEAD` requests, one after the other | a second run, a cleared result, an empty table | both settle, or the 8 s deadline |
+| Checked: both responses arrived                   | one row per control with observed value and verdict, and the time of the check                                      | Run again           | none                                     | the previous error, a busy state               | pressing the button              |
+| Limited: a response is 429                        | the limit message with the wait from `Retry-After`; an earlier result stays, marked as earlier                      | Run again           | none until pressed                       | a verdict built from the 429 response          | pressing the button              |
+| Failed: network error, deadline or another status | the cause and what to do next, next to the button (under it on a phone); an earlier result stays, marked as earlier | Run again           | none until pressed                       | "no header" verdicts, an empty success         | pressing the button              |
+
+- **States**: every control ships hover (pointer devices), pressed, focus-visible and disabled.
+  Controls are server-rendered disabled and enabled when their module binds. Results announce
+  through `role="status"`; a changed verdict never moves focus.
+- **Motion**: colour transitions, and the switch thumb slides to its side; under reduced motion
+  the thumb moves without sliding. Panels switch without animation.
+- **Print**: the section is not printed.
+
 ### Skill domain cards
 
 - **Structure**: static `article.skill-domain-card` (icon, `h3`, count) with every skill as a
@@ -497,6 +641,15 @@ tests depend on them.
 - It shows on pointer hover (hover-capable devices only) and on `:focus-visible`, aligns to the
   control's right edge so it opens leftward and stays inside the viewport from 320 to 1920px
   (`--tooltip-max-width`), and uses system colours in forced-colors mode.
+- A control whose accessible name carries more context than a hint needs adds
+  `data-tooltip-label`, and the tooltip shows that label instead. The firewall table's move and
+  on/off controls show the action alone (KO 위로 이동) while the name also says which rule; the
+  label is always the start of the name. Their hints open right under the control, the move
+  hints towards the switch, so a hint never covers the trace text of the next row. A move
+  control that cannot be used shows no hint.
+- A hint can cover part of a neighbouring control, so Escape puts the hint of the focused or
+  hovered control away without moving focus or the pointer (`ui.js` sets
+  `data-tooltip-dismissed`); it shows again once focus or the pointer has left and come back.
 
 ## 6. Motion & Interaction
 
@@ -567,7 +720,7 @@ full `--bg-secondary` band lose their tonal step exactly where the reader is loo
 3. Layout: `layout.css`, `site-header.css`.
 4. Primitives: `surfaces.css`, `buttons.css`.
 5. Sections: hero, recruiter, about, cover letter, timeline, credentials, projects,
-   deep dive, skills, operated, contact, action bar files in page order.
+   deep dive, lab, skills, operated, contact, action bar files in page order.
 6. Cross-cutting: `animations.css`, `cjk-typography.css`, `contrast-modes.css`,
    `print.css` (last).
 

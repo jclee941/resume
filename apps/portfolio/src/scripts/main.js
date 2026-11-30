@@ -6,6 +6,10 @@ import { initProjectCards } from './modules/project-cards.js';
 import { initProjectMore } from './modules/project-more.js';
 import { initRecruiterEnhancements } from './modules/recruiter-enhancements.js';
 import { initCoverLetterFold } from './modules/cover-letter-fold.js';
+import { initLabTabs } from './modules/lab-tabs.js';
+import { initLabFirewall } from './modules/lab-firewall.js';
+import { initLabDetection } from './modules/lab-detection.js';
+import { initLabHeaders } from './modules/lab-headers.js';
 
 function restoreHashScrollTarget() {
   if (!window.location.hash) return;
@@ -80,6 +84,10 @@ function bootstrapPortfolio() {
     initCoverLetterFold,
     initSkillRadar,
     initCareerTimeline,
+    initLabTabs,
+    initLabFirewall,
+    initLabDetection,
+    initLabHeaders,
     restoreHashScrollTarget,
   ];
   const failed = initialisers.filter((initialise) => {

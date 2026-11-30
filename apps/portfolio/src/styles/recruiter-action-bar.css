@@ -104,6 +104,11 @@
   body {
     padding-bottom: var(--space-20);
   }
+
+  /* Keyboard focus scrolls a control clear of the fixed bar instead of leaving it underneath. */
+  html {
+    scroll-padding-bottom: var(--space-20);
+  }
 }
 
 @media (max-width: 420px) {
@@ -123,5 +128,9 @@
 
   body {
     padding-bottom: calc(var(--space-20) + var(--control-min) + var(--space-2));
+  }
+
+  html {
+    scroll-padding-bottom: calc(var(--space-20) + var(--control-min) + var(--space-2));
   }
 }

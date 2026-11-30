@@ -14,7 +14,7 @@ const orderedProjects = [...projectData.projects].sort(
 const EXPECTED = {
   RESUMES: projectData.resume.length,
   PROJECTS: projectData.projects.length,
-  NAV_LINKS: 5,
+  NAV_LINKS: 6,
   CONTACT_LINKS: 5,
 };
 
@@ -44,9 +44,10 @@ test.describe('Navigation', () => {
 
     await expect(navLinks.nth(0)).toHaveAttribute('href', '#resume');
     await expect(navLinks.nth(1)).toHaveAttribute('href', '#projects');
-    await expect(navLinks.nth(2)).toHaveAttribute('href', '#skills');
-    await expect(navLinks.nth(3)).toHaveAttribute('href', '#about');
-    await expect(navLinks.nth(4)).toHaveAttribute('href', '#contact');
+    await expect(navLinks.nth(2)).toHaveAttribute('href', '#lab');
+    await expect(navLinks.nth(3)).toHaveAttribute('href', '#skills');
+    await expect(navLinks.nth(4)).toHaveAttribute('href', '#about');
+    await expect(navLinks.nth(5)).toHaveAttribute('href', '#contact');
   });
 
   test('navigation links should scroll to sections', async ({ page }) => {

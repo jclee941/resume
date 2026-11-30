@@ -129,6 +129,10 @@ describe('simplification: project cards do not re-present the description as bul
       'initProjectMore',
       'initRecruiterEnhancements',
       'initCoverLetterFold',
+      'initLabTabs',
+      'initLabFirewall',
+      'initLabDetection',
+      'initLabHeaders',
     ]) {
       context[name] = initialiser(name);
     }
@@ -154,6 +158,10 @@ describe('simplification: project cards do not re-present the description as bul
       'initCoverLetterFold',
       'initSkillRadar',
       'initCareerTimeline',
+      'initLabTabs',
+      'initLabFirewall',
+      'initLabDetection',
+      'initLabHeaders',
     ]) {
       expect(context[name]).toHaveBeenCalledTimes(1);
     }

@@ -1,0 +1,251 @@
+/* Lab output shared by every demo: results, verdicts, tables, code blocks and notes. Output
+   wells (result, code block, firewall findings) sit on the inset fill without a frame of their
+   own: the panel is the one card. */
+
+/* Result: role="status" region with a verdict line and its reason. */
+.lab-result {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-inset);
+}
+
+.lab-result__reason {
+  color: var(--text-secondary);
+}
+
+/* A stale result stays in place, muted and labelled as earlier. */
+.lab-earlier {
+  display: none;
+  color: var(--text-secondary);
+  font-weight: var(--font-semibold);
+}
+
+[data-stale='true'] .lab-earlier {
+  display: revert;
+}
+
+.lab-result[data-stale='true'],
+.lab-result[data-stale='true'] .lab-result__reason,
+[data-stale='true'] .lab-table td {
+  color: var(--text-muted);
+}
+
+/* Verdict: glyph plus label; colour never carries the verdict alone. */
+.lab-verdict {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: var(--space-6);
+  padding: var(--space-0-5) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--accent-wash-1);
+  color: var(--text-secondary);
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+
+.lab-verdict:not([data-verdict]) {
+  display: none;
+}
+
+.lab-verdict::before {
+  content: '\2013' / '';
+  flex: none;
+}
+
+.lab-verdict[data-verdict='allow'] {
+  background-color: var(--success-wash);
+  color: var(--color-success);
+}
+
+.lab-verdict[data-verdict='allow']::before {
+  content: '' / '';
+  width: var(--check-inline-width);
+  height: var(--check-inline-height);
+  border-right: var(--glyph-stroke) solid currentColor;
+  border-bottom: var(--glyph-stroke) solid currentColor;
+  transform: translateY(var(--check-inline-lift)) rotate(var(--check-inline-turn));
+}
+
+.lab-verdict[data-verdict='deny'] {
+  background-color: var(--error-wash);
+  color: var(--color-error);
+}
+
+.lab-verdict[data-verdict='deny']::before {
+  content: '\00d7' / '';
+}
+
+.lab-verdict[data-verdict='warn'] {
+  background-color: var(--warning-wash);
+  color: var(--color-warning);
+}
+
+.lab-verdict[data-verdict='warn']::before {
+  content: '!' / '';
+}
+
+[data-stale='true'] .lab-verdict {
+  background-color: var(--accent-wash-1);
+  color: var(--text-muted);
+}
+
+/* Table: label-face headers, mono for Latin tokens, stacked rows on phones. */
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.lab-table th {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border-primary);
+  color: var(--text-muted);
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: var(--tracking-label);
+  text-align: left;
+}
+
+.lab-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+/* A free-form value (an observed header value) breaks anywhere, so it never sets the width of
+   its column; every other cell is at least as wide as its longest word. */
+.lab-table [data-observed] {
+  overflow-wrap: anywhere;
+}
+
+.lab-table tr[data-row-state='current'] td {
+  background-color: var(--accent-wash-3);
+  color: var(--text-primary);
+}
+
+.lab-table tr[data-row-state='skipped'] td {
+  color: var(--text-muted);
+}
+
+.lab-token {
+  font-family: var(--font-mono);
+}
+
+.lab-table .lab-token {
+  font-size: var(--text-xs);
+}
+
+/* Code: mono block that wraps and can be selected. */
+.lab-code {
+  display: block;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-inset);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.lab-note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A table stacks its rows whenever the panel body is too narrow for its columns, whatever the
+   viewport: the firewall table needs about 680px. */
+@container lab-body (max-width: 719px) {
+  .lab-table,
+  .lab-table tbody,
+  .lab-table tr,
+  .lab-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .lab-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lab-table tr {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .lab-table td {
+    display: grid;
+    grid-template-columns: var(--space-24) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 0;
+  }
+
+  .lab-table td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    font-weight: var(--font-medium);
+  }
+
+  /* A cell that holds a sentence puts its label above it, so the sentence has the whole row. */
+  .lab-table td[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lab-note,
+  .lab-result[data-stale='true'],
+  .lab-result[data-stale='true'] .lab-result__reason,
+  [data-stale='true'] .lab-table td {
+    color: var(--text-secondary);
+  }
+
+  .lab-result,
+  .lab-code {
+    border-color: var(--border-control);
+    background-color: var(--bg-primary);
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-result,
+  .lab-code,
+  .lab-verdict {
+    border: 1px solid CanvasText;
+  }
+
+  .lab-table tr[data-row-state='current'] td {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  /* forced-color-adjust is inherited: controls in the current row return to system colours so
+     their state stays visible on the Highlight fill. */
+  .lab-table tr[data-row-state='current'] :is(button, input, select) {
+    forced-color-adjust: auto;
+  }
+}

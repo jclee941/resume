@@ -6,7 +6,8 @@
   .project-item,
   .resume-item,
   .timeline-card,
-  .skill-domain-card
+  .skill-domain-card,
+  .lab-panel
 ) {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);

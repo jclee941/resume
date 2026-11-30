@@ -28,6 +28,7 @@ const {
   generateProjectSchemasHtml,
   generateHeroPortrait,
   generateHeroTrust,
+  generateLabDemos,
 } = require('./cards');
 
 /**
@@ -147,6 +148,9 @@ function processProjectData({
       ...projectData.hero,
       email: projectData.contact && projectData.contact.email,
     }),
+    labDemosHtml: generateLabDemos('ko'),
+    labDemosEnHtml: generateLabDemos('en'),
+    labDemosJaHtml: generateLabDemos('ja'),
     skillDomainsHtml: generateSkillDomainCards(projectData.skills, 'ko'),
     skillDomainsEnHtml: generateSkillDomainCards(
       (projectDataEn && projectDataEn.skills) || projectData.skills,

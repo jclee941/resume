@@ -11,6 +11,7 @@ export function initUI() {
   initBackToTop();
   initMobileNav();
   initContactCopy();
+  initTooltipDismiss();
 }
 
 /**
@@ -143,5 +144,28 @@ export function initMobileNav() {
       setMenuOpen(false);
       toggle.focus();
     }
+  });
+}
+
+const TOOLTIP_DISMISSED = 'data-tooltip-dismissed';
+
+/**
+ * Escape puts away the hint (tooltip.css) of the control that has focus or the pointer, until
+ * either leaves it. A hint can cover a neighbouring control, so it has to go without moving on.
+ */
+export function initTooltipDismiss() {
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('[data-tooltip]:is(:hover, :focus)').forEach((control) => {
+      if (control.hasAttribute(TOOLTIP_DISMISSED)) return;
+      control.setAttribute(TOOLTIP_DISMISSED, '');
+      const restore = () => {
+        control.removeAttribute(TOOLTIP_DISMISSED);
+        control.removeEventListener('blur', restore);
+        control.removeEventListener('pointerleave', restore);
+      };
+      control.addEventListener('blur', restore);
+      control.addEventListener('pointerleave', restore);
+    });
   });
 }

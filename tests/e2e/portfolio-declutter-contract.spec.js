@@ -35,10 +35,10 @@ test.describe('Declutter — removed gimmick sections', () => {
     }
   });
 
-  test('S1: section count is lean (<= 9 content sections)', async ({ page }) => {
+  test('S1: section count is lean (<= 10 content sections)', async ({ page }) => {
     await go(page, '/');
     const n = await page.locator('main section[id]').count();
-    expect(n).toBeLessThanOrEqual(9);
+    expect(n).toBeLessThanOrEqual(10);
   });
 });
 

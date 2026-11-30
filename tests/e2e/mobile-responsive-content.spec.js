@@ -40,6 +40,7 @@ test.describe('Mobile - Sections Visibility', () => {
       '#resume',
       '#certifications',
       '#projects',
+      '#lab',
       '#skills',
       '#operated',
       '#contact',

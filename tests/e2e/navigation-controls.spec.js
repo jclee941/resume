@@ -103,7 +103,7 @@ test.describe('Reduced motion scrolling', () => {
       };
       sample();
     });
-    await page.locator('.nav-links a:visible').nth(3).click();
+    await page.locator('.nav-links a[href="#about"]:visible').click();
     await expect(page.locator('#about')).toBeFocused();
     await frames(page, 6);
     const positions = await page.evaluate(() => [...window.__positions]);
@@ -133,6 +133,27 @@ test.describe('Icon-only control tooltips', () => {
     await page.keyboard.press('Tab');
     await toggle.focus();
     await expect.poll(async () => (await read()).opacity).toBe('1');
+  });
+
+  test('Escape puts the tooltip of the focused control away until focus leaves it', async ({
+    page,
+  }) => {
+    await ready(page, '/', { width: 1440, height: 900 });
+    const control = page.locator('#lab-firewall [data-rule="dev-ssh"] button[data-action="up"]');
+    const opacity = () => control.evaluate((node) => getComputedStyle(node, '::after').opacity);
+
+    await page.keyboard.press('Tab');
+    await control.focus();
+    await expect.poll(opacity).toBe('1');
+
+    await page.keyboard.press('Escape');
+    await expect.poll(opacity).toBe('0');
+    await expect(control).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+    await expect.poll(opacity).toBe('1');
   });
 
   test('tooltip stays inside the viewport at 320px', async ({ page }) => {
