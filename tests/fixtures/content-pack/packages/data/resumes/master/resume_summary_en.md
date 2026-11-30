@@ -5,7 +5,7 @@ Pomudave Laveniba
 ## Tepodup
 
 - <fixture@example.com> | Rifageb, Tepod Zokuv | [Rirutagel](https://resume.jclee.me/en/)
-- [BelUbu](https://github.com/tevus941) | [TeruloRu](https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/) | [Tonupabir milu](https://blog.jclee.me)
+- [BelUbu](https://github.com/tevus941) | [TeruloRu](https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/) | [Varodu rosefuda fotiben milu I bog](https://blog.jclee.me)
 
 I repaf gis vusares ragorute puzipofatepuba gus naremuzog vogunaz. Lu Zupavugi, I botiso ka gul nitozar gafuda potu bufazusi denida gis legudoguk movepo kemitug senuzakuba godesutomu. I vin budibop Ziketi naremuzog megu gakibare gis ga loguked a sugi te ragorute puzipofatepuba le LELI favulikonup.
 

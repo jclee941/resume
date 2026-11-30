@@ -1047,6 +1047,10 @@
           "format": "uri",
           "description": "Blog URL"
         },
+        "blogLabel": {
+          "type": "string",
+          "description": "Localized public label describing the linked publication"
+        },
         "website": {
           "type": "string",
           "format": "uri",

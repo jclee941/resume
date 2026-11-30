@@ -10,7 +10,7 @@ Pomudave Laveniba (추노코우 사라고우)
 
 ## 연락처
 
-- 바누부: <fixture@example.com> | 주다: 파모무 우라차 | Rirutagel: <https://resume.jclee.me> | Pomu: <https://blog.jclee.me>
+- 바누부: <fixture@example.com> | 주다: 파모무 우라차 | Rirutagel: <https://resume.jclee.me> | [운영 마두 나파호라 두모사](https://blog.jclee.me)
 - BelUbu: <https://github.com/tevus941> | TeruloRu: [zibavuda.bug/te/보포-이-070331192](https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/)
 
 ## 고조 프로젝트

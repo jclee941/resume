@@ -57,9 +57,12 @@ describe('public portfolio hardening', () => {
 
       const projectedWithBlog = generateWebData({
         ...data,
-        contact: { ...data.contact, blog: 'https://blog.example.com' },
+        contact: { ...data.contact, blog: 'https://blog.example.com', blogLabel: 'News & views' },
       });
       expect(projectedWithBlog.contact.blog).toBe('https://blog.example.com');
+      const contactHtml = generateContactGrid(projectedWithBlog.contact);
+      expect(contactHtml).toContain('>News &amp; views</span>');
+      expect(contactHtml).toContain('aria-label="News &amp; views blog.example.com');
     }
   );
 
