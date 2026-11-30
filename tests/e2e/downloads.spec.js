@@ -37,6 +37,23 @@ test.describe('Download Functionality', () => {
       expect(pdfHref).not.toContain('github.com');
     });
 
+    test('English hero, experience and mobile actions offer the English PDF', async ({
+      page,
+      request,
+    }) => {
+      await page.goto('/en/');
+      for (const selector of ['.hero-cta', '.resume-download', '.recruiter-action-bar']) {
+        await expect(page.locator(selector).locator('a[download]')).toHaveAttribute(
+          'href',
+          '/resume-en.pdf'
+        );
+      }
+      const response = await request.get('/resume-en.pdf');
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toMatch(/^application\/pdf/);
+      expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    });
+
     test('should have download attribute on resume links', async ({ page }) => {
       const downloadLinks = page.locator('a[download]').filter({ hasText: /pdf/i });
       const count = await downloadLinks.count();
@@ -61,7 +78,7 @@ test.describe('Download Functionality', () => {
         /^https:\/\/raw\.githubusercontent\.com\/jclee941\/resume\/master\/.+\.(pdf|docx|md)$/;
       // Worker PDF pattern - handles both production (resume.jclee.me) and staging (*.workers.dev)
       const workerPdfPattern =
-        /^(https:\/\/(resume\.jclee\.me|resume-staging\.jclee\.workers\.dev))?\/resume(?:-full)?\.pdf$/;
+        /^(https:\/\/(resume\.jclee\.me|resume-staging\.jclee\.workers\.dev))?\/resume(?:-full|-en)?\.pdf$/;
 
       for (let i = 0; i < count; i++) {
         const link = allDownloadLinks.nth(i);

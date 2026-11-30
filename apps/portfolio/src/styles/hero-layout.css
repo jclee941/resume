@@ -128,7 +128,7 @@
     padding-inline: var(--space-3);
   }
 
-  .hero-cta .link-subtle--primary {
+  .hero-cta .link-subtle--quiet {
     grid-column: 1 / -1;
   }
 

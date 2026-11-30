@@ -23,6 +23,7 @@
  *   period?: string;
  *   language?: string;
  *   githubUrl?: string;
+ *   detectionRulesUrl?: string;
  *   demoUrl?: string;
  *   dashboards?: unknown[];
  *   url?: string;
@@ -118,6 +119,7 @@ function projectCardFromSource(project) {
     period: project.period,
     language: project.language,
     githubUrl: project.githubUrl,
+    detectionRulesUrl: project.detectionRulesUrl,
     demoUrl: project.demoUrl,
     dashboards: Array.isArray(project.dashboards) ? project.dashboards : [],
     related_skills: project.technologies || [],

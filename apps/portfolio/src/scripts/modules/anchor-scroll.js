@@ -63,6 +63,10 @@ export function initAnchorScroll() {
     if (!target) return;
 
     event.preventDefault();
+    if (target.getAttribute('role') === 'tabpanel') {
+      const tab = document.getElementById(target.getAttribute('aria-labelledby') || '');
+      if (tab?.getAttribute('aria-selected') === 'false') tab.click();
+    }
     const top = target.getBoundingClientRect().top + window.pageYOffset - ANCHOR_OFFSET;
     window.scrollTo({ top, behavior: preferredScrollBehavior() });
     const hash = /** @type {string} */ (link.getAttribute('href'));

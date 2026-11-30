@@ -27,6 +27,23 @@ describe('public portfolio hardening', () => {
   });
 
   test.each(LOCALE_FILES)(
+    '%s links the detection project to its repository, rules and lab panel',
+    (file) => {
+      const dir = 'packages/data/resumes/master';
+      const { detectionProject } = JSON.parse(read(`${dir}/web-data-overrides.json`));
+      const data = generateWebData(JSON.parse(read(`${dir}/${file}`)));
+      const project = data.projects.find(({ id }) => id === detectionProject.id);
+      const html = generateProjectCards([project], `detection-evidence:${file}`);
+      expect([...html.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual([
+        project.githubUrl,
+        detectionProject.rulesUrl,
+        '#lab-detection',
+      ]);
+      expect(html.match(/<a href="#lab-detection"[^>]*>/)[0]).not.toContain('target=');
+    }
+  );
+
+  test.each(LOCALE_FILES)(
     '%s keeps restored contact evidence out of web-data phone projection',
     (file) => {
       const data = JSON.parse(read(`packages/data/resumes/master/${file}`));

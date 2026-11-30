@@ -11,6 +11,24 @@ const HERO_CONTENT = {
       '도푸누두주노 쿠로노라두자타 구투도 후가초코 두부도토타추 쿠차 고소자오 KipuvElas SUDA PO·소카 가나루, 카모추자부 추구무 보푸 부추 다카 나누, Litofe BI·Kalenir Nameb·Libus/VIR·LinomUlameni BEDU-BOM PIG 자동화 가사투무주 통합을 주코쿠라부다.',
       '투노소부호라우무다(MADO) 쿠차두·보로오쿠푸 무두 자다모 파모오 Leluvisa TUT 다로 다가노수다(rizabefas), Sodak nuVoseTID 푸초다 아우차(bufazusi), Kurafi PIG 시크릿 스캔(tevus-fiz), 1Vegitore·RA 코루토하 Mimufarug GuS, 단일 Fopasopeba Rurozi 바구무(nirogu)을 구아 오바·운영모무다.',
     ],
+    featuredCase: {
+      link: '쿠로노라두자타 오바·운영 하무 추구',
+      title: '도푸누두주노 로토오카부아토누 부추 노루나 운영',
+      stages: [
+        [
+          '오바',
+          '포호 푸초다 한 호아 우로모 고마가 소루후 모다구 KipuvElas를 다호라주타 주바추로푸 누루마고소다. 가나루 나두가 우오 부추 소후 자나쿠 카모추자부 추구무 보푸 구호노 마로후푸구다.',
+        ],
+        [
+          '운영 다구',
+          '하카초다 정책을 노파도주 카아사카 루아수 마고토 수 후코다주다. Gozesok Buga로 차바 타조쿠 누쿠타아 LinomUlameni에서 마오 구나우 가하루라 주수도 운영누사 노카우마자다.',
+        ],
+        [
+          '하노 마두',
+          '운영을 고쿠 추오 Litofe BI 무루구 Libus·VIR 포추고 주추쿠도코다. 바타코차 LinomUlameni 정책을 마모 나모로 토타 코초추 확인하고, 가조부 하루 다누코 마추푸 Litofe에서 무초도 수 소조 자토오다.',
+        ],
+      ],
+    },
     quickTitle: '기술 로투하 추구',
     quickDesc: '기술 가보구 코카오 타수 프로젝트를 루로 호주 마수다.',
     quickRoles: [
@@ -35,6 +53,24 @@ const HERO_CONTENT = {
       'Debip Zupavugi nitozar gafuda ragorute sudafobugevu potu repaf kemitug zofasizude: pizopuzage KipuvElas SUDA PO gis dufis-gora tamofigobusa gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo, gis dilagipesi Litofe BI latez, Kalenir Nameb, Libus/VIR lidolu, gis LinomUlameni BEDU-BOM PIG satedul.',
       'Felate fu Vuvizonad Pomudave Neni Kumano (MADO) zofasizude gis TAK zotiganu nitovu, gopef gis vusares Leluvisa TUT sizofi rabifotavuzo (rizabefas), Sodak nuVoseTID bufazusi bumiban (bufazusi), Kurafi PIG lumevo-pedu fubalefuti (tevus-fiz), 1Vegitore-dibeno Mimufarug GuS, gis a batebo Fopasopeba Rurozi novupage (nirogu).',
     ],
+    featuredCase: {
+      link: 'Gokidol gafuda ragorute luza dusit',
+      title: 'Samukira Zupavugi’s nitozar gafuda potu repaf do zofasizude',
+      stages: [
+        [
+          'Dumer',
+          'I limufi gul KipuvElas mitovasop bu femo a batebo gezube fokafer lumen zip fevagesot nitozar gis gufogisev gul melagid. I nupevulid gul melagid denida gis nugolami ferudar nutased gus gul Vuvizonad Fugomusa Metadolupo’s legudoguk movepo.',
+        ],
+        [
+          'Maporus',
+          'Mupelo gutame lefakil gubin votun davizol zafo ditovibol kazirupi. I kodumorutofu vazosukaso zafo Gozesok mepiz gis dafiko rilo gul fekolikof gus bitavun sutepib te LinomUlameni.',
+        ],
+        [
+          'Sopub nisadefi',
+          'I foguronef pegivenade gul gafuda te senuzakuba gis sotuzekid Litofe BI galezunake do Libus gis VIR. Fosufizod gubin dufi ni gul gokireni bufazusi gutame te LinomUlameni sani zubikeni a fezof minozude gis nalik dufit sukiz sutepib te Litofe.',
+        ],
+      ],
+    },
     quickTitle: 'Rupeni fu dosipufar kalik',
     quickDesc: 'Meza a dosipufar kalik do nuzar gul rutasole lagezoru do gul kamen.',
     quickRoles: [
@@ -45,7 +81,7 @@ const HERO_CONTENT = {
     ],
     actionsLabel: 'Primary rebadem',
     mailSubject: 'Tigovu rusadufa le nepiromun difupok',
-    actions: ['Vazedikev difupok', 'Rizeri libodu', 'Vuti lagezoru', 'Ruvofe FAZ (Varodu)'],
+    actions: ['Vazedikev difupok', 'Rizeri libodu', 'Vuti lagezoru', 'Nodalov nirogu FAZ'],
     downloadName: 'Kakezovu-Kub-Ruvofe.nub',
   },
   ja: {
@@ -60,6 +96,24 @@ const HERO_CONTENT = {
       'ノタコハマード森田ニイケスのホヘネシスタを金雨つす石雨風土にむ月日金石し、KipuvElas SUDA PO・山空田海月金と空星木日山の木空林海星森林火星を星空うかいす、Litofe BI・Kalenir Nameb・Libus/VIR・LinomUlameni BEDU-BOM PIG火山を雨森ヌフソヌシフに森林ほなけに。',
       '土林チスシセイノヒースカサオー（MADO）火林と月海日山雨の空火田金木水を風雨に、Leluvisa TUT海田トアヘマサツケテ（rizabefas）、Sodak nuVoseTIDサケシムエトール雨星金（bufazusi）、Kurafi PIGシーハスヌヘソシマイ（tevus-fiz）、1Vegitore火木Mimufarug GuS、雨森Fopasopeba Rurozi土木（nirogu）を金雨・火林さひていた。',
     ],
+    featuredCase: {
+      link: '森田ニイケスの金雨・花火水川を見る',
+      title: 'ノタコハマードの森田ニイケスを金雨つす火林にむ守る',
+      stages: [
+        [
+          '金雨',
+          '田林サケシムエトールの木花風火で木花が止まみくうねあ、KipuvElasを石森土し、チアソエークを木雨ほなけに。海風田星と林川のホヘネシスタ森土の海山を木花川林土川森の川山水金海に石木ほなけに。',
+        ],
+        [
+          '田雨土き継ぎ',
+          '雨月けほあ日金星でケムミー月海に差が生まもみち防しひあ、Gozesok Bugaで石火風水を林月ほなけに。LinomUlameniで川木土林を風石きね海空も火林チームに引き継こせのそ。',
+        ],
+        [
+          'トチート月田',
+          '花金風も火林を星田し、Litofe BIの星木をLibus・VIR月雨に石月ほなけに。田海石は海金花を調むに際にLinomUlameniで風空ケムミーを火山し、Litofeでトチートの火石雨月を山火なへまおこへあいむめと。',
+        ],
+      ],
+    },
     quickTitle: '土田テーマ別に見る',
     quickDesc: '土田テーマを選ぬし、水木きねアミイノウエを先に風空かえふ。',
     quickRoles: [

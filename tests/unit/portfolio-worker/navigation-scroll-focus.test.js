@@ -36,6 +36,7 @@ function fakeTarget({ tabIndex = -1, top = 500 } = {}) {
     focusCalls: [],
     attributes,
     getBoundingClientRect: () => ({ top }),
+    getAttribute: (name) => attributes[name] ?? null,
     hasAttribute: (name) => name in attributes,
     setAttribute: (name, value) => {
       attributes[name] = value;
@@ -130,6 +131,26 @@ describe('initAnchorScroll', () => {
     state.location.hash = '#main-content';
     click(fakeClick('#main-content'));
     expect(state.pushed).toEqual([]);
+  });
+
+  test('reveals the linked tab panel before measuring its position and moving focus', async () => {
+    const { initAnchorScroll } = await load('anchor-scroll.js');
+    const state = fakeWindow();
+    const panel = fakeTarget();
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab');
+    const tab = fakeTarget();
+    tab.setAttribute('aria-selected', 'false');
+    tab.click = () => tab.setAttribute('aria-selected', 'true');
+    panel.getBoundingClientRect = () => ({
+      top: tab.getAttribute('aria-selected') === 'true' ? 500 : 0,
+    });
+    const handlers = fakeDocument({ panel, tab });
+    initAnchorScroll();
+
+    handlers.click(fakeClick('#panel'));
+    expect(state.scrollCalls[0].top).toBe(520);
+    expect(panel.focusCalls).toHaveLength(1);
   });
 
   test.each([

@@ -171,12 +171,15 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         });
       }
 
-      if (url.pathname === '/resume.pdf' || url.pathname === '/resume-full.pdf') {
-        const isFullCv = url.pathname === '/resume-full.pdf';
-        const assetPath = isFullCv ? '/resume-full.pdf' : '/resume.pdf';
-        const downloadName = isFullCv ? 'resume_jclee_full.pdf' : 'resume_jclee.pdf';
+      const pdfDownloads = {
+        '/resume.pdf': 'resume_jclee.pdf',
+        '/resume-full.pdf': 'resume_jclee_full.pdf',
+        '/resume-en.pdf': 'resume_en.pdf',
+      };
+      const downloadName = pdfDownloads[url.pathname];
+      if (downloadName) {
         const assetResponse = env.ASSETS
-          ? await env.ASSETS.fetch(new Request(new URL(assetPath, request.url), request))
+          ? await env.ASSETS.fetch(request)
           : null;
         if (assetResponse && assetResponse.ok) {
           metrics.requests_success++;

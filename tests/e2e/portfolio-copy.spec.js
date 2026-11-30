@@ -15,12 +15,18 @@ async function expectHiringPath(hero, content, locale) {
   );
   await expect(hero.getByRole('link', { name: content.actions[3], exact: true })).toHaveAttribute(
     'href',
-    '/resume.pdf'
+    locale === 'en' ? '/resume-en.pdf' : '/resume.pdf'
   );
-  await expect(hero.getByRole('link', { name: content.actions[2], exact: true })).toHaveAttribute(
-    'href',
-    '#projects'
-  );
+  const caseLink = hero.getByRole('link', { name: content.featuredCase.link, exact: true });
+  await expect(caseLink).toHaveAttribute('href', '#featured-career');
+  await caseLink.focus();
+  await caseLink.press('Enter');
+  const story = hero.page().getByRole('article', { name: content.featuredCase.title });
+  await expect(story.getByRole('heading', { name: content.featuredCase.title })).toBeFocused();
+  for (const [label, detail] of content.featuredCase.stages) {
+    await expect(story.getByText(label, { exact: true })).toBeVisible();
+    await expect(story.getByText(detail, { exact: true })).toBeVisible();
+  }
   await expect(hero.locator('.hero-cta a')).toHaveCount(3);
   await expect(hero.locator('.hero-availability')).toHaveCount(1);
   await expect(

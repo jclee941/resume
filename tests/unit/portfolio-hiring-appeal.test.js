@@ -5,6 +5,7 @@ const { pathToFileURL } = require('url');
 const { HERO_CONTENT } = require('../../apps/portfolio/lib/hero-content-data');
 const {
   buildHeroContent,
+  buildFeaturedCareer,
   buildProjectRolePaths,
 } = require('../../apps/portfolio/lib/hero-content');
 
@@ -56,9 +57,24 @@ describe('portfolio hiring appeal copy', () => {
         href: expect.stringMatching(/^mailto:/),
         label: content.actions[0],
       }),
-      expect.objectContaining({ href: '/resume.pdf', label: content.actions[3] }),
-      { href: '#projects', label: content.actions[2] },
+      expect.objectContaining({
+        href: locale === 'en' ? '/resume-en.pdf' : '/resume.pdf',
+        label: content.actions[3],
+      }),
+      { href: '#featured-career', label: content.featuredCase.link },
     ]);
+  });
+
+  test.each(['ko', 'en', 'ja'])('%s case link targets the localized career narrative', (locale) => {
+    const content = HERO_CONTENT[locale].featuredCase;
+    const caseLink = extractHeroActions(buildHeroContent(locale)).at(-1);
+    const html = buildFeaturedCareer(locale);
+    expect(html).toContain(
+      `<h3 id="${caseLink.href.slice(1)}" tabindex="-1">${escape(content.title)}</h3>`
+    );
+    for (const [label, detail] of content.stages) {
+      expect(html).toContain(`<dt>${escape(label)}</dt><dd>${escape(detail)}</dd>`);
+    }
   });
 
   test.each(['ko', 'en', 'ja'])(
