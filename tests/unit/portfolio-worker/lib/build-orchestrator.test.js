@@ -72,7 +72,7 @@ describe('build-orchestrator', () => {
       sitemapXml: '<urlset><url><lastmod>2020-01-01</lastmod></url></urlset>',
       indexHtmlRaw: '<html></html>',
       indexEnHtmlRaw: '<html lang="en"></html>',
-      projectDataRaw: '{"resume":[],"projects":[]}',
+      projectDataRaw: '{\n  "resume": [],\n  "projects": []\n}',
       projectDataEnRaw: '{"resume":[],"projects":[],"locale":"en"}',
       projectDataJaRaw: '{"resume":[],"projects":[]}',
       mainJs: 'main()',
