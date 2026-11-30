@@ -541,7 +541,8 @@ tests depend on them.
   any enabled allow rule that covers every source, destination and service. Each finding is two
   sentences, what is wrong and which rule causes it; the second starts on a new line at the same
   edge as the first, with the warning glyph hanging in the left padding.
-  Invalid input shows its cause beside the field and leaves the last result in place. The trace
+  Invalid input shows its cause beside the field and leaves the last result in place, marked as
+  earlier until a valid packet is evaluated, also when a rule change re-evaluates it. The trace
   column keeps the width of its longest label (each trace cell holds every label, hidden, under
   the one it shows), and on a narrow panel the result keeps room for its longest reason, so
   pressing a switch or a sample never moves the table under the pointer.
