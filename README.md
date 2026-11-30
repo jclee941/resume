@@ -6,18 +6,42 @@
 
 **[라이브 포트폴리오](https://resume.jclee.me)** · **[영문](https://resume.jclee.me/en)** · **[일문](https://resume.jclee.me/ja)** · **[이력서 PDF](https://resume.jclee.me/resume-full.pdf)**
 
-[주요 기능](#주요-기능) · [1분 로컬 체험](#1분-로컬-체험) · [내 Cloudflare 계정에 배포하기](#내-cloudflare-계정에-배포하기) · [원하는 기능만 활용하기](#원하는-기능만-활용하기) · [자동화 스케줄 및 구조](#자동화-스케줄-및-구조) · [개발자·검증 안내](#개발자검증-안내)
+[주요 기능](#주요-기능) · [에이전트 스킬](#에이전트-스킬) · [1분 로컬 체험](#1분-로컬-체험) · [내 Cloudflare 계정에 배포하기](#내-cloudflare-계정에-배포하기) · [원하는 기능만 활용하기](#원하는-기능만-활용하기) · [자동화 스케줄 및 구조](#자동화-스케줄-및-구조) · [개발자·검증 안내](#개발자검증-안내)
 
 ---
 
 ## 주요 기능
 
-| 영역                             | 동작 방식                                                                                                                                      | 주요 진입점                                                                      |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **다국어 SSoT 포트폴리오**       | 단일 JSON 원본에서 한국어·영어·일본어 페이지, PDF, Worker 번들을 빌드 타임에 생성(Zero Runtime I/O, 동적 CSP Nonce)                            | [`apps/portfolio/`](apps/portfolio/)                                             |
-| **공공·빅테크 공고 수집 & 알림** | 공공 3곳(잡알리오·클린아이 Open API·나라일터) + 빅테크 5곳(Amazon·LINE·NAVER·당근·카카오 공동체) IT/보안 공고를 D1에 적재하고 텔레그램 큐 발송 | [`public-jobs/`](apps/job-dashboard/src/services/public-jobs/)                   |
-| **멀티 플랫폼 이력서 동기화**    | `ResumeSyncWorkflow`가 마스터 이력서를 Wanted·JobKorea·SK Careers·Remember에 동기화(`RESUME_SYNC_CRON_DRY_RUN`으로 실제 반영 여부 제어)        | [`resume-platform-sync/`](apps/job-dashboard/src/services/resume-platform-sync/) |
-| **지원 관리 · 워크플로우 · MCP** | `/job/*` 관리 대시보드, 승인 게이트가 적용된 `ApplicationWorkflow`, Bearer 토큰 기반 무상태 원격 MCP 서버(`/job/mcp`)                          | [`apps/job-dashboard/`](apps/job-dashboard/)                                     |
+| 영역                                  | 동작 방식                                                                                                                                       | 주요 진입점                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **다국어 SSoT 포트폴리오**            | 단일 JSON 원본에서 한국어·영어·일본어 페이지, 동적 CSP Nonce, Worker 번들을 빌드 타임에 생성(Zero Runtime I/O, `sw.js` HTML 비캐시)             | [`apps/portfolio/`](apps/portfolio/)                                             |
+| **이력서 PDF · PPTX 문서 생성**       | Go + Pandoc A4 이력서(`master`/`full`/직무·기업별 변형) 및 컴팩트 기술 문서 PDF, TA PPTX 덱 생성, 이미지 EXIF 제거                              | [`tools/scripts/build/`](tools/scripts/build/)                                   |
+| **D1 콘텐츠 팩 · 유출 가드**          | 개인 원본·지원 서류를 Git 밖 Cloudflare D1 `content_files`로 분리([ADR 0011](docs/adr/0011-content-pack-in-d1.md)), staged/tracked 유출 검사    | [`tools/scripts/content/`](tools/scripts/content/)                               |
+| **공공·빅테크 공고 수집 & 알림**      | 공공 3곳(잡알리오·클린아이 Open API·나라일터) + 빅테크 5곳(Amazon·LINE·NAVER·당근·카카오 공동체) IT/보안 공고를 D1에 적재하고 텔레그램 큐 발송  | [`public-jobs/`](apps/job-dashboard/src/services/public-jobs/)                   |
+| **멀티 플랫폼 이력서·세션 동기화**    | `ResumeSyncWorkflow`가 마스터 이력서를 Wanted·JobKorea·SK Careers·Remember에 동기화하고, Worker `email()` 핸들러가 JobKorea 2FA 인증코드를 수신 | [`resume-platform-sync/`](apps/job-dashboard/src/services/resume-platform-sync/) |
+| **지원 관리 · 자동지원 · 해외 ATS**   | `/job/*` 대시보드, 승인/중복/비활성 게이트가 적용된 `ApplicationWorkflow`, `BrowserSessionDO`, 로컬 해외 ATS 드라이런(`foreign-apply:dry-run`)  | [`apps/job-dashboard/`](apps/job-dashboard/)                                     |
+| **원격 무상태 MCP 서버 (`/job/mcp`)** | Bearer `$ADMIN_TOKEN` + Fail-closed 레이트 리밋 기반 JSON-RPC MCP 서버(조회 12종·실행 8종, 총 20개 도구, in-process 라우터 연동)                | [`apps/job-dashboard/src/mcp/`](apps/job-dashboard/src/mcp/)                     |
+| **데이터 보강 · 1Password · CI**      | GitHub/AI/지원기록 기반 제안 생성(`enrich:*`), 1Password Go SDK(`op:native:run`), OpenAPI·아키텍처 거버넌스·Workers Builds 배포 검증            | [`tools/scripts/`](tools/scripts/) · [`.github/`](.github/)                      |
+
+---
+
+## 에이전트 스킬
+
+저장소의 모든 기능과 지원 워크플로는 [`.agents/skills/`](.agents/skills/) 아래 워크스페이스 스킬로 구현되어 있습니다.
+
+| 스킬                                                                               | 다루는 기능 및 워크플로                                                           |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`portfolio-ssot-build`](.agents/skills/portfolio-ssot-build/SKILL.md)             | 다국어 SSoT 수정, 스키마·결정적 동기화 검증, Worker 번들 빌드                     |
+| [`document-generation`](.agents/skills/document-generation/SKILL.md)               | 이력서·기술 문서 PDF(`sync:pdf`), TA PPTX(`sync:pptx`), EXIF 제거 및 시각 QA      |
+| [`content-pack-d1`](.agents/skills/content-pack-d1/SKILL.md)                       | D1 `content_files` pull/push/status, `resumes` 마스터 동기화, `content:guard`     |
+| [`job-discovery-and-alerts`](.agents/skills/job-discovery-and-alerts/SKILL.md)     | `JobCrawlingWorkflow`, 공공·빅테크 수집기, 시간별 크론, 텔레그램 알림             |
+| [`resume-platform-sync`](.agents/skills/resume-platform-sync/SKILL.md)             | `ResumeSyncWorkflow`, Wanted/JobKorea/Remember 동기화, `email()` 2FA 수신         |
+| [`job-application-playbook`](.agents/skills/job-application-playbook/SKILL.md)     | 수동·브라우저 지원 전체 절차(중복/게이트 확인, 맞춤 PDF, 포털 접수, D1·팩 기록)   |
+| [`auto-apply-workflows`](.agents/skills/auto-apply-workflows/SKILL.md)             | `ApplicationWorkflow`, 승인 게이트, 큐/DLQ, `BrowserSessionDO`, 해외 ATS 드라이런 |
+| [`job-mcp-server`](.agents/skills/job-mcp-server/SKILL.md)                         | `POST /job/mcp` 인증, 20개 Read/Write 도구 카탈로그, JSON-RPC 검증                |
+| [`data-enrichment-proposals`](.agents/skills/data-enrichment-proposals/SKILL.md)   | `enrich:*`, `sync:proposals`, `automate:ssot`, `automate:full`                    |
+| [`secrets-and-cloudflare-ops`](.agents/skills/secrets-and-cloudflare-ops/SKILL.md) | 1Password SDK(`op:native:run`), `wrangler.jsonc` 단일 권위, Workers Builds 정책   |
+| [`quality-ci-release`](.agents/skills/quality-ci-release/SKILL.md)                 | 포맷, 린트, 네이밍·`AGENTS.md` 검증, 타입체크, OpenAPI, 테스트, PR 릴리스         |
 
 ---
 
@@ -107,8 +131,8 @@ npx wrangler secret put ADMIN_TOKEN --config wrangler.jsonc
 
 ### 5. 이력서 콘텐츠 팩 업로드 및 배포
 
-1. [`tests/fixtures/content-pack/`](tests/fixtures/content-pack/)와 [`resume_schema.json`](packages/data/resumes/resume_schema.json)을 참고해 로컬에 본인 이력서·포트폴리오 콘텐츠를 준비합니다(자세한 절차: [콘텐츠 팩 가이드](docs/guides/CONTENT_PACK.md)).
-2. Cloudflare 인증 변수를 1Password 또는 환경 변수(`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` 또는 `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL`)로 주입한 뒤 D1에 업로드합니다.
+1. [`tests/fixtures/content-pack/`](tests/fixtures/content-pack/)와 [`resume_schema.json`](packages/data/resumes/master/resume_schema.json)을 참고해 로컬에 본인 이력서·포트폴리오 콘텐츠를 준비합니다(자세한 절차: [콘텐츠 팩 가이드](docs/guides/CONTENT_PACK.md)).
+2. Cloudflare 인증 변수를 1Password(`bash -lc 'npm run op:native:run -- --env-file ../../.env.1password --auth service-account -- ...'`) 또는 환경 변수(`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` 또는 `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL`)로 주입한 뒤 D1에 업로드합니다.
 
 ```bash
 npm run content:push -- --dry-run

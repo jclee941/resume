@@ -79,10 +79,37 @@ on demand or via the hourly cron at `22`, `04`, and `10 UTC` (`07`, `13`, `19 KS
 
 ## Remote MCP (`/job/mcp`)
 
-Stateless Streamable HTTP MCP endpoint authenticated with `Authorization: Bearer <ADMIN_TOKEN>`
-(CSRF exempt, no CORS headers). Exposes read tools (`get_status`, `list_applications`,
-`get_master_resume`, etc.) and gated write tools (`start_resume_sync`, `run_auto_apply`,
-`sync_application_history`, etc.). See [`docs/guides/MCP_SERVER.md`](../../docs/guides/MCP_SERVER.md).
+Stateless Streamable HTTP MCP endpoint (`POST`-only, requiring
+`Accept: application/json, text/event-stream` and
+`Authorization: Bearer <ADMIN_TOKEN>`; CSRF exempt, no CORS headers). Exposes
+**20 in-process tools** (**12 read**: `get_status`, `list_applications`,
+`get_application`, `get_stats`, `get_report`, `get_auto_apply_status`,
+`get_auto_apply_config`, `get_workflow_instance`, `list_profile_sync_history`,
+`get_master_resume`, `list_content_files`, `get_content_file`; **8 write**:
+`run_auto_apply`, `approve_application`, `reject_application`,
+`update_application_status`, `start_resume_sync`, `start_job_crawl`,
+`sync_application_history`, `refresh_platform_session`). See
+[`docs/guides/MCP_SERVER.md`](../../docs/guides/MCP_SERVER.md).
+
+---
+
+## Scheduled Automation, Inbound Email & Foreign ATS Dry-Run
+
+- **Cron Triggers** (defined in root [`wrangler.jsonc`](../../wrangler.jsonc) and
+  dispatched by `src/handlers/scheduled/cron-router.js`):
+  - `0 21 * * *` (`06:00 KST`): Refreshes Wanted session, syncs application
+    history best-effort, and starts `ResumeSyncWorkflow`
+    (`RESUME_SYNC_CRON_DRY_RUN: "false"` in root config), `CleanupWorkflow`, and
+    conditional `ApplicationWorkflow`.
+  - `0 * * * *` (hourly): Runs `HealthCheckWorkflow`, triggers Monday `00:00 UTC`
+    `DailyReportWorkflow`, and runs public/big-tech job collection at `22`, `4`,
+    and `10 UTC` (`07`, `13`, `19 KST`).
+- **Inbound `email()` Handler** (`src/handlers/email/inbound-mail.js`): Processes
+  emails routed to the dedicated JobKorea 2FA address, stores extracted codes in
+  KV (`jobkorea:2fa:code`, 300 s TTL), and relays forwarding confirmations to Telegram.
+- **Foreign ATS Walkthrough**: Run `npm run foreign-apply:dry-run -- --ats-stub`
+  from the repository root to exercise `greenhouse`, `lever`, and `ashby` stubs
+  end-to-end in dry-run mode.
 
 ---
 

@@ -5,12 +5,20 @@ Cloudflare Worker portfolio for <https://resume.jclee.me>.
 ## Build
 
 ```bash
-node generate-worker.js
+npm run build
 ```
 
-This compiles `worker.js`, a single-file Cloudflare Worker (roughly 0.8 MB after
-the in-process job-dashboard merge described in `docs/adr/0009-single-worker-consolidation.md`).
-Never edit `worker.js` directly.
+From `apps/portfolio/`, `node generate-worker.js` (delegating to
+`lib/build-orchestrator.js`) compiles `worker.js`, the single-file portfolio
+Worker consumed by [`entry.js`](entry.js) alongside the in-process
+`apps/job-dashboard/src/index.js` runtime
+([ADR 0009](../../docs/adr/0009-single-worker-consolidation.md)). It also
+copies generated A4 PDFs into `assets/resume.pdf` and `assets/resume-full.pdf`.
+Never edit `worker.js` or generated `data*.json` files directly.
+
+[`entry.js`](entry.js) exports the merged Worker handlers (`fetch`, `scheduled`,
+`queue`, `email`) as well as the six Workflows and `BrowserSessionDO` configured
+in the root [`wrangler.jsonc`](../../wrangler.jsonc).
 
 ## Development
 
@@ -19,16 +27,15 @@ npm run dev
 npm run build
 ```
 
-`npm run dev` uses Wrangler for local preview. `npm run build` runs from the
-repository root.
+`npm run dev` runs Wrangler locally against `wrangler.jsonc`. Both commands run
+from the repository root.
 
-## Design
+## Design & Security
 
-- Clean dark-neutral professional layout
-- Fonts: Inter for primary UI text, with IBM Plex Mono reserved for compact
-  technical accents
-- Palette: graphite backgrounds with a restrained teal accent (`#5aa9b8`)
-- No terminal chrome, CLI panels, or neon/cyberpunk presentation layer
+- Clean dark-neutral professional layout (`#5aa9b8` accent) with Inter and
+  IBM Plex Mono fonts
+- Per-response dynamic CSP `nonce` with `'strict-dynamic'` and build-time
+  `<style>` SHA-256 hashes; `sw.js` never caches nonce-bearing HTML responses
 
 ## Sections
 
@@ -37,27 +44,29 @@ repository root.
 - cover-letter
 - experience / resume
 - certifications
-- projects
-- skills, rendered as searchable capability cards
+- projects (case studies and architecture flows)
+- skills (interactive domain cards and radar)
 - operated
 - contact
 
 ## Styling
 
-CSS lives in `src/styles/` across focused modules:
-
-`variables`, `base`, `layout`, `hero`, `cards`, `skills`, `contact`,
-`components`, `animations`, `media`, `utilities`, and `main`.
-
-`main.css` imports the active clean-layout styles only; the removed terminal
-stylesheet is not part of the build.
+CSS lives in `src/styles/` imported through `main.css`, organized across focused
+modules including `variables.css`, `variables-components.css`, `base.css`,
+`layout.css`, `surfaces.css`, `hero.css`, `hero-layout.css`, `hero-proof.css`,
+`about.css`, `cover-letter*.css`, `timeline*.css`, `credential-cards.css`,
+`project-*.css`, `skill-*.css`, `recruiter-*.css`, `operated.css`, `contact.css`,
+`accessibility.css`, and `print.css`.
 
 ## Data Flow
 
-`data.json` is the source data. The build fills HTML placeholders through
-`lib/cards.js` and then generates the Worker artifact.
+Materialized SSoT sources (`resume_data{,_en,_ja}.json`, `web-data-overrides.json`)
+feed `npm run sync:data` to produce `data.json`, `data_en.json`, and
+`data_ja.json`. The Worker build injects localized placeholders via
+`lib/cards/` and `lib/hero-content.js`, while `apps/portfolio/lib/hero-content-data.js`
+stays out of Git under ADR 0011.
 
 ## Notes
 
-- Keep source edits in the HTML, data, and build inputs.
-- Never edit `worker.js` directly.
+- Keep source edits in SSoT data, HTML templates, and modular JS/CSS inputs.
+- Never edit generated `worker.js`, `data*.json`, or `index*.html` outputs directly.
