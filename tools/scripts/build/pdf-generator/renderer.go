@@ -98,10 +98,10 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 		"-V", "colorlinks:true",
 		"-V", "linkcolor:[HTML]{1E5663}",
 		"-V", "urlcolor:[HTML]{1E5663}",
-		"--metadata", "lang=ko-KR",
+		"--metadata", "lang="+layout.Language,
 		"--lua-filter", "tools/scripts/build/strip-emoji.lua",
 	)
-	args = append(args, ownerMetadataArgs()...)
+	args = append(args, ownerMetadataArgs(layout.Language)...)
 	if usesResumePhoto(source) {
 		args = append(args,
 			"--metadata", "photo="+resumePhotoPath,

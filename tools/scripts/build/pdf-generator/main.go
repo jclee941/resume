@@ -35,6 +35,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	if len(os.Args) == 2 && os.Args[1] == "verify-search" {
+		if err := verifySummarySearch(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	version = getVersion()
 	if !checkDependencies() {
 		os.Exit(1)

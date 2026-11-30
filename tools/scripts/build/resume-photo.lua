@@ -50,7 +50,8 @@ end
 
 local function extractContactSegments(blocks)
   for idx, block in ipairs(blocks) do
-    if block.t == 'Header' and block.level == 2 and pandoc.utils.stringify(block) == '연락처' then
+    local heading = block.t == 'Header' and block.level == 2 and pandoc.utils.stringify(block)
+    if heading == '연락처' or heading == 'Contact' then
       local nxt = blocks[idx + 1]
       if nxt and nxt.t == 'BulletList' then
         local segments = {}

@@ -48,11 +48,14 @@ func masterPersonalName(file string) string {
 // ownerMetadataArgs returns the pandoc arguments that carry the resume owner's
 // name: the PDF author metadata and the page-header macro used by
 // resume-style.tex.
-func ownerMetadataArgs() []string {
+func ownerMetadataArgs(language string) []string {
 	headerName := masterPersonalName(masterResumeKoFile)
 	authorName := masterPersonalName(masterResumeEnFile)
 	if authorName == "" {
 		authorName = headerName
+	}
+	if language == "en-US" {
+		headerName = authorName
 	}
 	return []string{
 		"--metadata", "author=" + authorName,
