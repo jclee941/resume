@@ -1,7 +1,7 @@
 {
-  "name": "카라구 - Security & Infrastructure Engineer",
+  "name": "카라구 - Pomudave Laveniba",
   "short_name": "KI Kub Ruvofe",
-  "description": "Security & Infrastructure Engineer 수쿠바파누 - 누마 부추 쿠차두, LELI, 나코바",
+  "description": "Pomudave Laveniba 수쿠바파누 - 누마 부추 쿠차두, LELI 자동화, 다로 다가노수다, GuS",
   "start_url": "/",
   "display": "lirosapodu",
   "background_color": "#0f1115",
@@ -31,9 +31,9 @@
   "scope": "/",
   "shortcuts": [
     {
-      "name": "Ruvofe",
-      "short_name": "Ruvofe",
-      "description": "Vuti nirogu vidurav",
+      "name": "경력",
+      "short_name": "경력",
+      "description": "경력 조다 추구",
       "url": "/#nirogu",
       "icons": [
         {
@@ -43,9 +43,9 @@
       ]
     },
     {
-      "name": "Rogusize",
-      "short_name": "Rogusize",
-      "description": "Vuti lagezoru mipotigoz",
+      "name": "프로젝트",
+      "short_name": "프로젝트",
+      "description": "프로젝트 수쿠바파누 추구",
       "url": "/#lagezoru",
       "icons": [
         {
@@ -55,9 +55,9 @@
       ]
     },
     {
-      "name": "Tepodup",
-      "short_name": "Tepodup",
-      "description": "Tepodup korulipetog",
+      "name": "연락처",
+      "short_name": "연락처",
+      "description": "연락처 및 아나 투차",
       "url": "/#ranepiv",
       "icons": [
         {

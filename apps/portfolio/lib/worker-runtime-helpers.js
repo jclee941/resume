@@ -27,6 +27,7 @@ function getRateLimitPolicy(pathname) {
     pathname.startsWith('/fonts/') ||
     pathname === '/manifest.json' ||
     pathname === '/manifest_en.json' ||
+    pathname === '/manifest_ja.json' ||
     pathname === '/sw.js' ||
     pathname === '/main.js' ||
     pathname === '/robots.txt' ||

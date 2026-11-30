@@ -6,9 +6,17 @@
  */
 function generateStaticRoutes() {
   return `
-      if (url.pathname === '/manifest.json' || url.pathname === '/manifest_en.json') {
-        const isEnglish = url.pathname === '/manifest_en.json';
-        const manifestContent = isEnglish ? MANIFEST_EN_JSON : MANIFEST_JSON;
+      if (
+        url.pathname === '/manifest.json' ||
+        url.pathname === '/manifest_en.json' ||
+        url.pathname === '/manifest_ja.json'
+      ) {
+        const manifestContent =
+          url.pathname === '/manifest_en.json'
+            ? MANIFEST_EN_JSON
+            : url.pathname === '/manifest_ja.json'
+              ? MANIFEST_JA_JSON
+              : MANIFEST_JSON;
         metrics.requests_success++;
         return new Response(manifestContent, {
           headers: {

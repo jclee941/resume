@@ -55,10 +55,10 @@ describe('applyJapaneseMeta escapes identity and content-pack values', () => {
     expect(html).toContain(`<meta property="og:title" content="${escapedTitle}" />`);
     expect(html).toContain(`<meta name="twitter:title" content="${escapedTitle}" />`);
     expect(html).toContain(
-      `<meta name="keywords" content="${escapeHtml(identity.nameJa)}, Family Given, `
+      `<meta name="keywords" content="${escapeHtml(identity.nameJa)}, Given Family, `
     );
     expect(html).toContain(
-      `<meta name="author" content="${escapeHtml(identity.nameJa)} (Family Given)" />`
+      `<meta name="author" content="${escapeHtml(identity.nameJa)} (Given Family)" />`
     );
     expect(html).not.toContain(HOSTILE);
   });

@@ -150,6 +150,27 @@ describe('entry-router-utils', () => {
       expect(text).toContain('hreflang="x-default"');
     });
 
+    test('preserves BreadcrumbList Home item on /en/ when /en/ is already an item', async () => {
+      const html = `<html><head><script type="application/ld+json">{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://resume.jclee.me/" },
+          { "@type": "ListItem", "position": 2, "name": "English", "item": "https://resume.jclee.me/en/" }
+        ]
+      }</script></head><body>Hello</body></html>`;
+
+      const localized = await utils.localizeHtmlResponse(
+        new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
+        'en',
+        '/en/'
+      );
+      const text = await localized.text();
+
+      expect(text).toContain('"name": "Home", "item": "https://resume.jclee.me/"');
+      expect(text).toContain('"name": "English", "item": "https://resume.jclee.me/en/"');
+    });
+
     test('localizes html without head and strips alternate links', async () => {
       const response = new Response(
         '<html><body><link rel="alternate" hreflang="fr" href="https://x" />No head</body></html>',

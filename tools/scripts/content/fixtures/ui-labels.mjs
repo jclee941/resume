@@ -8,7 +8,7 @@ const HANGUL_PHRASE = /[가-힣]{2,}(?: [가-힣]{2,})*/g;
 const STATIC_PHRASES = [
   'Security & Infrastructure Engineer',
   'Security Engineering',
-  'AI Engineering',
+  'Platform & CI Automation',
   'Open navigation',
   'Close navigation',
   'Experience',

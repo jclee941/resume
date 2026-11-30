@@ -121,12 +121,16 @@ describe('cards/profile generateProfileBento', () => {
   );
 
   it.each([
-    ['ko', '졸업 예정'],
-    ['en', 'Expected Graduation'],
-    ['ja', '卒業見込み'],
-  ])('keeps the full education status inside one span for %s', (locale, status) => {
+    ['ko', ' (졸업 예정)'],
+    ['en', ' (Expected Graduation)'],
+    ['ja', '（卒業見込み）'],
+  ])('keeps the full education status inside one span for %s', (locale, expected) => {
+    const status = expected.replace(/^ ?[(（]|[)）]$/g, '');
     const html = generateProfileBento({ education: { school: 'Example', status } }, locale);
-    expect(html).toContain(`<span class="profile-card__status">(${status})</span>`);
+    const wrapped = expected.startsWith(' ')
+      ? ` <span class="profile-card__status">${expected.slice(1)}</span>`
+      : `<span class="profile-card__status">${expected}</span>`;
+    expect(html).toContain(wrapped);
   });
 
   it('leaves the profile photo to the hero portrait card', () => {

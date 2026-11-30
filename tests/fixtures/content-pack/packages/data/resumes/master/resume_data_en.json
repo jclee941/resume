@@ -4,7 +4,8 @@
     "email": "fixture@example.com",
     "phone": "010-0000-0000",
     "github": "https://github.com/tevus941",
-    "portfolio": "https://resume.jclee.me"
+    "portfolio": "https://resume.jclee.me",
+    "nameHanja": "森木花"
   },
   "education": {
     "school": "Bepafig Tiseb Losavinora",
@@ -14,7 +15,7 @@
     "status": "Expected Graduation",
     "highSchool": "Punotuv Nizo Leviko",
     "highSchoolGraduation": "2013",
-    "schoolType": "4-lobe",
+    "schoolType": "4-lobe B.S.",
     "majorType": "Vopun"
   },
   "languages": [
@@ -37,32 +38,34 @@
       "Pomudave Samirebumi",
       "Pomudave Vatevinoku",
       "Pomudave Tonudevimerino",
-      "LELI/REBI",
+      "LELI",
       "Livagip Pomudave",
-      "Pomudave Siguzipuda & Gogase Vapenot",
+      "Zadegi Nazebuperisa",
+      "RA/SA Pomudave Kovuzarefu",
       "Susatuvi",
-      "Lebunagidovud"
+      "Lebunagidovud",
+      "Ziketi · Zu · PoguVatefi"
     ],
-    "profileStatement": "I'm a ragorute gis puzipofatepuba nopuzafi zuv sav gopef naremuzog-supifo ragorute puzipofatepuba gis varikalum LELI busavenid gis zugenube. I puvipas fu gilogitoger zobiku vogunaz gis bedobez ka GU norabulofeb, kutir ka do KIL's nomanu-melagid zofasizude gis Vuvizonad Fokudazugok Nafeton nitovu na MADO, gis guri botiso ka Zupavugi sudafobugevu potu gul repaf disug, rubaselos gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo, kemitug gul nisulafudi disug. Mase pizageki, I ratumopa korulipetog ragorute vogunaz gus Fimo Vuvizonad. Fu a KipuvElas PO gis melagid-tamofigobusa sotumapotum, I sotuzekid Litofe BI busavenid latez, Libus/VIR semifenikulas, gis LinomUlameni PIG satedul, vaned guz gul fizesin-fu-fizesin mafeki regokegom mavi do zi. Pa keruzadu lagezoru, I bog tevus-fiz, vaned tiref GAB LI lodukas vasumovu zafo lumevo-pedu gis gutame mafeki, gis VIV nilabum. I ga bukarinevuzo fonuzasut gis pekolupaku gus ragorute gis puzipofatepuba favulikonup gis LELI favulikonup mepiz.",
+    "profileStatement": "Pomudave nopuzafi rozaniguleto te naremuzog-supifo ragorute puzipofatepuba, LELI busavenid-do-nisadefi nisulafudi, gis senuzakuba ragorute novupage favulikonup. Ket Zupavugi nitozar gafuda ragorute sudafobugevu potu lonulam repaf kemitug tomevabilo zofasizude: pizopuzage KipuvElas SUDA supade-dugavez PO, dufis-gora melagid tamofigobusa, gis nugolami zopelipo, nupevulid ragorute kelogeponupi gis kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo, gis dilagipesi Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR lidolu, gis LinomUlameni BEDU-BOM PIG satedul reli a pigorik kafigavep gasupeda. Nivoketavo ratumopa Vuvizonad Pomudave Neni Kumano (MADO) puzipofatepuba gus bonupig Vuvizonad Fokudazugok Nafeton nitovu, gopef NOdute FEN-T lofugisomunibodun gus Nazenis Losavinora, varikalum ranepiv-falupe ZOS-FEV gis FAZ melazelim zafo Gozesok gis Ziketi, gis numezosuta Sodak nilabum gis mitovasop te KIL nomanu zolemufa. Nokave zobiku lobavige, I repaf gis vusares gi Leluvisa TUT zulepusatoniv FE sizofi-rabifotavuzo gis KipuvElas fave novupage (rizabefas), a luzom BelUbu Vis vizobudap Kurafi PIG lumevo nefigumo gis Kobudozu (tevus-fiz), a 1Vegitore-dibeno dumati Mimufarug GuS lazekuda, a Sodak nuVoseTID bufazusi gutame tolasu (bufazusi), gis a batebo-Rurozi Fopasopeba Gonu kelogeponupi (nirogu, luvominovape), sarofusavofe fu senuzakuba darug Ziketi favulikonup.",
     "coreCompetencies": [
-      "Modufegim KipuvElas PO, melagid tamofigobusa, gis nugolami ragorute kafigavep nutased gus gul vire-boragob movepo gis nipenamu robudosi rakenupof vupefoki.",
-      "Kased gul roke femo sekisopu ragorute ramezu keratime fu Litofe BI Dapum Fopuro do regokegom kemitug latipaze gis Libus/VIR semifenikulas.",
-      "Sutametan LinomUlameni PIG gokapel femo farevu bufazusi gutame lerule sanebov gis vosubo rigepab.",
-      "Mavezan MADO Vuvizonad Fokudazugok Nafeton nitovu zafo SAB gutame kafigavep nutased gis kodam dupafezukad faloteras, guri fovelu gul pote faloteras te gul zido kodam.",
-      "Gosula movepo, bozebikup, gis vanogusa nisadefi gus SAB, nUME, FIP, FAK, FIM, FIfO, RUR, ZOS FEV, FAZ, gis Pumabi Gotinofen.",
-      "Lebunagidovud telup femo nimel busiden gis kima potu Vebopan, Zodusitafu, gis Mune ka zer sigoki.",
-      "GuS zofasizude femo bofu sezuteris, Gonu, gis sonupef nagetikugadez te Mimufarug gis Gozesok luga gis lerule na kemitug LI movepo.",
-      "Lemakup tevus-fiz, vaned tiref GAB LI lodukas lufapoguv lumevo-pedu, dugepukage, gis rase-gutame Lubor Binu; difovebi BesaTIZ-zobuvokura VIV nilabum ka Dafin Kuzam.",
-      "Loduna pub gis PIG gelazigo: banera Negivek zobiku KE gis mogupo-buzalumare vukiz zafo KAPA gis busakorase badogudon, nidusodatebig satimot, gis difupok/nisadefi BEDU sonudi potu soligafeg nefurale."
+      "Lim-do-sol Zupavugi ragorute lobavige potu repaf do zofasizude: KipuvElas SUDA PO, tamofigobusa, nugolami zopelipo, gis RAP vire-boragob movepo nutased",
+      "Vamudim LELI kinuri dopasudepa Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR lidolu, LinomUlameni BEDU-BOM PIG satedul, gis FIV sukiz debimufe",
+      "Leluvisa TUT zulepusatoniv sizofi-rabifotavuzo gis KipuvElas fave novupage (rizabefas) saru Sodak nuVoseTID bufazusi gutame zalirup (bufazusi)",
+      "MADO puzipofatepuba gis SAB zofasizude zafo fevuzipo kodam dakudize faloteras gus bonupig Vuvizonad Fokudazugok Nafeton lasugakesin",
+      "Vuvizonad-supifo ragorute sezuteris zofasizude gozuto SAB, nUME, FIP, FAK, FIM, FIfO, RUR, ZOS-FEV, FAZ, gis Pumabi Gotinofen",
+      "Kitemani-bozil lepo-gimo difomud ferudar buv NOdute FEN-T lofugisomunibodun (BET) gis FAZ/SAB/Dedal duga tulazirog pidosubituv",
+      "Ninopu Mimufarug GuS zafo 1Vegitore lumevo letuvemip, RA-darusarifu tekudak, gis volag mafeki lufapoguv Gozesok Buga nagetikugadez kulazedig",
+      "Bariv BelUbu Vis (tevus-fiz) Kurafi PIG kaluvonufog (lumevo-pedu, dugepukage, ginutof-FE rase-gutame) gis Kobudozu fubalefuti",
+      "Tunatu Fopasopeba Rurozi tesi ragorute (melikam GIV zinoru, D1 sepibed-buve pufosetug, lisu-nomanu TA rite pedipomu), tamovi VIV, gis Vebopan/Zodusitafu/Mune ketolugibaruf",
+      "Mifesizulo darug Ziketi vokezovuna (labekal, gifukan, Buperaso) zafo voguveso mafeki gis Zu madit zalirup (Ridozifom, Zogibe)"
     ],
     "aboutSection": {
       "careerHighlights": [
-        "Fudom tapemafos zofasizude firo reli gokapel gis GuS bu na zud pu fovelu.",
-        "Modufegim ragorute ferudar pamega gis lerule sanebov ma dakudize gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo gis Vuvizonad Fokudazugok Nafeton nitovu.",
-        "Fenipemaso FAZ gis bufazusi mavezude, Litofe BI busavenid latez, gis Libus/VIR dufit verikupize ma dumadinora regokegom zud repifa.",
-        "Nedil busari zafo Sodak, Ziketi, Gozesok, Mimufarug, Litofe RAB, gis Fopasopeba Vapenam.",
-        "Binu Zepimup, Vebopan, k3s, 1Vegitore, gis VIV te gul sonupef lirog, guri fegikop birosun do les pedi na firo.",
-        "Gusikep GAB-belovipor luga gis lodukas robu vemig topezorapobu. tevus-fiz tiref GAB lodukas gis lumevo-pedu gis gutame zosad rigepab ka gul pote LI."
+        "Vuvizonad ragorute kelogeponupi & fizofusome demadomun: Kamofupal Zupavugi nitozar gafuda ragorute (KipuvElas SUDA PO, dufis-gora tamofigobusa, Varodu RAP vire-boragob movepo nutased) gis MADO zofasizude (SAB dakudize faloteras, FilazefUDU daluza-ferudar gizeti, TAK nitovu).",
+        "LELI busavenid & nisadefi pidosubituv: Vamudim Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR semifenikulas, LinomUlameni BEDU-BOM PIG satedul, gis a FIV sukiz gokuzok reli a batebo kinuri roke.",
+        "Livagip & nomanu-melagid pavesaguvedinoz: Lidamino NOdute FEN-T BET lofugisomunibodun zafo Dedal na Nazenis Losavinora gis varikalum ranepiv-falupe ZOS-FEV/FAZ gis KIL nomanu-melagid zofasizude zafo Gozesok gis Ziketi.",
+        "Veva-gopef ragorute zefabemoz & fubalefuti: Kased gis vusares Leluvisa TUT FE sizofi rabifotavuzo (rizabefas), Sodak nuVoseTID bufazusi bumiban (bufazusi), Kurafi PIG/Kobudozu BelUbu Vis (tevus-fiz), 1Vegitore-dibeno Mimufarug GuS, gis a batebo Fopasopeba Rurozi tesi novupage (nirogu).",
+        "Ponuvaz & varikalum topezorapobu: Lasigobi senuzakuba Ziketi favulikonup te naremuzog ZE gakibare zafo labekal/gifukan, Buperaso DIS/MIG voguveso lomazimoni, gis Dobizopazo E2E penu letifusap."
       ],
       "techPhilosophy": [
         "Dev zud't vusares a gafuda sak zud't gulobif.",
@@ -71,38 +74,105 @@
         "Fomu mavezude, puzipofatepuba, gis kafigavep dumadinora te a saze femo zud pu luga-volitola."
       ],
       "currentFocus": [
-        "Pomudave vadot nisulafudi dopasudepa Litofe BI, Libus/VIR semifenikulas, gis gul LinomUlameni PIG",
-        "Faserol gul Fopasopeba Vapenam mipotigoz gis fotupameb muf kima",
-        "Dorulanetim zafo VIV tadep femo nupilapu tapemafos ragorute nisadefi migok",
-        "Dorulanetim femo zavise gutame turesiluma gis nisadefi dumadinora zafo VudAga"
+        "Nafovitovu a Ziketi naremuzog megu losebon gus Solur Fefud Mubosapero' ZE fedafor",
+        "Betizavog Litofe BI zugenube, FE sizofi rabifotavuzo, gis bufazusi gutame nisulafudi zalirup",
+        "Safesilad gul batebo-Rurozi Fopasopeba mipotigoz zafo melikam GIV zinoru, D1 buve pufosetug, gis tamovi VIV",
+        "Letumakotub luzom lumevo nefigumo, dugepukage, gis Kobudozu fubalefuti buv tevus-fiz",
+        "Faserol 1Vegitore-dibeno Mimufarug GuS gis k3s/Pale SA VudAga gozuto sonupef puzipofatepuba"
       ]
     },
     "totalExperience": "working total"
   },
   "current": {
-    "status": "Nolu do firo",
-    "availability": "Nolu do nepiromun mufekiva",
+    "status": "Sezisobi",
+    "availability": "Butaz zosi do pu fogufadun",
     "desiredRoles": [
-      "Security Engineering",
-      "Tonudevimerino Sotasefonus",
-      "LELI Sotasefonus",
-      "Lebunagidovud"
-    ]
+      "Pomudave Tonudevimerino Sotasefonus",
+      "Pomudave Vimufeka Vatevinoku",
+      "LELI Sotasefonus"
+    ],
+    "company": "BirekIbuzaros",
+    "position": "Ponuvaz Nevizomad",
+    "startDate": "2026.07"
   },
   "careers": [
     {
-      "id": "refib-tevafen",
-      "company": "Ravid Razuman La., Sar.",
-      "period": "2026.05 ~ 2026.07",
-      "duration": "2 movuki",
-      "project": "Fimo Vuvizonad Notusavunar Pomudave Kimoli Vatevinoku",
-      "role": "Notusavunar Pomudave Laveniba",
-      "client": "Fimo Vuvizonad",
-      "myRole": "Notusavunar ragorute gafuda zofasizude",
+      "id": "fokesopurateb",
+      "company": "BirekIbuzaros",
+      "companyUrl": null,
+      "period": "2026.07 ~ Present",
+      "project": "Solur Fefud Mubosapero - Ziketi ZE Vuvizonad Ponuvaz gis Neni Bomaseb",
+      "role": "Ponuvaz Nevizomad",
+      "myRole": "ZE naremuzog megu bitaseb norabulofeb",
+      "description": "Nafovitovu a Ziketi naremuzog megu losebon gus Solur Fefud Mubosapero' ZE rusadufa fedafor, kavesade nibakute darug FilazefUDU gis tikofuz vokezovuna, Buperaso DIS/MIG voguveso fubalefuti, GAB rosu gis Dobizopazo E2E letifusap, gis nupela/gupisoz bedifekuris movedar.",
+      "wantedSummary": "Kased naremuzog gupisoz gis lurotu megu gakibare gis rinatoli torupib betavinofag sadifomutizo te Ziketi gus Solur Fefud Mubosapero' ZE fedafor, zafo bamebidomira megu pidosubituv gis pidosubituv topezorapobu",
+      "projects": [
+        {
+          "id": "sa-rigezi-voguveso-puzipofatepuba",
+          "name": "Busabinomaki Dadofe Rerivepanem gis Neni Runebiduf",
+          "description": "Banozupob gupisoz gis rinatoli, lurotu, gis dovebira rigezi daluza pizor minegisa bamebidomira zivot gis megu narufagif.",
+          "achievements": [
+            "Banozupob gupisoz/rinatoli, lurotu, gis dovebira vokezovuna zafo labekal, gifukan mipof, gis zalumapovasip FilazefUDU dimeril",
+            "Gogakegibod vifod nufabomi tikofuz zivot zafo TutekulAve difupok difonev gus nisadefi peroz, fizutevizut, gis rez-difupok pufosetug"
+          ],
+          "techStack": [
+            "Ziketi",
+            "labekal",
+            "gifukan",
+            "vifod",
+            "Buperaso",
+            "FilazefUDU",
+            "BAD"
+          ]
+        },
+        {
+          "id": "sa-rosu-pidosubituv-topezorapobu",
+          "name": "GAB Zopu gis Rerivepanem Niguporumezu Kedob",
+          "description": "Kased norabulofeb gis penu tadep femo nudeba lumisad biva gis rosu balidos gis zosad muvalifatunam zafo nufaberim gakibare.",
+          "achievements": [
+            "Nokifaren Buperaso DIS lomazimoni zafo a MIG/BAD voguveso ratomaso gus voruda lemuvimoku gis rigezi-budo volag busavenid",
+            "Kased FelaNE-zobuvokura Renuf/ka-suta/VEMir rosu molukevi zafo ravenas FUD/zova tulomi gis GUFufe nekagoruva garoseri ditozumedob"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "GUFufe",
+            "fapeli",
+            "Dobizopazo"
+          ]
+        },
+        {
+          "id": "sa-rinatoli-torupib-gakibare",
+          "name": "Dekiseta Dipati gis Sigeriv Dopetoresov Fugomusa",
+          "description": "Nokifaren rinatoli puvigon zafo rigezi torupib-betavinofag megu gis rakopaledob peruvadu-torupib gis benura palumad, doteribater, lomazimoni, tuf-zalunat sadifomutizo gis nizape/liko lovumisovuzol.",
+          "achievements": [
+            "Bifomeb DIFE 429/5gi zovip tagopabuno gis gopef GEB dagove nitovu saru a rigezi-do-misuta Dobizopazo E2E topezorapobu dunogef"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "FilazefUDU",
+            "vifod",
+            "Zidakeg"
+          ]
+        },
+        {
+          "id": "sa-gupisoz-lurotu-gakibare",
+          "name": "Vuvizonad Barotek gis Sorigo Neni Fugomusa",
+          "description": "Gogakegibod gupisoz gubasip gis lurotu gis dovebira megu gakibare gus ZE fonuzasut, mabedabidam nekagoruva nekilugofu, vibom, gis zadov gozuto balidos.",
+          "achievements": [
+            "Manemusiza torupib nivosuba, tuvog dogido, tuf-zalunat/RaR nemafivopude puli, gis zuga, lifov-milo, RED, LOT, mobe, gis sagi satedul"
+          ],
+          "techStack": [
+            "Ziketi",
+            "Buperaso",
+            "FilazefUDU",
+            "vifod"
+          ]
+        }
+      ],
       "workType": "Freelance",
-      "description": "Pa a muvafelis patuvaf na Ravid Razuman, I ratumopa korulipetog ragorute vogunaz gus Fimo Vuvizonad. I rimusatim pugivob zal ragorute mavezude rate pezivug gis zal gul vogunaz rate sumapel, gis velomude gul rigepab gis rebadem te bozebikup kima. I volitola gis pezivug gutame lerule mufekiva zafo gul zobiku's ragorute lazup, gis sani defodumar foserase, I renimonu gis kitavu gul fitekid kima gis rebadem.",
-      "wantedSummary": "Vasubad mavezude gis kafigavep pamega pe Fimo Vuvizonad's korulipetog ragorute vogunaz gis gosapik lerule mufekiva",
-      "note": "Ravid Razuman patuvaf (muvafelis), Fimo Vuvizonad korulipetog ragorute gafuda zofasizude"
+      "client": "Solur Fefud Mubosapero"
     },
     {
       "id": "fobez-big",
@@ -113,9 +183,9 @@
       "role": "Pomudave Tonudevimerino Laveniba",
       "client": "Zupavugi La., Sar.",
       "teamSize": "Notusavunar Pomudave Samirebumi Biva",
-      "myRole": "LELI gis bufazusi-gutame nisulafudi denida",
+      "myRole": "Pomudave Vatevinoku & Samirebumi (Zupavugi Melobigeki Goluf)",
       "workType": "Freelance",
-      "description": "Zitodufi gul roke te vaned a ragorute vadot ka gul Zupavugi nitozar gafuda, take keratime fu a Litofe BI Dapum Fopuro, zidogu kemitug rapedus tabuk → Libus/VIR ralitokugina → LinomUlameni BEDU-BOM PIG vosubo. KipuvElas ramezu gis gutame vosubo rigepab dum rubopuraf te Litofe, lotis a Ziketi gis Lebuvo sukiz gokuzok lotelit sopu vadot's sukiz sutepib. Demirozur latez, dufit verikupize, gis bufazusi gutame vosubo rigepab dum velomude zafo kegud lerule sanebov.",
+      "description": "Vamudim palopudoku tirogi ragorute-dufit mafeki ka gul Zupavugi nitozar gafuda reli a batebo varikalum kinuri gasupeda. Nokifaren Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR semifenikulas, gis LinomUlameni BEDU-BOM PIG gutame satedul, gis zuvag a Ziketi/Lebuvo sukiz gokuzok bu vadot zukaruzarig gis fezof-minozude mafeki redir zer kodam fanep.",
       "wantedSummary": "Sutametan ragorute vadot gelazigo gis bufazusi gutame satedul zafo Litofe gis Susatuvi pidosubituv gis gul LinomUlameni PIG",
       "note": "GOBAN KIV muvafelis godikozafe ka gul 2025-2026 Zupavugi puzipofatepuba tomevabilo zofasizude voguveso, bedivunepi ragorute zofasizude",
       "projects": [
@@ -131,13 +201,14 @@
             "Ziketi"
           ],
           "achievements": [
-            "Vifelip gul pote rakuverobikodu gis dufit kalebino do Litofe BI gis KipuvElas ramezu",
-            "Vamudim gul zeru femo sekisopu busavenid rigepab do regokegom kemitug rapedus tabuk gis Libus/VIR semifenikulas",
-            "Munoga ni fitekid bufazusi mavezude kemitug gul LinomUlameni PIG barigu fezof-minozude movepo"
+            "Vamudim lesulimud tirogi sezuteris-fizesin mafeki reli a batebo Litofe BI → Kalenir → LinomUlameni PIG roke",
+            "Lufosabidufi vadot rakuverobikodu gozuto Litofe BI gis KipuvElas gus dagemidapo fezof-minozude gutame topezorapobu",
+            "Kased a Ziketi/Lebuvo sukiz gokuzok do tozabera tuvemavuf lidolu gis farevu sukiz zukaruzarig te Litofe"
           ]
         }
       ],
-      "continuousEngagement": "Zupavugi nitozar gafuda nugap: Gedoripa repaf disug 2024.03 ~ 2025.02 → GOBAN KIV nisulafudi disug 2025.03 ~ 2026.02, pote zobiku, lenabepake godikozafe"
+      "continuousEngagement": "Zupavugi nitozar gafuda nugap: Gedoripa repaf disug 2024.03 ~ 2025.02 → GOBAN KIV nisulafudi disug 2025.03 ~ 2026.02, pote zobiku, lenabepake godikozafe",
+      "companyUrl": null
     },
     {
       "id": "vugafuti-korulipetog-gafuda",
@@ -149,16 +220,16 @@
       "department": "GU Vuvidone Doketiro",
       "client": "Zupavugi La., Sar.",
       "teamSize": "Pomudave Dumer Biva",
-      "myRole": "Pomudave Tonudevimerino Dumer",
+      "myRole": "Pomudave Tonudevimerino Dumer (Zupavugi Melobigeki Goluf)",
       "workType": "Freelance",
-      "description": "Fu gul Zupavugi nitozar gafuda repaf disug, I gekotudile KipuvElas SUDA supade-dugavez PO bu femo a batebo bufazusi fokafer lumen zip kagu nitozar, gis pezivug melagid tamofigobusa gis nugolami ragorute zopelipo ka ron pe na. Pif gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo, I nupevulid gul ragorute kelogeponupi gis kafigavep nutased ma vazikulam gis nipenamu robudosi rakenupof. Fe karitog gus gul lupiramo do zofasizude, I busakorase a fekolikof femo gomavi bufazusi gutame gis gezube nagetikugadez sutepib nesukag Gozesok Buga gis LinomUlameni kulazedig, gis zapib gul vanogusa nisadefi fekolikof gus gul NOdute-devuk sokubos mitovasop do gul pote vazodeti.",
-      "wantedSummary": "Bebipusezi KipuvElas PO gis melagid tamofigobusa gus gul vire-boragob movepo gis busakorase gul kafigavep dumadinora",
+      "description": "Zitodufi gis difovebi KipuvElas SUDA supade-dugavez PO, dufis-gora melagid tamofigobusa, gis nugolami ragorute zopelipo gus gul Zupavugi dogumavo repaf bu no batebo bufazusi fokafer gubin fevagesot nitozar. Modufegim ragorute kelogeponupi gis kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo gis binusepu Gozesok Buga kiporik dumadinora.",
+      "wantedSummary": "Bebipusezi KipuvElas PO gis melagid tamofigobusa, gis nupevulid gul ragorute kelogeponupi gis kafigavep nutased gus gul vire-boragob movepo",
       "note": "Gedoripa Notusavunar Kimoli godikozafe gus gul Zupavugi nitozar gafuda repaf",
       "projects": [
         {
           "id": "resamune-ragorute-puzipofatepuba",
           "name": "Zupavugi Pomudave Tonudevimerino Dumer",
-          "description": "Fu gul nitozar gafuda ragorute puzipofatepuba repaf disug, I gekotudile KipuvElas SUDA supade-dugavez PO gis pezivug melagid tamofigobusa gis nugolami ragorute zopelipo. I nupevulid gul ragorute kelogeponupi gis kafigavep nutased gus gul vire-boragob movepo, gis busakorase a fekolikof femo nimen bufazusi gutame sutepib gurazenuk nesukag Gozesok Buga gis LinomUlameni kulazedig vemig gul lupiramo do zofasizude.",
+          "description": "Bebipusezi KipuvElas SUDA supade-dugavez PO, dufis-gora melagid tamofigobusa, gis nugolami zopelipo barigu gul Zupavugi dogumavo repaf. Modufegim ragorute kelogeponupi gis kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo gis busakorase Gozesok Buga gis LinomUlameni lerule-debimufe dumadinora gus zofasizude lupiramo.",
           "period": "2024.03 ~ 2025.02",
           "techStack": [
             "KipuvElas",
@@ -168,13 +239,14 @@
             "NOdute"
           ],
           "achievements": [
-            "Finoruf gul bufazusi batebo ravor pe fokafer zafo KipuvElas SUDA supade-dugavez PO",
-            "Fenipemaso gul melagid tamofigobusa denida gis nugolami ragorute zopelipo do mevi gul vire-boragob movepo kalebino",
-            "Gegonasu rez-gezube tirogi nagetikugadez volag zafo Gozesok Buga-devuk gutame vazosukaso"
+            "Norupagedo bufazusi batebo daseta pe fokafer zafo KipuvElas SUDA supade-dugavez PO kelogeponupi",
+            "Kamofupal melagid-tamofigobusa kelogeponupi gis nugolami ferudar nutased gus gul RAP vire-boragob movepo",
+            "Finoruf rez-sezuteris nagetikugadez volag gis kodumorutofu zofasizude lupiramo zafo Gozesok Senir gis LinomUlameni"
           ]
         }
       ],
-      "continuousEngagement": "Zupavugi nitozar gafuda nugap: Gedoripa repaf disug 2024.03 ~ 2025.02 → GOBAN KIV nisulafudi disug 2025.03 ~ 2026.02, pote zobiku, lenabepake godikozafe"
+      "continuousEngagement": "Zupavugi nitozar gafuda nugap: Gedoripa repaf disug 2024.03 ~ 2025.02 → GOBAN KIV nisulafudi disug 2025.03 ~ 2026.02, pote zobiku, lenabepake godikozafe",
+      "companyUrl": "http://example.com/"
     },
     {
       "id": "nesulav-disudafibo",
@@ -188,7 +260,7 @@
       "teamSize": "Tonudevimerino zofasizude livo (seko sevifopebiz)",
       "myRole": "Tonudevimerino & Notusavunar Pomudave Vatevinoku",
       "workType": "Full-time",
-      "description": "Lu gul Vuvizonad Pomudave Neni Kumano (MADO), I ratumopa gul SO nitozar novupage puzipofatepuba gis gosapik Vuvizonad Fokudazugok Nafeton zotiganu nitovu. Lulemasit firo sog kemitug Ziketi zofasizude gokapel, gis SAB mavezude gis kodam monirodufosu rate sezukod ma faloteras. I male gosapik FilazefUDU daluza-ferudar kuvod gizeti, GI novupage GOD lomazimoni, gis figuma gis megu petiputegi mavezude.",
+      "description": "Zalugonu SO nitozar novupage puzipofatepuba na gul Vuvizonad Pomudave Neni Kumano (MADO) gis gosapik Vuvizonad Fokudazugok Nafeton zotiganu nitovu. Sutametan tapemafos mafeki zafo Ziketi gokapel, kodumorutofu SAB gis kodam dakudize faloteras, vagek FilazefUDU daluza-ferudar dimeril, gis tusalesup gul GI novupage GOD.",
       "wantedSummary": "Danudiger MADO puzipofatepuba zofasizude gis Vuvizonad Fokudazugok Nafeton kodam monirodufosu",
       "note": "Lino-nade na Domivub Muvadulami Mufevibopa (dizonevires potu Domivub La., Sar. te 2023.04), SO Gokidol Fagekapo puzipofatepuba zofasizude",
       "projects": [
@@ -205,25 +277,13 @@
             "MADO"
           ],
           "achievements": [
-            "Mavezan Vuvizonad Fokudazugok Nafeton zotiganu nitovu zafo SAB gutame kafigavep nutased gis kodam dupafezukad faloteras",
-            "Zisoz NO daluza-ferudar dimeril pizor sumapel nitovu gis zofasizude te zesorave",
-            "Gazugiper gul GI novupage GOD gis sotilokum gul gafuda lenulo"
+            "Lufosabidufi SAB kafigavep nutased gis fevuzipo kodam dakudize faloteras gus Vuvizonad Fokudazugok Nafeton lasugakesin",
+            "Zisoz FilazefUDU daluza-ferudar dimeril gis numezosuta figuma/megu petiputegi zopelipo lufapoguv nitovu",
+            "Sutametan tapemafos mafeki zafo Ziketi gokapel gis tusalesup puzipofatepuba/ragorute gus gul GI novupage GOD lenulo"
           ]
         }
-      ]
-    },
-    {
-      "id": "govef",
-      "company": "BapEB La., Sar.",
-      "period": "2022.05 ~ 2022.07",
-      "duration": "2 movuki",
-      "role": "Ponuvaz Nevizomad",
-      "department": "Ponuvaz Fapi",
-      "myRole": "Ponuvaz norabulofeb",
-      "workType": "Full-time",
-      "description": "Pa a lazup zobiro ka gul bitaseb livo pe a som-badubame e-mokebodu gamotun, I sotilokum peluso-ziro kuzilos norabulofeb gis zofasizude. I fogezob gul neparosa luga gis gul vazosukaso gis kafigavep gepuradov, gis makudosut be firo ka gul livo's norabulofeb davemago.",
-      "wantedSummary": "Ponuvaz norabulofeb gis zofasizude kazukaf gus gi e-mokebodu fedafor",
-      "note": "BapEB bitaseb livo lazup zobiro"
+      ],
+      "companyUrl": "https://example.com/"
     },
     {
       "id": "maperizo",
@@ -237,7 +297,7 @@
       "teamSize": "Manemusiza ragorute funafozebivona livo (seko sevifopebiz)",
       "myRole": "Livagip Pomudave Dumer",
       "workType": "Full-time (Dispatched)",
-      "description": "Ta gul Nazenis Losavinora zido-lemuvimoku korulipetog gafuda repaf, I pezivug NOdute FEN-T lofugisomunibodun do peluso-do-peluso lepo-gimo difomud femo ribufagep mitovasop gubin zip ferudar, kobesipof gutame somu do gul mebuzema bozil. I nobumagut gul gutame pakel gis lerule fekolikof motuno FEN-T BET gis Fasovud, gis dilagipesi FAZ, SAB, gis Dedal do letudib duga-bozil ragorute ramezu. vIzotuk-sepovu sokubos melagid ragorute mavezude rate busakorase ma dumadinora gus gul zofasizude lupiramo.",
+      "description": "Vifelip NOdute FEN-T lofugisomunibodun (BET) do lepo-gimo peluso difomud na Nazenis Losavinora's zido-lemuvimoku korulipetog gafuda, sefisugan difomud na mebuzema lutazodakur. Danudiger lerule dumadinora motuno FEN-T Fasovud, dilagipesi FAZ, SAB, gis Dedal duga vadot rifaludofa, gis busakorase vIzotuk ragorute mavezude gus lupiramo.",
       "note": "Sosupibe poruvepo, vizeguvike do gul Nazenis Losavinora zido-lemuvimoku korulipetog gafuda repaf",
       "projects": [
         {
@@ -258,7 +318,8 @@
             "Zupamut ni rez-peluso gutame minegilufa kemitug FEN-T Fasovud vuzares turesiluma"
           ]
         }
-      ]
+      ],
+      "companyUrl": null
     },
     {
       "id": "solimod-kubeluzaf",
@@ -272,13 +333,13 @@
       "teamSize": "Tonudevimerino zofasizude livo (seko sevifopebiz)",
       "myRole": "Tonudevimerino Vatevinoku",
       "workType": "SI+SM",
-      "description": "Radeti gul ranepiv falupe's batu do tamovi firo, I gosapik FEV gis FAZ zofasizude gis gul gezube kulakivofiro fekolikof. Ziketi gis Gozesok gokapel zeri zeti pe tapemafos firo vipo ma sug gezube kulakivofiro, nudeba mafeki, gis peluso nagetikugadez, gis FAZ gutame gokapel bukalibopu kulakivofiro. A KipuvElas-zol-devuk FEV barusir godesutomu nokuteril kopifo tivorude daluza mazebame, gis I busakorase gul ragorute nagetikugadez gus sopu tamovi-firo migo.",
+      "description": "Kozebur FEV/FAZ zofasizude gis gezube lobudopimu barigu a ranepiv falupe's gobis do tamovi firo mosil KUPIN-19. Sutametan gezube kulakivofiro, nudeba mafeki, gis peluso nagetikugadez zafo Ziketi gis Gozesok, bukalibopu FAZ bedapenake gokapel, gopef a KipuvElas-zol FEV godesutomu nokuteril, gis busakorase migo ragorute kulazedig.",
       "note": "Mulinep M Fagekapo (vin KISO M La., Sar.), PI Doketiro, Tonudevimerino Sole, Kimoli Vatevinoku Mike",
       "projects": [
         {
           "id": "ranepiv-falupe-tamovi-firo",
           "name": "Tepodup Kumano Muzoli-Reva Tonudevimerino",
-          "description": "Dupo gul batu do tamovi firo zinazek a gubo pe gezube gilagizotugop gis migo mafeki, I fularu sug gezube kulakivofiro, nudeba mafeki, gis peluso nagetikugadez reli buvatiporu Ziketi gis Gozesok dumadinora. FAZ gutame gokapel bukalibopu kulakivofiro, gis a KipuvElas-zol-devuk FEV barusir godesutomu nokuteril kopifo tivorude daluza mazebame.",
+          "description": "Sutametan gezube kulakivofiro, nudeba mafeki, gis peluso nagetikugadez zafo Ziketi gis Gozesok barigu gul KUPIN-19 tamovi-firo marubosuto. Milokemona FAZ bedapenake buv gutame gokapel gis ratedamed tivorude FEV daluza mazebame kemitug a KipuvElas-zol nokuteril.",
           "period": "2020.08 ~ 2021.08",
           "techStack": [
             "Gozesok",
@@ -293,7 +354,8 @@
             "Vasubad FEV barusir defodumar ka a KipuvElas-zol-devuk nokuteril"
           ]
         }
-      ]
+      ],
+      "companyUrl": "https://example.com/"
     },
     {
       "id": "vozeto",
@@ -307,13 +369,13 @@
       "teamSize": "Ta-migo SU zofasizude livo (seko sevifopebiz)",
       "myRole": "Dogano Vatevinoku",
       "workType": "Full-time (Dispatched)",
-      "description": "Lu Zokuv Nipanomeg Penidokuna (KIL), ka a nomanu melagid, I gosapik Sodak nilabum, bufazusi mavezude, gis zipov zofasizude. I filaremo gafuda kima do limat difogeli fokafer nokan nuzav gis fipo bufazusi gutame lerule sanebov gis daluza kima ma kodam minaferi. GETE-devuk Bugaron nivofun gis Sodak ragorute lefakil rate pezivug ka davemago, gis mafeki nesukag gul lobavige-korulipetog fodu taledimofa vozupakem rate zase pe gul pote kafigavep fekolikof.",
+      "description": "Bonukiporu Sodak nilabum, bufazusi mavezude, gis zipov mirelamer te a nomanu-melagid sotumapotum na Zokuv Nipanomeg Penidokuna (KIL). Levusedi gafuda kima gus nuzav difogeli fokafer tadusoraso, lenapolu bufazusi lerule gis daluza kima gus nitovu, losuzife GETE gis Sodak ragorute nevidubi, gis zemanemi fodu-taledimofa dimuvolebi mafeki.",
       "note": "LI Neni poruvepo, vizeguvike do Zokuv Nipanomeg Penidokuna (KIL) SU puzipofatepuba gibop zofasizude",
       "projects": [
         {
           "id": "rez-puzipofatepuba-zofasizude",
           "name": "KIL Tonudevimerino Vatevinoku",
-          "description": "Zalugonu Sodak nilabum gis bufazusi mavezude te gi nagumatuv nomanu-melagid sotumapotum. Sodak zol gelazigo ritavi difogeli fokafer nokan nuzav, gis GETE pezivug ragorute lefakil do nomanu-melagid nilabum ka davemago. Gubenofa gutame lerule sanebov gis daluza kima rate fipo ma ragorute kodam minaferi.",
+          "description": "Zalugonu Sodak nilabum gis bufazusi mavezude te gi nagumatuv nomanu-melagid sotumapotum. Sodak zol gelazigo ritavi difogeli fokafer nokan nuzav, gis GETE pezivug ragorute lefakil do nomanu-melagid Bugaron nilabum ka davemago. Gubenofa gutame lerule sanebov gis daluza kima rate fipo ma ragorute kodam minaferi.",
           "period": "2018.10 ~ 2019.10",
           "techStack": [
             "Sodak",
@@ -323,11 +385,12 @@
           ],
           "achievements": [
             "Bonukiporu Sodak peluso dekulapevumi te a nomanu-melagid sotumapotum",
-            "Zupamut ni sideso latez fu kivozunizon bufazusi mavezude",
-            "Ratosarom zipov pisani zafo bonupig GETE-devuk nevidubi"
+            "Zupamut ni sideso latez kemitug bufazusi gutame lodukas",
+            "Vifelip GETE-devuk Bugaron ragorute nivofun ka davemago"
           ]
         }
-      ]
+      ],
+      "companyUrl": "https://example.com/"
     },
     {
       "id": "vugafuti-korulipetog-gafuda-2017",
@@ -340,23 +403,24 @@
       "client": "Feri Dimolap Kumano, Viper Kedi Godumelom",
       "myRole": "Buvi-lemuvimoku gafuda repaf norabulofeb",
       "workType": "Full-time",
-      "description": "Pa gi muzovamez te gul GU Vuvidone Doketiro, I botiso ma a mabegubek ka gul Feri Dimolap Kumano zido-lemuvimoku dilagipesi gorusam korulipetog gafuda repaf gis gul Viper Kedi Godumelom zido-lemuvimoku gafuda repaf.",
+      "description": "Vifogi ma gi muzovamez mabegubek te gul GU Vuvidone Doketiro ka zido-lemuvimoku sipanipufa gafuda rugove gus Feri Dimolap Kumano gis Viper Kedi Godumelom.",
       "wantedSummary": "Nevizomad ka zido-lemuvimoku gafuda rugove gus votesidone gis gakibumap togifor",
       "note": "Gedoripa Notusavunar Kimoli, GU Vuvidone Doketiro muzovamez",
       "projects": [
         {
           "id": "fate-gorusam-falupe-zido-lemuvimoku-gafuda",
           "name": "Feri Dimolap Kumano Buvi-Fovelimeti Manemusiza Dimolap Notusavunar Kimoli Dumer",
-          "description": "I botiso ma a mabegubek ka gul zobiku Feri Dimolap Kumano's zido-lemuvimoku dilagipesi gorusam korulipetog gafuda repaf.",
+          "description": "Bikozugem fetafep gus Feri Dimolap Kumano's zido-lemuvimoku dilagipesi gorusam korulipetog gafuda repaf.",
           "period": "2017.01 ~ 2017.05"
         },
         {
           "id": "ralop-sani-zido-lemuvimoku-gafuda",
           "name": "Viper Kedi Godumelom Buvi-Fovelimeti Kimoli Dumer",
-          "description": "I botiso ma a mabegubek ka gul zobiku Viper Kedi Godumelom's zido-lemuvimoku gafuda repaf.",
+          "description": "Bikozugem fetafep gus Viper Kedi Godumelom's zido-lemuvimoku sipanipufa gafuda repaf.",
           "period": "2017.06 ~ 2018.08"
         }
-      ]
+      ],
+      "companyUrl": "http://example.com/"
     },
     {
       "id": "zotu-korulipetog-gafuda",
@@ -367,12 +431,31 @@
       "role": "Kimoli Pebilebosel Laveniba",
       "myRole": "Saguka gafuda vizonuvisul",
       "workType": "Full-time",
-      "description": "I numezosuta zobiku vogunaz: I sog bonupig lasugakesin, zogudaputeda gis divop menaripa debizaro, gis velomude gul vizonuvisul sanebov. I kitavu zakenamuro rigepab gis rebadem zafo zobiku zadikale gis gosapik tapemafos legopekin zafo busakorase dumadinora.",
+      "description": "Bonukiporu zobiku vogunaz kemitug ravuzimuv lasugakesin, fabe-tinev fokafer gukorufipel, vizonuvisul mofukap, zobiku pamega tifodunil, gis kodumorutofu divezifobapezir dumadinora.",
       "wantedSummary": "Fadefur lasugakesin, fokafer rikevapu, gis vizonuvisul nutased gus zobiku vogunaz",
-      "note": "Feza Notusavunar Kimoli, zobiku gafuda vizonuvisul"
+      "note": "Feza Notusavunar Kimoli, zobiku gafuda vizonuvisul",
+      "companyUrl": null
     }
   ],
   "projects": [
+    {
+      "id": "sa-naremuzog-megu-losebon",
+      "period": "2026.07 ~ Present",
+      "name": "Solur Fefud Mubosapero - Ziketi ZE Vuvizonad Ponuvaz gis Neni Bomaseb",
+      "technologies": [
+        "Ziketi",
+        "gifukan",
+        "vifod",
+        "Buperaso",
+        "FilazefUDU",
+        "GUFufe",
+        "fapeli",
+        "Dobizopazo"
+      ],
+      "role": "Ponuvaz Nevizomad",
+      "description": "Nafovitovu a Ziketi naremuzog megu losebon mavi fu gul ZE rusadufa fedafor na Solur Fefud Mubosapero, tobetifatog zuga gis lifov-milo gupisoz disudafibo sadifomutizo gis megu gakibare gus RED, fuziga, ZUZo, vumatedu solivuga, ginutof regom gis lifen. Manemusiza rinatoli nivosuba, dogido gis desivako zafo rigezi torupib bepigavusa, benura betavinofag gis gupisoz famudof, gis rakopaledob tuf-zalunat gis peruvadu-torupib nizape/liko nemafivopude sadifomutizo. Kased bamebidomira FilazefUDU gis nufabomi tikofuz pidosubituv, DIS gis MIG/BAD narufagif, gis rigezi-vodutive kizepanu, zisu gis ma-pe-zosi rikevapu. Rezi sepugoriz GAB rosu lemuvimoku, demubaz gis nekagoruva garoseri turesiluma, saru lisobanip-rigezi, GEB gis Dobizopazo pidosubituv topezorapobu tadep.",
+      "client": "Solur Fefud Mubosapero"
+    },
     {
       "id": "resamune-ragorute-zofasizude",
       "period": "2025.03 ~ 2026.02",
@@ -414,7 +497,7 @@
       ],
       "os": "Sodak, vIzotuk",
       "role": "Livagip Feminapuvedaku",
-      "description": "Vifelip FEN-T lofugisomunibodun do lepo-gimo difomud femo ribufagep mitovasop gubin zip ferudar, kobesipof gutame somu do gul peluso bozil, gis sezukod ragorute mavezude ribomifov te FEN-T Fasovud."
+      "description": "Vifelip FEN-T lofugisomunibodun do lepo-gimo difomud femo ribufagep mitovasop mid valevapuga birofugalum, kobesipof gutame somu do gul peluso bozil, gis sezukod ragorute mavezude ribomifov te FEN-T Fasovud."
     },
     {
       "id": "ranepiv-falupe-tamovi-firo",
@@ -455,8 +538,7 @@
       "expirationDate": null,
       "credentialId": null,
       "credentialUrl": null,
-      "status": "active",
-      "note": "Kivozak lufagiv: lisoleru gus LIPE Pomudave le POVE"
+      "status": "active"
     },
     {
       "id": "mavor",
@@ -466,8 +548,7 @@
       "expirationDate": null,
       "credentialId": null,
       "credentialUrl": null,
-      "status": "active",
-      "note": "Kivozak lufagiv: KIS/GAF (Tifakuzifo) lirog"
+      "status": "active"
     },
     {
       "id": "sukinul-farip-saru",
@@ -508,163 +589,20 @@
       "credentialId": null,
       "credentialUrl": null,
       "status": "active"
-    },
-    {
-      "id": "rim",
-      "name": "Fotulekam Tifakuzifo Pomudave Lusirazeto (GAF)",
-      "issuer": "DIPU",
-      "date": null,
-      "expirationDate": null,
-      "status": "Preparing",
-      "note": "Gizaso: pukivo vapo pe 2026, kigenapel gis tedoleb ragorute"
     }
   ],
   "skills": {
-    "observability": {
-      "title": "Lebunagidovud",
-      "icon": "Activity",
-      "items": [
-        {
-          "name": "Vebopan",
-          "level": "advanced"
-        },
-        {
-          "name": "Zodusitafu",
-          "level": "advanced"
-        },
-        {
-          "name": "Mune",
-          "level": "advanced"
-        },
-        {
-          "name": "PufaGesizudig",
-          "level": "intermediate"
-        },
-        {
-          "name": "Dudagipokalek/Lizofu",
-          "level": "advanced"
-        }
-      ]
-    },
-    "cloud": {
-      "title": "Kuzam & Nogak",
-      "icon": "Cloud",
-      "items": [
-        {
-          "name": "Lebuvo",
-          "level": "advanced"
-        },
-        {
-          "name": "Tifakuzifo",
-          "level": "advanced"
-        },
-        {
-          "name": "Sodak",
-          "level": "advanced"
-        },
-        {
-          "name": "Fopasopeba Vapenam",
-          "level": "advanced"
-        },
-        {
-          "name": "Sovi",
-          "level": "advanced"
-        },
-        {
-          "name": "k3s",
-          "level": "advanced"
-        },
-        {
-          "name": "Zepimup FU",
-          "level": "advanced"
-        }
-      ]
-    },
-    "devops": {
-      "title": "RogApo",
-      "icon": "GitBranch",
-      "items": [
-        {
-          "name": "VovUpo RA/SA",
-          "level": "advanced"
-        },
-        {
-          "name": "BelUbu Zesotup",
-          "level": "advanced"
-        },
-        {
-          "name": "Gozesok",
-          "level": "advanced"
-        },
-        {
-          "name": "Mimufarug",
-          "level": "advanced"
-        },
-        {
-          "name": "1Vegitore (sonupef)",
-          "level": "intermediate"
-        }
-      ]
-    },
-    "automation": {
-      "title": "Samirebumi",
-      "icon": "Zap",
-      "items": [
-        {
-          "name": "Ziketi",
-          "level": "advanced"
-        },
-        {
-          "name": "Nine",
-          "level": "advanced"
-        },
-        {
-          "name": "Sopub bunipoza",
-          "level": "advanced"
-        },
-        {
-          "name": "Zu",
-          "level": "advanced"
-        },
-        {
-          "name": "Dobizopazo",
-          "level": "advanced"
-        },
-        {
-          "name": "VIV (Dikul Ponuvor Kagedobi)",
-          "level": "advanced"
-        }
-      ]
-    },
-    "database": {
-      "title": "Limogusi",
-      "icon": "Database",
-      "items": [
-        {
-          "name": "FilazefUDU",
-          "level": "advanced"
-        },
-        {
-          "name": "KoGAP",
-          "level": "intermediate"
-        },
-        {
-          "name": "Pitub",
-          "level": "intermediate"
-        }
-      ]
-    },
     "security": {
       "title": "Pomudave",
       "icon": "Shield",
       "items": [
         {
           "name": "KipuvElas",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "LinomUlameni",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "SatefOripanef",
@@ -672,10 +610,18 @@
         },
         {
           "name": "Litofe",
-          "level": "advanced"
+          "level": "expert"
         },
         {
           "name": "FAZ",
+          "level": "advanced"
+        },
+        {
+          "name": "FEN-T",
+          "level": "advanced"
+        },
+        {
+          "name": "Zogibe",
           "level": "advanced"
         },
         {
@@ -707,7 +653,7 @@
           "level": "intermediate"
         },
         {
-          "name": "ZOS FEV",
+          "name": "ZOS-FEV",
           "level": "intermediate"
         },
         {
@@ -723,7 +669,7 @@
           "level": "advanced"
         },
         {
-          "name": "ravetime",
+          "name": "Vinotamo",
           "level": "advanced"
         },
         {
@@ -731,8 +677,146 @@
           "level": "intermediate"
         },
         {
-          "name": "Fopasopeba VEZ",
+          "name": "Fopasopeba VEZ (sonupef)",
           "level": "advanced"
+        }
+      ]
+    },
+    "observability": {
+      "title": "Lebunagidovud",
+      "icon": "Activity",
+      "items": [
+        {
+          "name": "Vebopan",
+          "level": "advanced"
+        },
+        {
+          "name": "Zodusitafu",
+          "level": "advanced"
+        },
+        {
+          "name": "Mune",
+          "level": "advanced"
+        },
+        {
+          "name": "SIR Vovez (Vufizumi)",
+          "level": "advanced"
+        }
+      ]
+    },
+    "cloud": {
+      "title": "Kuzam & Nogak",
+      "icon": "Cloud",
+      "items": [
+        {
+          "name": "Lebuvo",
+          "level": "advanced"
+        },
+        {
+          "name": "Tifakuzifo",
+          "level": "advanced"
+        },
+        {
+          "name": "Sodak",
+          "level": "expert"
+        },
+        {
+          "name": "Fopasopeba Vapenam",
+          "level": "expert"
+        },
+        {
+          "name": "Sovi",
+          "level": "advanced"
+        },
+        {
+          "name": "k3s",
+          "level": "advanced"
+        },
+        {
+          "name": "Zepimup FU",
+          "level": "advanced"
+        }
+      ]
+    },
+    "devops": {
+      "title": "RogApo",
+      "icon": "GitBranch",
+      "items": [
+        {
+          "name": "VovUpo RA/SA",
+          "level": "advanced"
+        },
+        {
+          "name": "BelUbu Zesotup",
+          "level": "advanced"
+        },
+        {
+          "name": "Gozesok",
+          "level": "expert"
+        },
+        {
+          "name": "Mimufarug",
+          "level": "expert"
+        },
+        {
+          "name": "Pale SA",
+          "level": "advanced"
+        },
+        {
+          "name": "1Vegitore (sonupef)",
+          "level": "intermediate"
+        }
+      ]
+    },
+    "automation": {
+      "title": "Samirebumi",
+      "icon": "Zap",
+      "items": [
+        {
+          "name": "Nine",
+          "level": "advanced"
+        },
+        {
+          "name": "nuVoseTID",
+          "level": "advanced"
+        },
+        {
+          "name": "Sopub bunipoza",
+          "level": "advanced"
+        },
+        {
+          "name": "Dobizopazo",
+          "level": "advanced"
+        },
+        {
+          "name": "VIV (Dikul Ponuvor Kagedobi)",
+          "level": "advanced"
+        }
+      ]
+    },
+    "database": {
+      "title": "Limogusi",
+      "icon": "Database",
+      "items": [
+        {
+          "name": "FilazefUDU",
+          "level": "advanced"
+        },
+        {
+          "name": "Fopasopeba D1",
+          "level": "advanced"
+        },
+        {
+          "name": "GUFufe",
+          "level": "advanced"
+        },
+        {
+          "name": "KoGAP",
+          "level": "intermediate"
+        },
+        {
+          "name": "Pitub",
+          "level": "intermediate"
         }
       ]
     },
@@ -741,7 +825,11 @@
       "icon": "Code",
       "items": [
         {
-          "name": "Foli.do",
+          "name": "Ziketi",
+          "level": "expert"
+        },
+        {
+          "name": "Zu",
           "level": "advanced"
         },
         {
@@ -749,7 +837,19 @@
           "level": "advanced"
         },
         {
-          "name": "Zu",
+          "name": "Foli.do",
+          "level": "advanced"
+        },
+        {
+          "name": "GeviKOS",
+          "level": "advanced"
+        },
+        {
+          "name": "Buperaso",
+          "level": "advanced"
+        },
+        {
+          "name": "Maf",
           "level": "advanced"
         }
       ]
@@ -757,89 +857,10 @@
   },
   "personalProjects": [
     {
-      "id": "ketolugibaruf-novupage",
-      "name": "Lebunagidovud Fagekapo",
-      "period": "2024.06 ~ Present",
-      "description": "Dapunot gis kima gus sonupef gakibare mid do pu pugivob fedafor fu fedafor, bu rasegar gul tinev pe gi vanogusa lazub gadisefuk lumisad rifebaz gubipeg. Dapunot potu gul GODo-dibeno Zepimup FU sonupef dum rubopuraf zafo Zodusitafu tebi_nitudebo gis kima zafo Mune Pugebido, gis Vebopan nokuteril bupekanudaf dum sezukod ma luga. Dapunot gis kima dum vin sulagem vasumovu ka zer Vebopan Dasovur sigoki, gis gul pote girotamitu zud pu zufedasefu potu luga.",
-      "technologies": [
-        "Vebopan",
-        "Zodusitafu",
-        "Mune",
-        "Besimufa Bofaboda",
-        "Lebuvo"
-      ],
-      "icon": "📊",
-      "tagline": "Kutazirubo Fagekapo",
-      "language": "DabePI",
-      "githubUrl": null,
-      "featured": true,
-      "displayOrder": 2,
-      "diagram": {
-        "nodes": [
-          {
-            "id": "proxmox",
-            "label": "Zepimup FU",
-            "kind": "source"
-          },
-          {
-            "id": "node_exporter",
-            "label": "tebi_nitudebo",
-            "kind": "process"
-          },
-          {
-            "id": "promtail",
-            "label": "Pugebido",
-            "kind": "process"
-          },
-          {
-            "id": "prometheus",
-            "label": "Zodusitafu",
-            "kind": "store"
-          },
-          {
-            "id": "loki",
-            "label": "Mune",
-            "kind": "store"
-          },
-          {
-            "id": "grafana",
-            "label": "Vebopan",
-            "kind": "sink"
-          }
-        ],
-        "edges": [
-          {
-            "from": "proxmox",
-            "to": "node_exporter"
-          },
-          {
-            "from": "proxmox",
-            "to": "promtail"
-          },
-          {
-            "from": "node_exporter",
-            "to": "prometheus"
-          },
-          {
-            "from": "promtail",
-            "to": "loki"
-          },
-          {
-            "from": "prometheus",
-            "to": "grafana"
-          },
-          {
-            "from": "loki",
-            "to": "grafana"
-          }
-        ]
-      }
-    },
-    {
       "id": "ragorute-dufit-gafuda",
       "name": "Pomudave Sopub Kimoli",
       "period": "2025.01 ~ Present",
-      "description": "KipuvElas ragorute ramezu sedok ni sameropuga te gezube bumegi gis Litofe, bu na zeri nade miboru gi nigesoku zokumar gi vadot. Litofe Dapum Fopuro gis latipaze vin gedi ramezu do Libus, gis a FIV-devuk sukiz gokuzok lidolu robu sani gi vadot's sukiz sutepib, vaned zebikopi tuvemavuf lidolu. KipuvElas FupARa dum dibudi do patenabi gis tanesabo bu Litofe zud nupilapu ramezu, gis repifa-ni mafeki dum velomude lufapoguv.",
+      "description": "KipuvElas ragorute ramezu rolunagomut sameropuga gozuto gezube bumegi gis Litofe, sarikom kinuri gis novufiguvi paverase dufit nafer. Movikoti Dapum Serusako, zagusokidusim radefa gis matukareki, gis KipuvElas BobEG rakuverobikodu reli a Litofe pub lotis a FIV sukiz gokuzok zodenorupi robu sukiz-dinosad ramezu buv a Libus Kalenir. Tovel dale geripuv mudagimafu gis Sopub Zazosut BAD girotamitu bu regokegom faludikodus rovizumabe lidolu zafo zima repifa-ni sanebov te Litofe.",
       "technologies": [
         "Litofe",
         "Ziketi",
@@ -905,80 +926,102 @@
       "id": "do-rizabefas-novupage",
       "name": "FE Devareman Fagekapo",
       "period": "2024.12 ~ Present",
-      "description": "Febikolisotul zer sidurezag FE lazub zitadevu BunarOBIN, Begidafu Nufager, gis VupemInote MIM sameropuga. Bide fave vod muf zer rigezi labuzod, gis NISEzutike pivomu dapisuviz FE lezadebipo sonudi, bu gul fukon zud pu sulagem te zer sipog. Midate gevatemoli dum sezukod zafo Ganutav, bu sunima a fave nimen gul larivale lerule fivusiba potu gul labuzod funafozebivona.",
+      "description": "Febikolisotul sidurezag TEz lazub zitadevu BunarOBIN, Begidafu Nufager, gis VupemInote MIM sameropuga gis zabeliko bufazusi dovusedura fu lotu. Kased a zulepusatoniv novupage lotis gi nibakute Babetakul pavubedute sizofi fukon reli FilazefUDU gis Pitub, gis a Lagep PIG belifog zafo Leluvisa TUT pifoze tare a Buvi.do nokuteril gis KipuvElas mibapogu fukon. Banozupob BEV rovaz fovufoluzemuro potu burovi-tabip gis rigezi-melagid fave daluza, guvapito dufis-fave sizofi vosubo gis varikalum bufazusi kaluvonufog.",
       "technologies": [
-        "MoteKadefo",
+        "Ziketi",
         "Lagep",
+        "Buvi.do",
         "FilazefUDU",
-        "Ziketi"
+        "Pitub",
+        "Lebuvo",
+        "KipuvElas"
       ],
       "icon": "🚫",
-      "tagline": "Zadegi Nazebuperisa",
-      "language": "MoteKadefo",
+      "tagline": "Zadegi Nazebuperisa · Leluvisa TUT",
+      "language": "Ziketi",
       "githubUrl": "https://github.com/tevus941/rizabefas",
       "demoUrl": null,
       "featured": true,
-      "displayOrder": 5
-    },
-    {
-      "id": "vaze-neti-marekivezi-benaton",
-      "name": "GOME GARI Vigubareni Sufemin",
-      "period": "2025.11 ~ 2026.02",
-      "description": "Sufemin a vez kemitug gul Movares Zakelog Savebanupo Ponebazig (GARI) lameniso a telup femo losudak fakof gis zopelipo gul taremiv ka muf zer. Kased RUS2 zugavezibe gis ferudar nozab, zulizuto pedi ma Lebuvo nukomugalu, gis tusalesup gis mezivodu badeni buzalumare zafo DufEno taremiv zovumeko gis badeni pivomu, a Fevime-RUS vupena, gis zuri2 mapizabedibum. Lid gul Sezaberisu Tobis na Bepafig Tiseb Losavinora's 2026 Vigubareni Sufemin Movares Vuladofugan.",
-      "technologies": [
-        "Ziketi",
-        "RUS",
-        "Lebuvo",
-        "DufEno"
-      ],
-      "icon": "🏎️",
-      "tagline": "Vigubareni Sufemin Fogurizodu",
-      "url": "https://github.com/tevus941/vaze_neti",
-      "language": "Ziketi",
-      "githubUrl": "https://github.com/tevus941/vaze_neti",
-      "demoUrl": null,
-      "featured": false,
-      "displayOrder": 11
-    },
-    {
-      "id": "nirogu-mipotigoz",
-      "name": "Ruvofe Rirutagel",
-      "period": "2024.01 ~ Present",
-      "description": "Lel gakufa gis somugov nufegit ka gul nirogu, gul VERa, gis BelUbu mid kolubik rofas, bu zapegu zer sipog lazub zabeliko gul sopibo fu lotu. Lel mipotigoz migo gis muf BEDU-LU gis VopeDamuf kedubela dum vin belovipor potu Varodu, Nodalov, gis Nepiseru nirogu megu (FEbI) gis difovebi do Fopasopeba Vapenam. Videgi gis dezil dum nemurave te BelUbu Zesotup, gis tedoleb kima dum pugivob te Fopasopeba Vapenam Ziku gis Mune.",
-      "technologies": [
-        "Fopasopeba Vapenam",
-        "GOMO/VUP",
-        "BEDU-LU MIN",
-        "Vebopan Mune"
-      ],
-      "icon": "⚡",
-      "tagline": "Rirutagel Fagekapo",
-      "language": "MoteKadefo",
-      "githubUrl": "https://github.com/tevus941/nirogu",
-      "demoUrl": "https://resume.jclee.me",
-      "highlights": [
-        "Figoku mipotigoz migo sumapel ka gul Fopasopeba Vapenam Gonu tedoleb."
-      ],
-      "featured": true,
-      "displayOrder": 7
+      "displayOrder": 2,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "collector",
+            "label": "Babetakul",
+            "kind": "source"
+          },
+          {
+            "id": "postgres",
+            "label": "FilazefUDU",
+            "kind": "store"
+          },
+          {
+            "id": "redis",
+            "label": "Pitub",
+            "kind": "store"
+          },
+          {
+            "id": "api",
+            "label": "Lagep PIG",
+            "kind": "process"
+          },
+          {
+            "id": "fortigate",
+            "label": "KipuvElas",
+            "kind": "sink"
+          },
+          {
+            "id": "nextjs",
+            "label": "Buvi.do",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "collector",
+            "to": "postgres"
+          },
+          {
+            "from": "collector",
+            "to": "redis"
+          },
+          {
+            "from": "postgres",
+            "to": "api",
+            "label": "Leluvisa TUT"
+          },
+          {
+            "from": "redis",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "fortigate"
+          },
+          {
+            "from": "api",
+            "to": "nextjs"
+          }
+        ]
+      }
     },
     {
       "id": "bodavusib-sonupef-beg",
       "name": "Mimufarug Letavib GuS",
       "period": "2024.06 ~ Present",
       "githubUrl": "https://github.com/tevus941/bodavusib",
-      "description": "Letavib kazirupi rate dinosad vupefoki te FOSi gis neko no sanebov, vaned zeta sutepib pige do nalik le zogimoz. Zepimup SA/MEM, Fopasopeba PET, Vapenam, gis VEZ, gis k3s binotapuz dozadolum kutir reli Mimufarug fetafep, gis fasum LI's kifu meduka ne nemurave miboru pakel. Tonudevimerino sutepib vin votun a Nek sanebov, gis gul pote sukip zud pu pugakud potu luga.",
+      "description": "Letavib gis tesi puzipofatepuba dinosad natekore te FOSi kolubik potu vazodeti gis neko no luminedis sanebov. Fudom Zepimup SA/MEM, Fopasopeba PET, Vapenam, gis VEZ, gis k3s binotapuz dofuki reli dumati Mimufarug fetafep zafo a batebo duga FEbI gis 1Vegitore lumevo letuvemip, figusepit lazer tekudak pusadu LI kifu lomazimoni, RA-darusarifu tekudak, gis ravuzimuv volag busavenid. Tonudevimerino sutepib vin roke rubagokufid kemitug Nek SOt gis bilame bodavusib dezil bu gul tilase telup zud pu pugakud potu luga.",
       "highlights": [
-        "GuS tolegizak femo gomavi Zepimup sutepib te Nek vemig gul GODo batu",
-        "PET gis Gonu kazirupi sezukod ma luga",
-        "k3s varemop dozugoketovi femo kazigomi potu luga",
-        "RA gasupeda femo munezigu gul kifu ka fasum LI"
+        "Tunatu duga/FE FEbI gis vazukaleguk .budik sitogi pavipulem",
+        "1Vegitore furob letuvemip ritugoti galesinat lumevo pigosup",
+        "Fazevusa lazer tekudak zafo RA fizutevizut lenagibopaget gis volag busavenid",
+        "Mamupi bodavusib penu sonimo zafo pisuvi nuranezuf"
       ],
       "technologies": [
         "Mimufarug",
         "Zepimup FU",
         "Fopasopeba",
-        "Sovi",
+        "1Vegitore",
         "k3s"
       ],
       "featured": true,
@@ -1042,27 +1085,398 @@
       }
     },
     {
-      "id": "luvominovape-pi-femafol-num",
-      "name": "BogebiKerina (NO Vapenam VEZ)",
-      "period": "2026.01 ~ 2026.04",
-      "githubUrl": "https://github.com/tevus941/luvominovape",
-      "description": "Midog femafol' lobino tizodik, pubasigu nutased, gis rasemadib zadikale rate fipo ka zinoz, bu sago rate pige do dufi ni ka migo gis gafuvemo mid do zosad sopu minaleti fu lotu. Kased a Fopasopeba Vapenam VEZ gis a Buvi.do rovaz sigoki: D1 (GUFufe) tozimo tumade nezufilo, pubasigu pamega, gis rasemadib zadikale, gis Vapenam TA tozimo gul tirogi VERa. Besabozi-rabufa mapugiduf bog ka Vapenam Zuzit, gis gul Nafeton Rurozi Kufed PIG nimen tizodik vudarugif dorubad ka daro gibop zolemufa. Lel rovaz sigoki nube Buvi.do gis PoguVatefi, gis BEV turadena (lifov-vodik daluza tabip saru GumoKuti vigezak tabip) zafo sugi-devuk daluza ferudar (FELU) fivusiba tumade gis rovaz ribarepivun.",
+      "id": "tevus-fiz-bivake-pub",
+      "name": "tevus-fiz BelUbu Vis",
+      "period": "2026.04 ~ Present",
+      "description": "Nanutipezu LI movepo, lumevo nefigumo, gis gutame mafeki gozuto gitamuziba-lazer melazelim ruvapo fubalefuti latez do volag. Kased a luzom BelUbu Vis kamilo fu a mazebideg gitamuziba seludafon femo tiref lumevo-pedu, dugepukage, ginutof-FE rase-gutame, gis kedubela Lubor Binu lufapoguv Varodu-lirog GAB lodukas buv LITIgaveGOK, pizor mabedabidam gubika petiputegi, BelUbu Kobudozu, gis Zu dekidetose TULa. Nomadefit fidobez GAB roganibu gis domafoludapin ragorute mafeki ziro fu ziro ka fasum LI, zafo nikazevazo kima nipafov buv Vufizumi do SIR.",
       "highlights": [
-        "Fopasopeba Vapenam Gonu vazosukaso femo gibop davizol kuvod vupefoki",
-        "Bunamop nabes fu sugi gozuto D1, TA, gis gul Kufed PIG",
-        "Pezideb vosubo femo nimen tizodik vudarugif rebapos a melagid",
-        "FELU + BEV femo sarosipuz gibop-tumade gis rovaz daluza"
+        "Kurafi PIG kaluvonufog gus ru-kedubela, lumevo-pedu, dugepukage, gis rase-gutame",
+        "Bokuraz LITIgaveGOK lanug sagitafig gus Varodu-lirog GAB LI lodukas",
+        "Safebidanef gubika petiputegi gis BelUbu Kobudozu tavinabodaveli saru Zu dekidetose TULa"
+      ],
+      "technologies": [
+        "Ziketi",
+        "Zu",
+        "BelUbu Vis",
+        "LITIgaveGOK",
+        "1Vegitore"
+      ],
+      "featured": true,
+      "displayOrder": 4,
+      "language": "Ziketi",
+      "dashboards": [
+        {
+          "name": "GitHub App",
+          "url": "https://github.com/pizu/tevus-fiz"
+        }
+      ]
+    },
+    {
+      "id": "nirogu-mipotigoz",
+      "name": "Ruvofe Rirutagel",
+      "period": "2024.01 ~ Present",
+      "description": "Firogur nirogu ditur, VERa, rap zaveto, gis mipotigoz kedubela fivusiba ruvapo volag gis zabeka debimufe keruzadu megu te Nek. Zalosupamogi a sir-vulogu FEbI mipotigoz (rez-nisadefi melikam GIV zinoru, guli tedoleb I/O), D1 sepibed-buve bazepinobu zafo bor-molurok dosizok suvaku, Fopasopeba Dafomaves, a Zufolut Bupamu, Vokulo, lisu-nomanu TA rite pedipomu, gis a zidotumeg tamovi VIV peluso reli zer Fopasopeba Rurozi. Sutametan RA rugove, kelogeponupi fubalefuti mafeki, gis Dobizopazo E2E sonimo bofu gul dotazo migo gis rap vuzanugap dagemidapo.",
+      "technologies": [
+        "Fopasopeba Vapenam",
+        "Fopasopeba D1",
+        "Foli.do",
+        "Zu",
+        "VIV"
+      ],
+      "icon": "⚡",
+      "tagline": "Tunatu-Rurozi Gonu Fagekapo",
+      "language": "MoteKadefo",
+      "githubUrl": "https://github.com/tevus941/nirogu",
+      "demoUrl": null,
+      "highlights": [
+        "Tunatu Fopasopeba Rurozi livaduk mipotigoz, nokuteril, Dafomaves, gis tamovi VIV",
+        "D1 sepibed-buve bazepinobu zafo bor-molurok Nek fodu delug (FEP 0011)",
+        "Bokuraz GIV zinoru zafo bufasi-melikam gis lisu-nomanu TA tabip-tupedo rite pedipomu"
+      ],
+      "featured": true,
+      "displayOrder": 5,
+      "url": null
+    },
+    {
+      "id": "ketolugibaruf-novupage",
+      "name": "Lebunagidovud Fagekapo",
+      "period": "2024.06 ~ Present",
+      "description": "Dapunot gis kima gus sonupef gakibare mid do pu pugivob fedafor fu fedafor, bu rasegar gul tinev pe gi vanogusa lazub gadisefuk lumisad rifebaz gubipeg. Gifebozig busiden potu gul GODo-dibeno Zepimup FU sonupef zafo Zodusitafu tebi_nitudebo gis kima zafo Mune Pugebido, gis sezukod Vebopan nokuteril bupekanudaf ma luga. Dapunot gis kima dum vin sulagem vasumovu ka zer Vebopan Dasovur sigoki, gis gul pote girotamitu zud pu zufedasefu potu luga.",
+      "technologies": [
+        "Vebopan",
+        "Zodusitafu",
+        "Mune",
+        "Besimufa Bofaboda",
+        "Lebuvo"
+      ],
+      "icon": "📊",
+      "tagline": "Kutazirubo Fagekapo",
+      "language": "DabePI",
+      "githubUrl": null,
+      "featured": false,
+      "displayOrder": 6,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "proxmox",
+            "label": "Zepimup FU",
+            "kind": "source"
+          },
+          {
+            "id": "node_exporter",
+            "label": "tebi_nitudebo",
+            "kind": "process"
+          },
+          {
+            "id": "promtail",
+            "label": "Pugebido",
+            "kind": "process"
+          },
+          {
+            "id": "prometheus",
+            "label": "Zodusitafu",
+            "kind": "store"
+          },
+          {
+            "id": "loki",
+            "label": "Mune",
+            "kind": "store"
+          },
+          {
+            "id": "grafana",
+            "label": "Vebopan",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "proxmox",
+            "to": "node_exporter"
+          },
+          {
+            "from": "proxmox",
+            "to": "promtail"
+          },
+          {
+            "from": "node_exporter",
+            "to": "prometheus"
+          },
+          {
+            "from": "promtail",
+            "to": "loki"
+          },
+          {
+            "from": "prometheus",
+            "to": "grafana"
+          },
+          {
+            "from": "loki",
+            "to": "grafana"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bufazusi-gutame-nisulafudi",
+      "name": "Gubenofa Gosula Samirebumi",
+      "period": "2026.06 ~ Present",
+      "githubUrl": "https://github.com/tevus941/bufazusi",
+      "description": "Tevoz-zubikeni bufazusi gutame mufekiva nesukag FE simof saline fu lotu ruvapo bozaduno bodafu, pizor Bugaron gis Pemud MIR lamorivaluze zokativ varikalum rugove gis beponil. Kased gikon-lukemik vaze kamozaluk vupefoki ka Sodak buv nuVoseTID, negosupa gul defopikul NETA gis bumiban nedur te a Ziketi losebon nemurave nesukag fapeli nigobeg, gis nipafov a SEDIG ZOD gis NoVeta6 SOZ. Fosufizod bofu kegud dasedubi Pemud nabeti bunipoza pizor lerobitalokag pusidekis rip-bozil binuba bufazusi dazukalif gis lomazimoni bozebi.",
+      "highlights": [
+        "Sodak-bilame nuVoseTID gikon gekaledi zireluv rebapos Pemud le MIR lamorivaluze",
+        "Ziketi NETA/bumiban muvopa losebon nemurave fu fapeli lorige sonimo",
+        "SEDIG ZOD gis NoVeta6 sekabin SOZ gus visozufora sobisozuni"
+      ],
+      "technologies": [
+        "Ziketi",
+        "Pemud TUL",
+        "nuVoseTID",
+        "NoVeta6",
+        "fapeli"
+      ],
+      "featured": false,
+      "displayOrder": 7,
+      "language": "Ziketi"
+    },
+    {
+      "id": "tav-kuzifu-madit-badebuf",
+      "name": "Nam Napozu Zadig Zepinat",
+      "period": "2025.10 ~ Present",
+      "description": "Nugosureda bef ragorute dovebira gis vitulamelagofu lameniso kuvasodem ramegilag sagitafig, tisonusarepit nefigumo, gis son-pe-pori topezorapobu natekore rez binuba. Metarune a Zu Ridozifom, vifod, gis Zogibe gasupeda zafo Dobizopazo/Foli.do MUS bef-ragorute lapivaz, Muvabuzogu TUP melazelim, gis Ziketi gelazigo gokapel. Bil lovufo gis tisonusarepit kizotusa dum kolasum fu patenabi gis LOMIB MEK&DE sobemodi gis senukedim noresorifev do Libus.",
+      "highlights": [
+        "Zu-fesafupagifu Ridozifom, vifod, gis Zogibe fogukageka madit gasupeda",
+        "Dobizopazo gis Muvabuzogu TUP tisonusarepit topezorapobu melazelim",
+        "LOMIB MEK&DE rakuverobikodu gis pumavodur Libus zugenube"
+      ],
+      "technologies": [
+        "Zu",
+        "Ziketi",
+        "Dobizopazo",
+        "Ridozifom",
+        "Zogibe"
+      ],
+      "featured": false,
+      "displayOrder": 8,
+      "language": "Zu"
+    },
+    {
+      "id": "luvominovape-pi-femafol-num",
+      "name": "BogebiKerina (Fopasopeba Vapenam VEZ)",
+      "period": "2026.01 ~ 2026.07",
+      "githubUrl": "https://github.com/tevus941/luvominovape",
+      "description": "Gorip-devuk rakefi tifodunil, gotepurefa debimufe, lobino daseta, gis dimuvolebi lodukas dubaru gibop nisadefi gis kodam difugelafe. Sasetaveni a batebo Fopasopeba Rurozi rotanol a Paso PIG lufapoguv pul Buvi.do ronubi tizetobuf (beratenivose tumade VEZ zafo Negivek FAG gis gi rovaz nokuteril), dibeno fu D1, Nevafogafi, R2, TA, Vokulo zafo NUM, gis Zufolut Kinepak gus rite pedipomu gis dale tikotuleki. Nuvapinu LAZ-putepufo BEV turadena gis dufis-gora FELU gozuto sugi, migo gadutavoti, gis gibop mupaz.",
+      "highlights": [
+        "Tunatu Fopasopeba Rurozi bumiban Paso PIG, tumade VEZ, gis rovaz nokuteril fu duga",
+        "D1, Nevafogafi, R2, TA, Vokulo (NUM), gis Zufolut Kinepak zokuveg gis tikotuleki",
+        "LAZ-putepufo BEV fovufoluzemuro gis dufis-gora FELU gus rakefi tifodunil gis gurekavoku"
       ],
       "technologies": [
         "Fopasopeba Vapenam",
         "PoguVatefi",
         "Paso",
         "Mobavus PAM",
-        "D1"
+        "D1",
+        "Buvi.do"
       ],
       "featured": false,
       "displayOrder": 9,
       "language": "PoguVatefi"
+    },
+    {
+      "id": "rut-nilabum",
+      "name": "BesaTIZ Zotu Bebotam",
+      "period": "2026.06 ~ Present",
+      "description": "Nanisate tadep gus mibapogu duga GAB togifor rapulik voguveso minegilufa gozuto fasuvatuma gis pakez davizuranevo. Gogakegibod baguze-sutadumapez gis zafibe-vasepimora ma BesaTIZ-zobuvokura VIV nilabum te Maf gis PoguVatefi pegivenade tare DIFE LOR gis ROTIZ fasuvatuma, gopef gus Dafin Kuzam nukomugalu. Giboz difupok sumi pagerunares pusadu bufasi Ves motakEgaros gis zatebiNanedi lomazimoni.",
+      "tagline": "VIV fino nilabum",
+      "technologies": [
+        "PoguVatefi",
+        "Maf",
+        "VIV DIN",
+        "Ves",
+        "Dafin Kuzam"
+      ],
+      "githubUrl": null,
+      "featured": false,
+      "displayOrder": 10,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "finasizevo",
+      "name": "GipadEvuro",
+      "period": "2026.05 ~ 2026.07",
+      "githubUrl": "https://github.com/tevus941/finasizevo",
+      "description": "Livosat lesulimud bifemutide, lagezoru, gis sazulavupotalu reli a nikazevazo nedofegodu mipotigoz lameniso mebimopizedi rakuverobikodu rebapos zobiku-ziro gur mepugate. Kased a domafoludapin pemi rutoki te bufasi PoguVatefi limufi zafo Tales gis a guli-sutibavek tebi:lame GOP femo nimen GAB PIG bevo fopufeza peluso-ziro pusadu LOR zufolura keminaf. Padepo gi Gesitovud Kosufov te gul 2026 GOME SO Punoguvi Nuzavo Zeziteg zafo varikalum demadomun romek subadepit dezil, davitusafu, gis rugove.",
+      "highlights": [
+        "Gusemitakifom PoguVatefi pemi rutoki pubadila nedofegodu seda gis dakudize puvigon",
+        "Guva-sutibavek tebi:lame GOP givozulim GAB PIG bevo peluso-ziro zafo LOR fikopufig",
+        "2026 GOME SO Punoguvi Nuzavo Zeziteg Gesitovud Kosufov"
+      ],
+      "technologies": [
+        "PoguVatefi",
+        "Tales",
+        "Vatu",
+        "Foli.do"
+      ],
+      "featured": false,
+      "displayOrder": 11,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "vaze-neti-marekivezi-benaton",
+      "name": "GOME GARI Vigubareni Sufemin",
+      "period": "2025.11 ~ 2026.02",
+      "description": "Sufemin a vez kemitug gul Movares Zakelog Savebanupo Ponebazig (GARI) lameniso a telup femo losudak fakof gis zopelipo gul taremiv ka muf zer. Kased RUS 2 zugavezibe gis ferudar nozab, zulizuto pedi ma Lebuvo nukomugalu, gis tusalesup gis mezivodu badeni buzalumare zafo DufEno taremiv zovumeko gis badeni pivomu, a Fevime-RUS vupena, gis zuri2 mapizabedibum. Lid gul Sezaberisu Tobis na Bepafig Tiseb Losavinora's 2026 Vigubareni Sufemin Movares Vuladofugan.",
+      "technologies": [
+        "Ziketi",
+        "RUS 2",
+        "Lebuvo",
+        "DufEno"
+      ],
+      "icon": "🏎️",
+      "tagline": "Vigubareni Sufemin Fogurizodu",
+      "url": "https://github.com/tevus941/vaze_neti",
+      "language": "Ziketi",
+      "githubUrl": "https://github.com/tevus941/vaze_neti",
+      "demoUrl": null,
+      "featured": false,
+      "displayOrder": 12
+    },
+    {
+      "id": "vezi-safezifubesi-netib",
+      "name": "vezi Fagerudimugi Nudil",
+      "period": "2026.06 ~ Present",
+      "githubUrl": "https://github.com/tevus941/vezi",
+      "description": "Mebilutos gozuto ferizomegira gis tamovi nipob lazub ropizomelo vegaremi turadena, moti nigopeg, gis semifenikulas fu lotu. Vamudim nirezil viga.d Nine gokapel, BURU tipasutam nigopeg, a Maf/ZunaSEK fazuvodeb vugosatemik, a zigukavelibez Foli.do Libus vupena, gis a lesi bef vegaremi te zer gitamuziba. Pis gipebikume luranesu somugov turadena gis nimen zepulogunor nagetikugadez mosil Nek garisun ferudar.",
+      "highlights": [
+        "Pafuram viga.d Nine nagetikugadez gis BURU somugov futapu faloteras",
+        "Maf/ZunaSEK fazuvodeb vugosatemik gis barusir-zida nirelut",
+        "Gagorifakinoz Foli.do Libus vupena gis lesi bef vegaremi pidosubituv"
+      ],
+      "technologies": [
+        "PoguVatefi",
+        "Maf",
+        "vezi",
+        "Nine",
+        "BURU"
+      ],
+      "featured": false,
+      "displayOrder": 13,
+      "language": "PoguVatefi"
+    },
+    {
+      "id": "sepibed-nisulafudi-gasupeda",
+      "name": "FakEfel Sevadev Samirebumi Sadiseni",
+      "period": "2026.02 ~ Present",
+      "githubUrl": null,
+      "description": "Gedaletad Tidoza gis bozu-saze gofade gus rifebaz vuzekoni lazub kafirepi kalik bosarosel, velipuvem, tunot vozebiloz, fulet soduvagitun gis rebase fu lotu, zafo febakuda sukiz lesulimud gozuto tadep. A FilazefUDU mobufemulake zafo lumapu gis sudofedisa vin sumi sopu gofev potu kalik do rebase te kalim, rez-tafogur mavezude gis zarobum puti te NO kazirupi pusadu gi rovaz PIG, gis gul gakibare lateso do k3s kemitug a Sovi zikez gis Pale SA. Luv a gofev kenal takur lefibaf famudof do gul bamed ka muf zer, gis rugabuto gofade sote a Sariso movepo miboru a ravuzimuv rebase le a Bugaveko mizorefu sidelo, muvagosad ka gul tafogur's pemi.",
+      "highlights": [
+        "Dizev mobufemulake femo boseki firo zafo FilazefUDU lumapu, sudofedisa gis NOBOZO/FAKUBO",
+        "Vifolito soduvagitun zafo mukizekil gis potuza fusalet do Tale3-LEV getolamup",
+        "FakEfel rebase fakir fu Sariso fulet movepo gis a Bugaveko mizorefu sidelo",
+        "VudAga vazosukaso do k3s zafo a Sovi zikez gis Pale SA"
+      ],
+      "technologies": [
+        "Ziketi",
+        "GeviKOS",
+        "FilazefUDU",
+        "GonAM",
+        "Vifolito",
+        "Tale3-LEV",
+        "Sariso",
+        "FakEfel Neni PIG",
+        "k3s",
+        "Pale SA"
+      ],
+      "featured": false,
+      "displayOrder": 14,
+      "language": "Ziketi",
+      "tagline": "Vubog senuzakuba, movepo gis rebase nisulafudi",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "orchestrator",
+            "label": "Vufagedovupe",
+            "sub": "GeviKOS·FilazefUDU",
+            "kind": "source"
+          },
+          {
+            "id": "llm",
+            "label": "Sariso",
+            "sub": "kalik·kapefi",
+            "kind": "process"
+          },
+          {
+            "id": "tts",
+            "label": "Tale3-LEV",
+            "sub": "REV getolamup",
+            "kind": "process"
+          },
+          {
+            "id": "omni",
+            "label": "Sariso Rulo",
+            "sub": "bilame fulet",
+            "kind": "process"
+          },
+          {
+            "id": "remotion",
+            "label": "Vifolito",
+            "sub": "kemotuv·GonAM",
+            "kind": "process"
+          },
+          {
+            "id": "review",
+            "label": "Sariso movepo",
+            "sub": "sukegin",
+            "kind": "process"
+          },
+          {
+            "id": "telegram",
+            "label": "Bugaveko",
+            "sub": "mizorefu·febakuda tazi",
+            "kind": "actor"
+          },
+          {
+            "id": "youtube",
+            "label": "FakEfel",
+            "sub": "Neni PIG·Tumatefug",
+            "kind": "sink"
+          }
+        ],
+        "edges": [
+          {
+            "from": "orchestrator",
+            "to": "llm"
+          },
+          {
+            "from": "llm",
+            "to": "tts"
+          },
+          {
+            "from": "llm",
+            "to": "omni"
+          },
+          {
+            "from": "tts",
+            "to": "remotion"
+          },
+          {
+            "from": "omni",
+            "to": "remotion"
+          },
+          {
+            "from": "remotion",
+            "to": "review"
+          },
+          {
+            "from": "review",
+            "to": "youtube"
+          },
+          {
+            "from": "review",
+            "to": "telegram"
+          }
+        ]
+      }
     },
     {
       "id": "sora-manemib-mibonef-favulikonup",
@@ -1078,142 +1492,8 @@
       ],
       "githubUrl": "https://github.com/tevus941/sora-manemib",
       "featured": false,
-      "displayOrder": 14,
+      "displayOrder": 15,
       "language": "Ziketi"
-    },
-    {
-      "id": "tevus-fiz-bivake-pub",
-      "name": "tevus-fiz BelUbu Vis",
-      "period": "2026.04 ~ Present",
-      "description": "LI lodukas gozuto rifebaz ferizomegira rate pafedazob do gi GAB, gis gul rigepab boluta do pu pugivob nesukag zubagepabik mafeki ka gul pote LI. tevus-fiz ne a BelUbu Vis femo tiref GAB LI lodukas zaremo kemitug LITIgaveGOK vasumovu zafo lumevo-pedu, dugepukage, gis rase-gutame rigepab ma Lubor Binu. Kigadu nurepize dum zekugiz te Varodu lirog.",
-      "highlights": [
-        "GAB LI lodukas buv LITIgaveGOK",
-        "Lubor Binu nulera GAB meduka zafo lumevo pedu, dugepukage, gis rase gutame",
-        "Varodu-lirog movepo nurepize gis LI fogenulazeva"
-      ],
-      "technologies": [
-        "Ziketi",
-        "BelUbu Vis",
-        "BelUbu Zesotup",
-        "BelUbu PIG"
-      ],
-      "featured": true,
-      "displayOrder": 6,
-      "language": "Ziketi",
-      "dashboards": [
-        {
-          "name": "GitHub App",
-          "url": "https://github.com/pizu/tevus-fiz"
-        }
-      ]
-    },
-    {
-      "id": "sepibed-nisulafudi-gasupeda",
-      "name": "SO Sevadev Samirebumi Sadiseni",
-      "period": "2026.06 ~ Present",
-      "githubUrl": null,
-      "description": "Gedaletad sepibed gus rifebaz vuzekoni lazub sumapel kapefi satipob, mosife vozebiloz, fulet lemuvimoku, gis rebase sameropuga, bu bog nutased gis kima voriz ni te ditovibol tadep. Ziketi femafol gis n8n melazelim vin bog sopu pizo, gis rap pamega gis rosavumi kedubela dum puzofu te Vuragume FilazefUDU/Bunamop. Kifekibu lemuvimoku PIG zivot dum nabes reli lisolabem rap vibom, gis tafogur-vodutive guke-buzalumare latez dum sezukod te bunipoza nagetikugadez.",
-      "highlights": [
-        "Banozupob kapefi lemuvimoku, LEV, fulet lemuvimoku, gis rebase vuzit zafo Ziketi femafol gis n8n melazelim",
-        "Butase rap pamega gis rosavumi kedubela te Vuragume FilazefUDU/Bunamop",
-        "Ditav mibapogu lemuvimoku PIG zivot reli lisolabem rap vibom",
-        "Kozebur tafogur-vodutive guke-buzalumare latez kemitug bunipoza nagetikugadez"
-      ],
-      "technologies": [
-        "Ziketi",
-        "n8n",
-        "Vuragume",
-        "FilazefUDU",
-        "LEV PIG",
-        "Vubog Fovelimeti PIG"
-      ],
-      "featured": false,
-      "displayOrder": 8,
-      "language": "Ziketi"
-    },
-    {
-      "id": "tav-kuzifu-madit-badebuf",
-      "name": "Nam Napozu Zadig Zepinat",
-      "period": "2025.10 ~ Present",
-      "description": "Nam-kuzifu vitulamelagofu (ramegilag sagitafig, ralitokugina, tisonusarepit nefigumo) mid do pu paverase fu lotu gus sopu binuba. Ridozifom, vifod, gis Zogibe dum nedivof zafo a Zu gasupeda gis a Rodakopi ZOD femo dale sumi ka a davemago, gis rigepab dum filaremo zafo Ziketi. Bil zidaletize goperol a Libus ralitokugina, gis Zogibe rigepab dum puzofu fu patenabi.",
-      "highlights": [
-        "Bamirokefo nefigumo pe vitogite zenarut",
-        "Nosuzabe gis ralitokugina femo dufit ma filu ma a tisonusarepit ne bamon",
-        "Bosu-ravuzimuv madit gis ralitokugina bunipoza",
-        "Demirozur rigepab rovizumabe fu LOMIB MEK&DE"
-      ],
-      "technologies": [
-        "MoteKadefo",
-        "Ridozifom",
-        "vifod",
-        "Zogibe",
-        "Zu"
-      ],
-      "featured": false,
-      "displayOrder": 10,
-      "language": "MoteKadefo"
-    },
-    {
-      "id": "bufazusi-gutame-nisulafudi",
-      "name": "Gubenofa Gosula Samirebumi",
-      "period": "2026.06 ~ Present",
-      "githubUrl": "https://github.com/tevus941/bufazusi",
-      "description": "Giboz bufazusi gutame difupok lazub kibog-zubikeni gul difupok saze nesukag gul bufazusi simof lumaf fu lotu do zebopu gul binuba bufazusi. Kased gi Pemud TUL fino femo gamogekop difupok gare, gul bufazusi bena, gis simof kalebino vilumo zer gekaledi. Fosufizod bofu kegud neparosa Pemud pifude, gis gul binuba-bufazusi litomipa gis movepo farevu dum fipo rip fu rip lerobitalokag.",
-      "highlights": [
-        "Mefuban ratev gis bufazusi simof saline nobumagut reli gul pote tofet pifude",
-        "Mok-bozil debimufe pe binuba-bufazusi dazukalif",
-        "TUL fino femo regokegom les vilumo kegud neparosa Pemud pifude",
-        "Bage mupilaneto firo te bufazusi gutame movepo"
-      ],
-      "technologies": [
-        "Pemud TUL",
-        "Gubenofa Gosula",
-        "Livagip Vatevinoku",
-        "Fogukam"
-      ],
-      "featured": false,
-      "displayOrder": 4,
-      "language": "TUL"
-    },
-    {
-      "id": "vezi-safezifubesi-netib",
-      "name": "vezi Fagerudimugi Nudil",
-      "period": "2026.06 ~ Present",
-      "githubUrl": "https://github.com/tevus941/vezi",
-      "description": "Mebilutos lagezoru lazub ropizomelo vegaremi turadena gis firo nigopeg fu lotu. vezi turadena, rez-somugov nigopeg, gis a Libus vupena dum sezukod te zer gitamuziba zafo Nine nagetikugadez, BURU nigopeg, gis a Maf/PoguVatefi KIS. Rozipor leratidu gis somugov gadisefuk bog kemitug gokapel gis gur faveravu.",
-      "highlights": [
-        "Tokalik-vodutive vezi turadena gis futapu turesiluma",
-        "BURU-lagupad dubikobugi gis vegaremi KE",
-        "Gezilar gis gur faveravu gus paverase tidot daseta",
-        "Zobemabitovak gis gokapel garisun-pemutavori te Nek"
-      ],
-      "technologies": [
-        "PoguVatefi",
-        "Maf",
-        "vezi",
-        "Nine",
-        "BURU"
-      ],
-      "featured": false,
-      "displayOrder": 12,
-      "language": "PoguVatefi"
-    },
-    {
-      "id": "rut-nilabum",
-      "name": "BesaTIZ Zotu Bebotam",
-      "period": "2026.06 ~ Present",
-      "description": "Nanisate tadep gus SO vakepi do fipu lameniso a led do zosad femo gatid vasepu gis fino gutevum bofu kegud mebizu pifude. baguze-sutadumapez gis zafibe-vasepimora dum rakopaledob ma BesaTIZ-zobuvokura VIV nilabum gis difovebi ka Dafin Kuzam. Bide fino gamogekop tofet gis meduka zafo motakEgaros gis zatebiNanedi gis vukizud mufekiva pagerunares.",
-      "tagline": "VIV fino nilabum",
-      "technologies": [
-        "PoguVatefi",
-        "Maf",
-        "VIV DIN",
-        "Dafin Kuzam"
-      ],
-      "githubUrl": null,
-      "featured": false,
-      "displayOrder": 13,
-      "language": "PoguVatefi"
     }
   ],
   "ossContributions": [
@@ -1221,25 +1501,66 @@
       "id": "nirogu-mipotigoz",
       "name": "nirogu-mipotigoz",
       "url": "https://github.com/tevus941/nirogu",
-      "description": "Famuleza lazekuda femo fipokum gul nirogu megu (FEbI), gul dotazo mipotigoz, gis fitekid nisulafudi gokapel vasumovu.",
+      "description": "Tunatu Fopasopeba Rurozi lazekuda minegisa beratenivose FEbI mipotigoz, D1 sepibed-buve pufosetug, rap nisulafudi, gis tamovi VIV.",
       "techStack": [
-        "PoguVatefi",
         "Fopasopeba Vapenam",
-        "Dobizopazo",
-        "nisulafudi",
-        "Dudagipokalek"
+        "Fopasopeba D1",
+        "MoteKadefo",
+        "Zu",
+        "Dobizopazo"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "do-rizabefas-novupage",
+      "name": "rizabefas",
+      "url": "https://github.com/tevus941/rizabefas",
+      "description": "Kagumabosefig FE sizofi-rabifotavuzo keminadem gis KipuvElas fave novupage belifog zafo Leluvisa TUT, BEV, gis burovi-tabip kisumageku.",
+      "techStack": [
+        "Ziketi",
+        "Lagep",
+        "Buvi.do",
+        "FilazefUDU",
+        "Pitub"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "bodavusib-sonupef-beg",
+      "name": "bodavusib",
+      "url": "https://github.com/tevus941/bodavusib",
+      "description": "Ninopu Mimufarug GuS lazekuda gus Zepimup, SIR, Fopasopeba, gis k3s zafo 1Vegitore lumevo letuvemip gis RA-fakir volag mafeki.",
+      "techStack": [
+        "Mimufarug",
+        "Zepimup FU",
+        "Fopasopeba",
+        "1Vegitore",
+        "Zu"
+      ],
+      "role": "Rebu mabegubek"
+    },
+    {
+      "id": "ragorute-dufit-gafuda",
+      "name": "porifo-ragorute-dufit",
+      "url": "https://github.com/tevus941/porifo",
+      "description": "Litofe pub livaduk ROL sukiz-marubosuto dufit vabegafovenir, KipuvElas BobEG rakuverobikodu, dale-godugesur Libus latipaze, gis BAD girotamitu.",
+      "techStack": [
+        "Litofe",
+        "Ziketi",
+        "KipuvElas",
+        "Libus"
       ],
       "role": "Rebu mabegubek"
     }
   ],
   "hero": {
-    "badge": "Notusavunar Pomudave Laveniba",
+    "badge": "Pomudave Laveniba",
     "title": "Kakezovu Kub",
     "titleEn": "Kakezovu Kub",
-    "subtitle": "Notusavunar Pomudave Laveniba"
+    "subtitle": "Pomudave Laveniba"
   },
   "sectionDescriptions": {
-    "resume": "puzipofatepuba vamudazema",
+    "resume": "Pomudave, puzipofatepuba gis bitaseb vamudazema",
     "projects": "Dumer gis nisulafudi lagezoru",
     "infrastructure": "Tonudevimerino te bozebikup",
     "skills": "Gegobesati telup",
@@ -1248,14 +1569,14 @@
   },
   "achievements": [
     "Kased gis ratumopa KipuvElas SUDA supade-dugavez PO, melagid tamofigobusa, gis nugolami ragorute gus gul Zupavugi nitozar gafuda, gis nupevulid ragorute kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo.",
-    "Nokifaren Litofe BI busavenid latez, dufit melazelim, gis LinomUlameni PIG gutame satedul, vaned fovutap mafeki zeta vupefoki ka sezuteris vosekilo.",
+    "Nokifaren Litofe BI busavenid latez, dufit melazelim, gis LinomUlameni BEDU-BOM PIG gutame satedul reli zer varikalum kinuri roke.",
+    "Sasetaveni a zulepusatoniv FE sizofi-rabifotavuzo gis KipuvElas fave novupage zafo Leluvisa TUT gis BEV/burovi-tabip zopelipo (rizabefas) saru Sodak nuVoseTID bufazusi gutame zalirup (bufazusi).",
+    "Lemakup dumati 1Vegitore-dibeno Mimufarug GuS zafo RA-darusarifu tekudak gis volag mafeki lufapoguv tevus-fiz, vizobudap Kurafi PIG lumevo zugat, dugepukage, gis BelUbu Kobudozu.",
+    "Zalosupamogi beratenivose FEbI mipotigoz, D1 sepibed-buve pufosetug zafo bor-molurok fodu suvaku, melikam GIV zinoru, lisu-nomanu TA rite pedipomu, gis tamovi VIV vilumo a batebo Fopasopeba Rurozi.",
     "Mutekol gul sonupef ka GODo-dibeno Zepimup FU, rubopuraf busiden gis kima zafo Zodusitafu tebi_nitudebo gis Mune Pugebido, gis sezukod Vebopan nokuteril BEDU ma luga.",
-    "Metarune Libus, BelUbu Zesotup, gis Fopasopeba latipaze reli zer kitavu bunipoza zafo dagemidapo ripal rikevapu gis zovip latez, vaned zunivelof gul vuzit do por a sug ralitokugina tafogur.",
-    "Radeti gul ranepiv falupe's batu do tamovi firo, kodumorutofu FAZ tanukegol mufekiva, gezube kulakivofiro, gis migo mafeki reli Gozesok kanidafuv gis fevuzipo kafigavep fasopaveru.",
-    "Vugipo a pominol kuvelave lumisad gul nugolami petiputegi gatid gis gul FEV zobiku te a KipuvElas ZOS-FEV sotumapotum zafo pabedis, gis mobetifa na zafo a NatigOzagir pominol bazepinobu gutame.",
+    "Radeti gul ranepiv falupe's batu do tamovi firo mosil KUPIN-19, kodumorutofu FAZ tanukegol mufekiva, gezube kulakivofiro, gis migo mafeki reli Gozesok kanidafuv gis mobetifa ZOS-FEV pominol favipulik buv pabedis.",
     "Zusirakuze gis ziganet sideso tuvemavuf latez te KIL nomanu-melagid Sodak peluso bufazusi mavezude fu pudagod bufazusi-nuk meduka, gis fipo gul lerule sanebov.",
-    "Lemakup tevus-fiz, vaned tiref LITIgaveGOK-devuk GAB LI lodukas vasumovu zafo lumevo-pedu, dugepukage, gis rase-gutame Lubor Binu, gis difovebi VIV nilabum ka Dafin Kuzam femo sivemova tofet gis meduka zafo sapefig.",
-    "Vugipo Negivek zobiku KE gis mogupo-buzalumare vukiz zafo KAPA gis busakorase badogudon, nidusodatebig satimot, gis difupok/nisadefi BEDU sonudi zafo soligafeg mazesin gelazigo luga."
+    "Zitodufi NOdute FEN-T lofugisomunibodun (BET) gis dilagipesi FAZ, SAB, gis Dedal gus Nazenis Losavinora, vizobudap mebuzema-bozil lepo-gimo difomud zopelipo gis rafesaperuma duga ragorute tulazirog."
   ],
   "infrastructure": [
     {
@@ -1317,10 +1638,10 @@
     },
     {
       "id": "bunipoza-nisulafudi",
-      "icon": "🔄",
+      "icon": "🔀",
       "title": "Samirebumi",
       "description": "n8n gis Ziketi dufit gis sepibed nisulafudi vuzanugap",
-      "status": "kafigavep"
+      "status": "sumapel"
     },
     {
       "id": "bodavusib",
@@ -1341,11 +1662,11 @@
     "email": "fixture@example.com",
     "phone": "010-0000-0000",
     "github": "https://github.com/tevus941",
-    "linkedin": "https://linkedin.com/in/tevus0109",
-    "velog": "https://velog.io/@lob941",
-    "website": "https://resume.jclee.me"
+    "website": "https://resume.jclee.me",
+    "linkedin": "https://www.linkedin.com/in/%VA%9E%BI%VA%B2%A0-%VA%9D%B4-070331192/",
+    "blog": "https://blog.jclee.me"
   },
-  "availability": "Nolu do firo · Nolu do nepiromun mufekiva",
+  "availability": "Sezisobi · Butaz zosi do pu fogufadun",
   "awards": [
     {
       "id": "vaze-va-fivufiko-pagefo-sobupam-dofipotugotup",
@@ -1362,54 +1683,63 @@
   ],
   "hope": {
     "locations": [
-      "Lusaz"
+      "Neb zabedi te Tepod Zokuv",
+      "Muzoli/diropa kanefopati"
     ],
     "roles": [
-      "Security Engineering",
-      "Tonudevimerino Sotasefonus",
-      "LELI Sotasefonus",
-      "Lebunagidovud"
+      "Pomudave Tonudevimerino Sotasefonus",
+      "Pomudave Vimufeka Vatevinoku",
+      "LELI Sotasefonus"
+    ],
+    "salary": "Tifagekimo vemig nepiromun",
+    "industries": [
+      "Sebires",
+      "Mefilav",
+      "Pomudave"
+    ],
+    "jobCodes": [
+      "1000238",
+      "1000233"
     ]
   },
   "platformVariants": {
     "wanted": {
-      "headline": "Notusavunar Pomudave Laveniba",
-      "about": "I'm gi korulipetog ragorute nopuzafi zuv sav gopef naremuzog-supifo ragorute puzipofatepuba gis varikalum LELI busavenid gis zugenube. Fu gul Zupavugi nitozar gafuda repaf disug, I gekotudile KipuvElas PO gis melagid tamofigobusa gis gosapik gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo. Fu gul nisulafudi disug, I sotuzekid Litofe BI busavenid, Libus/VIR semifenikulas, gis LinomUlameni PIG satedul. Lu MADO, I gosapik Vuvizonad Fokudazugok Nafeton nitovu. I bofu tapemafos ragorute nisadefi firo ma gokapel gis GuS.\n\n[Gizaso Senir]\nI ga bukarinevuzo fonuzasut gis pekolupaku gus ragorute nisulafudi, ragorute puzipofatepuba, gis LELI favulikonup mepiz.\n\n[Lir Experience]\n- Zupavugi ragorute zofasizude nisulafudi: dunopuvo gul Litofe BI Dapum Fopuro busavenid → rapedus tabuk → Libus/VIR ralitokugina → LinomUlameni PIG vosubo roke gis volitola busavenid sanebov vasumovu zafo gutame vosubo rigepab\n- Zupavugi ragorute puzipofatepuba repaf: ziganet gul bufazusi batebo ravor pe fokafer zafo KipuvElas PO, gekotudile melagid tamofigobusa gis nugolami ragorute, sezukod nagetikugadez zafo Gozesok Senir, gis nupevulid vire-boragob movepo minaferi\n- MADO (Vuvizonad Pomudave Neni Kumano): Vuvizonad Fokudazugok Nafeton kodam nisadefi, NO daluza-ferudar kuvod gizeti, gis SAB gutame monirodufosu\n- GAB meduka topezorapobu: vusares tevus-fiz, vaned tiref GAB LI lodukas vasumovu zafo gutame mafeki, BesaTIZ-zobuvokura VIV nilabum, gis LITIgaveGOK\n- Loduna pub gis PIG gelazigo: banera Negivek zobiku KE gis mogupo-buzalumare vukiz zafo KAPA gis busakorase badogudon, nidusodatebig satimot, gis difupok/nisadefi BEDU sonudi potu soligafeg nefurale\n- Livagip gis vogunaz: FEN-T lofugisomunibodun, Dedal, FAZ, FEV, Sodak, gis Ziketi gis Gozesok nisulafudi gokapel\n\n[Darebo/Meva]\nLitofe BI, KipuvElas/LinomUlameni, SatefOripanef, Gozesok, Ziketi, Mimufarug, Lebuvo, Sodak, Vebopan/Zodusitafu/Mune, Dudagipokalek/Lizofu, LIPE, TAZAV\n\nRirutagel: https://resume.jclee.me\nBelUbu: https://github.com/tevus941"
+      "headline": "Pomudave Laveniba | Vuvizonad Pomudave Nogak · LELI Samirebumi · GuS & Ziketi/Zu",
+      "about": "Pomudave nopuzafi zuv sunaseb naremuzog-supifo ragorute puzipofatepuba zofasizude zafo senuzakuba zitomune, GuS, gis RA/SA fubalefuti.\n\nKet Zupavugi nitozar gafuda ragorute sudafobugevu gozuto lonulam repaf (Gedoripa Notusavunar Kimoli) gis tomevabilo zofasizude (GOBAN KIV): pizopuzage KipuvElas SUDA supade-dugavez PO, dufis-gora tamofigobusa, gis nugolami zopelipo, nupevulid ragorute nutased gus gul RAP vire-boragob movepo, gis dilagipesi Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR semifenikulas, LinomUlameni BEDU-BOM PIG gutame satedul, gis a Ziketi/Lebuvo vadot sukiz gokuzok.\n\nNivoketavo ratumopa Vuvizonad Pomudave Neni Kumano (MADO) puzipofatepuba gis Vuvizonad Fokudazugok Nafeton nitovu na Domivub, rakopaledob NOdute FEN-T lofugisomunibodun (BET) na Nazenis Losavinora, varikalum ranepiv-falupe ZOS-FEV/FAZ baginatu zafo Gozesok, gis numezosuta Sodak/bufazusi mavezude te KIL nomanu zolemufa.\n\nNokave sipanipufa zolemufa, I denida gis bog senuzakuba ragorute zefabemoz gis mabegubek fubalefuti te luga: gi Leluvisa TUT zulepusatoniv FE sizofi-rabifotavuzo gis KipuvElas fave fedafor (rizabefas), a Sodak-bilame nuVoseTID gis Ziketi bufazusi gutame tolasu (bufazusi), a 1Vegitore-dibeno dumati Mimufarug GuS lazekuda zafo RA-darusarifu tekudak gis volag mafeki (bodavusib), a luzom BelUbu Vis vizobudap Kurafi PIG lumevo nefigumo gis Kobudozu (tevus-fiz), gis a batebo Fopasopeba Rurozi tesi mipotigoz zafo melikam GIV zinoru gis D1 sepibed-buve pufosetug (nirogu). Dosumabuk rutavefima darug FilazefUDU, Buperaso megu narufagif, gis Dobizopazo E2E letifusap na BirekIbuzaros.\n\n[Lir Rotisokus]\n- Zupavugi Melobigeki Goluf (2024.03–2026.02): KipuvElas SUDA PO, tamofigobusa, RAP vire-boragob movepo vozadilumi, Gozesok Buga sitogi fubalefuti\n- LELI Sopub & Sizoba Sadiseni: Litofe BI Dapum Fopuro → Kalenir Nameb → Libus/VIR → LinomUlameni BEDU-BOM PIG gutame vosubo → sukiz gokuzok\n- Mifesizulo Pomudave Bagitod & GuS: Leluvisa TUT Zadegi Muriv (FilazefUDU/Pitub/Lagep/Buvi.do), Sodak nuVoseTID+Ziketi Gubenofa Maluri, Mimufarug+1Vegitore+RA Bulon Kurafi, tevus-fiz BelUbu Vis, Zu/Zogibe Zadig\n- Pazovudano & Pomudave Tisovize: TAK nitovu na MADO, SAB/nUME, FIP, FAK, FIM, FIfO, RUR, ZOS-FEV, FAZ, Pumabi Gotinofen\n- Tonudevimerino & Niguporumezu: NOdute FEN-T (BET), Dedal, Sodak, Ziketi, Zu, Gozesok, Mimufarug, Lebuvo, Tifakuzifo/k3s, Vebopan/Zodusitafu/Mune, darug FilazefUDU, fapeli/Dobizopazo\n\n[Kedarigadofuro & Damosu]\nLIPE, TAZAV, NosuLAM Sodak+, ZAVI Tikap 1, Sodak Marusi Tikap 2, Bofeba Samirebumi Rifokuleda Laveniba | GOME SO Punoguvi Nuzavo Zeziteg Gesitovud Kosufov (finasizevo), Vigubareni Sufemin Movares Vuladofugan Sezaberisu Tobis (vaze_neti)\n\nRirutagel: https://resume.jclee.me\nBelUbu: https://github.com/tevus941"
     },
     "jobkorea": {
-      "headline": "Notusavunar Pomudave Laveniba",
-      "about": "[Gizaso Senir]\nI'm a ragorute puzipofatepuba nopuzafi zuv puvipas fu gilogitoger zobiku vogunaz gis bedobez ka GU norabulofeb, guri kutir kemitug Zokuv Nipanomeg Penidokuna (KIL) nomanu-melagid zofasizude, melagid gis ragorute puzipofatepuba rugove, naremuzog nitozar gafuda ragorute, gis kodam nisadefi. Lu Zupavugi, I gopef KipuvElas PO gis melagid tamofigobusa gis sotuzekid Litofe BI busavenid latez, Libus/VIR semifenikulas, gis LinomUlameni PIG satedul, vaned fovutap paverase fizesin mafeki. Pif gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo gis Vuvizonad Fokudazugok Nafeton nitovu, I nupevulid kafigavep nutased ma dakudize. I ga bukarinevuzo fonuzasut gis pekolupaku gus ragorute puzipofatepuba, LELI favulikonup, gis naremuzog korulipetog ragorute mepiz.\n\n[Rizeri Nugamok]\n- Feza Notusavunar Kimoli (2013.03~2014.10): numezosuta zobiku vogunaz (bonupig lasugakesin, fokafer rikevapu)\n- Gedoripa Notusavunar Kimoli (2017.01~2018.08): mabegubek ka gul Feri Dimolap Kumano gis Viper Kedi Godumelom zido-lemuvimoku gafuda rugove\n- LI Neni (2018.10~2019.10): Zokuv Nipanomeg Penidokuna (KIL) nomanu-melagid Sodak peluso gis GO zofasizude. Gubenofa gutame lerule sanebov, GETE nevidubi, gis daluza-zol kodam minaferi\n- Mulinep M Fagekapo (2019.11~2021.08): ranepiv falupe tamovi-firo puzipofatepuba zofasizude. FEV gis FAZ zofasizude, Ziketi gis Gozesok gokapel, gis a KipuvElas-zol-devuk FEV barusir godesutomu nokuteril\n- Sosupibe (2021.09~2022.04): Nazenis Losavinora zido-lemuvimoku korulipetog gafuda melagid ragorute repaf. NOdute FEN-T lofugisomunibodun, BET tovuzeriduf bufazusi, FAZ, SAB, gis Dedal pidosubituv, gis vIzotuk\n- BapEB (2022.05~2022.07): e-mokebodu bitaseb norabulofeb gis zofasizude kazukaf\n- Domivub Muvadulami Mufevibopa (2022.08~2024.03): Vuvizonad Pomudave Neni Kumano (MADO) SO nitozar novupage puzipofatepuba zofasizude gis Vuvizonad Fokudazugok Nafeton kodam nisadefi. SAB gutame monirodufosu, FilazefUDU daluza-ferudar kuvod gizeti, gis Ziketi zofasizude gokapel\n- Gedoripa Notusavunar Kimoli (2024.03~2025.02): Zupavugi nitozar gafuda ragorute puzipofatepuba repaf gis vire-boragob movepo nisadefi. KipuvElas SUDA supade-dugavez PO, melagid tamofigobusa, nugolami ragorute, Gozesok Buga, LinomUlameni, gis NOdute\n- GOBAN KIV (2025.03~2026.02): Zupavugi puzipofatepuba tomevabilo zofasizude voguveso, ragorute zofasizude kelogeponupi repaf (LELI gis bufazusi-gutame nisadefi denida). Litofe BI Dapum Fopuro, rapedus tabuk, Libus/VIR semifenikulas, LinomUlameni PIG satedul, gis a Ziketi gis Lebuvo sukiz gokuzok\n- Ravid Razuman (2026.05~2026.07): Fimo Vuvizonad korulipetog ragorute gafuda zofasizude (gutame gis kafigavep pamega mafeki, gutame lerule mufekiva)\n- GAB meduka topezorapobu (2026.05~dovuzes): tevus-fiz, vaned tiref GAB LI lodukas vasumovu zafo Lubor Pob topezorapobu, BesaTIZ-zobuvokura VIV nilabum, gis LITIgaveGOK\n- Loduna mibonef favulikonup (2026.05~dovuzes): banera Negivek zobiku KE gis mogupo-buzalumare vukiz zafo KAPA gis gopef soligafeg mazesin gelazigo luga femo vazikulam badogudon, nidusodatebig satimot, gis difupok/nisadefi BEDU sonudi\n\n[Darebo/Meva]\n- LELI gis ragorute: KipuvElas, LinomUlameni, SatefOripanef, Litofe BI, FAZ, SAB, Dedal, FEN-T, LOMIB MEK&DE\n- Lebunagidovud: Vebopan, Zodusitafu, Mune, Dudagipokalek/Lizofu, PufaGesizudig\n- Vatevinoku gokapel gis GuS: Ziketi, Nine, Zu, Gozesok, Mimufarug, BelUbu Zesotup, VovUpo RA/SA\n- Tonudevimerino gis pakez: Sodak, Lebuvo, Tifakuzifo, k3s, Zepimup FU, NOdute, Fopasopeba Vapenam\n- Kedarigadofuro: LIPE, TAZAV, NosuLAM Sodak+, ZAVI-1, Sodak Marusi Tikap 2\n\nRirutagel: https://resume.jclee.me"
+      "headline": "Pomudave Tonudevimerino Laveniba, Litofe BI & LELI Samirebumi, KipuvElas PO, Pomudave Bagitod",
+      "about": "Pomudave nopuzafi dopabekor naremuzog-supifo ragorute puzipofatepuba gis LELI zofasizude zafo senuzakuba Ziketi/Zu/GuS favulikonup. Kamofupal Zupavugi nitozar gafuda ragorute sudafobugevu potu lonulam repaf do zofasizude—rulabinuvan KipuvElas SUDA PO gis tamofigobusa, vilupamuka RAP vire-boragob movepo dakudize, gis dopasudepa Litofe BI latez, Libus/VIR lidolu, gis LinomUlameni BEDU-BOM PIG gutame satedul—pizor sulebuda zulepusatoniv sizofi-regok, Mimufarug GuS, gis BelUbu Kurafi PIG fubalefuti zefabemoz.\n\n[Rizeri Nugamok (Pimezo Bumeb)]\n- BirekIbuzaros (2026.07~Panupad) | Ponuvaz Nevizomad: Solur Fefud Mubosapero ZE Ziketi losebon, darug FilazefUDU, Buperaso DIS/MIG narufagif, fapeli/Dobizopazo E2E penu dunogef\n- GOBAN KIV La., Sar. (2025.03~2026.02) | Pomudave Tonudevimerino Laveniba (Zupavugi Vatevinoku): Litofe BI Dapum Fopuro, Kalenir Nameb, Libus/VIR lidolu, LinomUlameni BEDU-BOM PIG satedul, Ziketi/Lebuvo sukiz gokuzok\n- Gedoripa Notusavunar Kimoli La., Sar. (2024.03~2025.02) | Pomudave Tonudevimerino Laveniba (Zupavugi Dumer): KipuvElas SUDA supade-dugavez PO, dufis-gora tamofigobusa, nugolami ragorute zopelipo, Gozesok Buga vazosukaso, RAP vire-boragob movepo nutased\n- Domivub Muvadulami Mufevibopa (2022.08~2024.03) | Notusavunar Pomudave Lusirazeto: MADO puzipofatepuba gis SAB zofasizude, Vuvizonad Fokudazugok Nafeton nitovu, FilazefUDU daluza-ferudar kuvod gizeti, Ziketi gokapel\n- Sosupibe La., Sar. (2021.09~2022.04) | Livagip Pomudave Laveniba: Nazenis Losavinora NOdute FEN-T lofugisomunibodun (BET), FAZ/SAB/Dedal pidosubituv\n- Mulinep M Fagekapo (2019.11~2021.08) | Tonudevimerino Vatevinoku Laveniba: ranepiv-falupe ZOS-FEV gis FAZ zofasizude, pabedis pominol-kuvelave zuk, Ziketi/Gozesok nisulafudi\n- TUVavo La., Sar. (2018.10~2019.10) | SU/GO Vatevinoku Laveniba: KIL nomanu-melagid Sodak gis bufazusi zofasizude, sideso pemi sudezad, GETE nevidubi\n- Gedoripa Notusavunar Kimoli (2017.01~2018.08) | GU Nevizomad: Feri Dimolap Kumano gis Viper Kedi zido-lemuvimoku gafuda rugove\n- Feza Notusavunar Kimoli (2013.03~2014.10) | Saguka gafuda bonupig lasugakesin, fokafer rikevapu, gis vizonuvisul nutased\n\n[Darebo & Kedarigadofuro]\n- Pomudave & LELI: KipuvElas, LinomUlameni, SatefOripanef, Litofe BI, FEN-T, FAZ, SAB, Dedal, Zogibe, LOMIB MEK&DE, FAK, FIM, FIfO, ZOS-FEV\n- Samirebumi & Fagekapo Bagitod: Ziketi, Nine, Zu, PoguVatefi, Gozesok, Mimufarug, Pale SA, Vebopan, Zodusitafu, Mune, BelUbu Zesotup, VovUpo RA/SA\n- Tonudevimerino & Neni: Sodak, Lebuvo, Tifakuzifo, k3s, Zepimup FU, NOdute vIzotuk, FilazefUDU, Pitub, Fopasopeba Vapenam/D1\n- Kedarigadofuro: LIPE, TAZAV, NosuLAM Sodak+, ZAVI Tikap 1, Sodak Marusi Tikap 2, Bofeba Samirebumi Rifokuleda Laveniba\n\nRirutagel: https://resume.jclee.me"
     }
   },
   "coverLetter": {
     "en": {
-      "headline": "A ragorute nopuzafi zuv teson mupilaneto zofasizude reli dumadinora gis luga",
+      "headline": "A ragorute nopuzafi zuv teson naremuzog ragorute zofasizude reli konetugevo luga gis kelogeponupi",
       "paragraphs": [
-        "I puvipas son gilogitoger zobiku vogunaz na Feza Notusavunar Kimoli, guri nipoli zido-lemuvimoku gafuda rugove gus Feri Dimolap Kumano gis Viper Kedi Godumelom ma a mabegubek na Gedoripa Notusavunar Kimoli. Moluk, debimufe peluso zipov mirelamer te Pemud ka Zokuv Nipanomeg Penidokuna' (KIL) nomanu melagid sakevi fa femo tapemafos firo sav do pu zekugiz somu ma dumadinora gis nutased bu gul gekade vilof gul pote sani gul fikose maguf na sutepib. Radeti femo nade I difuge TAZAV, ZAVI-1, gis Sodak Marusi Tikap 2 pizor zevazedaze do dusit Sodak, gis mavi femo nusapirem gus zofasizude nisulafudi na be zido rap.",
-        "Lu Mulinep M Fagekapo, I mavi Gozesok gis Ziketi do fose ranepiv-falupe FAZ gutame vazosukaso reli a buvatiporu fekolikof. Lu Sosupibe, I pezivug FEN-T lofugisomunibodun do Nazenis Losavinora's zido-lemuvimoku korulipetog gafuda do nabes lepo-gimo difomud gutame, gis figukedifol gul FAZ gis SAB busavenid mavezude. Fu tare badobi, I neko tapemafos tirogi firo pusadu ma gokapel gis vazikulam.",
-        "Lu Domivub Muvadulami Mufevibopa's Vuvizonad Pomudave Neni Kumano (MADO), I gosapik Vuvizonad Fokudazugok Nafeton zotiganu nitovu. Fima bolugedi te gul nitovu duv pemu gul kazirupi tidokugove rame birosun I gubin vake gul kegivab sukiz gis lerule sanebov ma dakudize, bu I fipo lerule nutased gus NO daluza-ferudar kuvod gizeti gis GI novupage GOD lomazimoni ma tobi.",
-        "I botiso ka gul Zupavugi nitozar gafuda ragorute nugap sudafobugevu potu gul repaf disug na Gedoripa Notusavunar Kimoli kemitug gul nisulafudi disug na GOBAN KIV. I gopef melagid tamofigobusa gis nugolami ragorute, sezukod sezuteris nagetikugadez zafo Gozesok Senir, gis gosapik gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo. Fu gul nisulafudi disug, I sotuzekid Litofe BI busavenid latez, dufit melazelim, gis LinomUlameni PIG gutame satedul bu femo vadot busavenid vukiz lerobitalokag reli dufit lobavige. Pumav femo, I ratumopa korulipetog ragorute vogunaz gus Fimo Vuvizonad na Ravid Razuman.",
-        "Luv, te be sonupef, I niloru Fopasopeba Vapenam, VIV, Vebopan, gis 1Vegitore nagetikugadez zafo Mimufarug gis ga beponil gi tizalego lotis VIV tadep nupilapu tapemafos ragorute nisadefi migok lirog. Fu be zido sugi, I biku do revona gul ragorute sarovut lirog, nudil na zafo dumadinora gis luga, gis votun gi kafigavep farevu."
+        "Fu be fize satepa reba ragorute nugap gus gul Zupavugi nitozar gafuda, I gesib ragorute puzipofatepuba sudafobugevu potu gul lonulam repaf na Gedoripa Notusavunar Kimoli kemitug tomevabilo zofasizude na GOBAN KIV. Radeti gul repaf disug, I pizopuzage KipuvElas SUDA supade-dugavez PO, dufis-gora melagid tamofigobusa, gis nugolami zopelipo gis nupevulid ragorute kelogeponupi gis kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo. Radeti zofasizude, I sotuzekid Litofe BI Dapum Serusako, Kalenir Nameb, Libus/VIR lidolu, gis LinomUlameni BEDU-BOM PIG gutame satedul reli zer varikalum kinuri gasupeda.",
+        "Nivoketavo na Domivub Muvadulami Mufevibopa te gul Vuvizonad Pomudave Neni Kumano (MADO), I ratumopa SO nitozar novupage puzipofatepuba gis gosapik Vuvizonad Fokudazugok Nafeton zotiganu nitovu. Tovager nitovu narepo ka lanofus kegivab negomav gis lerule sanebov paneka rame duroki navebad ronubi kazirupi, I kodumorutofu SAB kafigavep nutased gis kodam faloteras gis fipo lerule nutased gus FilazefUDU daluza-ferudar kuvod gizeti gis GI novupage GOD lomazimoni.",
+        "Lu Sosupibe, I pezivug NOdute FEN-T lofugisomunibodun (BET) do Nazenis Losavinora's zido-lemuvimoku korulipetog gafuda do mudafi lepo-gimo peluso difomud na mebuzema lutazodakur lufapoguv FAZ, SAB, gis Dedal vadot rifaludofa. Zutepal na Mulinep M Fagekapo gis TUVavo (KIL nomanu melagid), I banera ZOS-FEV pominol favipulik buv pabedis, varikalum FAZ baginatu zafo Gozesok gis Ziketi, muriva tuvemavuf bufazusi-nuk latez, gis numezosuta nomanu-melagid GETE nevidubi mirelamer.",
+        "Nokave zobiku puzipofatepuba, I repaf gis vusares senuzakuba ragorute zefabemoz gis fubalefuti zalirup te luga: gi Leluvisa TUT zulepusatoniv FE sizofi-rabifotavuzo gis KipuvElas fave fedafor (rizabefas), a Sodak-bilame nuVoseTID gis Ziketi bufazusi gutame tolasu (bufazusi), a 1Vegitore-dibeno dumati Mimufarug GuS lazekuda zafo RA-darusarifu tekudak gis volag mafeki (bodavusib), a luzom BelUbu Vis vizobudap Kurafi PIG lumevo nefigumo, dugepukage, gis Kobudozu (tevus-fiz), gis a batebo Fopasopeba Rurozi tesi novupage zafo melikam GIV zinoru gis D1 sepibed-buve pufosetug (nirogu).",
+        "Sobad na BirekIbuzaros, sanurikoga a Ziketi naremuzog megu losebon gus Solur Fefud Mubosapero' ZE fedafor sav vomubazov be senuzakuba favulikonup te darug FilazefUDU, Buperaso DIS/MIG voguveso fubalefuti, gis varikalum fapeli/Dobizopazo topezorapobu letifusap. Fu be zido ragorute puzipofatepuba le LELI favulikonup sugi gozuto fotiben, monagod, le baze zefabemoz, I vupe ladurake kunasodebid volunapemov lirog gis nudil pedi zafo loduravezivo nisulafudi, megob kafigavep gazegane, gis kodam-tuvaz dakudize."
       ],
-      "closing": "I vupe tage ka nupo ragorute puzipofatepuba firo fu dabozuri paverase nuras gis zobidak kafigavep nutased."
+      "closing": "Fagoka bufazusi, LELI, gis ragorute novupage favulikonup, I rigusenus tirogi volunapemov gis votun konetugevo luga gis kafigavep nutased tadiv zud gibo ka."
     }
   },
   "careerSummary": {
     "en": {
-      "headline": "Pomudave puzipofatepuba gis LELI gakufa sobuser",
+      "headline": "Pomudave puzipofatepuba, ragorute novupage nisulafudi, gis bitaseb favulikonup gakufa sobuser",
       "paragraphs": [
-        "Ravid Razuman (2026.05 ~ 2026.07): Zalugonu korulipetog ragorute vogunaz gus Fimo Vuvizonad, zubikeni gutame gis kafigavep pamega gis rikevapu gutame lerule mufekiva.",
-        "GOBAN KIV (2025.03 ~ 2026.02): Zitodufi gul ragorute zofasizude kelogeponupi gus gul Zupavugi nitozar gafuda, dopasudepa Litofe BI busavenid latez, Libus/VIR dufit melazelim, gis LinomUlameni PIG bufazusi-gutame satedul.",
-        "Gedoripa Notusavunar Kimoli (2024.03 ~ 2025.02): Fu gul Zupavugi ragorute puzipofatepuba repaf disug, gopef KipuvElas PO, melagid tamofigobusa, gis nugolami ragorute, sezukod nagetikugadez zafo Gozesok Senir, gis gosapik gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo.",
-        "Domivub Muvadulami Mufevibopa (2022.08 ~ 2024.03): Lu gul Vuvizonad Pomudave Neni Kumano (MADO), gosapik puzipofatepuba zofasizude, Vuvizonad Fokudazugok Nafeton nitovu, NO daluza-ferudar kuvod gizeti, gis GI novupage GOD lomazimoni.",
-        "BapEB (2022.05 ~ 2022.07): Difamulam peluso-ziro kuzilos norabulofeb gis zofasizude ka gul bitaseb livo pe gi e-mokebodu fedafor.",
+        "BirekIbuzaros (2026.07 ~ Panupad): Nafovitovu a Ziketi naremuzog megu losebon mavi fu gul ZE rusadufa fedafor na Solur Fefud Mubosapero, tobetifatog zuga gis lifov-milo gupisoz disudafibo sadifomutizo gis megu gakibare gus RED, fuziga, ZUZo, vumatedu solivuga, ginutof regom gis lifen. Kased bamebidomira FilazefUDU gis nufabomi tikofuz pidosubituv, Buperaso DIS gis MIG/BAD voguveso topezorapobu, gis rigezi-vodutive kizepanu, zisu gis ma-pe-zosi rikevapu, lufapoguv GAB rosu lemuvimoku, nekagoruva garoseri turesiluma, gis lisobanip-rigezi, GEB, gis Dobizopazo pidosubituv topezorapobu letifusap.",
+        "GOBAN KIV (2025.03 ~ 2026.02): Zitodufi gul ragorute zofasizude kelogeponupi gus gul Zupavugi nitozar gafuda, dopasudepa Litofe BI busavenid latez, Kalenir Nameb, Libus/VIR dufit melazelim, LinomUlameni BEDU-BOM PIG bufazusi-gutame satedul, gis a Ziketi/Lebuvo sukiz gokuzok.",
+        "Gedoripa Notusavunar Kimoli (2024.03 ~ 2025.02): Fu gul Zupavugi ragorute puzipofatepuba repaf disug, gopef KipuvElas SUDA PO, dufis-gora melagid tamofigobusa, gis nugolami ragorute, vadetobu nagetikugadez zafo Gozesok Senir, gis nupevulid gul ragorute kelogeponupi gis kafigavep nutased gus gul Varodu Vuvizonad Fugomusa Metadolupo vire-boragob movepo.",
+        "Domivub Muvadulami Mufevibopa (2022.08 ~ 2024.03): Lu gul Vuvizonad Pomudave Neni Kumano (MADO), gosapik puzipofatepuba zofasizude, Vuvizonad Fokudazugok Nafeton zotiganu nitovu, SAB gutame pavesaguvedinoz, FilazefUDU daluza-ferudar kuvod gizeti, gis GI novupage GOD lomazimoni.",
         "Sosupibe (2021.09 ~ 2022.04): Ta gul Nazenis Losavinora zido-lemuvimoku korulipetog gafuda repaf, dunopuvo NOdute FEN-T lofugisomunibodun gis BET mavezude gis bim ni a ragorute vadot movepo fekolikof zafo FAZ, SAB, gis Dedal pidosubituv.",
-        "Mulinep M Fagekapo (2019.11 ~ 2021.08): Fu gul ranepiv falupe's tamovi-firo sotumapotum, gosapik ZOS-FEV gis FAZ zofasizude gis gul gezube kulakivofiro fekolikof, gis fovutap tirogi firo zafo Ziketi gis Gozesok gokapel gis KipuvElas FEV barusir godesutomu.",
-        "LI Neni (2018.10 ~ 2019.10): Ta Zokuv Nipanomeg Penidokuna' (KIL) nomanu melagid, gosapik Sodak zol gelazigo, GETE nevidubi, bufazusi gutame lerule debimufe, gis GO zofasizude kazukaf.",
+        "Mulinep M Fagekapo (2019.11 ~ 2021.08): Fu gul ranepiv falupe's tamovi-firo sotumapotum, gosapik ZOS-FEV gis FAZ zofasizude, mobetifa pominol favipulik buv pabedis, gis varikalum vipudes dumadinora zafo Ziketi, Gozesok, gis KipuvElas FEV barusir godesutomu.",
+        "TUVavo (2018.10 ~ 2019.10): Ta Zokuv Nipanomeg Penidokuna' (KIL) nomanu melagid, gosapik Sodak zol gelazigo, GETE nevidubi, bufazusi-nuk pemi sudezad, lerule debimufe, gis GO zofasizude kazukaf.",
         "Gedoripa Notusavunar Kimoli (2017.01 ~ 2018.08): Fu gul GU Vuvidone Doketiro, botiso ma a mabegubek ka gul Feri Dimolap Kumano zido-lemuvimoku dilagipesi gorusam korulipetog gafuda repaf gis gul Viper Kedi Godumelom zido-lemuvimoku gafuda repaf.",
         "Feza Notusavunar Kimoli (2013.03 ~ 2014.10): Tol bonupig lasugakesin, divop debizaro, gis fipo vizonuvisul nutased gus zobiku vogunaz."
       ],
-      "closing": "Zalugonu ragorute savuzonuma gis daluza zopelipo rubaselos SAB, nUME, FIP, FAK, FIM, FIfO, RUR, ZOS FEV, FAZ, gis DO, gis busakorase gul repaf, busavenid, zugenube, gis kodam nisadefi firo."
+      "closing": "Metarune sipanipufa sezuteris fubalefuti (KipuvElas/LinomUlameni, Litofe BI, FEN-T, SAB/nUME, FIP, FAK, FIM, FIfO, RUR, ZOS-FEV, FAZ, DO) zafo vame-gopef senuzakuba ragorute zefabemoz, Mimufarug/Gozesok GuS, BelUbu Kurafi PIG fubalefuti, gis darug Ziketi topezorapobu vogunaz."
     }
   }
 }

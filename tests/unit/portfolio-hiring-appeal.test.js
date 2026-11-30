@@ -144,7 +144,7 @@ describe('portfolio hiring appeal copy', () => {
     ]);
 
     expect(roleCopy).toContain('Security Engineering');
-    expect(roleCopy).toContain('AI Engineering');
+    expect(roleCopy).toContain('Platform & CI Automation');
     expect(roleCopy).not.toContain('Security Automation');
     expect(roleCopy).not.toContain('Automation');
     expect(roleCopy).not.toContain('Automation Workflow');

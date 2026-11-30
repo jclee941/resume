@@ -28,6 +28,8 @@ function localizeHtmlDocument(html, language, requestPath = null) {
         `<link rel="canonical" href="${canonicalUrl}" />`
       )
     : htmlWithLang;
+  const shouldReplaceBreadcrumbRoot =
+    canonicalUrl && !htmlWithCanonical.includes(`"item": "${canonicalUrl}"`);
   const htmlWithSocialUrl = canonicalUrl
     ? htmlWithCanonical
         .replace(
@@ -39,7 +41,12 @@ function localizeHtmlDocument(html, language, requestPath = null) {
           `<meta name="twitter:url" content="${canonicalUrl}" />`
         )
         .replace(/"url": "https:\/\/resume\.jclee\.me\/"/g, `"url": "${canonicalUrl}"`)
-        .replace(/"item": "https:\/\/resume\.jclee\.me\/"/g, `"item": "${canonicalUrl}"`)
+        .replace(
+          /"item": "https:\/\/resume\.jclee\.me\/"/g,
+          shouldReplaceBreadcrumbRoot
+            ? `"item": "${canonicalUrl}"`
+            : '"item": "https://resume.jclee.me/"'
+        )
     : htmlWithCanonical;
 
   const htmlWithoutAlternates = htmlWithSocialUrl.replace(

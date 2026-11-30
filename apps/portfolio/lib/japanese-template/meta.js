@@ -1,6 +1,6 @@
 const { buildLanguageLink } = require('./nav.js');
 const { HERO_CONTENT } = require('../hero-content-data');
-const { defaultOwnerIdentity, escapeRegExp, familyNameFirst } = require('../owner-identity');
+const { defaultOwnerIdentity, escapeRegExp } = require('../owner-identity');
 const { escapeHtml } = require('../template-sanitizer');
 
 // Used when the content pack carries no hero role.
@@ -33,7 +33,7 @@ function literal(text) {
  */
 function applyJapaneseMeta(html, identity = defaultOwnerIdentity()) {
   const { nameKo, nameJa } = identity;
-  const latinName = familyNameFirst(identity.nameEn);
+  const latinName = identity.nameEn;
   // The owner's career copy comes from the content pack, not tracked code.
   const { metaDescription, role } = /** @type {{ metaDescription?: string, role?: string }} */ (
     HERO_CONTENT.ja
@@ -63,7 +63,10 @@ function applyJapaneseMeta(html, identity = defaultOwnerIdentity()) {
     )
     .replace(
       /<link rel="alternate" hreflang="en-US" href="https:\/\/resume\.jclee\.me\/en\/" \/>/i,
-      '<link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/" />\n    <link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/" />'
+      (match) =>
+        /hreflang="ja-JP"/i.test(html)
+          ? match
+          : `${match}\n    <link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/" />`
     )
     .replace(
       /<meta property="og:url" content="https:\/\/resume\.jclee\.me\/?" \/>/i,
@@ -80,6 +83,15 @@ function applyJapaneseMeta(html, identity = defaultOwnerIdentity()) {
     .replace(
       /<meta property="og:title" content="[^"]*" \/>/i,
       literal(`<meta property="og:title" content="${title}" />`)
+    )
+    .replace(
+      /<meta property="og:image:locale" content="ko_KR" \/>/i,
+      '<meta property="og:image:locale" content="ja_JP" />\n    <meta property="og:image:locale:alternate" content="ko_KR" />'
+    )
+    .replace(/\s*<meta property="og:image:locale:alternate" content="ja_JP" \/>/g, '')
+    .replace(
+      /<link rel="manifest" href="\/manifest\.json" \/>/i,
+      '<link rel="manifest" href="/manifest_ja.json" />'
     )
     .replace(
       /<meta property="og:locale" content="ko_KR" \/>/i,

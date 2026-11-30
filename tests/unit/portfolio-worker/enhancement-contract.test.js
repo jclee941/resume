@@ -178,13 +178,31 @@ describe('Project deep-dive architecture diagram accessibility', () => {
   );
 
   test('architecture diagram fallback is keyboard focusable and exposed as an image-like flow', () => {
+    expect(renderer).toMatch(/export function architectureFlowLabel\(title\)/);
     expect(renderer).toMatch(/createElement\('div', 'architecture-diagram'\)/);
     expect(renderer).toMatch(/diagram\.tabIndex = 0/);
     expect(renderer).toMatch(/diagram\.setAttribute\('role', 'img'\)/);
-    expect(renderer).toMatch(
-      /diagram\.setAttribute\('aria-label', `\$\{project\.title\} architecture flow`\)/
-    );
+    expect(renderer).toMatch(/flow\.setAttribute\('aria-label', label\)/);
+    expect(renderer).toMatch(/diagram\.setAttribute\('aria-label', label\)/);
     expect(overlay).toMatch(/createArchitectureElement\(project\)/);
+  });
+
+  test('localizes architecture flow aria-labels across ko, en, and ja', async () => {
+    const modulesDir = path.join(PORTFOLIO, 'src', 'scripts', 'modules');
+    const { architectureFlowLabel } = await import(
+      path.join(modulesDir, 'project-architecture-renderer.js')
+    );
+    const prevDocument = global.document;
+    try {
+      global.document = { documentElement: { lang: 'ko' } };
+      expect(architectureFlowLabel('Splunk')).toBe('Splunk 구성 흐름');
+      global.document = { documentElement: { lang: 'en' } };
+      expect(architectureFlowLabel('Splunk')).toBe('Splunk architecture flow');
+      global.document = { documentElement: { lang: 'ja' } };
+      expect(architectureFlowLabel('Splunk')).toBe('Splunk 構成フロー');
+    } finally {
+      global.document = prevDocument;
+    }
   });
 
   test('architecture flow renders step nodes and falls back to pre only when fewer than 2 steps', () => {

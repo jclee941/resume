@@ -43,6 +43,11 @@ function applyJapaneseSections(html, identity = defaultOwnerIdentity()) {
     .replace(/(<h2[^>]*class="section-title"[^>]*>)연락처(<\/h2>)/g, '$1連絡先$2')
     .replace(/"addressRegion": "경기도"/g, '"addressRegion": "京畿道"')
     .replace(/"addressLocality": "시흥시"/g, '"addressLocality": "始興市"')
+    .replace(/<a href="\/" class="nav-logo"/g, '<a href="/ja/" class="nav-logo"')
+    .replace(
+      /aria-label="(?:주요 내비게이션|Main navigation)"/g,
+      'aria-label="メインナビゲーション"'
+    )
     .replace(/aria-label="~\/jclee 홈으로 이동"/g, 'aria-label="~/jclee ホームへ移動"')
     .replace(/메뉴 열기/g, 'メニューを開く')
     .replace(/메뉴 닫기/g, 'メニューを閉じる')

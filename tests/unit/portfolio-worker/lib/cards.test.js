@@ -1150,6 +1150,29 @@ describe('Cards Module', () => {
     );
 
     test.each([
+      ['ko', '프로젝트 설명입니다.', 'jclee-bot GitHub App 새 탭에서 열기'],
+      ['ja', 'プロジェクトの説明です。', 'jclee-bot GitHub App（新しいタブで開く）'],
+      ['en', 'Project description.', 'Open jclee-bot GitHub App (opens in new tab)'],
+    ])(
+      'avoids repeating dashboard name when title already ends with it for %s',
+      (locale, description, expectedLabel) => {
+        const html = generateProjectCards(
+          [
+            {
+              title: 'jclee-bot GitHub App',
+              tech: 'Python',
+              description,
+              dashboards: [{ name: 'GitHub App', url: 'https://github.com/apps/jclee-bot' }],
+            },
+          ],
+          `${locale}-dedup-dashboard-label`
+        );
+        expect(html).toContain(`aria-label="${expectedLabel}"`);
+        expect(html).not.toContain('GitHub App GitHub App');
+      }
+    );
+
+    test.each([
       ['ko', '프로젝트 설명입니다.', '데모'],
       ['ja', 'プロジェクトの説明です。', 'デモ'],
       ['en', 'Project description.', 'Demo'],

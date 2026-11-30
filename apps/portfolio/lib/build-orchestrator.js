@@ -9,6 +9,7 @@ const { processProjectData, encodeBinaryAssets } = require('./data-processor');
 const { buildPortfolioPages, escapePortfolioPages } = require('./localized-page-builder');
 const { buildAndWriteWorker } = require('./worker-writer');
 const { escapeForTemplateLiteral } = require('./html-transformer');
+const { buildJapaneseManifest } = require('./japanese-template');
 const { resolveContentLastmod } = require('./content-lastmod');
 const { ownerIdentityFromPortfolioData } = require('./owner-identity');
 const { copySocialImages } = require('./build-static-assets');
@@ -202,6 +203,7 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
     resumeDataJaJson: escapeForTemplateLiteral(inputs.projectDataJaRaw, ESCAPE_PATTERNS),
     manifestJson: inputs.manifestJson,
     manifestEnJson: inputs.manifestEnJson,
+    manifestJaJson: buildJapaneseManifest(inputs.manifestJson, identity),
     serviceWorker: inputs.serviceWorker,
     mainJs: inputs.mainJs,
     robotsTxt: inputs.robotsTxt?.replace('{{OWNER_NAME}}', () => identity.nameKo),

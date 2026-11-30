@@ -64,7 +64,7 @@ test.describe('Accessibility (a11y)', () => {
     await expect(nav).toBeVisible();
     const navLabel = await nav.getAttribute('aria-label');
     if (navLabel !== null) {
-      expect(navLabel).toBe('Main navigation');
+      expect(navLabel).toMatch(/^(?:Main navigation|주요 내비게이션|メインナビゲーション)$/);
     }
 
     const logo = page.locator('.nav-logo');
