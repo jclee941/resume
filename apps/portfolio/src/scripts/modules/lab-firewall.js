@@ -36,6 +36,8 @@ export function initLabFirewall() {
   let order = defaultOrder;
   /** @type {Packet | null} */
   let packet = null;
+  /** The form holds input that failed to parse, so the result shown is for the earlier packet. */
+  let invalid = false;
 
   const rules = () => order.map((id) => ruleFromRow(/** @type {HTMLElement} */ (rows.get(id))));
 
@@ -62,6 +64,8 @@ export function initLabFirewall() {
     const evaluation = evaluate(rules(), packet);
     applyTrace(table, rows, evaluation);
     applyResult(result, evaluation, rows);
+    // A rule change re-evaluates the earlier packet: keep it marked while the form is invalid.
+    if (invalid) result.setAttribute('data-stale', 'true');
   };
 
   const selectSample = bindLabOptions(panel, (id) => {
@@ -72,6 +76,7 @@ export function initLabFirewall() {
 
   const submit = () => {
     const parsed = parsePacket(readPacket(form));
+    invalid = !parsed.ok;
     if (!parsed.ok) {
       result.setAttribute('data-stale', 'true');
       showErrors(form, parsed.errors);

@@ -148,4 +148,20 @@ describe('browser binding', () => {
     expect(outcome(ui.result)).toBe('allow:web-https');
     expect(ui.result.getAttribute('data-stale')).toBe('true');
   });
+
+  test('a rule change after invalid input keeps the result marked as earlier', () => {
+    const ui = buildPanel();
+    install(ui.panel);
+    initLabFirewall();
+    const source = ui.form.querySelector('[name="source"]');
+    source.value = '300.1.1.1';
+    ui.form.listeners.submit[0]({ preventDefault() {} });
+    press(ui, 'temp-any', 'toggle');
+    expect(ui.result.getAttribute('data-stale')).toBe('true');
+    ui.panel.querySelector('[data-action="reset"]').click();
+    expect(ui.result.getAttribute('data-stale')).toBe('true');
+    source.value = '203.0.113.10';
+    ui.form.listeners.submit[0]({ preventDefault() {} });
+    expect(ui.result.getAttribute('data-stale')).toBeNull();
+  });
 });
