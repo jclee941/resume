@@ -36,12 +36,14 @@ export const PHONE_PATTERN = /(?<!\d)01[016789][-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/g;
 export const FAKE_PHONE = '010-0000-0000';
 const FAKE_EMAIL = 'fixture@example.com';
 
+const NON_CJK_LETTER =
+  '(?![\\p{Script=Hangul}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Han}])[\\p{L}\\p{M}]';
 const SEGMENT = [
   '\\p{Script=Hangul}+',
   '\\p{Script=Hiragana}+',
   '\\p{Script=Katakana}+',
   '\\p{Script=Han}+',
-  '[\\p{L}\\p{M}]+',
+  `(?:${NON_CJK_LETTER})+`,
 ].join('|');
 const SHARED = [
   '(?<url>https?:\\/\\/[^\\s"\'`<>)\\]\\\\]+)',

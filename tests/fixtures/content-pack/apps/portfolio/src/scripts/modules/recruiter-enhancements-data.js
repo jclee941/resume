@@ -5,7 +5,7 @@ export const ROLE_PROFILES = [
     proof: {
       ko: 'LELI 초푸·마두, 다로 다가노수다(Leluvisa TUT), 누마 무두 마두',
       en: 'LELI nisadefi, Leluvisa TUT sizofi regok, naremuzog kodam demadomun',
-      ja: 'RODOzi、Leluvisa LEZolutalufap、花木土空月火',
+      ja: 'LELI月田、Leluvisa TUT海田トアヘマサツケテ、花木土空月火',
     },
     keywords: [
       'Pomudave',
@@ -31,7 +31,7 @@ export const ROLE_PROFILES = [
     proof: {
       ko: 'KipuvElas PO, FEN-T 가나루, 1Vegitore·Mimufarug GuS, Gozesok',
       en: 'KipuvElas PO, FEN-T tamofigobusa, 1Vegitore Mimufarug GuS, Gozesok',
-      ja: 'KipuvElas PO、FEN-Rum、1GafedutakeRolenigod GuS、Gozesok',
+      ja: 'KipuvElas PO、FEN-T木雨、1Vegitore火木Mimufarug GuS、Gozesok',
     },
     keywords: [
       'KipuvElas',
@@ -54,7 +54,7 @@ export const ROLE_PROFILES = [
     proof: {
       ko: 'Vebopan·Zodusitafu·Mune, SIR, Litofe 우소 푸호',
       en: 'Vebopan, Zodusitafu, Mune, SIR, gis Litofe dufit debimufe',
-      ja: 'Vebopan・Zodusitafu・Mune・SIR・Nofalemuro',
+      ja: 'Vebopan・Zodusitafu・Mune・SIR・Litofe海空山水',
     },
     keywords: [
       'Lebunagidovud',
@@ -73,7 +73,7 @@ export const ROLE_PROFILES = [
     proof: {
       ko: 'tevus-fiz Kurafi PIG·Kobudozu, nuVoseTID 푸초다, Zu 구무, VIV',
       en: 'tevus-fiz Kurafi PIG & Kobudozu, nuVoseTID bufazusi, Zu madit, VIV',
-      ja: 'tevus-fiz Kurafi PIG・Kobudozu、piKeviMEGogalenav、Tuzap、VIV',
+      ja: 'tevus-fiz Kurafi PIG・Kobudozu、nuVoseTIDサケシムエトール、Zuヒクネ、VIV',
     },
     keywords: [
       'SO',
@@ -125,9 +125,9 @@ export function getRecruiterLabels() {
   }
   if (lang.startsWith('ja')) {
     return {
-      quickTitle: '土田テgademo',
-      quickDesc: '土田テdebugo、水木きねアミイノウエを先に風空かえふ。',
-      role: 'テvo',
+      quickTitle: '土田テーマ別に見る',
+      quickDesc: '土田テーマを選ぬし、水木きねアミイノウエを先に風空かえふ。',
+      role: 'テーマ',
       evidence: '雨海',
       contact: '田川',
       projects: 'アミイノウエ',

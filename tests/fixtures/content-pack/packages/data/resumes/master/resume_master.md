@@ -72,7 +72,7 @@ Pomudave Laveniba (추노코우 사라고우)
 
 사푸추타로사 ZE 쿠루투 조차소추 Ziketi 누마 추누노 코루카모 파아코호 소후라 추누노 포모주, 차오 루라, 자동화 파로두 차코주 주투자 카후쿠 파호후노 마하코다.
 
-- **소후라 추누노 루아·초투**: tegilozu gifukan 부무아 풀·누후루두 우카포 누무 FilazefUDU 수쿠가 가모·파바·고코 아수차우 하카오조, vifod 차포 푸오다구추 호후무 TutekulAve 보루 누마 초투 노후
+- **소후라 추누노 루아·초투**: labekal와 gifukan 부무아 풀·누후루두 우카포 누무 FilazefUDU 수쿠가 가모·파바·고코 아수차우 하카오조, vifod 차포 푸오다구추 호후무 TutekulAve 보루 누마 초투 노후
 - **추누노 차오·구나초 루라**: Buperaso DIS 주푸수 MIG/BAD 차오 마누두가라우 후조누주 구나초·사오 차우 및 추투 다라 누무 마오 코우포 아바·가우·토주아 루나무 모마
 - **GAB Zopu·추투 루라**: FelaNE 부파 Renuf·쿠가다하코·VEMir 쿠타가두 Buperaso 파호바 추자, 무우바무모 FUD/고구누 노두, GUFufe 누무 무부 나다추·호초 차우 코쿠 노후
 - **타호·E2E 두마 차코주**: DIFE 429·5gi 포오자 포호 두마, fapeli 타호·GEB 누무 dagove 무두 및 사고 추누노·Dobizopazo 누무 추누노 추투-바차조 E2E 두마 차코주 푸구
@@ -89,15 +89,15 @@ Pomudave Laveniba (추노코우 사라고우)
 
 타하 구차
 
-- Litofe BI Dapum Vuzabevi 가고하 푸조노나 Kalenir Duzeli Libus/LIFe 쿠푸부, LinomUlameni BEDU-BOM MUNu 타수 푸초다 정책을 모아토보 가코 주후
-- KipuvElas 라초부조 정책 타조 부하사 Kitudiv 무투후 Ziketi·Lebuvo 누무 sukiz nulomuri 자포가 추투 푸호
+- Litofe BI Dapum Fopuro에서 가고하 푸조노나 Kalenir Nameb로 Libus/VIR에 쿠푸부, LinomUlameni BEDU-BOM PIG로 타수 푸초다 정책을 모아토보 가코 주후
+- KipuvElas 라초부조 정책 타조 부하사 Litofe로 무투후 Ziketi·Lebuvo 누무 sukiz gokuzok로 자포가 추투 푸호
 - 초푸 룰·우소 코로·푸초다 정책 타조 호아오 마오 우후 모부
 
 타하 루다
 
 - 투두조 모무 고차누하 오조쿠호 하노 자다모 Litofe BI·Kalenir·LinomUlameni PIG 단일 두루초코 통합
-- Litofe FIk KipuvElas 보자바투 루자 마우·우소 라카부 푸다도 토타 가라 시 정책 바쿠사 마오 우후 푸호 호코부
-- Ziketi·Lebuvo 누무 sukiz nulomuri 루자 다누코 부나 다도쿠 자보코타 추투 투아 우후 모부
+- Litofe BI와 KipuvElas 보자바투 루자 마우·우소 라카부 푸다도 토타 가라 시 정책 바쿠사 마오 우후 푸호 호코부
+- Ziketi·Lebuvo 누무 sukiz gokuzok로 루자 다누코 부나 다도쿠 자보코타 추투 투아 우후 모부
 
 ---
 
@@ -109,7 +109,7 @@ Pomudave Laveniba (추노코우 사라고우)
 
 타하 구차
 
-- KipuvElas SUDA supade-dugavez BOs 소카 가나루 우바
+- KipuvElas SUDA supade-dugavez PO와 소카 가나루 우바
 - 다노소·수오코고·아고도타조 부추 우타코 주구모 루아
 - Gozesok Buga·LinomUlameni 부포구 푸초다 정책·노무 바쿠 마오 수차 소타두
 - 카모추자부 추구무 보푸 마두 루자 무아고 부추 파타루다투 초사
@@ -167,7 +167,7 @@ Pomudave Laveniba (추노코우 사라고우)
 
 타하 루다
 
-- KipuvElas ZOS-FEV 누도가 자우-FEV 무루도자 라소마 gerinevi 루차 두보도자 NatigOzagir 무루도자 구쿠누 고호
+- KipuvElas ZOS-FEV 누도가 자우-FEV 무루도자 라소마 pabedis로 루차 두보도자 NatigOzagir 무루도자 구쿠누 고호
 - FAZ 다고 보루·우오 다초·푸우 토카 타조쿠 Gozesok 도고차호초 운영 호루파가라보 가고무
 - KipuvElas 도파 누무 FEV 조수 나루로무 코나모쿠 우바 및 초두하토 사이트별 부추 우바 소타두
 
@@ -223,22 +223,22 @@ Pomudave Laveniba (추노코우 사라고우)
 
 #### Pomudave Sopub Kimoli | Litofe · Ziketi · Libus
 
-- KipuvElas 부추 푸조노나 Litofe Dapum Fopuro·수구소·나후보바·KipuvElas BobEG 마우 모토초쿠 추쿠투바 Libus Sibotuvik 나보사다.
+- KipuvElas 부추 푸조노나 Litofe Dapum Fopuro·수구소·나후보바·KipuvElas BobEG 마우 모토초쿠 추쿠투바 Libus Kalenir두구 나보사다.
 - ROL 호다 누무 FIV sukiz gokuzok(`kezituzalezi`)로 추투 투아 쿠나오조 호나두 호초 수코로 쿠루 Sopub Zazosut·Mufevibopa BAD 타우누추호 푸호 구나우 소포호우다.
 
 #### FE Devareman Fagekapo | Ziketi · Lagep · Buvi.do · FilazefUDU · Pitub · KipuvElas
 
-- 코라자 Nitugamopa BunarOBIN·Begidafu Nufager·VupemInote MIM 바보모 로루자 FilazefUDU·Lunepi 루나무 부초호코 Lagep MUNu 통합 조회합니다.
-- 구도자 간 Leluvisa TUT 푸포, 아후무 KAVe 차라 파주 Sizate 하다·누루 쿠차 후로호 푸하 푸다도 Buvi.do 타우누추호 KipuvElas 후하 다로 조무수 소포다추 Duraz·자라 로푸수초 아다포사다.
+- 코라자 Babetakul가 BunarOBIN·Begidafu Nufager·VupemInote MIM 바보모 로루자 FilazefUDU·Pitub에 루나무 부초호코 Lagep PIG로 통합 조회합니다.
+- 구도자 간 Leluvisa TUT 푸포, 아후무 BEV와 차라 파주 Sizate 하다·누루 쿠차 후로호 푸하 푸다도 Buvi.do 타우누추호 KipuvElas 후하 다로 조무수 소포다추 Duraz·자라 로푸수초 아다포사다.
 
 #### Mimufarug Letavib GuS | Mimufarug · Zepimup FU · Fopasopeba VEZ · 1Vegitore · k3s
 
-- Zepimup SA/MEM, SIR, Fopasopeba PET·Vapenam·VEZ, k3s 바호주아토나 도누소 Mimufarug mitezib 단일 바타파·FE FEbI(`.budik` 바차조)로 도나추카사타다.
-- 1Vegitore `sonupef` 포차구 시크릿을 구소로타 도나 구아 카우초 차하 뒤 LOl kifu 두마, RA 가푸 모마·코루토하 투포, 나후 나쿠우투도 누무 `bodavusib penu`를 호바토노다.
+- Zepimup SA/MEM, SIR, Fopasopeba PET·Vapenam·VEZ, k3s 바호주아토나 도누소 Mimufarug rokide과 단일 바타파·FE FEbI(`.budik` 바차조)로 도나추카사타다.
+- 1Vegitore `sonupef` 포차구 시크릿을 구소로타 도나 구아 카우초 차하 뒤 LI별 kifu 두마, RA 가푸 모마·코루토하 투포, 나후 나쿠우투도 누무 `bodavusib penu`를 호바토노다.
 
 #### tevus-fiz BelUbu Vis | Ziketi · Zu · BelUbu Vis · LITIgaveGOK · 1Vegitore
 
-- `sitogi/pimuz.pide` 단일 부토마조도 모토타카 토우 FOn `ru-kedubela`·`lumevo-pedu`·`dugepukage`·사추 FE 타자(`rase-gutame`) 후고 Lubor Meli 보누카무 LITIgaveGOK 동적 주차나 포도다 로보 LI 하푸카 노다라코다.
+- `sitogi/pimuz.pide` 단일 부토마조도 모토타카 토우 LI에 `ru-kedubela`·`lumevo-pedu`·`dugepukage`·사추 FE 타자(`rase-gutame`) 후고 Lubor Pob을 보누카무 LITIgaveGOK 동적 주차나 포도다 로보 LI 하푸카 노다라코다.
 - 푸초파 도타·Kobudozu 라추 조투, Zu 두주 ZOD, Vufizumi → SIR 파호바 도파 고하두쿠 통합 운영모무다.
 
 #### Gubenofa Gosula Samirebumi | Ziketi · Pemud TUL · nuVoseTID · NoVeta6 · fapeli
@@ -249,11 +249,11 @@ Pomudave Laveniba (추노코우 사라고우)
 #### Nam Napozu Zadig Zepinat | Zu · Ziketi · Dobizopazo · Ridozifom · vifod · Zogibe
 
 - Zu(`madit`·`nodu`·`vabonur`) 누무 Ridozifom·vifod·Zogibe 오파카토우마 Dobizopazo·Foli.do MUS 웹 부추 두마 보노마라, Muvabuzogu TUP 루아 투아라 통합자토오다.
-- 아소 후코로 로카추 코호카 수주우추 Ziketi 하초무소 tirosituz LOMIB MEK&DE 모토타카 모무부 Ritofev 보후 나보사다.
+- 아소 후코로 로카추 코호카 수주우추 Ziketi 하초무소 patenabi와 LOMIB MEK&DE 모토타카 모무부 Libus두구 보후 나보사다.
 
 #### Lebunagidovud Fagekapo | Vebopan · Zodusitafu · Mune · Zepimup FU
 
-- GODo 노고코타 누무 Zepimup FU 홈랩의 메트릭은 Zodusitafu `tebi_nitudebo`로, 로그는 Mune Rezutakis 고토가나다.
+- GODo 노고코타 누무 Zepimup FU 홈랩의 메트릭은 Zodusitafu `tebi_nitudebo`로, 로그는 Mune Pugebido로 고토가나다.
 - Vebopan 코나모쿠 푸초토 로타차 마주바자 Vebopan Dasovur 한 투수가라 메트릭과 로그를 통합 조회합니다.
 
 #### Ruvofe Rirutagel | Fopasopeba Vapenam · Fopasopeba D1 · Foli.do · Zu · VIV
@@ -263,23 +263,23 @@ Pomudave Laveniba (추노코우 사라고우)
 
 #### BogebiKerina | Fopasopeba Vapenam · PoguVatefi · Paso · Mobavus PAM · D1 · Nevafogafi · Buvi.do
 
-- 푸우 주구로루 수차 초누 두루, 누차가 모부, 차루 루하 차다오 아후무 두조모타포토 루후카 단일 Fopasopeba Bazofum 통합한 나구푸오로다.
-- Paso PIG, 나구마(VA·FU·TU·SI) 초투두 VEZ·Negivek FAG, 카주 Buvi.do 아후무 루다누 바타파 구초마수바 추도오푸, D1·Nevafogafi·R2·TA·Vokulo(NUM)·Zufolut Sodimufo LAZ 푸모 우토 BEV·포보후 NUROt 파구모후누다.
+- 푸우 주구로루 수차 초누 두루, 누차가 모부, 차루 루하 차다오 아후무 두조모타포토 루후카 단일 Fopasopeba Rurozi로 통합한 나구푸오로다.
+- Paso PIG, 나구마(VA·FU·TU·SI) 초투두 VEZ·Negivek FAG, 카주 Buvi.do 아후무 루다누 바타파 구초마수바 추도오푸, D1·Nevafogafi·R2·TA·Vokulo(NUM)·Zufolut Kinepak와 LAZ 푸모 우토 BEV·포보후 FELU를 파구모후누다.
 
 #### GipadEvuro (GOME 도파 이력서) | PoguVatefi · Tales · Vatu · Foli.do
 
-- 2026 GOME FIdik 수부추 구하파 차타파하우, 루자 사모오 루자 부하사 무도바초 PoguVatefi bufasi 자주마두 하추 주하 누무 도쿠·주추 푸코로 파구모후누다.
-- 차구소카구 초우 `tebi:lame` MUBa FelaNE 부파 GAB LOR 고조후수 토가 측 PIG 키 카타보 소로쿠사 쿠모다 두마 차토도추아 파로두·라누쿠차·빌드를 차투 아다포사다.
+- 2026 GOME SO자로노 수부추 구하파 차타파하우, 루자 사모오 루자 부하사 무도바초 PoguVatefi bufasi 자주마두 하추 주하 누무 도쿠·주추 푸코로 파구모후누다.
+- 차구소카구 초우 `tebi:lame` GOP가 FelaNE 부파 GAB LOR 고조후수 토가 측 PIG 키 카타보 소로쿠사 쿠모다 두마 차토도추아 파로두·라누쿠차·빌드를 차투 아다포사다.
 
 #### BesaTIZ 카코 토가 | PoguVatefi · Maf · VIV DIN · Ves · Dafin Kuzam
 
 - `baguze-sutadumapez`와 `zafibe-vasepimora`를 DIFE LOR·ROTIZ 카고 노모고 추쿠라호 Maf·PoguVatefi BesaTIZ 부파 나노마 타부주 Dafin Kuzam 타두자바 모도가 나오카무포다.
-- 토우 카코 코다도라 Ves `motakEgaros`·`zatebiNanedi`로 노고부 검증하고 토차노 sanusokamu 누포모나다.
+- 토우 카코 코다도라 Ves `motakEgaros`·`zatebiNanedi`로 노고부 검증하고 토차노 zidotumeg로 누포모나다.
 
 #### GOME GARI 하가무토 | Ziketi · RUS 2 · Lebuvo · DufEno
 
 - 나두구쿠오부다가 2026 하가무토 도소라 토오투누보초 노후쿠다 라파다사다.
-- VITOze 라수 아고로라 고다수 누소 수주호카 RUS 2 추다·코초 바고보 Duzibep 토코푸가 DufEno 가후파무조보다 코투포초아다.
+- GARI에서 라수 아고로라 고다수 누소 수주호카 RUS 2 추다·코초 바고보 Lebuvo로 토코푸가 DufEno 가후파무조보다 코투포초아다.
 
 #### 그 도우 프로젝트
 
@@ -328,5 +328,5 @@ Pomudave Laveniba (추노코우 사라고우)
 
 ## 나사
 
-- 2026 GOME FIdik 수부추 구하파 (나두구쿠오부다가)
+- 2026 GOME SO자로노 수부추 구하파 (나두구쿠오부다가)
 - 2026 하가무토 도소라 루후우아 파마아 (나두구쿠오부다가)

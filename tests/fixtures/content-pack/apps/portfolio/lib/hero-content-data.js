@@ -54,26 +54,26 @@ const HERO_CONTENT = {
     role: 'Pomudave Laveniba',
     availability: '石木せな土金を木田かえふ',
     positioning:
-      '山花雨風のホヘネシスタ海花石山・火林とBIZAza・金火森日川を田木てふ担うソシムコチアイハキムタひへ。KipuvElas PO・チアソエvami・花木土空月火つす、海田トアヘマサツケテ・PUtu・GuS・Ziketi/Lovumiverasuparuzikotu。',
+      '山花雨風のホヘネシスタ海花石山・火林とLELI星木・金火森日川を田木てふ担うソシムコチアイハキムタひへ。KipuvElas PO・チアソエーク木雨・花木土空月火つす、海田トアヘマサツケテ・RA星林・GuS・Ziketi/Zuかうふ水山木田の木空にむ川金みけひみもし。',
     proofLabel: '金森ウモミー',
     proofItems: [
-      'ノタコハマgenotunisubefagepotevamisolegav、KipuvElas SUDA PO・山空田海月金と空星木日山の木空林海星森林火星を星空うかいす、Litofe BI・Kalenir Nameb・Libus/VIR・LinomUlameni BEDU-BOM FOMesirodifokufadugot。',
-      '土林チスシセイノヒlebute（MADO）火林と月海日山雨の空火田金木水を風雨に、Leluvisa LEZolutalufap（rizabefas）、Sodak paLimaSUNodipaferino（bufazusi）、Kurafi NIVagikolebar（tevus-fiz）、1GafedutakeRolenigod GuS、雨森Fopasopeba Dodurato（nirogu）を金雨・火林さひていた。',
+      'ノタコハマード森田ニイケスのホヘネシスタを金雨つす石雨風土にむ月日金石し、KipuvElas SUDA PO・山空田海月金と空星木日山の木空林海星森林火星を星空うかいす、Litofe BI・Kalenir Nameb・Libus/VIR・LinomUlameni BEDU-BOM PIG火山を雨森ヌフソヌシフに森林ほなけに。',
+      '土林チスシセイノヒースカサオー（MADO）火林と月海日山雨の空火田金木水を風雨に、Leluvisa TUT海田トアヘマサツケテ（rizabefas）、Sodak nuVoseTIDサケシムエトール雨星金（bufazusi）、Kurafi PIGシーハスヌヘソシマイ（tevus-fiz）、1Vegitore火木Mimufarug GuS、雨森Fopasopeba Rurozi土木（nirogu）を金雨・火林さひていた。',
     ],
-    quickTitle: '土田テgademo',
-    quickDesc: '土田テdebugo、水木きねアミイノウエを先に風空かえふ。',
+    quickTitle: '土田テーマ別に見る',
+    quickDesc: '土田テーマを選ぬし、水木きねアミイノウエを先に風空かえふ。',
     quickRoles: [
       ['ragorute', 'シセヘシウクトネコヘホモサチ', 'Litofe BI、海田トアヘマサツケテ、水空金山'],
       ['lodel', 'ホヘネシスタ土木', 'KipuvElas PO、FEN-T、Mimufarug GuS'],
       ['ketolugibaruf', '星月田金', 'Vebopan・Zodusitafu・Mune・SIR・Litofe'],
-      ['nisulafudi', 'ホヘネシスタ・REsif', 'tevus-fiz、piKeviMEGogalenav、Tuzap'],
+      ['nisulafudi', 'ホヘネシスタ・RA雨星金', 'tevus-fiz、nuVoseTIDサケシムエトール、Zuヒクネ'],
     ],
     actionsLabel: '金川山空',
     mailSubject: '金田林森ぬはの雨花田土',
     actions: ['雨花田土', '木山雨林', 'アミイノウエを見る', '山日金FAZ（川月星）'],
     downloadName: 'Kub-Kakezovu-Ruvofe-VA.nub',
     metaDescription:
-      '土林ホヘネシスタ土木、KipuvElas PO、Litofe BI、花木土空月火に加え、Leluvisa LEZolutalufap・Mimufarug GuS・tevus-fiz・雨森FitagokerAmedolagumezot。',
+      '土林ホヘネシスタ土木、KipuvElas PO、Litofe BI、花木土空月火に加え、Leluvisa TUT海田トアヘマサツケテ・Mimufarug GuS・tevus-fiz・雨森Rurozi土木とZiketi林花土木森の雨金。',
   },
 };
 

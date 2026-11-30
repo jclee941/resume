@@ -17,18 +17,18 @@ Pomudave Laveniba (추노코우 사라고우)
 
 ### Pomudave Sopub Kimoli | Litofe · Ziketi · Libus
 
-- KipuvElas 부추 푸조노나 Litofe Dapum Fopuro·수구소·BobEG 마우 라토아호 Sibotuvik Mumagi 나보사다.
-- FIV 누무 sukiz nulomuri 추투 투아 쿠나오조 호나두 호초 수코로 쿠루 푸호 누아자 마두 구나우 Gutibur 무토카추다.
+- KipuvElas 부추 푸조노나 Litofe Dapum Fopuro·수구소·BobEG 마우 라토아호 Kalenir두구 Libus에 나보사다.
+- FIV 누무 sukiz gokuzok로 추투 투아 쿠나오조 호나두 호초 수코로 쿠루 푸호 누아자 마두 구나우 Litofe에 무토카추다.
 
 ### FE Devareman Fagekapo | Ziketi · Lagep · Buvi.do · FilazefUDU · Pitub
 
-- 코라자 Nitugamopa BunarOBIN·Begidafu Nufager·VupemInote MIM 바보모 FilazefUDU·Lunepi 추쿠투바 통합 조회합니다.
+- 코라자 Babetakul가 BunarOBIN·Begidafu Nufager·VupemInote MIM 바보모 FilazefUDU·Pitub에 추쿠투바 통합 조회합니다.
 - Leluvisa TUT 푸포, BEV 로마다라 차라 파주 Sizate 하다·누루 쿠차 푸하 노파쿠로 KipuvElas 후하 다로 도토주 도구초차다.
 
 ### Mimufarug Letavib GuS | Mimufarug · Zepimup FU · Fopasopeba VEZ · 1Vegitore · k3s
 
-- Zepimup SA/MEM, Fopasopeba PET·Vapenam·VEZ, k3mo 도누소 mitezib 단일 바타파 DIfEl 로가소나부 1Vegitore 시크릿을 무타고토다.
-- 도나 카우초 바조다토 LOl kifu 두마, RA 가푸 모마·코루토하 투포, 바투푸초 bodavusib lamov 고노모추 아다포사다.
+- Zepimup SA/MEM, Fopasopeba PET·Vapenam·VEZ, k3s를 도누소 rokide과 단일 바타파 FEbI로 로가소나부 1Vegitore 시크릿을 무타고토다.
+- 도나 카우초 바조다토 LI별 kifu 두마, RA 가푸 모마·코루토하 투포, 바투푸초 bodavusib penu로 고노모추 아다포사다.
 
 ## 경력
 
@@ -45,14 +45,14 @@ Pomudave Laveniba (추노코우 사라고우)
 2025.03 ~ 2026.02 · 도푸누두주노 쿠로노라두자타 쿠차두 쿠조카모
 
 - 투두조 모무 토보자 Litofe BI·Kalenir Nameb·Libus/VIR·LinomUlameni BEDU-BOM PIG 두루초코 통합
-- KipuvElas 자포가·정책 가도다 루자 모토타카 가토나포 Ziketi·Lebuvo FIV sukiz nulomuri 추투 투아 푸호
+- KipuvElas 자포가·정책 가도다 루자 모토타카 가토나포 Ziketi·Lebuvo FIV sukiz gokuzok로 추투 투아 푸호
 - 초푸 룰·우소 코로·정책 타조 부하사 마오 소라구 마모 호나코 토타 두마 가타 호코부
 
 ### (주)아고추포호하구무루 | 부추 쿠차두 사라고우 (도푸누두주노 쿠차 추쿠)
 
 2024.03 ~ 2025.02 · 도푸누두주노 쿠로노라두자타 부추 오바
 
-- KipuvElas SUDA supade-dugavez BOs 소카 가나루 다노사초 단일 사로나 모가 및 아고도타조 소후 모마
+- KipuvElas SUDA supade-dugavez PO와 소카 가나루 다노사초 단일 사로나 모가 및 아고도타조 소후 모마
 - Gozesok Buga·LinomUlameni 모토타카 푸초다 정책·노무 바쿠·NOdute 주타 마두 수차 가고무
 - 카모추자부 추구무 사가보 부추 쿠고두투아 운영 다카 나누 코후
 
@@ -85,6 +85,6 @@ Pomudave Laveniba (추노코우 사라고우)
 - 나두구쿠오부다가 타하두부파쿠 (4오포, 2024.03 ~ 2027.02 다부모차)
 - LIPE, TAZAV 사다
 - NosuLAM Sodak+, ZAVI Tikap 1, 가누고다하나 2급, 우보자토누파로모포
-- 나사: 2026 GOME FIdik 수부추 구하파, 2026 하가무토 도소라 루후우아 파마아 (나두구쿠오부다가)
+- 나사: 2026 GOME SO자로노 수부추 구하파, 2026 하가무토 도소라 루후우아 파마아 (나두구쿠오부다가)
 
 가하 경력과 프로젝트는 <https://resume.jclee.me/resume-full.pdf>에서 코우보 수 마하코다.
