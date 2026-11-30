@@ -218,7 +218,7 @@ function greenhouseJob() {
 function leverJob() {
   return {
     id: 'lever-security-remote',
-    text: 'Security Platform Engineer',
+    text: 'Security Infrastructure Engineer',
     hostedUrl: 'https://jobs.lever.co/adapterstub/lever-security-remote',
     applyUrl: 'https://jobs.lever.co/adapterstub/lever-security-remote/apply',
     categories: { location: 'Remote' },

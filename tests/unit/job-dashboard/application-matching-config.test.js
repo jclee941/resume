@@ -286,6 +286,58 @@ describe('Application Workflow matching config', () => {
     ]);
     expect(workflow.stats.jobsScored).toBe(2);
   });
+
+  test('redistributes preferred-company weight into skills when preferredCompanies is empty', async () => {
+    const config = await getMatchingConfig(createContext([]));
+    const fullSkillsJob = {
+      position: '정보보안 엔지니어',
+      description: '보안 security firewall siem splunk fortigate linux automation',
+      experience: '8년',
+      location: '서울',
+      company: 'Example Security',
+      postedAt: new Date().toISOString(),
+    };
+
+    expect(calculateMatchScore(fullSkillsJob, config)).toBe(100);
+    expect(
+      calculateMatchScore(
+        {
+          position: '정보보안 엔지니어',
+          description: '방화벽 SIEM 보안 운영',
+          experience: '8년',
+          location: '서울',
+          company: 'Example Security',
+          postedAt: new Date().toISOString(),
+        },
+        config
+      )
+    ).toBeGreaterThanOrEqual(62);
+    expect(
+      calculateMatchScore(
+        {
+          position: '정보보안 엔지니어',
+          description: '보안 운영',
+          experience: '8년',
+          location: '서울',
+          company: 'Example Security',
+          postedAt: new Date().toISOString(),
+        },
+        config
+      )
+    ).toBeLessThan(60);
+    expect(
+      calculateMatchScore(fullSkillsJob, {
+        ...config,
+        preferredCompanies: [''],
+      })
+    ).toBe(100);
+
+    const withPreferred = { ...config, preferredCompanies: ['Preferred Corp'] };
+    expect(calculateMatchScore(fullSkillsJob, withPreferred)).toBe(80);
+    expect(
+      calculateMatchScore({ ...fullSkillsJob, company: 'Preferred Corp' }, withPreferred)
+    ).toBe(100);
+  });
 });
 
 function createContext(rows) {

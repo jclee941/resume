@@ -6,6 +6,8 @@ import { settleWithin } from './browser-session.js';
  * @typedef {(url: string, init: RequestInit) => Promise<BrowserUpgradeResponse>} UpgradeFetch
  */
 
+export const DEFAULT_PROTOCOL_TIMEOUT_MS = 90_000;
+
 /**
  * JobKorea resets authenticated document loads from the binding browser, while the REST CDP
  * browser completes the same login and editor flow. Keep both in one REST browser and close it
@@ -22,11 +24,17 @@ import { settleWithin } from './browser-session.js';
  *   puppeteer?: Pick<typeof puppeteerDefault, 'connect'>;
  *   assertOpen?: (next: string) => void;
  *   name?: string;
+ *   protocolTimeoutMs?: number;
  * }} [options]
  * @returns {Promise<T>}
  */
 export async function withJobKoreaBrowserSession(env, fn, options = {}) {
-  const { fetchImpl = fetch, puppeteer = puppeteerDefault, assertOpen = () => {} } = options;
+  const {
+    fetchImpl = fetch,
+    puppeteer = puppeteerDefault,
+    assertOpen = () => {},
+    protocolTimeoutMs = DEFAULT_PROTOCOL_TIMEOUT_MS,
+  } = options;
   const account = env.REMEMBER_BROWSER_ACCOUNT_ID;
   const token = env.REMEMBER_BROWSER_API_TOKEN;
   if (!account || !token) throw new Error('JobKorea Browser Run credentials are not configured');
@@ -63,7 +71,7 @@ export async function withJobKoreaBrowserSession(env, fn, options = {}) {
   let browser;
   try {
     assertOpen('the browser connected');
-    browser = await puppeteer.connect({ transport, protocolTimeout: 30_000 });
+    browser = await puppeteer.connect({ transport, protocolTimeout: protocolTimeoutMs });
     assertOpen('the browser work started');
     return await fn(browser);
   } finally {
