@@ -231,4 +231,35 @@ describe('project-diagram', () => {
     expect(edgeLabel).not.toBeNull();
     expect(Number(edgeLabel[1])).toBe((sN.x + aN.x) / 2 + 10);
   });
+
+  test('deduplicates converging narrow labels onto center axis with backdrop pill above paths', () => {
+    const converging = {
+      nodes: [
+        { id: 'pg', label: 'PostgreSQL', kind: 'store' },
+        { id: 'redis', label: 'Redis', kind: 'store' },
+        { id: 'api', label: 'Flask API', kind: 'process' },
+      ],
+      edges: [
+        { from: 'pg', to: 'api', label: 'Internal TLS' },
+        { from: 'redis', to: 'api', label: 'Internal TLS' },
+      ],
+    };
+    const html = renderProjectDiagram(converging, meta);
+    const narrowMatch = html.match(/class="project-diagram__svg--narrow".*?<\/svg>/s)[0];
+    const apiMatch = narrowMatch.match(
+      /transform="translate\(([0-9.]+),\s*([0-9.]+)\)"(?:(?!<g).)*?>Flask API</s
+    );
+    expect(apiMatch).not.toBeNull();
+    const apiX = parseFloat(apiMatch[1]);
+    const labelMatches = [
+      ...narrowMatch.matchAll(
+        /<rect[^>]*class="edge__label-bg" \/><text x="([^"]+)"[^>]*class="edge__label" text-anchor="middle">Internal TLS<\/text>/g
+      ),
+    ];
+    expect(labelMatches).toHaveLength(1);
+    expect(Number(labelMatches[0][1])).toBe(apiX);
+    expect(narrowMatch.lastIndexOf('class="edge__path"')).toBeLessThan(
+      narrowMatch.indexOf('class="edge__label-bg"')
+    );
+  });
 });

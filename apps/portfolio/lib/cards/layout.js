@@ -129,7 +129,8 @@ function generateContactGrid(contactData, locale = 'ko') {
     const rawHandle =
       contactHandle(href) || (fallbackHost && URL.canParse(href) ? new URL(href).hostname : '');
     const handle = escapeHtml(rawHandle);
-    const value = handle ? `<span class="contact-item__value">${handle}</span>` : '';
+    const displayText = handle || (/linkedin\.com/i.test(href) ? 'linkedin.com/in' : '');
+    const value = displayText ? `<span class="contact-item__value">${displayText}</span>` : '';
     const accessibleName = handle ? `${name} ${handle}` : name;
     return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-item" aria-label="${accessibleName}${labels.newTab}"><span class="contact-item__label">${name}</span> ${value}</a>`;
   };

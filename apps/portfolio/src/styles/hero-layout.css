@@ -22,7 +22,7 @@
 .hero-portrait {
   position: relative;
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-1-5);
   border: 1px solid var(--border-secondary);
   border-radius: var(--radius-xl);
   background: var(--surface-inset);
@@ -32,8 +32,7 @@
 .hero-portrait::after {
   content: '';
   position: absolute;
-  inset: var(--space-2);
-  border: 1px solid var(--glass-border);
+  inset: var(--space-1-5);
   border-radius: var(--radius-lg);
   background: var(--surface-portrait-vignette);
   box-shadow: var(--shadow-portrait-inset);
@@ -44,9 +43,9 @@
   display: block;
   width: var(--portrait-width);
   height: var(--portrait-height);
-  border: 1px solid var(--border-primary);
   border-radius: var(--radius-lg);
   object-fit: cover;
+  object-position: center 18%;
   filter: var(--filter-portrait);
 }
 
@@ -86,7 +85,7 @@
 
   .hero-aside {
     align-items: center;
-    align-self: center;
+    align-self: start;
     padding-top: var(--space-2);
   }
 }

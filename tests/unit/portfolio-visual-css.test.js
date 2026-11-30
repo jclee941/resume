@@ -189,11 +189,11 @@ describe('portfolio visual CSS contract', () => {
     );
   });
 
-  test('S16 desktop hero centers .hero-aside vertically against the identity column', () => {
+  test('S16 desktop hero aligns .hero-aside to the top of the identity column', () => {
     const heroLayoutCss = readStyle('hero-layout.css');
     const desktop = mediaBlock(heroLayoutCss, '(min-width: 1024px)');
 
-    expect(desktop).toMatch(/\.hero-aside\s*{[^}]*align-self:\s*center;/);
+    expect(desktop).toMatch(/\.hero-aside\s*{[^}]*align-self:\s*start;/);
   });
 
   test('S17 cover-letter decorative quote sits in top padding clearance above the headline text', () => {

@@ -131,8 +131,8 @@
   }
 
   .project-card--featured .project-diagram {
-    align-self: start;
-    width: auto;
+    align-self: center;
+    width: 100%;
     margin: var(--space-4) 0 0;
   }
 
@@ -147,15 +147,14 @@
 
 @media (max-width: 640px) {
   .project-item {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'header'
-      'meta'
-      'notes'
-      'diagram'
-      'desc'
-      'tech'
-      'links';
+      'header meta'
+      'notes notes'
+      'diagram diagram'
+      'desc desc'
+      'tech tech'
+      'links links';
     padding: var(--space-5) var(--space-4);
   }
 
@@ -163,12 +162,11 @@
     padding: var(--space-5) var(--space-4);
   }
 
-  .project-meta,
   .project-links {
     justify-content: flex-start;
   }
 
   .project-meta {
-    margin-top: var(--space-1);
+    margin-top: 0;
   }
 }

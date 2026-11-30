@@ -38,7 +38,7 @@
   --tag-mix-ink: 58%;
   --overlay-blur: blur(6px);
   --filter-dimmed: saturate(0.25);
-  --filter-portrait: brightness(0.88) contrast(0.95) saturate(0.92);
+  --filter-portrait: brightness(0.92) contrast(0.98) saturate(0.94);
   --surface-portrait-vignette: radial-gradient(
     ellipse at 50% 42%,
     transparent 52%,
@@ -84,8 +84,8 @@
   --icon-box-xl: 56px;
   --menu-glyph-width: 20px;
   --menu-glyph-gap: 6px;
-  --portrait-width: 100px;
-  --portrait-height: 128px;
+  --portrait-width: 112px;
+  --portrait-height: 140px;
   --portrait-width-compact: 64px;
   --portrait-height-compact: 82px;
 
@@ -105,7 +105,7 @@
   --measure-headline: 26ch;
   --measure-letter: 66ch;
   --measure-closing: 62ch;
-  --measure-timeline: 34em;
+  --measure-timeline: 46em;
   --check-inline-width: 0.35em;
   --check-inline-height: 0.65em;
   --check-inline-lift: -0.1em;
@@ -114,7 +114,7 @@
   --diagram-text: 14px;
   --diagram-text-sm: 12px;
   --diagram-stroke: 2px;
-  --diagram-halo: 4px;
+  --diagram-halo: 5px;
   --leading-diagram: 1.45;
 
   /* Latin-only label tracking; localized labels keep --tracking-label */

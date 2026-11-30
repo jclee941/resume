@@ -90,13 +90,14 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 		args = append(args, "-V", fmt.Sprintf("%s=%s", variable, font))
 	}
 	args = append(args,
+		"-V", "monofont=D2Coding",
 		"-V", fmt.Sprintf("geometry:margin=%s", layout.Margin),
 		"-V", fmt.Sprintf("papersize=%s", layout.PaperSize),
 		"-V", fmt.Sprintf("fontsize=%s", layout.FontSize),
 		"-V", fmt.Sprintf("linestretch=%s", layout.LineStretch),
 		"-V", "colorlinks:true",
-		"-V", "linkcolor:[HTML]{5AA9B8}",
-		"-V", "urlcolor:[HTML]{5AA9B8}",
+		"-V", "linkcolor:[HTML]{1E5663}",
+		"-V", "urlcolor:[HTML]{1E5663}",
 		"--metadata", "lang=ko-KR",
 		"--lua-filter", "tools/scripts/build/strip-emoji.lua",
 	)
@@ -107,6 +108,9 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 			"--lua-filter", "tools/scripts/build/resume-photo.lua",
 		)
 	}
+	args = append(args,
+		"--lua-filter", "tools/scripts/build/resume-typography.lua",
+	)
 	return args
 }
 

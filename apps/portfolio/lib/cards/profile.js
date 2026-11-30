@@ -121,7 +121,8 @@ function generateProfileBento(data, locale = 'ko') {
   const labels = profileLabels(locale);
   const cards = [];
 
-  // Education
+  // Education -> Languages -> Awards -> Military balance the 2x2 grid rows cleanly,
+  // followed by full-width Open Source below.
   if (data.education && data.education.school) {
     const e = data.education;
     const isJa = locale === 'ja';
@@ -138,27 +139,6 @@ function generateProfileBento(data, locale = 'ko') {
     cards.push(`<div class="profile-card">
         <span class="profile-card__label">${labels.education}</span>
         <p class="profile-card__value">${escapeHtml(String(e.school))}${major}${status}${period}</p>
-      </div>`);
-  }
-
-  // Awards follow education (same school); on desktop this order also balances the two
-  // bento columns: education + awards | languages + open source + military.
-  if (Array.isArray(data.awards) && data.awards.length > 0) {
-    const items = data.awards
-      .map((a) => {
-        const org = a.organization
-          ? ` <span class="profile-card__muted">${escapeHtml(String(a.organization))}</span>`
-          : '';
-        const year =
-          a.year && !String(a.name).includes(String(a.year))
-            ? ` (${escapeHtml(String(a.year))})`
-            : '';
-        return `<li>${formatAwardName(String(a.name))}${org}${year}</li>`;
-      })
-      .join('');
-    cards.push(`<div class="profile-card">
-        <span class="profile-card__label">${labels.awards}</span>
-        <ul class="profile-card__list">${items}</ul>
       </div>`);
   }
 
@@ -183,20 +163,22 @@ function generateProfileBento(data, locale = 'ko') {
       </div>`);
   }
 
-  // OSS contributions
-  if (Array.isArray(data.ossContributions) && data.ossContributions.length > 0) {
-    const items = data.ossContributions
-      .map((o) => {
-        const name = escapeHtml(String(o.name || 'project'));
-        if (o.url) {
-          const safeUrl = /^https?:\/\//.test(String(o.url)) ? String(o.url) : '#';
-          return `<li><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${name}</a></li>`;
-        }
-        return `<li>${name}</li>`;
+  // Awards
+  if (Array.isArray(data.awards) && data.awards.length > 0) {
+    const items = data.awards
+      .map((a) => {
+        const org = a.organization
+          ? ` <span class="profile-card__muted">${escapeHtml(String(a.organization))}</span>`
+          : '';
+        const year =
+          a.year && !String(a.name).includes(String(a.year))
+            ? ` (${escapeHtml(String(a.year))})`
+            : '';
+        return `<li>${formatAwardName(String(a.name))}${org}${year}</li>`;
       })
       .join('');
     cards.push(`<div class="profile-card">
-        <span class="profile-card__label">${labels.openSource}</span>
+        <span class="profile-card__label">${labels.awards}</span>
         <ul class="profile-card__list">${items}</ul>
       </div>`);
   }
@@ -210,6 +192,24 @@ function generateProfileBento(data, locale = 'ko') {
     cards.push(`<div class="profile-card">
         <span class="profile-card__label">${labels.military}</span>
         <p class="profile-card__value">${escapeHtml(String(m.status))}${period}</p>
+      </div>`);
+  }
+
+  // OSS contributions
+  if (Array.isArray(data.ossContributions) && data.ossContributions.length > 0) {
+    const items = data.ossContributions
+      .map((o) => {
+        const name = escapeHtml(String(o.name || 'project'));
+        if (o.url) {
+          const safeUrl = /^https?:\/\//.test(String(o.url)) ? String(o.url) : '#';
+          return `<li><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${name}</a></li>`;
+        }
+        return `<li>${name}</li>`;
+      })
+      .join('');
+    cards.push(`<div class="profile-card profile-card--oss">
+        <span class="profile-card__label">${labels.openSource}</span>
+        <ul class="profile-card__list">${items}</ul>
       </div>`);
   }
 

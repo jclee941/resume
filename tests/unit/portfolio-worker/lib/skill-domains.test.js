@@ -4,17 +4,17 @@ const {
 } = require('../../../../apps/portfolio/lib/cards/skill-domains');
 const { ICON_PATHS } = require('../../../../apps/portfolio/lib/icons');
 
-const item = (name) => ({ name, level: 'expert' });
+const item = (name, level = 'expert') => ({ name, level });
 const skills = {
   security: {
     title: 'Group One',
     icon: 'Shield',
-    items: [item('Alpha'), item('한글 항목'), item('<Beta>')],
+    items: [item('Alpha', 'expert'), item('한글 항목', 'expert'), item('<Beta>', 'advanced')],
   },
   mystery: {
     title: 'Group Two',
     icon: 'Code',
-    items: Array.from({ length: 11 }, (_, index) => item(`Skill ${index}`)),
+    items: Array.from({ length: 11 }, (_, index) => item(`Skill ${index}`, 'intermediate')),
   },
   empty: { title: 'Nothing', icon: 'Code', items: [] },
 };
@@ -43,14 +43,18 @@ describe('generateSkillDomainCards()', () => {
     );
   });
 
-  test('tall domains, CJK pills and escaping', () => {
+  test('tall domains, CJK pills, core tiers and escaping', () => {
     expect(mystery).toContain('skill-domain-card skill-domain-card--tall');
     expect(security).not.toContain('--tall');
-    expect(security).toContain('<li class="skill-item" data-skill="Alpha">Alpha</li>');
     expect(security).toContain(
-      '<li class="skill-item skill-item--cjk" data-skill="한글 항목">한글 항목</li>'
+      '<li class="skill-item" data-skill="Alpha" data-tier="core">Alpha</li>'
     );
-    expect(security).toContain('&lt;Beta&gt;');
+    expect(security).toContain(
+      '<li class="skill-item skill-item--cjk" data-skill="한글 항목" data-tier="core">한글 항목</li>'
+    );
+    expect(security).toContain(
+      '<li class="skill-item" data-skill="&lt;Beta&gt;">&lt;Beta&gt;</li>'
+    );
   });
 
   test('icons come from the shared icon source and unknown domains fall back to layers', () => {

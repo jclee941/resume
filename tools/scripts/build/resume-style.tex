@@ -6,79 +6,105 @@
 \usepackage{enumitem}
 \usepackage{parskip}
 \usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{lastpage}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{booktabs}
 
 % Pandoc defines the page-header name via header-includes (see owner.go).
 \providecommand{\ResumeOwnerName}{}
 
-\definecolor{ResumeSlate}{HTML}{1F2933}
-\definecolor{ResumeText}{HTML}{2F3A45}
-\definecolor{ResumeMuted}{HTML}{6B7280}
-\definecolor{ResumeRule}{HTML}{D5DCE3}
-\definecolor{ResumeAccent}{HTML}{5AA9B8}
-\definecolor{ResumeAccentDark}{HTML}{357C8A}
+\definecolor{ResumeSlate}{HTML}{1B2430}
+\definecolor{ResumeText}{HTML}{2B3540}
+\definecolor{ResumeMuted}{HTML}{5E6873}
+\definecolor{ResumeRule}{HTML}{D8E0E7}
+\definecolor{ResumeAccent}{HTML}{4F9CAB}
+\definecolor{ResumeAccentDark}{HTML}{1E5663}
 
 \AtBeginDocument{%
+  \ifdefined\xeCJKsetup
+    \xeCJKsetup{%
+      CJKglue=\nobreak\hskip 0pt plus 0.04\baselineskip,%
+      CJKecglue=\nobreak\hskip 0.06em plus 0.02em minus 0.01em,%
+      xCJKecglue=false,%
+      PunctStyle=plain%
+    }%
+  \fi
   \color{ResumeText}%
+  \sloppy
   \pagestyle{fancy}%
   \thispagestyle{empty}%
   \fancyhf{}%
-  \fancyhead[L]{\footnotesize\color{ResumeMuted}\ResumeOwnerName}%
-  \fancyhead[R]{\footnotesize\color{ResumeMuted}\thepage}%
-  \renewcommand{\headrulewidth}{0pt}%
+  \fancyhead[L]{\footnotesize\color{ResumeMuted}\ResumeOwnerName\ \textcolor{ResumeRule}{|}\ Security Engineer}%
+  \fancyhead[R]{\footnotesize\color{ResumeMuted}\thepage\ /\ \pageref{LastPage}}%
+  \renewcommand{\headrulewidth}{0.35pt}%
+  \renewcommand{\headrule}{{\color{ResumeRule}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}}%
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-\setlength{\headheight}{14pt}
+\setlength{\headheight}{15pt}
+\setlength{\headsep}{9pt}
 \setlength{\columnsep}{18pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{2pt plus 0.6pt minus 0.6pt}
-\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2.2pt plus 0.6pt minus 0.4pt}
+\setlength{\emergencystretch}{3em}
+
+% Keep paragraphs, blocks, and hyphenation intact across page turns.
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
 
 \setlist[itemize]{%
   leftmargin=1.25em,
-  itemsep=1pt plus 0.5pt minus 0.5pt,
-  topsep=2pt plus 0.5pt minus 0.5pt,
+  itemsep=1pt plus 0.4pt minus 0.2pt,
+  topsep=1.5pt plus 0.4pt minus 0.2pt,
   parsep=0pt,
   partopsep=0pt
 }
 \setlist[enumerate]{%
   leftmargin=1.35em,
-  itemsep=1pt plus 0.5pt minus 0.5pt,
-  topsep=2pt plus 0.5pt minus 0.5pt,
+  itemsep=1pt plus 0.4pt minus 0.2pt,
+  topsep=1.5pt plus 0.4pt minus 0.2pt,
   parsep=0pt,
   partopsep=0pt
 }
+\renewcommand{\labelitemi}{\textcolor{ResumeAccent}{\small\textbullet}}
+
+\renewcommand{\arraystretch}{1.18}
+\arrayrulecolor{ResumeRule}
 
 % Pandoc maps the resume's markdown H1 (# Name) to \section and H2
-% sections (## 연락처, ## 경력사항, ...) to \subsection. Style both levels
+% sections (## 경력사항, ## 기술, ...) to \subsection. Style both levels
 % intentionally so the H1 acts as a clean name header and H2 sections carry
-% the restrained divider rule.
+% a subtle slate/teal divider rule.
 \titleformat{\section}
   {\Large\bfseries\color{ResumeSlate}}
   {}
   {0pt}
   {}
-\titlespacing*{\section}{0pt}{0.05em}{0.35em}
+\titlespacing*{\section}{0pt}{0.05em}{0.3em}
 
 \titleformat{\subsection}
   {\normalsize\bfseries\color{ResumeSlate}}
   {}
   {0pt}
   {}
-  [\vspace{0.15em}{\color{ResumeAccent}\titlerule[0.45pt]}]
-\titlespacing*{\subsection}{0pt}{0.75em plus 0.15em minus 0.1em}{0.35em}
+  [\vspace{0.15em}{\color{ResumeAccentDark}\titlerule[0.5pt]}]
+\titlespacing*{\subsection}{0pt}{0.7em plus 0.12em minus 0.08em}{0.28em}
 
 \titleformat{\subsubsection}
   {\small\bfseries\color{ResumeAccentDark}}
   {}
   {0pt}
   {}
-\titlespacing*{\subsubsection}{0pt}{0.55em plus 0.1em minus 0.1em}{0.2em}
+\titlespacing*{\subsubsection}{0pt}{0.4em plus 0.08em minus 0.05em}{0.08em}
 
 \titleformat{\paragraph}[runin]
-  {\normalsize\bfseries\color{ResumeSlate}}
+  {\small\bfseries\color{ResumeSlate}}
   {}
   {0pt}
   {}
   [\hspace{0.35em}]
-\titlespacing*{\paragraph}{0pt}{0.45em}{0pt}
+\titlespacing*{\paragraph}{0pt}{0.4em}{0pt}

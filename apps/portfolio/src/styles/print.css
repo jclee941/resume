@@ -80,6 +80,7 @@
   #certifications,
   #projects,
   #skills,
+  #operated,
   #contact {
     display: block !important;
     break-inside: auto;
@@ -141,8 +142,8 @@
     border-top: 1px solid var(--print-ink) !important;
   }
 
-  a[href^='http']::after,
-  a[href^='mailto']::after {
+  .contact-grid a[href^='http']::after,
+  .contact-grid a[href^='mailto']::after {
     content: ' (' attr(href) ')';
     font-size: var(--print-small);
     word-break: break-all;

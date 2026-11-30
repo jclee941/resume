@@ -18,6 +18,22 @@ const ABOUT_LABELS = {
  */
 
 /**
+ * Format one career highlight item with soft breaks and an emphasized short lead-in label
+ * (`Label: rest` / `ラベル：rest`) when present.
+ * @param {unknown} rawItem
+ * @returns {string}
+ */
+function formatHighlightItem(rawItem) {
+  const raw = String(rawItem);
+  /** @param {string} text */
+  const formatSegment = (text) =>
+    breakJapanesePhrases(glueKoreanPhrases(escapeHtml(text))).replace(/·/g, '·<wbr>');
+  const match = raw.match(/^([^:：/]{1,60}(?:[:](?=\s)|：))(\s*[\s\S]*)$/);
+  if (!match) return `<li>${formatSegment(raw)}</li>`;
+  return `<li><strong class="about-list__lead">${formatSegment(match[1])}</strong>${formatSegment(match[2])}</li>`;
+}
+
+/**
  * Generate the About section HTML from SSoT aboutSection data: a localized heading over the
  * career highlights list.
  * @param {AboutData|null} aboutData - aboutSection from data.json
@@ -37,12 +53,7 @@ function generateAboutContent(aboutData, dataHash, locale = 'ko') {
   // achievements and the career timeline), so they are intentionally not
   // rendered here.
   const highlights = Array.isArray(aboutData.careerHighlights) ? aboutData.careerHighlights : [];
-  const items = highlights
-    .map(
-      (item) =>
-        `<li>${breakJapanesePhrases(glueKoreanPhrases(escapeHtml(String(item)))).replace(/·/g, '·<wbr>')}</li>`
-    )
-    .join('\n          ');
+  const items = highlights.map(formatHighlightItem).join('\n          ');
   const blockHtml =
     highlights.length > 0
       ? `<div class="about-block">
