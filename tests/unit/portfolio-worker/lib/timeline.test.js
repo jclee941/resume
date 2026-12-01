@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const { loadPortfolioData } = require('../../../helpers/owner-data');
+const { loadMaster, loadPortfolioData } = require('../../../helpers/owner-data');
+const { generateWebData } = require('../../../../tools/scripts/utils/resume-web-data-generator');
 const {
   generateCareerTimeline,
   generateCareerSection,
@@ -65,6 +66,24 @@ describe('mergeCareerUiMeta()', () => {
 });
 
 describe('generateCareerTimeline()', () => {
+  test.each([
+    ['ko', '재직 기간', '프로젝트 기간'],
+    ['en', 'Employment', 'Project period'],
+    ['ja', '在籍期間', 'プロジェクト期間'],
+  ])('%s distinguishes employment from a shorter assignment', (locale, employment, project) => {
+    const source = loadMaster(locale);
+    const assignment = { name: 'Remote work', period: '2022.04 ~ 2022.08' };
+    const employer = career(0, {
+      period: '2022.01 ~ 2022.12',
+      projects: [assignment, { name: 'Full tenure', period: '2022.01 ~ 2022.12' }],
+    });
+    const data = generateWebData({ ...source, careers: [employer] }, locale);
+    const html = generateCareerTimeline(data.careers, locale);
+    expect(html).toContain(`${employment} · <time>${employer.period}</time>`);
+    expect(html).toContain(`${project} · ${assignment.name} · <time>${assignment.period}</time>`);
+    expect(html).not.toContain('Full tenure');
+  });
+
   test('server-renders one node per career and folds roles after the fourth', () => {
     const html = generateCareerTimeline(careers(6), 'ko');
     expect(html.match(/<li class="timeline-node/g)).toHaveLength(6);

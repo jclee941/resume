@@ -5,6 +5,14 @@
   gap: var(--space-2);
 }
 
+.contact-terms {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-support);
+  line-height: var(--leading-relaxed);
+}
+
 @media (min-width: 768px) {
   .contact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

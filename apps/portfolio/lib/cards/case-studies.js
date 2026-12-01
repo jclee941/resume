@@ -1,5 +1,6 @@
 const { escapeHtml } = require('../template-sanitizer');
-const { CASE_STUDIES = [], AUDIT_CASE } = require('../hero-content-data');
+const { CASE_STUDIES = [], AUDIT_CASE, FINANCE_CAREER_ID } = require('../hero-content-data');
+const { financeTitle, renderFinanceCase } = require('./finance-case');
 
 const COPY = {
   ko: {
@@ -45,13 +46,16 @@ function renderCareerCaseLinks(career, locale) {
   if (AUDIT_CASE && career.id === AUDIT_CASE.careerId) {
     links.push(`<a href="#lab-audit">${labels.audit}</a>`);
   }
+  if (FINANCE_CAREER_ID && career.id === FINANCE_CAREER_ID) {
+    links.push(`<a href="#finance-response">${financeTitle(locale)}</a>`);
+  }
   if (!links.length) return '';
   links.push(`<a href="#case-studies">${labels.all}</a>`);
   return `<nav class="career-case-links" aria-label="${labels.title}">${links.join('')}</nav>`;
 }
 
 /**
- * @param {{ careers?: Array<{id?: string, period: string, description?: string, achievements?: string[]}>, projects?: Array<{id?: string, period?: string, description?: string, achievements?: string[]}> }} data
+ * @param {{ careers?: Array<{id?: string, period: string, description?: string, achievements?: string[]}>, projects?: Array<{id?: string, period?: string, description?: string, achievements?: string[], businessImpact?: string}> }} data
  * @param {'ko' | 'en' | 'ja'} locale
  */
 function generateCaseStudies(data, locale) {
@@ -63,12 +67,19 @@ function generateCaseStudies(data, locale) {
     if (!source) return '';
     const title = item.titles[locale];
     const description = source.description || '';
-    const outcomes = source.achievements || [];
+    const outcomes =
+      'businessImpact' in source && source.businessImpact
+        ? [source.businessImpact]
+        : source.achievements || [];
     const stack = item.stack;
     return `<details class="case-study" id="case-${escapeHtml(item.id)}" data-case-id="${escapeHtml(item.id)}" data-case-icon="${escapeHtml(item.icon)}"><summary><span class="case-study__title">${escapeHtml(title)}</span><span class="case-study__period">${escapeHtml(source.period || '')}</span></summary><div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3><pre class="case-study__architecture">${escapeHtml(item.architecture)}</pre><h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div><button type="button" class="case-study__open" aria-haspopup="dialog" hidden>${labels.open}</button></details>`;
   }).join('');
-  if (!cases) return '';
-  return `<section class="case-study-deep-dives" id="case-studies" aria-labelledby="case-study-heading"><h2 id="case-study-heading" class="case-study-deep-dives__title">${labels.title}</h2><div class="case-study-list">${cases}</div></section>`;
+  const financeCareer = data.careers?.find(
+    (entry) => FINANCE_CAREER_ID && entry.id === FINANCE_CAREER_ID
+  );
+  const financeCase = financeCareer ? renderFinanceCase(financeCareer, locale) : '';
+  if (!cases && !financeCase) return '';
+  return `<section class="case-study-deep-dives" id="case-studies" aria-labelledby="case-study-heading"><h2 id="case-study-heading" class="case-study-deep-dives__title">${labels.title}</h2><div class="case-study-list">${cases}${financeCase}</div></section>`;
 }
 
 /** @param {string} locale */

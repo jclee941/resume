@@ -33,7 +33,7 @@ test.describe('Declutter — removed gimmick sections', () => {
     for (const id of ['status', 'observability']) {
       await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
-    await expect(page.locator('#case-studies details[data-case-id]')).toHaveCount(7);
+    await expect(page.locator('#case-studies details[data-case-id]')).toHaveCount(8);
   });
 
   test('S1: keeps the existing section budget plus one standalone case section', async ({

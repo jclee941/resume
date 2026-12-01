@@ -43,6 +43,8 @@ const CONTACT_LABELS = {
 
 /**
  * @typedef {Object} ContactData
+ * @property {string} [availability]
+ * @property {string[]} [locations]
  * @property {string} [githubBot]
  * @property {string} github
  * @property {string} linkedin
@@ -136,6 +138,10 @@ function isHttpUrl(value) {
  */
 function generateContactGrid(contactData, locale = 'ko') {
   const labels = CONTACT_LABELS[locale];
+  const terms = [contactData.availability, ...(contactData.locations || [])]
+    .filter(Boolean)
+    .map((term) => escapeHtml(String(term)))
+    .join(locale === 'ja' ? ' ・ ' : ' · ');
   const email = String(contactData.email || '')
     .replace(/^mailto:/i, '')
     .split('?')[0];
@@ -154,6 +160,7 @@ function generateContactGrid(contactData, locale = 'ko') {
     return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-item" aria-label="${accessibleName}${labels.newTab}"><span class="contact-item__label">${name}</span> ${value}</a>`;
   };
   return `
+        ${terms ? `<p class="contact-terms">${terms}</p>` : ''}
         ${
           email
             ? `<div class="contact-email">

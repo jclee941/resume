@@ -40,13 +40,25 @@ const { buildWorkerRuntimeHelpers } = require('./worker-runtime-helpers');
  * @returns {string} Worker preamble code
  */
 function generateWorkerPreamble(opts) {
+  const pages = [
+    opts.indexHtml,
+    opts.indexEnHtml || opts.indexHtml,
+    opts.indexJaHtml || opts.indexHtml,
+  ];
+  const styles = pages.flatMap((page) => page.match(/<style>[\s\S]*?<\/style>/g) || []);
+  const sharedStyle = styles
+    .filter((style, index) => styles.indexOf(style) < index)
+    .sort((a, b) => b.length - a.length)[0];
+  const [ko, en, ja] = sharedStyle
+    ? pages.map((page) => page.replaceAll(sharedStyle, () => '${PORTFOLIO_STYLE}'))
+    : pages;
   return `// Cloudflare Worker - Auto-generated (IMPROVED VERSION)
 // Generated: ${opts.deployedAt}
 // Features: Template caching, JSDoc types, link helper, constants, rate limiting
 
-const INDEX_HTML = \`${opts.indexHtml}\`;
-const INDEX_EN_HTML = \`${opts.indexEnHtml}\`;
-const INDEX_JA_HTML = \`${opts.indexJaHtml}\`;
+${sharedStyle ? `const PORTFOLIO_STYLE = \`${sharedStyle}\`;\n` : ''}const INDEX_HTML = \`${ko}\`;
+const INDEX_EN_HTML = \`${en}\`;
+const INDEX_JA_HTML = \`${ja}\`;
 const RESUME_DATA_JSON = \`${opts.resumeDataJson}\`;
 const RESUME_DATA_EN_JSON = \`${opts.resumeDataEnJson}\`;
 const RESUME_DATA_JA_JSON = \`${opts.resumeDataJaJson}\`;

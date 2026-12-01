@@ -441,11 +441,14 @@ tests depend on them.
 
 ### Case-study grid and deep dive
 
-- **Structure**: server-rendered `#case-studies` contains seven native `details.case-study`
+- **Structure**: server-rendered `#case-studies` contains eight native `details.case-study`
   rows in KO, EN and JA. Each summary names its case and period; the readable body remains
   available without JavaScript. A `button.case-study__open` enhances it with the existing
   `.deep-dive-overlay`. Canonical localized facts supply descriptions and outcomes; private
   content-pack metadata owns case identity, source mapping and architecture.
+- **Financial data case**: its timeline link targets the example inside the native disclosure.
+  Radio buttons switch between a valid synthetic response and a renamed field. Both the
+  contract check and the valuation result remain accessible with JavaScript disabled.
 - **Disclosure**: the case list is independent of the project list's more button. Career
   summary links open the matching case directly, including distinct build and operations
   cases. Stable `#case-*` fragments survive locale switching and open the native details.
@@ -603,7 +606,10 @@ tests depend on them.
 
 - **Structure**: static `article.skill-domain-card` (icon, `h3`, count) with every skill as a
   visible `li.skill-item` pill in a `ul.skill-list` labelled by the heading. The cards are
-  server-rendered per locale; the client only labels the scroller and manages its tab stop.
+  server-rendered per locale. At phone widths a labeled native select above the carousel
+  lists the same headings, in reading order. Choosing a category brings its card into view.
+  Swiping updates the select to a heading in the visible column. Without JavaScript the
+  phone layout stacks the cards vertically.
 - **Rules**: no accordion, no search box, no tier label; cards are static surfaces. Cards
   flow in CSS columns (up to three, each at least 16rem) so short cards fill the gaps a row
   grid leaves; reading order runs down each column. On phones the cards form a two-row

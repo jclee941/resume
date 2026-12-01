@@ -66,7 +66,7 @@ describe('Worker Generator', () => {
         const htmlContent = htmlMatch[1];
         // Check for unescaped ${...} patterns in HTML content
         // This would break the worker's template literal if not escaped
-        if (htmlContent.match(/(?<!\\)\$\{/)) {
+        if (htmlContent.match(/(?<!\\)\$\{(?!PORTFOLIO_STYLE\})/)) {
           hasUnescapedDollarInHtml = true;
           break;
         }

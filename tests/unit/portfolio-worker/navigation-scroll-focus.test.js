@@ -35,6 +35,7 @@ function fakeTarget({ tabIndex = -1, top = 500 } = {}) {
     tabIndex,
     focusCalls: [],
     attributes,
+    closest: () => null,
     getBoundingClientRect: () => ({ top }),
     getAttribute: (name) => attributes[name] ?? null,
     hasAttribute: (name) => name in attributes,

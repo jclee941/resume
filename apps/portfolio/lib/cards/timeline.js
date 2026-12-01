@@ -18,6 +18,7 @@ const TIMELINE_ID = 'career-timeline';
  * @property {string} company
  * @property {string | null} [companyUrl]
  * @property {string} period
+ * @property {Array<{name: string, period: string}>} [projectPeriods]
  * @property {string} role
  * @property {string} myRole
  * @property {string} [phase]
@@ -118,6 +119,15 @@ function renderDetails(career, index, labels, extraAchievements, description, lo
 function renderNode(career, index, labels, locale) {
   const headingAnchor = career.id ? ` id="career-${escapeHtml(career.id)}" tabindex="-1"` : '';
   const active = career.status === 'active';
+  const employmentPeriod = `<time>${escapeHtml(career.period)}</time>`;
+  const dates = career.projectPeriods?.length
+    ? `<div>${labels.employment} · ${employmentPeriod}</div>${career.projectPeriods
+        .map(
+          ({ name, period }) =>
+            `<div>${labels.project} · ${escapeHtml(name)} · <time>${escapeHtml(period)}</time></div>`
+        )
+        .join('')}`
+    : employmentPeriod;
   const achievements = career.achievements || [];
   const highlights = achievements.slice(0, VISIBLE_ACHIEVEMENTS);
   const description = career.description || '';
@@ -146,7 +156,7 @@ function renderNode(career, index, labels, locale) {
     `<li class="${classes.filter(Boolean).join(' ')}" role="listitem" data-phase="${escapeHtml(career.phase)}" data-status="${escapeHtml(career.status)}">` +
     `<div class="timeline-marker" aria-hidden="true"><div class="timeline-dot ${active ? 'status--active' : 'status--completed'}"></div></div>` +
     '<div class="timeline-content"><header class="timeline-header">' +
-    `<div class="timeline-date"><time>${escapeHtml(career.period)}</time></div>` +
+    `<div class="timeline-date">${dates}</div>` +
     `<div class="timeline-badges"><span class="phase-badge phase-badge--${escapeHtml(career.phase)}">` +
     `${renderIconSvg(PHASE_ICONS[career.phase] || PHASE_ICONS.기초, 'phase-badge__icon')}` +
     `<span class="sr-only">${escapeHtml(labels.phase)}: </span>${escapeHtml(phaseLabel)}</span>${renderStatusBadge(active, labels)}</div>` +

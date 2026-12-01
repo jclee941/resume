@@ -7,7 +7,7 @@
  *   role?: string;
  *   description?: string;
  *   period: string;
- *   projects?: { achievements?: string[] }[];
+ *   projects?: { name?: string, period?: string, achievements?: string[] }[];
  *   [key: string]: unknown;
  * }} SourceCareer
  */
@@ -29,7 +29,7 @@
  *   dashboards?: unknown[];
  *   url?: string;
  *   repoUrl?: string;
- *   businessImpact?: unknown;
+ *   businessImpact?: string;
  *   displayOrder?: number;
  *   featured?: boolean;
  *   diagram?: unknown;
@@ -154,11 +154,15 @@ function englishProjectCardFromSource(project, overrides) {
  * @returns {Record<string, unknown>}
  */
 function timelineCareerFromSource(career) {
+  const projectPeriods = (career.projects || [])
+    .filter((project) => project.name && project.period && project.period !== career.period)
+    .map(({ name, period }) => ({ name, period }));
   return {
     id: career.id,
     company: career.company,
     companyUrl: career.companyUrl || null,
     period: career.period,
+    ...(projectPeriods.length ? { projectPeriods } : {}),
     role: career.role,
     myRole: career.myRole,
     description: career.description,
