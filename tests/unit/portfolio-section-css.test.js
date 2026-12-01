@@ -79,9 +79,9 @@ describe('section stylesheets: progressive enhancement, state recipe, reading si
     expect(chips).toMatch(/\.role-chip:not\(:disabled\):active\s*\{[^}]*var\(--state-pressed-bg\)/);
 
     const grid = css('project-case-study-grid.css');
-    expect(grid).toMatch(/@media \(hover: hover\) \{[\s\S]*?\.project-card:hover/);
-    expect(grid).toMatch(
-      /:has\(\.project-card__launcher:active\)\s*\{[^}]*var\(--state-pressed-bg\)/
+    expect(grid).toMatch(/@media \(hover: hover\) \{\s*\.case-study summary:hover/);
+    expect(rule(grid, '.case-study summary:active,\n.case-study__open:active')).toMatch(
+      /var\(--state-pressed-bg\)/
     );
   });
 
@@ -100,8 +100,8 @@ describe('section stylesheets: progressive enhancement, state recipe, reading si
     expect(rule(css('cover-letter-paragraphs.css'), '.cover-letter__text')).toMatch(
       /font-size:\s*var\(--text-prose\)/
     );
-    expect(rule(css('project-case-study-grid.css'), '.case-study-deep-dives__description')).toMatch(
-      /font-size:\s*var\(--text-support\)/
+    expect(rule(css('project-case-study-grid.css'), '.case-study__body')).toMatch(
+      /font-size:\s*var\(--text-prose-compact\)/
     );
   });
 
@@ -110,7 +110,7 @@ describe('section stylesheets: progressive enhancement, state recipe, reading si
     expect(rule(details, '.details-description')).toMatch(/max-width:\s*var\(--measure-prose\)/);
     expect(rule(details, '.details-achievements')).toMatch(/max-width:\s*var\(--measure-prose\)/);
     expect(rule(details, '.timeline-details') ?? '').not.toMatch(/max-width/);
-    expect(rule(css('project-case-study-grid.css'), '.case-study-deep-dives__description')).toMatch(
+    expect(rule(css('project-case-study-grid.css'), '.case-study__body')).toMatch(
       /max-width:\s*var\(--measure-prose\)/
     );
   });
@@ -125,9 +125,9 @@ describe('section stylesheets: progressive enhancement, state recipe, reading si
   });
 
   test('localized words in a case-study period use the label face, not mono', () => {
-    const content = css('project-case-study-card-content.css');
-    expect(rule(content, '.project-card__period')).toMatch(/font-family:\s*var\(--font-mono\)/);
-    expect(rule(content, '.project-card__period-word')).toMatch(
+    const content = css('project-deep-dive.css');
+    expect(rule(content, '.deep-dive-header__period')).toMatch(/font-family:\s*var\(--font-mono\)/);
+    expect(rule(content, '.deep-dive-header__period-word')).toMatch(
       /font-family:\s*var\(--font-label\)/
     );
   });

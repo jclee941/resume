@@ -4,6 +4,7 @@ import "fmt"
 
 const defaultPDFLayoutProfile = "a4-pandoc"
 const englishPDFLayoutProfile = "a4-pandoc-en"
+const japanesePDFLayoutProfile = "a4-pandoc-ja"
 
 type PDFLayoutProfile struct {
 	Language      string
@@ -36,16 +37,24 @@ var pdfLayoutProfiles = func() map[string]PDFLayoutProfile {
 	english.Name = englishPDFLayoutProfile
 	english.Language = "en-US"
 	english.FontSize = "11pt"
+	japanese := defaultPDFLayout
+	japanese.Name = japanesePDFLayoutProfile
+	japanese.Language = "ja-JP"
+	japanese.HeaderPath = "tools/scripts/build/resume-style-ja.tex"
+	japanese.FontSize = "12pt"
+	japanese.Margin = "1.8cm"
+	japanese.LineStretch = "1.22"
 	return map[string]PDFLayoutProfile{
-		defaultPDFLayoutProfile: defaultPDFLayout,
-		englishPDFLayoutProfile: english,
+		japanesePDFLayoutProfile: japanese,
+		defaultPDFLayoutProfile:  defaultPDFLayout,
+		englishPDFLayoutProfile:  english,
 	}
 }()
 
 func layoutProfileByName(name string) (PDFLayoutProfile, error) {
 	profile, ok := pdfLayoutProfiles[name]
 	if !ok {
-		return PDFLayoutProfile{}, fmt.Errorf("unknown layout profile: %s (available: %s)", name, defaultPDFLayoutProfile+", "+englishPDFLayoutProfile)
+		return PDFLayoutProfile{}, fmt.Errorf("unknown layout profile: %s (available: %s)", name, defaultPDFLayoutProfile+", "+englishPDFLayoutProfile+", "+japanesePDFLayoutProfile)
 	}
 	return profile, nil
 }

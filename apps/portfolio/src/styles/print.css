@@ -1,3 +1,7 @@
+.print-resume-link {
+  display: none;
+}
+
 @media print {
   /* @page has no access to :root custom properties, so its margin stays literal */
   @page {
@@ -8,6 +12,7 @@
   body {
     background: var(--print-paper) !important;
     color: var(--print-ink) !important;
+    overflow: visible !important;
     font-size: var(--print-text);
     line-height: var(--leading-normal);
   }
@@ -21,6 +26,18 @@
     transition: none !important;
   }
 
+  .print-resume-link {
+    display: block;
+    margin-block: var(--print-space-sm);
+    overflow-wrap: anywhere;
+  }
+
+  button,
+  [role='tablist'],
+  .project-share-status,
+  .contact-copy-manual,
+  .award-project-link,
+  .career-case-links,
   .site-header,
   .skip-link,
   .back-to-top,
@@ -28,6 +45,7 @@
   .recruiter-action-bar,
   .hero-cta,
   .hero-download,
+  .resume-download,
   .role-quick-paths,
   .section-lab,
   .timeline-expand-btn,
@@ -112,6 +130,30 @@
   .project-item--collapsed,
   .timeline-details {
     display: block !important;
+  }
+
+  .project-list,
+  .incident-timeline {
+    display: block;
+  }
+
+  .project-list .project-item {
+    display: block;
+    padding: var(--print-space-xs) 0;
+    border: 0 !important;
+    break-inside: auto;
+  }
+
+  .project-item .project-diagram {
+    margin-block: var(--print-space-xs);
+    padding: 0;
+    break-inside: avoid;
+  }
+
+  .project-link-title,
+  .project-title-text,
+  .project-link-btn {
+    min-height: 0;
   }
 
   .incident-timeline::before,

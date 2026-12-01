@@ -202,9 +202,9 @@ describe('Cards Module', () => {
     });
 
     test.each([
-      ['ko', '이메일', ' (새 탭에서 열림)'],
-      ['en', 'Email', ' (opens in new tab)'],
-      ['ja', 'メール', '（新しいタブで開きます）'],
+      ['ko', '면접 제안 메일 쓰기', ' (새 탭에서 열림)'],
+      ['en', 'Email about an interview', ' (opens in new tab)'],
+      ['ja', '面接の案内メールを作成', '（新しいタブで開きます）'],
     ])(
       'renders localized contact links and a visible plain email for %s',
       (locale, emailLabel, newTab) => {
@@ -266,7 +266,7 @@ describe('Cards Module', () => {
 
       expect(html).toContain('href="https://example.com"');
       expect(html).toContain('project-link-title');
-      expect(html).toContain('<span class="arrow">↗</span>');
+      expect(html).toContain('<span class="arrow" aria-hidden="true">↗</span>');
     });
 
     test('should set external link attributes', () => {
@@ -311,7 +311,7 @@ describe('Cards Module', () => {
     test('should include aria-label for accessibility', () => {
       const html = generateProjectCards(validProjectData, 'testhash');
 
-      expect(html).toContain('aria-label="View Test Project project (opens in new tab)"');
+      expect(html).toContain('aria-label="View Test Project Demo (opens in new tab)"');
     });
 
     test('should render project-tech section', () => {
@@ -887,13 +887,12 @@ describe('Cards Module', () => {
       expect(html).toContain('href="mailto:test@example.com"');
     });
 
-    test('email link exposes copy-to-clipboard affordance while keeping mailto fallback', () => {
-      // Progressive enhancement: JS copies the address, but the anchor stays a
-      // working mailto so no-JS / failed-JS visitors still reach the inbox.
-      const contactData = { email: 'test@example.com' };
-      const html = generateContactGrid(contactData);
-      expect(html).toContain('href="mailto:test@example.com"');
-      expect(html).toContain('data-contact-email="test@example.com"');
+    test('renders a native compose link and a separate progressive copy button', () => {
+      const html = generateContactGrid({ email: 'test@example.com' });
+      expect(html).toMatch(
+        /<a [^>]*href="mailto:test@example.com"(?![^>]*data-contact-email)[^>]*>/
+      );
+      expect(html).toMatch(/<button [^>]*data-contact-email="test@example.com"[^>]*hidden/);
     });
 
     test('contact grid includes an aria-live status region for copy feedback', () => {
@@ -931,7 +930,7 @@ describe('Cards Module', () => {
       // target="_blank" links need an aria-label indicating a new tab opens.
       expect(html).toContain('GitHub test (opens in new tab)');
       // The email is named by its visible label and selectable address.
-      expect(html).toContain('<span class="contact-item__label">Email</span>');
+      expect(html).toContain('<span class="contact-item__label">Email about an interview</span>');
       expect(html).toContain('<span class="contact-item__value">test@example.com</span>');
       expect(html).not.toContain('Email (opens in new tab)');
     });
@@ -1075,6 +1074,7 @@ describe('Cards Module', () => {
           expect(html).not.toContain('project-meta-badge--live');
           expect(html).not.toContain('>Demo<');
           expect(html).toContain('project-meta-badge--active">ACTIVE</span>');
+          expect(html.match(/<a href=/g)).toHaveLength(1);
           expect(html).toContain(`href="${repo}"`);
         }
       }
@@ -1097,14 +1097,13 @@ describe('Cards Module', () => {
       );
       expect(html).toContain('project-meta-badge--live">LIVE</span>');
       expect(html).toContain('href="https://demo.example.com"');
-      expect(html).toContain('>Demo<span');
+      expect(html).toContain('View Example Demo (opens in new tab)');
     });
 
     test.each([
       [
         'ko',
         '프로젝트 설명입니다.',
-        'Example 프로젝트 새 탭에서 열기',
         'Example GitHub 새 탭에서 열기',
         'Example 데모 새 탭에서 열기',
         'Example Dashboard 새 탭에서 열기',
@@ -1112,7 +1111,6 @@ describe('Cards Module', () => {
       [
         'ja',
         'プロジェクトの説明です。',
-        'Example プロジェクト（新しいタブで開く）',
         'Example GitHub（新しいタブで開く）',
         'Example デモ（新しいタブで開く）',
         'Example Dashboard（新しいタブで開く）',
@@ -1120,14 +1118,13 @@ describe('Cards Module', () => {
       [
         'en',
         'Project description.',
-        'View Example project (opens in new tab)',
         'Open Example GitHub repository (opens in new tab)',
-        'Open Example demo (opens in new tab)',
+        'View Example Demo (opens in new tab)',
         'Open Example Dashboard (opens in new tab)',
       ],
     ])(
       'localizes title, repository, demo and dashboard accessible names for %s',
-      (locale, description, title, repo, demo, dashboard) => {
+      (locale, description, repo, demo, dashboard) => {
         const project = {
           title: 'Example',
           tech: 'Node.js',
@@ -1136,7 +1133,7 @@ describe('Cards Module', () => {
           demoUrl: 'https://demo.example.com',
         };
         const html = generateProjectCards([project], `${locale}-link-labels`);
-        for (const label of [title, repo, demo]) expect(html).toContain(`aria-label="${label}"`);
+        for (const label of [repo, demo]) expect(html).toContain(`aria-label="${label}"`);
         const withDashboard = generateProjectCards(
           [
             {
@@ -1153,7 +1150,7 @@ describe('Cards Module', () => {
     test.each([
       ['ko', '프로젝트 설명입니다.', 'jclee-bot GitHub App 새 탭에서 열기'],
       ['ja', 'プロジェクトの説明です。', 'jclee-bot GitHub App（新しいタブで開く）'],
-      ['en', 'Project description.', 'Open jclee-bot GitHub App (opens in new tab)'],
+      ['en', 'Project description.', 'View jclee-bot GitHub App (opens in new tab)'],
     ])(
       'avoids repeating dashboard name when title already ends with it for %s',
       (locale, description, expectedLabel) => {
@@ -1178,7 +1175,7 @@ describe('Cards Module', () => {
       ['ja', 'プロジェクトの説明です。', 'デモ'],
       ['en', 'Project description.', 'Demo'],
     ])(
-      'shows a localized visible demo label inside its accessible name for %s',
+      'offers unique destinations with accessible names containing their visible labels for %s',
       (locale, description, demo) => {
         const html = generateProjectCards(
           [
@@ -1193,11 +1190,11 @@ describe('Cards Module', () => {
           ],
           `${locale}-visible-label`
         );
-        expect(html).toContain(`>${demo}<span`);
+        expect(html).toContain(demo);
         const links = [...html.matchAll(/<a [^>]*aria-label="([^"]*)"[^>]*>([^<]+)<span/g)].map(
           (match) => ({ name: match[1], visible: match[2] })
         );
-        expect(links.length).toBeGreaterThanOrEqual(3);
+        expect(links).toHaveLength(2);
         for (const { name, visible } of links) {
           expect(name.toLowerCase()).toContain(visible.toLowerCase());
         }
@@ -1306,7 +1303,7 @@ describe('Cards Module', () => {
       expect(html).toContain('project-meta');
     });
 
-    test('should render an unbracketed GitHub link and no status badge when only githubUrl exists', () => {
+    test('links the title once and omits a status badge when only githubUrl exists', () => {
       TEMPLATE_CACHE.dataHash = null;
       TEMPLATE_CACHE.projectCardsHtml = null;
       const projectData = [
@@ -1319,7 +1316,7 @@ describe('Cards Module', () => {
       ];
       const html = generateProjectCards(projectData, 'github-only-hash');
       expect(html).toContain('href="https://github.com/test/repo"');
-      expect(html).toContain('>GitHub<span class="arrow" aria-hidden="true">↗</span></a>');
+      expect(html.match(/<a href=/g)).toHaveLength(1);
       expect(html).not.toContain('[GitHub]');
       expect(html).not.toContain('project-meta-badge');
     });

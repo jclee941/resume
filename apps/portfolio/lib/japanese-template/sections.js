@@ -3,11 +3,13 @@ const { defaultOwnerIdentity, familyNameFirst } = require('../owner-identity');
 /**
  * @param {string} html
  * @param {string} downloadName
- * @returns {string} html with the resume PDF links' download name replaced
+ * @returns {string} html with localized resume PDF URLs and download names
  */
-function setResumeDownloadName(html, downloadName) {
+function localizeResumeDownload(html, downloadName) {
   return html.replace(/<a\b[^>]*\bhref="\/resume\.pdf"[^>]*>/g, (tag) =>
-    tag.replace(/\bdownload="[^"]*"/, `download="${downloadName}"`)
+    tag
+      .replace('href="/resume.pdf"', 'href="/resume-ja.pdf"')
+      .replace(/\bdownload="[^"]*"/, `download="${downloadName}"`)
   );
 }
 
@@ -17,10 +19,8 @@ function setResumeDownloadName(html, downloadName) {
  * @returns {string}
  */
 function applyJapaneseSections(html, identity = defaultOwnerIdentity()) {
-  // Both resume links serve the Korean PDF. Set the name first so the global
-  // 이력서 replacement below never rewrites a download attribute.
-  const downloadName = `${familyNameFirst(identity.nameEn).split(' ').join('-')}-Resume-KO.pdf`;
-  return setResumeDownloadName(html, downloadName)
+  const downloadName = `${familyNameFirst(identity.nameEn).split(' ').join('-')}-Resume-JA.pdf`;
+  return localizeResumeDownload(html, downloadName)
     .replace(/(<a [^>]*class="nav-link"[^>]*>)경력(<\/a>)/g, '$1経歴$2')
     .replace(/(<a [^>]*class="nav-link"[^>]*>)프로젝트(<\/a>)/g, '$1プロジェクト$2')
     .replace(/(<a [^>]*class="nav-link"[^>]*>)데모(<\/a>)/g, '$1デモ$2')
@@ -28,8 +28,8 @@ function applyJapaneseSections(html, identity = defaultOwnerIdentity()) {
     .replace(/(<a [^>]*class="nav-link"[^>]*>)소개(<\/a>)/g, '$1概要$2')
     .replace(/(<a [^>]*class="nav-link"[^>]*>)연락처(<\/a>)/g, '$1連絡先$2')
     .replace(/aria-label="採用相談 옵션"/g, 'aria-label="採用相談オプション"')
-    .replace(/aria-label="이력서 PDF 다운로드"/g, 'aria-label="履歴書PDF（韓国語）ダウンロード"')
-    .replace(/>이력서 PDF 다운로드</g, '>履歴書PDF（韓国語）ダウンロード<')
+    .replace(/aria-label="이력서 PDF 다운로드"/g, 'aria-label="職務経歴書PDFをダウンロード"')
+    .replace(/>이력서 PDF 다운로드</g, '>職務経歴書PDFをダウンロード<')
     .replace(/이력서/g, '履歴書')
     .replace(/aria-label="채용(?: 또는 |·)면접 문의하기"/g, 'aria-label="採用・面接お問い合わせ"')
     .replace(/>채용·면접 문의하기</g, '>採用・面接お問い合わせ<')

@@ -30,14 +30,18 @@ async function go(page, url = '/') {
 test.describe('Declutter — removed gimmick sections', () => {
   test('S1: junk sections are gone', async ({ page }) => {
     await go(page, '/');
-    for (const id of ['status', 'observability', 'case-studies']) {
+    for (const id of ['status', 'observability']) {
       await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
+    await expect(page.locator('#case-studies details[data-case-id]')).toHaveCount(7);
   });
 
-  test('S1: section count is lean (<= 10 content sections)', async ({ page }) => {
+  test('S1: keeps the existing section budget plus one standalone case section', async ({
+    page,
+  }) => {
     await go(page, '/');
-    const n = await page.locator('main section[id]').count();
+    await expect(page.locator('main section#case-studies')).toHaveCount(1);
+    const n = await page.locator('main section[id]:not(#case-studies)').count();
     expect(n).toBeLessThanOrEqual(10);
   });
 });

@@ -5,6 +5,7 @@ const { TIMELINE_LABELS, PHASE_ICONS, olderRoleLabels } = require('./timeline-la
 const { renderDisclosureButton } = require('./disclosures');
 const { renderProse } = require('./atomic-phrases');
 const { VPN_CASE } = require('../hero-content-data');
+const { renderCareerCaseLinks } = require('./case-studies');
 
 const VISIBLE_ROLES = 4;
 const VISIBLE_ACHIEVEMENTS = 3;
@@ -151,7 +152,7 @@ function renderNode(career, index, labels, locale) {
     `<span class="sr-only">${escapeHtml(labels.phase)}: </span>${escapeHtml(phaseLabel)}</span>${renderStatusBadge(active, labels)}</div>` +
     `</header><div class="timeline-card"><h3 class="timeline-company"${headingAnchor}>${renderCompany(career)}</h3>` +
     `<p class="timeline-role">${escapeHtml(career.role)}</p><p class="timeline-myrole">${escapeHtml(career.myRole)}</p>` +
-    `${summary}${details}</div></div></li>`
+    `${summary}${renderCareerCaseLinks(career, locale)}${details}</div></div></li>`
   );
 }
 

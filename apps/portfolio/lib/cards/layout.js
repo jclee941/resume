@@ -2,9 +2,27 @@ const { escapeHtml } = require('../template-sanitizer');
 const { defaultOwnerIdentity } = require('../owner-identity');
 
 const CONTACT_LABELS = {
-  ko: { email: '이메일', blog: '블로그', newTab: ' (새 탭에서 열림)' },
-  en: { email: 'Email', blog: 'Blog', newTab: ' (opens in new tab)' },
-  ja: { email: 'メール', blog: 'ブログ', newTab: '（新しいタブで開きます）' },
+  ko: {
+    email: '면접 제안 메일 쓰기',
+    copy: '주소 복사',
+    manual: '이메일 주소를 직접 복사하세요.',
+    blog: '블로그',
+    newTab: ' (새 탭에서 열림)',
+  },
+  en: {
+    email: 'Email about an interview',
+    copy: 'Copy address',
+    manual: 'Copy this email address.',
+    blog: 'Blog',
+    newTab: ' (opens in new tab)',
+  },
+  ja: {
+    email: '面接の案内メールを作成',
+    copy: 'アドレスをコピー',
+    manual: 'このメールアドレスをコピーしてください。',
+    blog: 'ブログ',
+    newTab: '（新しいタブで開きます）',
+  },
 };
 
 /**
@@ -136,6 +154,16 @@ function generateContactGrid(contactData, locale = 'ko') {
     return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-item" aria-label="${accessibleName}${labels.newTab}"><span class="contact-item__label">${name}</span> ${value}</a>`;
   };
   return `
+        ${
+          email
+            ? `<div class="contact-email">
+          <a class="contact-item contact-item--email" href="mailto:${escapeHtml(email)}"><span class="contact-item__label">${labels.email}</span> <span class="contact-item__value">${escapeHtml(email)}</span></a>
+          <button class="contact-copy" type="button" data-contact-email="${escapeHtml(email)}" hidden>${labels.copy}</button>
+          <span class="contact-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
+          <input class="contact-copy-manual" type="text" readonly hidden aria-label="${labels.manual}" value="${escapeHtml(email)}">
+        </div>`
+            : ''
+        }
         ${link(contactData.github, 'GitHub')}
         ${contactData.githubBot ? link(contactData.githubBot, 'GitHub Bot') : ''}
         ${
@@ -144,8 +172,6 @@ function generateContactGrid(contactData, locale = 'ko') {
             : ''
         }
         ${isHttpUrl(contactData.blog) ? link(contactData.blog, escapeHtml(contactData.blogLabel || labels.blog), true) : ''}
-        <a class="contact-item contact-item--email" href="mailto:${escapeHtml(email)}" data-contact-email="${escapeHtml(email)}"><span class="contact-item__label">${labels.email}</span> <span class="contact-item__value">${escapeHtml(email)}</span></a>
-        <span class="contact-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
   `;
 }
 

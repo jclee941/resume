@@ -140,6 +140,19 @@ describe('cards/profile generateProfileBento', () => {
     expect(html).not.toContain('profile-card--photo');
   });
 
+  it('links an award only when its project appears in the public list', () => {
+    const html = generateProfileBento({
+      awards: [
+        { name: 'Design prize', projectId: 'published' },
+        { name: 'Team award', projectId: 'private' },
+      ],
+      projects: [{ id: 'published', title: 'Field study' }],
+    });
+    expect(html).toContain('href="#project-published"');
+    expect(html).not.toContain('#project-private');
+    expect(html).toContain('Team award');
+  });
+
   it('lets Japanese award names break only where kanji meet katakana', () => {
     const html = generateProfileBento(
       {

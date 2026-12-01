@@ -16,6 +16,7 @@ const {
  * @property {import('./resume-web-data-projections.js').CardConfig} cardConfig
  * @property {{ excludedIds: string[], unlinkedIds: string[] }} publicPortfolio
  * @property {{ id: string, rulesUrl: string }} [detectionProject]
+ * @property {Record<string, {url: string, labels: Record<'ko' | 'en' | 'ja', string>}>} [projectEvidence]
  */
 
 /**
@@ -124,9 +125,11 @@ function generateWebData(source, language = 'ko') {
         return { ...project, githubUrl: null, repoUrl: null };
       }
       const evidence = content.detectionProject;
-      return evidence && project.id === evidence.id
-        ? { ...project, detectionRulesUrl: evidence.rulesUrl }
-        : project;
+      if (evidence && project.id === evidence.id) {
+        return { ...project, detectionRulesUrl: evidence.rulesUrl };
+      }
+      const proof = project.id && content.projectEvidence?.[project.id];
+      return proof ? { ...project, evidence: proof } : project;
     })
   );
   const projects = publicProjects.map(projectCardFromSource);
@@ -145,7 +148,10 @@ function generateWebData(source, language = 'ko') {
 
   return {
     resumeDownload: {
-      pdfUrl: 'https://resume.jclee.me/resume.pdf',
+      pdfUrl:
+        language === 'en' || language === 'ja'
+          ? `https://resume.jclee.me/resume-${language}.pdf`
+          : 'https://resume.jclee.me/resume.pdf',
       docxUrl:
         'https://raw.githubusercontent.com/jclee941/resume/master/packages/data/resumes/archive/versions/resume_final.docx',
       mdUrl:

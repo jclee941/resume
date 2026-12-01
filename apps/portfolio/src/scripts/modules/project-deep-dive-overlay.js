@@ -31,6 +31,7 @@ import {
  * @property {string[]} stack
  * @property {DeepDiveMetric[]} metrics
  * @property {string} description
+ * @property {string} [decisions]
  * @property {string[]} achievements
  * @property {string} architecture
  * @property {DeepDiveTool[]} tools
@@ -60,6 +61,7 @@ function sectionHeadings() {
   if (lang.startsWith('en')) {
     return {
       overview: 'Overview',
+      decisions: 'Design decisions and handoff',
       outcomes: 'Key outcomes',
       components: 'Key components',
       flow: 'Architecture flow',
@@ -69,6 +71,7 @@ function sectionHeadings() {
   if (lang.startsWith('ja')) {
     return {
       overview: '概要',
+      decisions: '設計判断と運用引き継ぎ',
       outcomes: '主な成果',
       components: '主な構成要素',
       flow: '構成フロー',
@@ -77,6 +80,7 @@ function sectionHeadings() {
   }
   return {
     overview: '개요',
+    decisions: '설계 판단과 운영 인계',
     outcomes: '주요 성과',
     components: '핵심 구성',
     flow: '구성 흐름',
@@ -85,10 +89,10 @@ function sectionHeadings() {
 }
 
 /**
- * @returns {{ open: (project: DeepDiveProject) => void }}
+ * @returns {{ open: (project: DeepDiveProject) => void, close: () => void }}
  */
 export function createDeepDiveOverlay() {
-  if (overlay) return { open: openDeepDive };
+  if (overlay) return { open: openDeepDive, close: closeDeepDive };
 
   overlay = document.createElement('div');
   overlay.className = 'deep-dive-overlay';
@@ -116,7 +120,7 @@ export function createDeepDiveOverlay() {
   });
   document.addEventListener('keydown', handleKeydown);
   document.body.appendChild(overlay);
-  return { open: openDeepDive };
+  return { open: openDeepDive, close: closeDeepDive };
 }
 
 /**
@@ -187,8 +191,20 @@ function createDeepDiveBody(project) {
       headings.overview,
       createElement('p', 'project-detail__description', project.description)
     ),
-    createTextSection(headings.outcomes, createAchievements(project.achievements)),
-    createTextSection(headings.components, createMetrics(project.metrics)),
+    ...(project.decisions
+      ? [
+          createTextSection(
+            headings.decisions,
+            createElement('p', 'project-detail__description', project.decisions)
+          ),
+        ]
+      : []),
+    ...(project.achievements.length
+      ? [createTextSection(headings.outcomes, createAchievements(project.achievements))]
+      : []),
+    ...(project.metrics.length
+      ? [createTextSection(headings.components, createMetrics(project.metrics))]
+      : []),
     createTextSection(headings.flow, createArchitectureElement(project)),
     createTextSection(headings.tools, createTools(project.tools))
   );

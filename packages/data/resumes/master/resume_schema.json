@@ -1159,6 +1159,10 @@
             "type": "string",
             "description": "Award name"
           },
+          "projectId": {
+            "type": "string",
+            "description": "Optional ID of the project recognized by this award"
+          },
           "organization": {
             "type": "string",
             "description": "Awarding organization"

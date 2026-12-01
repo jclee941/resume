@@ -10,6 +10,10 @@ html.js .timeline-more {
   display: flex;
 }
 
+html.js .project-more[hidden] {
+  display: none;
+}
+
 /* Extras collapse only once a working disclosure is bound (html.js); without it they render. */
 @media screen {
   html.js .project-list:not(.is-expanded) .project-item--collapsed:not(.is-role-match) {

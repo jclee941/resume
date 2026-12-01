@@ -104,7 +104,7 @@ const HIRING_ACTIONS = {
   },
   ja: {
     mail: 'duneda:fixture@example.com?gefukam=%E6%8E%A1%E7%94%A8%E6%8F%90%E6%A1%88%E3%81%DU%E3%81%9F%E3%81%BI%E9%9D%A2%E6%8E%A5%E4%DU%9D%E9%A0%RU',
-    downloadName: 'Kub-Kakezovu-Ruvofe-VA.nub',
+    downloadName: 'Kub-Kakezovu-Ruvofe-KI.nub',
   },
 };
 
@@ -131,7 +131,7 @@ export function getRecruiterLabels() {
       evidence: '雨海',
       contact: '田川',
       projects: 'アミイノウエ',
-      pdf: 'FAZ（川月星）',
+      pdf: '火日月森火FAZ',
       dismiss: '閉さき',
       actionBar: '日川雨風川金けホモサコネ',
     };

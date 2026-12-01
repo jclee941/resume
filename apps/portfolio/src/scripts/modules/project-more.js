@@ -29,27 +29,33 @@ function revealSharedProject() {
   revealProjectTarget(document.getElementById(id));
 }
 
-/**
- * Binds the server-rendered "show more projects" button. Korean pages also reveal the case-study
- * deep dives mounted after the list; they stay out of view until the disclosure opens.
- */
+export function refreshProjectMore() {
+  const button = /** @type {HTMLElement | null} */ (document.querySelector('.project-more-btn'));
+  const list = document.querySelector('#projects .project-list, #project-list');
+  if (!button || !list) return;
+  const remaining = Array.from(list.querySelectorAll('.project-item--collapsed')).filter(
+    (card) => !card.classList.contains('is-role-match')
+  ).length;
+  const template = button.dataset.labelClosedTemplate;
+  if (template) button.dataset.labelClosed = template.replace('{count}', String(remaining));
+  const open = list.classList.contains('is-expanded');
+  button.textContent = (open ? button.dataset.labelOpen : button.dataset.labelClosed) ?? '';
+  const wrapper = /** @type {HTMLElement | null} */ (button.closest('.project-more'));
+  if (wrapper) wrapper.hidden = remaining === 0;
+}
+
+/** Binds the server-rendered "show more projects" button. */
 export function initProjectMore() {
   const list = document.querySelector('#projects .project-list, #project-list');
   if (!list) return;
   const button = document.querySelector('.project-more-btn');
   if (button) {
-    const caseStudies = /** @type {HTMLElement | null} */ (
-      document.querySelector('.case-study-deep-dives')
-    );
-    if (caseStudies) caseStudies.hidden = true;
     setProjectsOpen = bindDisclosure(/** @type {HTMLElement} */ (button), {
       owner: list,
       openClass: 'is-expanded',
-      animate: caseStudies ? [list, caseStudies] : [list],
-      onChange: (open) => {
-        if (caseStudies) caseStudies.hidden = !open;
-      },
+      onChange: refreshProjectMore,
     });
+    refreshProjectMore();
   }
   if (list.querySelector('.project-item[id]')) {
     bindProjectSharing(list);

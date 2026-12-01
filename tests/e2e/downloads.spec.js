@@ -37,22 +37,25 @@ test.describe('Download Functionality', () => {
       expect(pdfHref).not.toContain('github.com');
     });
 
-    test('English hero, experience and mobile actions offer the English PDF', async ({
-      page,
-      request,
-    }) => {
-      await page.goto('/en/');
-      for (const selector of ['.hero-cta', '.resume-download', '.recruiter-action-bar']) {
-        await expect(page.locator(selector).locator('a[download]')).toHaveAttribute(
-          'href',
-          '/resume-en.pdf'
-        );
-      }
-      const response = await request.get('/resume-en.pdf');
-      expect(response.status()).toBe(200);
-      expect(response.headers()['content-type']).toMatch(/^application\/pdf/);
-      expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
-    });
+    for (const locale of ['en', 'ja']) {
+      test(`${locale} hero, experience and mobile actions offer the localized PDF`, async ({
+        page,
+        request,
+      }) => {
+        const pdf = `/resume-${locale}.pdf`;
+        await page.goto(`/${locale}/`);
+        for (const selector of ['#hero', '#resume', '.recruiter-action-bar']) {
+          await expect(page.locator(selector).locator('a[download]')).toHaveAttribute('href', pdf);
+        }
+        const data = await request.get(`/${locale}/resume-data.json`);
+        expect(data.ok()).toBe(true);
+        expect(new URL((await data.json()).resumeDownload.pdfUrl).pathname).toBe(pdf);
+        const response = await request.get(pdf);
+        expect(response.status()).toBe(200);
+        expect(response.headers()['content-type']).toMatch(/^application\/pdf/);
+        expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+      });
+    }
 
     test('should have download attribute on resume links', async ({ page }) => {
       const downloadLinks = page.locator('a[download]').filter({ hasText: /pdf/i });
@@ -78,7 +81,7 @@ test.describe('Download Functionality', () => {
         /^https:\/\/raw\.githubusercontent\.com\/jclee941\/resume\/master\/.+\.(pdf|docx|md)$/;
       // Worker PDF pattern - handles both production (resume.jclee.me) and staging (*.workers.dev)
       const workerPdfPattern =
-        /^(https:\/\/(resume\.jclee\.me|resume-staging\.jclee\.workers\.dev))?\/resume(?:-full|-en)?\.pdf$/;
+        /^(https:\/\/(resume\.jclee\.me|resume-staging\.jclee\.workers\.dev))?\/resume(?:-full|-en|-ja)?\.pdf$/;
 
       for (let i = 0; i < count; i++) {
         const link = allDownloadLinks.nth(i);

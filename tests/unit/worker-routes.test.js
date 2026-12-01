@@ -281,7 +281,7 @@ describe('Worker Routes', () => {
   });
 
   describe('Japanese resume download names', () => {
-    it('gives every /resume.pdf link the Korean-document name from the owner identity', () => {
+    it('links to the Japanese document and names it for the portfolio owner', () => {
       const identity = { nameKo: '샘플', nameJa: 'サンプル', nameEn: 'Given Family', email: '' };
       const html = applyJapaneseSections(
         [
@@ -291,10 +291,15 @@ describe('Worker Routes', () => {
         ].join(''),
         identity
       );
+      expect([...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
+        '/resume-ja.pdf',
+        '/resume-ja.pdf',
+        '/other.pdf',
+      ]);
       const downloads = [...html.matchAll(/download="([^"]*)"/g)].map((match) => match[1]);
       expect(downloads).toEqual([
-        'Family-Given-Resume-KO.pdf',
-        'Family-Given-Resume-KO.pdf',
+        'Family-Given-Resume-JA.pdf',
+        'Family-Given-Resume-JA.pdf',
         '履歴書.pdf',
       ]);
     });
@@ -548,7 +553,7 @@ describe('Worker Routes', () => {
         applyNonceToHeaders: (h) => h,
       });
 
-      it.each(['/resume.pdf', '/resume-full.pdf', '/resume-en.pdf'])(
+      it.each(['/resume.pdf', '/resume-full.pdf', '/resume-en.pdf', '/resume-ja.pdf'])(
         'serves %s from its matching static asset',
         async (assetPath) => {
           const handler = buildHandler();

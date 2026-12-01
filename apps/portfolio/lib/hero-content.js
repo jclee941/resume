@@ -1,6 +1,7 @@
 const { HERO_CONTENT } = require('./hero-content-data');
 const { defaultOwnerIdentity } = require('./owner-identity');
 const { breakJapanesePhrases } = require('./cards/text-breaks');
+const { renderFeaturedCaseLinks } = require('./cards/case-studies');
 
 const FEATURED_CAREER_ID = 'featured-career';
 
@@ -19,6 +20,7 @@ const PROOF_COUNT_SIZER = { ko: '근거 00건', en: '00 evidence items', ja: '00
  * @typedef {Object} HeroParts
  * @property {string} [portraitHtml]
  * @property {string} [trustHtml]
+ * @property {string} [printPdfUrl]
  */
 
 /**
@@ -77,7 +79,7 @@ function renderProofList(content) {
  * @returns {string}
  */
 function renderActions(content, contactEmail, locale) {
-  const pdfPath = locale === 'en' ? '/resume-en.pdf' : '/resume.pdf';
+  const pdfPath = locale === 'en' || locale === 'ja' ? `/resume-${locale}.pdf` : '/resume.pdf';
   const [contact, , projects, pdf] = content.actions;
   const caseStudy = content.featuredCase;
   const caseHref = caseStudy ? `#${FEATURED_CAREER_ID}` : '#projects';
@@ -145,6 +147,9 @@ function buildHeroContent(locale, identity = defaultOwnerIdentity(), parts = {})
     `<p class="hero-role">${escapeHtml(content.role)}</p>`,
     `<p class="hero-positioning">${positioning}</p>`,
     renderActions(content, identity.email, locale),
+    parts.printPdfUrl?.startsWith('https://')
+      ? `<p class="print-resume-link">${escapeHtml(content.actions[3])} · <a href="${escapeHtml(parts.printPdfUrl)}">${escapeHtml(parts.printPdfUrl)}</a></p>`
+      : '',
     renderProofList(content),
     trustHtml,
     '</header>',
@@ -168,7 +173,7 @@ function buildFeaturedCareer(locale) {
   return (
     `<article class="featured-career" aria-labelledby="${FEATURED_CAREER_ID}">` +
     `<h3 id="${FEATURED_CAREER_ID}" tabindex="-1">${escapeHtml(caseStudy.title)}</h3>` +
-    `<dl class="project-case-notes">${stages}</dl></article>`
+    `<dl class="project-case-notes">${stages}</dl>${renderFeaturedCaseLinks(locale || 'ko')}</article>`
   );
 }
 

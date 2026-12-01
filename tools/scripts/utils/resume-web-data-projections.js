@@ -24,6 +24,7 @@
  *   language?: string;
  *   githubUrl?: string;
  *   detectionRulesUrl?: string;
+ *   evidence?: {url: string, labels: Record<'ko' | 'en' | 'ja', string>};
  *   demoUrl?: string;
  *   dashboards?: unknown[];
  *   url?: string;
@@ -120,6 +121,7 @@ function projectCardFromSource(project) {
     language: project.language,
     githubUrl: project.githubUrl,
     detectionRulesUrl: project.detectionRulesUrl,
+    evidence: project.evidence,
     demoUrl: project.demoUrl,
     dashboards: Array.isArray(project.dashboards) ? project.dashboards : [],
     related_skills: project.technologies || [],

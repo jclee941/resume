@@ -2,14 +2,17 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Case Studies Section', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
-  });
-
-  test('should not render a standalone case studies section', async ({ page }) => {
-    await expect(page.locator('#case-studies')).toHaveCount(0);
-  });
+  for (const path of ['/', '/en/', '/ja/']) {
+    test(`exposes standalone cases before expanding projects (${path})`, async ({ page }) => {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const section = page.locator('#case-studies');
+      await section.scrollIntoViewIfNeeded();
+      await expect(section).toBeVisible();
+      await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
+      await expect(section.locator('details[data-case-id]')).toHaveCount(7);
+      await expect(page.locator('.project-more-btn')).toHaveAttribute('aria-expanded', 'false');
+    });
+  }
 });
 
 test.describe('Contact Section', () => {

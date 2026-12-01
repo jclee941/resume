@@ -7,8 +7,8 @@ const SELECTORS = {
   // Projects render server-side as <li.project-item.project-card> inside the
   // clean <ul.project-list>. Sections use scroll-reveal (opacity 0 until in view).
   PROJECT_CARD: '#projects .project-list .project-card',
-  DEEP_DIVE_GRID: '.project-cards-grid',
-  DEEP_DIVE_CARD: '.project-cards-grid .project-card',
+  DEEP_DIVE_GRID: '#case-studies .case-study-list',
+  DEEP_DIVE_CARD: '#case-studies details[data-case-id]',
 };
 
 const REGEX_PATTERNS = {

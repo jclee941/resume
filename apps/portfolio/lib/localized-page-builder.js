@@ -41,7 +41,9 @@ function contentOptions(templates, locale, identity) {
   return {
     resumeCardsHtml: buildFeaturedCareer(locale) + (templates[`resumeCards${suffix}Html`] || ''),
     projectCardsHtml: templates[`projectCards${suffix}Html`],
-    projectMoreHtml: generateProjectMore(templates[`projectCards${suffix}Html`], locale),
+    projectMoreHtml:
+      generateProjectMore(templates[`projectCards${suffix}Html`], locale) +
+      (templates[`caseStudies${suffix}Html`] || ''),
     labDemosHtml: templates[`labDemos${suffix}Html`],
     skillDomainsHtml: templates[`skillDomains${suffix}Html`],
     projectSchemasHtml: localizeProjectSchemas(
@@ -60,6 +62,7 @@ function contentOptions(templates, locale, identity) {
     coverLetterHtml: withCoverLetterFold(templates[`coverLetter${suffix}Html`], locale),
     projectRolePathsHtml: buildProjectRolePaths(locale),
     heroContentHtml: buildHeroContent(locale, identity, {
+      printPdfUrl: templates[`printPdf${suffix}Url`],
       portraitHtml: templates[`heroPortrait${suffix}Html`],
       trustHtml: templates[`heroTrust${suffix}Html`],
     }),

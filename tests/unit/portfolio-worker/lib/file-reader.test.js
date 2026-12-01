@@ -38,11 +38,16 @@ describe('file-reader', () => {
   });
 
   describe('getFilesToRead', () => {
-    it('reads the profile photo and English PDF as optional binary inputs', () => {
+    it('reads the profile photo and localized PDFs as optional binary inputs', () => {
       const files = getFilesToRead('/base');
       expect(Array.isArray(files)).toBe(true);
       expect(files.find((file) => file.name === 'resumeEnPdfBuffer')).toMatchObject({
         path: '/packages/data/resumes/master/resume_en.pdf',
+        encoding: null,
+        optional: true,
+      });
+      expect(files.find((file) => file.name === 'resumeJaPdfBuffer')).toMatchObject({
+        path: '/packages/data/resumes/master/resume_ja.pdf',
         encoding: null,
         optional: true,
       });

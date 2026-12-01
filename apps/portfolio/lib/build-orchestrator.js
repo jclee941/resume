@@ -19,10 +19,11 @@ const { copySocialImages } = require('./build-static-assets');
  * @typedef {import('./file-reader').BuildInputs} BuildInputs
  */
 
-/** @type {Array<{ source: string, asset: string, buffer: 'resumePdfBuffer' | 'resumeFullPdfBuffer' | 'resumeEnPdfBuffer' }>} */
+/** @type {Array<{ source: string, asset: string, buffer: 'resumePdfBuffer' | 'resumeFullPdfBuffer' | 'resumeEnPdfBuffer' | 'resumeJaPdfBuffer' }>} */
 const RESUME_PDFS = [
   { source: 'resume_final.pdf', asset: 'resume.pdf', buffer: 'resumePdfBuffer' },
   { source: 'resume_en.pdf', asset: 'resume-en.pdf', buffer: 'resumeEnPdfBuffer' },
+  { source: 'resume_ja.pdf', asset: 'resume-ja.pdf', buffer: 'resumeJaPdfBuffer' },
   { source: 'resume_full.pdf', asset: 'resume-full.pdf', buffer: 'resumeFullPdfBuffer' },
 ];
 

@@ -16,6 +16,7 @@
 *.sh text eol=lf
 
 # Binary files
+*.pdf binary
 *.png binary
 *.jpg binary
 *.jpeg binary

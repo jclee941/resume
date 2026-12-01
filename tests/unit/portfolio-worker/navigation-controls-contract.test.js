@@ -194,6 +194,9 @@ describe('deep-dive dialog layout', () => {
   });
 
   test('visibility switches on instantly when opening so focus can move once', () => {
-    expect(css).toMatch(/\.deep-dive-overlay\.active\s*{[^}]*visibility 0s/);
+    expect(css).toMatch(/\.deep-dive-overlay\.active\s*{[^}]*visibility:\s*visible/);
+    expect(css).toMatch(
+      /\.deep-dive-overlay\.active\s*{[^}]*transition:\s*opacity var\(--transition-slow\);/
+    );
   });
 });

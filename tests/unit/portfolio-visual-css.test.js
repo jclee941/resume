@@ -150,13 +150,8 @@ describe('portfolio visual CSS contract', () => {
     }
   });
 
-  test('S13 case-study cards only start hidden when motion is allowed', () => {
-    // Reduced motion removes the entrance animation, so a hidden starting state
-    // outside the no-preference query would leave the cards invisible.
-    const gridCss = readStyle('project-case-study-grid.css');
-    const motionStart = gridCss.indexOf('@media (prefers-reduced-motion: no-preference)');
-    expect(motionStart).toBeGreaterThan(-1);
-    expect(gridCss.slice(0, motionStart)).not.toMatch(/opacity:\s*0\b/);
+  test('S13 native case rows are readable before any animation runs', () => {
+    expect(readStyle('project-case-study-grid.css')).not.toMatch(/opacity:\s*0\b/);
   });
 
   test('S14 every referenced custom property is defined', () => {

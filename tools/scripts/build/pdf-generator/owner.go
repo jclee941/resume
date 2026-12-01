@@ -11,6 +11,7 @@ const (
 	masterResumeDir     = "packages/data/resumes/master"
 	masterResumeKoFile  = "resume_data.json"
 	masterResumeEnFile  = "resume_data_en.json"
+	masterResumeJaFile  = "resume_data_ja.json"
 	ownerNameLaTeXMacro = `\ResumeOwnerName`
 )
 
@@ -54,8 +55,11 @@ func ownerMetadataArgs(language string) []string {
 	if authorName == "" {
 		authorName = headerName
 	}
-	if language == "en-US" {
+	switch language {
+	case "en-US":
 		headerName = authorName
+	case "ja-JP":
+		headerName = masterPersonalName(masterResumeJaFile)
 	}
 	return []string{
 		"--metadata", "author=" + authorName,

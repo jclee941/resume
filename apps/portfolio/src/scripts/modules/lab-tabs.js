@@ -50,23 +50,33 @@ export function initLabTabs() {
   const tabs = /** @type {HTMLElement[]} */ (Array.from(tablist.querySelectorAll('.lab-tab')));
   if (tabs.length === 0) return;
 
+  /** @param {HTMLElement} tab */
+  function activateTab(tab) {
+    selectTab(tabs, tab);
+    const hash = `#${tab.getAttribute('aria-controls')}`;
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+  }
+
   tabs.forEach((tab, index) => {
     tab.removeAttribute('disabled');
-    tab.addEventListener('click', () => selectTab(tabs, tab));
+    tab.addEventListener('click', () => activateTab(tab));
     tab.addEventListener('keydown', (event) => {
       const target = KEY_TARGETS[/** @type {KeyboardEvent} */ (event).key];
       if (!target) return;
       event.preventDefault();
       const next = tabs[target(index, tabs.length)];
-      selectTab(tabs, next);
+      activateTab(next);
       next.focus();
     });
   });
 
   function revealHashPanel() {
-    const tab = tabFromHash(tabs);
+    const id = window.location.hash;
+    const tab = !id || id === '#lab' ? tabs[0] : tabFromHash(tabs);
     if (!tab) return;
     selectTab(tabs, tab);
+    if (tabs.some((item) => item === document.activeElement)) tab.focus({ preventScroll: true });
+    if (!id || id === '#lab') return;
     document.getElementById(tab.getAttribute('aria-controls') || '')?.scrollIntoView({
       block: 'start',
     });

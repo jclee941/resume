@@ -1,0 +1,7 @@
+\input{tools/scripts/build/resume-style.tex}
+
+% Japanese text can wrap between adjacent characters without word spaces.
+\AtBeginDocument{%
+  \xeCJKsetup{CJKglue=\hskip 0pt plus 0.04em,CJKecglue=\hskip 0.06em}%
+  \raggedright
+}

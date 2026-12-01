@@ -113,21 +113,21 @@ describe('project disclosure binding', () => {
     return { list, toggle, caseStudies };
   }
 
-  test('expands the list and reveals the case studies together, then collapses both', async () => {
+  test('expands and collapses projects while leaving case studies visible', async () => {
     const { list, toggle, caseStudies } = page({ withCaseStudies: true });
     const { initProjectMore } = await import(`${MODULES}/project-more.js`);
     initProjectMore();
-    expect(caseStudies.hidden).toBe(true);
+    expect(caseStudies.hidden).not.toBe(true);
 
     toggle.click();
     expect(list.classList.contains('is-expanded')).toBe(true);
-    expect(caseStudies.hidden).toBe(false);
+    expect(caseStudies.hidden).not.toBe(true);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.textContent).toBe('Show fewer');
 
     toggle.click();
     expect(list.classList.contains('is-expanded')).toBe(false);
-    expect(caseStudies.hidden).toBe(true);
+    expect(caseStudies.hidden).not.toBe(true);
     expect(toggle.textContent).toBe('Show 2 more');
   });
 
@@ -178,46 +178,25 @@ describe('cover-letter fold binding', () => {
   });
 });
 
-describe('case-study cards', () => {
-  const project = {
-    id: 'example',
-    title: 'Example Title',
-    period: '2026.05 ~ 현재',
-    icon: 'rocket',
-    stack: ['Python'],
-    metrics: [{ icon: 'check', value: '1', label: 'item' }],
-  };
-  const copy = { cta: 'Review details' };
-
-  test('the launcher is a native dialog button inside a list item and opens the overlay', async () => {
+describe('deep-dive periods', () => {
+  test('localized words keep the label face while numeric periods stay mono', async () => {
     global.document = createFakeDocument();
-    const { createProjectCard } = await import(`${MODULES}/project-cards.js`);
-    const open = jest.fn();
-    const card = createProjectCard(project, 0, open, copy);
-    const launcher = card.querySelector('button');
-
-    expect(card.getAttribute('role')).toBe('listitem');
-    expect(card.hasAttribute('tabindex')).toBe(false);
-    expect(launcher.getAttribute('type') ?? launcher.type).toBe('button');
-    expect(launcher.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(launcher.getAttribute('aria-label')).toBe('Review details: Example Title');
-    expect(card.querySelectorAll('button')).toHaveLength(1);
-    launcher.click();
-    expect(open).toHaveBeenCalledWith(project);
-  });
-
-  test('localized words in the period get their own span; numerals and separators do not', async () => {
-    global.document = createFakeDocument();
-    const { createPeriod } = await import(`${MODULES}/project-cards.js`);
+    global.document.createTextNode = (text) => {
+      const node = createFakeElement('span');
+      node.textContent = text;
+      return node;
+    };
+    const { createPeriod } = await import(`${MODULES}/project-deep-dive-parts.js`);
     const period = createPeriod('2026.05 ~ 현재');
     expect(period.textContent).toBe('2026.05 ~ 현재');
-    const words = period.querySelectorAll('.project-card__period-word');
-    expect(words.map((word) => word.textContent)).toEqual(['현재']);
     expect(
-      createPeriod('2026.05 ~ 現在').querySelector('.project-card__period-word').textContent
+      period.querySelectorAll('.deep-dive-header__period-word').map((word) => word.textContent)
+    ).toEqual(['현재']);
+    expect(
+      createPeriod('2026.05 ~ 現在').querySelector('.deep-dive-header__period-word').textContent
     ).toBe('現在');
     expect(
-      createPeriod('2024.01 ~ 2026.02').querySelectorAll('.project-card__period-word')
+      createPeriod('2024.01 ~ 2026.02').querySelectorAll('.deep-dive-header__period-word')
     ).toHaveLength(0);
   });
 });
