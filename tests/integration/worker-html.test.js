@@ -28,7 +28,9 @@ describe('Worker-HTML Integration', () => {
       if (indexMatch) {
         const embeddedIndex = indexMatch[1];
         // Should not have unescaped ${ patterns
-        const unescapedDollarBraces = (embeddedIndex.match(/[^\\]\$\{/g) || []).length;
+        const unescapedDollarBraces = (
+          embeddedIndex.match(/(?<!\\)\$\{(?!PORTFOLIO_STYLE\})/g) || []
+        ).length;
         expect(unescapedDollarBraces).toBe(0);
       }
     });

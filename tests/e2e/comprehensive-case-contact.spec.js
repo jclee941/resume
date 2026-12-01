@@ -9,7 +9,7 @@ test.describe('Case Studies Section', () => {
       await section.scrollIntoViewIfNeeded();
       await expect(section).toBeVisible();
       await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
-      await expect(section.locator('details[data-case-id]')).toHaveCount(7);
+      await expect(section.locator('details[data-case-id]')).toHaveCount(8);
       await expect(page.locator('.project-more-btn')).toHaveAttribute('aria-expanded', 'false');
     });
   }

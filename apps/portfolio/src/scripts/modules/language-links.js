@@ -1,5 +1,5 @@
 const READING_TARGETS =
-  'main section[id], .project-item[id], .timeline-company[id], #featured-career, .lab-panel[id], .case-study[id]';
+  'main section[id], .project-item[id], .timeline-company[id], #featured-career, .lab-panel[id], .case-study[id], #finance-response';
 
 function fragmentTarget() {
   try {

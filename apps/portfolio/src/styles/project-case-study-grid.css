@@ -52,6 +52,40 @@
   font-size: var(--text-support);
 }
 
+#finance-response {
+  scroll-margin-top: var(--space-16);
+}
+
+.finance-selector {
+  margin-top: var(--space-4);
+}
+
+.finance-selector .lab-option {
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.finance-selector input {
+  accent-color: var(--color-accent);
+}
+
+.finance-selector label:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.finance-example pre {
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  white-space: pre-wrap;
+  background: var(--bg-secondary);
+}
+
+.finance-selector:has([value='normal']:checked) .finance-example:last-child,
+.finance-selector:has([value='changed']:checked) .finance-example:not(:last-child) {
+  display: none;
+}
+
 .case-study__open {
   min-height: var(--control-min);
   padding: var(--space-2) var(--space-4);

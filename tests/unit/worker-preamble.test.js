@@ -1,6 +1,9 @@
 'use strict';
 
 const { generateWorkerPreamble } = require('../../apps/portfolio/lib/worker-preamble');
+const { runInNewContext } = require('node:vm');
+const { escapeForTemplateLiteral } = require('../../apps/portfolio/lib/html-transformer');
+const { ESCAPE_PATTERNS } = require('../../apps/portfolio/lib/config');
 
 describe('Worker Preamble', () => {
   const defaultOpts = {
@@ -160,6 +163,29 @@ describe('Worker Preamble', () => {
   });
 
   describe('Edge Cases', () => {
+    it('serves identical HTML and CSP style bytes when locales share a stylesheet', () => {
+      const shared = '<style>.badge::after{content:"${literal}`$&\\\\"}</style>';
+      const pages = [
+        `${shared}<main>한국어</main>`,
+        '<style>body{color:red}</style><main>English</main>',
+        `<p>\${PORTFOLIO_STYLE}</p>${shared}`,
+      ];
+      const [indexHtml, indexEnHtml, indexJaHtml] = pages.map((page) =>
+        escapeForTemplateLiteral(page, ESCAPE_PATTERNS)
+      );
+      const source = generateWorkerPreamble({
+        ...defaultOpts,
+        indexHtml,
+        indexEnHtml,
+        indexJaHtml,
+      });
+      const declarations = source.slice(0, source.indexOf('const RESUME_DATA_JSON'));
+      expect(declarations.split('.badge::after')).toHaveLength(2);
+      expect(runInNewContext(`${declarations}[INDEX_HTML, INDEX_EN_HTML, INDEX_JA_HTML]`)).toEqual(
+        pages
+      );
+    });
+
     it('should handle empty authHelpersStr gracefully', () => {
       const minOpts = { ...defaultOpts, authHelpersStr: '' };
       const result = generateWorkerPreamble(minOpts);

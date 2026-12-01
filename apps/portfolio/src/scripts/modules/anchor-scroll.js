@@ -62,7 +62,8 @@ export function initAnchorScroll() {
     const frame = link.getAttribute('target');
     if (frame && frame !== '_self') return;
     const target = destinationOf(link);
-    if (!target) return;
+    // Native fragment navigation opens enclosing disclosures before scrolling to the target.
+    if (!target || target.closest('details:not([open])')) return;
 
     event.preventDefault();
     if (target.getAttribute('role') === 'tabpanel') {

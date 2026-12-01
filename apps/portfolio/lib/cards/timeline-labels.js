@@ -5,6 +5,8 @@
 const TIMELINE_LABELS = {
   ko: {
     timeline: '경력 타임라인',
+    employment: '재직 기간',
+    project: '프로젝트 기간',
     phase: '단계',
     detail: '상세 내용',
     expand: '상세 보기',
@@ -22,6 +24,8 @@ const TIMELINE_LABELS = {
   },
   en: {
     timeline: 'Career timeline',
+    employment: 'Employment',
+    project: 'Project period',
     phase: 'Phase',
     detail: 'Details',
     expand: 'View details',
@@ -39,6 +43,8 @@ const TIMELINE_LABELS = {
   },
   ja: {
     timeline: '経歴タイムライン',
+    employment: '在籍期間',
+    project: 'プロジェクト期間',
     phase: 'フェーズ',
     detail: '詳細',
     expand: '詳細を見る',

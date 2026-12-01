@@ -72,6 +72,9 @@ describe('public portfolio hardening', () => {
       const publicData = generateWebData(data);
       expect(publicData.contact.phone).toBeUndefined();
       expect(publicData.contact.blog).toBe(data.contact.blog);
+      expect(publicData.contact.availability).toBe(data.availability);
+      expect(publicData.contact.locations).toEqual(data.hope?.locations);
+      expect(publicData.contact).not.toHaveProperty('salary');
 
       const projectedWithBlog = generateWebData({
         ...data,

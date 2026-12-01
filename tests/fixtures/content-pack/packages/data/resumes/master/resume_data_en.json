@@ -1003,7 +1003,8 @@
             "to": "nextjs"
           }
         ]
-      }
+      },
+      "businessImpact": "Fosufizod zud dufi ni sizofi fukon te zer nokuteril. KipuvElas tigabola gul pote ganolepar ma gi mibapogu fave, rafugofa gul tirogi bufazusi lurabu."
     },
     {
       "id": "bodavusib-sonupef-beg",
@@ -1109,7 +1110,8 @@
           "name": "GitHub App",
           "url": "https://github.com/pizu/tevus-fiz"
         }
-      ]
+      ],
+      "businessImpact": "Nomadefit zud nep luga roganibu gis zubagepabik ragorute mafeki ka gul sile difupok. Fosufizod zud nalik gul kugiparusalos kima te SIR."
     },
     {
       "id": "nirogu-mipotigoz",
@@ -1135,7 +1137,8 @@
       ],
       "featured": true,
       "displayOrder": 5,
-      "url": null
+      "url": null,
+      "businessImpact": "Lo zabu do gul rigezi nirogu zud tomusateka gul nofipovun mipotigoz. So ginutof rigezi digaf ravug Nek debimufe, RA vulem miboru gul repaf."
     },
     {
       "id": "ketolugibaruf-novupage",

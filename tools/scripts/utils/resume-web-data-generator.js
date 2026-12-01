@@ -62,6 +62,8 @@ function loadWebDataOverrides() {
  * @property {import('./resume-web-data-projections.js').SourceProject[]} [personalProjects]
  * @property {Array<{ id?: string, [key: string]: unknown }>} [infrastructure]
  * @property {ResumeContact} [contact]
+ * @property {string} [availability]
+ * @property {{ locations?: string[] }} [hope]
  * @property {ResumeSourceSummary | null} [summary]
  * @property {unknown} [certifications]
  * @property {unknown} [skills]
@@ -88,11 +90,21 @@ function publicPortfolioItems(items, excludedIds) {
 }
 
 /**
- * @param {ResumeContact | null | undefined} contact
+ * @param {ResumeSource} source
  */
-function publicContact(contact) {
-  const { email, github, linkedin, website, blog, blogLabel, monitoring } = contact || {};
-  return { email, github, linkedin, website, blog, blogLabel, monitoring };
+function publicContact(source) {
+  const { email, github, linkedin, website, blog, blogLabel, monitoring } = source.contact || {};
+  return {
+    email,
+    github,
+    linkedin,
+    website,
+    blog,
+    blogLabel,
+    monitoring,
+    availability: source.availability,
+    locations: source.hope?.locations,
+  };
 }
 
 /**
@@ -109,10 +121,6 @@ function generateWebData(source, language = 'ko') {
   // SSoT → portfolio data contract:
   // - source.careers[] → resume[] (flat career cards: icon, title, description, period, stats, highlight)
   // - source.personalProjects[] → projects[] (showcase cards)
-  // INTENTIONALLY EXCLUDED: source.careers[].projects[] (work sub-projects with techStack/achievements)
-  //   These are job-application detail consumed by Wanted/JobKorea sync, not portfolio content.
-  //   The terminal-themed portfolio shows summarized career cards only.
-  //   If sub-projects need to render here, extend the entry below AND update apps/portfolio/lib/cards.js.
   const resume = source.careers.map((career, idx) =>
     careerCardFromSource(career, idx, statsByIndex, cardConfig)
   );
@@ -137,13 +145,7 @@ function generateWebData(source, language = 'ko') {
     englishProjectCardFromSource(project, content.projectEn)
   );
 
-  // SSoT careers[] → top-level careers[] for the client timeline module.
-  // Preserves the data fields apps/portfolio/src/scripts/modules/timeline.js renders
-  // (company, companyUrl, period, role, myRole, description) so the timeline reads from
-  // build-injected window.__RESUME_CHAT_DATA__.careers instead of a hardcoded fallback.
-  // `achievements` is flattened from the SSoT work sub-projects (career.projects[].achievements)
-  // so the timeline "Impact" text + expanded list stay sourced from the SSoT (no drift).
-  // UI-only metadata (phase/status) is NOT part of the SSoT and is attached in timeline.js.
+  // The timeline projects nested achievements and project periods that differ from employment.
   const careers = source.careers.map(timelineCareerFromSource);
 
   return {
@@ -168,7 +170,7 @@ function generateWebData(source, language = 'ko') {
     sectionDescriptions: source.sectionDescriptions,
     achievements: source.achievements,
     infrastructure: publicPortfolioItems(source.infrastructure, excludedIds),
-    contact: publicContact(source.contact),
+    contact: publicContact(source),
     aboutSection:
       source.summary && source.summary.aboutSection ? source.summary.aboutSection : null,
     expertise: source.summary && source.summary.expertise ? source.summary.expertise : null,
