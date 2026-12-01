@@ -77,7 +77,7 @@
   font-family: var(--font-mono);
 }
 
-.profile-card__list li:has(> a)::before {
+.profile-card--oss li:has(> a)::before {
   line-height: var(--control-min);
 }
 

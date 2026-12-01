@@ -2,7 +2,7 @@ const { TEMPLATE_CACHE } =
   /** @type {{ TEMPLATE_CACHE: { dataHash: string | null, projectCardsHtml: string | null } }} */ (
     require('../config')
   );
-const { escapeHtml, sanitizeHref } = require('../template-sanitizer');
+const { escapeHtml } = require('../template-sanitizer');
 const logger = require('../../logger');
 const {
   buildProjectCaseNotes,
@@ -13,25 +13,10 @@ const {
   projectLabelsFor,
 } = require('./project-review');
 const { renderProjectDiagram } = require('./project-diagram');
+const { renderProjectLinks } = require('./project-links');
 
 const FEATURED_VISIBLE = 3;
 const FEATURED_DIAGRAMS = 3;
-
-/**
- * @param {string} title
- * @param {string} name
- * @param {'ko' | 'en' | 'ja'} locale
- * @param {boolean} [titleLink=false]
- * @returns {string}
- */
-function projectLinkLabel(title, name, locale, titleLink = false) {
-  const target =
-    !titleLink && title.toLowerCase().endsWith(name.toLowerCase()) ? title : `${title} ${name}`;
-  if (locale === 'ko') return escapeHtml(`${target} 새 탭에서 열기`);
-  if (locale === 'ja') return escapeHtml(`${target}（新しいタブで開く）`);
-  return escapeHtml(`${titleLink ? 'View' : 'Open'} ${target} (opens in new tab)`);
-}
-
 /**
  * @typedef {Object} Dashboard
  * @property {string} name
@@ -50,6 +35,7 @@ function projectLinkLabel(title, name, locale, titleLink = false) {
  * @property {string} [language]
  * @property {string} [githubUrl]
  * @property {string} [detectionRulesUrl]
+ * @property {{url: string, labels: Record<'ko' | 'en' | 'ja', string>}} [evidence]
  * @property {string} [repoUrl]
  * @property {string} [demoUrl]
  * @property {string} [liveUrl]
@@ -57,21 +43,6 @@ function projectLinkLabel(title, name, locale, titleLink = false) {
  * @property {Dashboard[]} [dashboards]
  * @property {import('./project-diagram').DiagramSpec} [diagram]
  */
-
-/**
- * @param {Project} project
- * @param {string | undefined} link
- * @param {unknown} hasLink
- * @param {'ko' | 'en' | 'ja'} locale
- * @returns {string}
- */
-function buildProjectTitle(project, link, hasLink, locale) {
-  const title = escapeHtml(project.title);
-  const name = { ko: '프로젝트', en: 'project', ja: 'プロジェクト' }[locale];
-  return hasLink
-    ? `<a href="${escapeHtml(/** @type {string} */ (link))}" target="_blank" rel="noopener noreferrer" class="project-link-title" aria-label="${projectLinkLabel(project.title, name, locale, true)}">${title}<span class="arrow">↗</span></a>`
-    : `<span class="project-title-text">${title}</span>`;
-}
 
 /**
  * @param {Project} project
@@ -114,63 +85,6 @@ function buildProjectMeta(project, labels, demoUrl) {
 }
 
 /**
- * @param {Project} project
- * @param {'ko' | 'en' | 'ja'} locale
- * @param {string | undefined} [githubUrl]
- * @param {string | undefined} [demoUrl]
- * @returns {string}
- */
-function buildProjectLinks(project, locale, githubUrl, demoUrl) {
-  const dashboards = projectDashboards(project);
-  const linkFragments = [];
-
-  if (githubUrl) {
-    const rulesUrl = sanitizeHref(project.detectionRulesUrl || '');
-    const label = rulesUrl
-      ? { ko: '탐지 룰 원문 보기', en: 'Read the detection rules', ja: '検知ルールの原文を見る' }[
-          locale
-        ]
-      : 'GitHub';
-    const name = !rulesUrl && locale === 'en' ? 'GitHub repository' : label;
-    linkFragments.push(
-      `<a href="${escapeHtml(rulesUrl || githubUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${projectLinkLabel(project.title, name, locale)}">${label}<span class="arrow" aria-hidden="true">↗</span></a>`
-    );
-    if (rulesUrl) {
-      const demo = {
-        ko: '탐지 룰 튜닝 체험',
-        en: 'Try detection rule tuning',
-        ja: '検知ルールの調整を試す',
-      }[locale];
-      linkFragments.push(`<a href="#lab-detection" class="project-link-btn">${demo}</a>`);
-    }
-  }
-
-  if (dashboards.length > 0) {
-    for (const dashboard of dashboards) {
-      linkFragments.push(
-        `<a href="${escapeHtml(dashboard.url)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${projectLinkLabel(project.title, dashboard.name, locale)}">${escapeHtml(dashboard.name)}<span class="arrow" aria-hidden="true">↗</span></a>`
-      );
-    }
-  } else if (demoUrl) {
-    // The visible text is localized like the accessible name so the name contains the label
-    // (WCAG 2.5.3); the English name stays lowercase and matches case-insensitively.
-    const name = { ko: '데모', en: 'demo', ja: 'デモ' }[locale];
-    const visible = { ko: '데모', en: 'Demo', ja: 'デモ' }[locale];
-    linkFragments.push(
-      `<a href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${projectLinkLabel(project.title, name, locale)}">${visible}<span class="arrow" aria-hidden="true">↗</span></a>`
-    );
-  }
-
-  if (linkFragments.length === 0) {
-    return '';
-  }
-
-  return `<div class="project-links">
-              ${linkFragments.join('')}
-            </div>`;
-}
-
-/**
  * Generate project list items HTML from JSON data
  * @param {Array<Project>} projectsData - Array of project objects
  * @param {string} dataHash - Hash of the data for cache validation
@@ -194,12 +108,14 @@ function generateProjectCards(projectsData, dataHash) {
         (url) => url && url.replace(/\/$/, '') !== githubUrl?.replace(/\/$/, '')
       );
       const dashboards = projectDashboards(project);
-      const dashboardUrl = dashboards[0]?.url;
-      const hasLink = demoUrl || dashboardUrl || githubUrl;
-      const link = demoUrl || dashboardUrl || githubUrl;
-      const titleElement = buildProjectTitle(project, link, hasLink, locale);
+      const { titleElement, projectLinks } = renderProjectLinks(
+        project,
+        locale,
+        githubUrl,
+        demoUrl,
+        dashboards
+      );
       const metaLine = buildProjectMeta(project, labels, demoUrl);
-      const projectLinks = buildProjectLinks(project, locale, githubUrl, demoUrl);
       const caseNotes = buildProjectCaseNotes(project, labels);
       const diagram =
         idx < FEATURED_DIAGRAMS && project.diagram

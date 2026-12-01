@@ -127,10 +127,12 @@ async function captureRoute(page, context, routeInfo, occurrences) {
     'clipboard-success',
     DESKTOP,
     async (current) => {
-      const link = current.locator('[data-contact-email]').first();
-      await expect(link).toHaveAttribute('data-contact-email', ownerEmail);
-      await link.click();
-      await expect(link).toHaveClass(/is-copied/);
+      const copyControl = current
+        .locator(mode === 'baseline' ? '[data-contact-email]' : 'button[data-contact-email]')
+        .first();
+      await expect(copyControl).toHaveAttribute('data-contact-email', ownerEmail);
+      await copyControl.click();
+      await expect(copyControl).toHaveClass(/is-copied/);
       expect(await current.evaluate(() => navigator.clipboard.readText())).toBe(ownerEmail);
       await expect(current.locator('.contact-copy-status[role="status"]')).toHaveText(
         copy.clipboard

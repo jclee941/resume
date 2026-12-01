@@ -33,7 +33,7 @@ describe('client copy localization', () => {
 
   test('contact-copy clipboard announcement is locale-aware', () => {
     const src = read('contact-copy.js');
-    expect(src).toContain('복사됨');
+    expect(src).toContain('복사했습니다.');
     expect(src).toContain('コピーしました');
     expect(src).toContain('copied');
   });

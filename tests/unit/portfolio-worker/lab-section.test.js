@@ -6,7 +6,7 @@ const { createFakeElement } = require('../../helpers/fake-dom');
 
 const PORTFOLIO = path.resolve(__dirname, '../../../apps/portfolio');
 const MODULES = '../../../apps/portfolio/src/scripts/modules';
-const IDS = ['firewall', 'detection', 'headers', 'vpn'];
+const IDS = ['firewall', 'detection', 'headers', 'vpn', 'audit'];
 const read = (...parts) => fs.readFileSync(path.join(PORTFOLIO, ...parts), 'utf8');
 
 const openingTags = (html, tag, className) =>
@@ -115,6 +115,11 @@ describe('lab tabs binding', () => {
     };
     global.window = {
       location: { hash },
+      history: {
+        pushState: (_state, _title, next) => {
+          global.window.location.hash = next;
+        },
+      },
       addEventListener: (type, handler) => type === 'hashchange' && hashListeners.push(handler),
     };
     return tabs;
@@ -141,9 +146,9 @@ describe('lab tabs binding', () => {
     expect(tabs.every(({ tab }) => !tab.hasAttribute('disabled'))).toBe(true);
 
     tabs[2].tab.click();
-    expect(selected(tabs)).toEqual(['false', 'false', 'true', 'false']);
-    expect(tabStops(tabs)).toEqual(['-1', '-1', '0', '-1']);
-    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false']);
+    expect(selected(tabs)).toEqual(['false', 'false', 'true', 'false', 'false']);
+    expect(tabStops(tabs)).toEqual(['-1', '-1', '0', '-1', '-1']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false', 'false']);
     expect(tabs[2].tab.getAttribute('data-selected')).toBe('true');
   });
 
@@ -153,32 +158,41 @@ describe('lab tabs binding', () => {
     initLabTabs();
 
     expect(press(tabs[0].tab, 'ArrowLeft').preventDefault).toHaveBeenCalled();
-    expect(selected(tabs)).toEqual(['false', 'false', 'false', 'true']);
-    expect(tabs[3].tab.focus).toHaveBeenCalled();
-    press(tabs[3].tab, 'ArrowRight');
-    expect(selected(tabs)).toEqual(['true', 'false', 'false', 'false']);
+    expect(selected(tabs)).toEqual(['false', 'false', 'false', 'false', 'true']);
+    expect(tabs[4].tab.focus).toHaveBeenCalled();
+    press(tabs[4].tab, 'ArrowRight');
+    expect(selected(tabs)).toEqual(['true', 'false', 'false', 'false', 'false']);
     press(tabs[0].tab, 'End');
-    expect(panels(tabs)).toEqual(['false', 'false', 'false', 'true']);
-    press(tabs[3].tab, 'Home');
-    expect(tabStops(tabs)).toEqual(['0', '-1', '-1', '-1']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'false', 'false', 'true']);
+    press(tabs[4].tab, 'Home');
+    expect(tabStops(tabs)).toEqual(['0', '-1', '-1', '-1', '-1']);
     expect(press(tabs[0].tab, 'Enter').preventDefault).not.toHaveBeenCalled();
-    expect(selected(tabs)).toEqual(['true', 'false', 'false', 'false']);
+    expect(selected(tabs)).toEqual(['true', 'false', 'false', 'false', 'false']);
   });
 
   test('a panel id in the hash selects its tab at init and on hashchange', async () => {
     const tabs = mount('#lab-detection');
     const { initLabTabs } = await import(`${MODULES}/lab-tabs.js`);
     initLabTabs();
-    expect(selected(tabs)).toEqual(['false', 'true', 'false', 'false']);
+    expect(selected(tabs)).toEqual(['false', 'true', 'false', 'false', 'false']);
 
     global.window.location.hash = '#lab-headers';
     hashListeners.forEach((handler) => handler());
-    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false', 'false']);
     expect(tabs[2].panel.scrollIntoView).toHaveBeenCalled();
 
     global.window.location.hash = '#skills';
     hashListeners.forEach((handler) => handler());
-    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false']);
+    expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false', 'false']);
+  });
+
+  test('opens the audit panel from its career link and keeps it as the sole tab stop', async () => {
+    const tabs = mount('#lab-audit');
+    const { initLabTabs } = await import(`${MODULES}/lab-tabs.js`);
+    initLabTabs();
+    expect(selected(tabs)).toEqual(['false', 'false', 'false', 'false', 'true']);
+    expect(tabStops(tabs)).toEqual(['-1', '-1', '-1', '-1', '0']);
+    expect(tabs[4].panel.scrollIntoView).toHaveBeenCalled();
   });
 
   test('does nothing when the page has no lab section', async () => {

@@ -8,7 +8,7 @@ import { fakeText } from './text-faker.mjs';
 import { placeholderDocx } from './zip.mjs';
 
 // Objects keyed by an employer, project, or similar identity-bearing name.
-const KEY_PARENTS = new Set(['careerEn', 'projectEn', 'publicPortfolio']);
+const KEY_PARENTS = new Set(['careerEn', 'projectEn', 'publicPortfolio', 'projectEvidence']);
 const BINARY = {
   '.png': placeholderPng,
   '.jpg': placeholderJpeg,

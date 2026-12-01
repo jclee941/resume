@@ -1,0 +1,87 @@
+const { escapeHtml } = require('../template-sanitizer');
+const { CASE_STUDIES = [], AUDIT_CASE } = require('../hero-content-data');
+
+const COPY = {
+  ko: {
+    title: '운영 사례 심층 검토',
+    open: '상세 검토',
+    outcomes: '구현과 운영 결과',
+    decisions: '설계 판단과 운영 인계',
+    flow: '구성 흐름',
+    tools: '사용 도구',
+    all: '전체 사례 보기',
+    audit: '감사 증빙 검토 데모',
+  },
+  en: {
+    title: 'Operational case studies',
+    open: 'Review details',
+    outcomes: 'Implementation and operational outcomes',
+    decisions: 'Design decisions and handoff',
+    flow: 'Architecture flow',
+    tools: 'Tools used',
+    all: 'Browse all case studies',
+    audit: 'Review audit evidence',
+  },
+  ja: {
+    title: '運用事例の詳細',
+    open: '詳細を見る',
+    outcomes: '実装と運用の成果',
+    decisions: '設計判断と運用引き継ぎ',
+    flow: '構成フロー',
+    tools: '使用ツール',
+    all: 'すべての事例を見る',
+    audit: '監査証跡レビュー',
+  },
+};
+
+/** @param {{ id?: string }} career @param {'ko' | 'en' | 'ja'} locale */
+function renderCareerCaseLinks(career, locale) {
+  const labels = COPY[locale];
+  const related = CASE_STUDIES.filter((item) => item.career && item.sourceId === career.id);
+  const links = related.map(
+    (item) =>
+      `<a href="#case-${escapeHtml(item.id)}" data-case-link="${escapeHtml(item.id)}">${escapeHtml(item.titles[locale])}</a>`
+  );
+  if (AUDIT_CASE && career.id === AUDIT_CASE.careerId) {
+    links.push(`<a href="#lab-audit">${labels.audit}</a>`);
+  }
+  if (!links.length) return '';
+  links.push(`<a href="#case-studies">${labels.all}</a>`);
+  return `<nav class="career-case-links" aria-label="${labels.title}">${links.join('')}</nav>`;
+}
+
+/**
+ * @param {{ careers?: Array<{id?: string, period: string, description?: string, achievements?: string[]}>, projects?: Array<{id?: string, period?: string, description?: string, achievements?: string[]}> }} data
+ * @param {'ko' | 'en' | 'ja'} locale
+ */
+function generateCaseStudies(data, locale) {
+  const labels = COPY[locale];
+  const cases = CASE_STUDIES.map((item) => {
+    const source = (data[item.career ? 'careers' : 'projects'] || []).find(
+      (entry) => entry.id === item.sourceId
+    );
+    if (!source) return '';
+    const title = item.titles[locale];
+    const description = source.description || '';
+    const outcomes = source.achievements || [];
+    const stack = item.stack;
+    return `<details class="case-study" id="case-${escapeHtml(item.id)}" data-case-id="${escapeHtml(item.id)}" data-case-icon="${escapeHtml(item.icon)}"><summary><span class="case-study__title">${escapeHtml(title)}</span><span class="case-study__period">${escapeHtml(source.period || '')}</span></summary><div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3><pre class="case-study__architecture">${escapeHtml(item.architecture)}</pre><h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div><button type="button" class="case-study__open" aria-haspopup="dialog" hidden>${labels.open}</button></details>`;
+  }).join('');
+  if (!cases) return '';
+  return `<section class="case-study-deep-dives" id="case-studies" aria-labelledby="case-study-heading"><h2 id="case-study-heading" class="case-study-deep-dives__title">${labels.title}</h2><div class="case-study-list">${cases}</div></section>`;
+}
+
+/** @param {string} locale */
+function renderFeaturedCaseLinks(locale) {
+  const lang = locale === 'en' || locale === 'ja' ? locale : 'ko';
+  const links = CASE_STUDIES.filter((item) => item.featuredLabels)
+    .reverse()
+    .map(
+      (item) =>
+        `<a href="#case-${escapeHtml(item.id)}" data-case-link="${escapeHtml(item.id)}">${escapeHtml(item.featuredLabels?.[lang] || '')}</a>`
+    )
+    .join('');
+  return `<nav class="career-case-links" aria-label="${COPY[lang].title}">${links}</nav>`;
+}
+
+module.exports = { generateCaseStudies, renderCareerCaseLinks, renderFeaturedCaseLinks };

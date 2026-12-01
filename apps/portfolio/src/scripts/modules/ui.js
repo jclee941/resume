@@ -1,5 +1,6 @@
 import { initContactCopy } from './contact-copy.js';
 import { initAnchorScroll } from './anchor-scroll.js';
+import { initLanguageLinks } from './language-links.js';
 import { onCoverLetterResize, overlapsCoverLetterText } from './cover-letter-overlap.js';
 import { animateGeometry } from './disclosure.js';
 import { preferredScrollBehavior } from './scroll-behavior.js';
@@ -7,6 +8,7 @@ import { onInitialScrollOffset } from './scroll-offset.js';
 
 export function initUI() {
   initAnchorScroll();
+  initLanguageLinks();
   initSectionAnalytics();
   initBackToTop();
   initMobileNav();

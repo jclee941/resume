@@ -58,7 +58,7 @@ describe('portfolio hiring appeal copy', () => {
         label: content.actions[0],
       }),
       expect.objectContaining({
-        href: locale === 'en' ? '/resume-en.pdf' : '/resume.pdf',
+        href: locale === 'ko' ? '/resume.pdf' : `/resume-${locale}.pdf`,
         label: content.actions[3],
       }),
       { href: '#featured-career', label: content.featuredCase.link },

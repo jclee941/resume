@@ -28,16 +28,16 @@ test.describe('Portfolio Homepage', () => {
   });
 
   test('should render and open deep-dive project cards', async ({ page }) => {
-    await page.locator('.project-more-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-js-ready', '');
     const deepDiveGrid = page.locator(SELECTORS.DEEP_DIVE_GRID);
     await deepDiveGrid.scrollIntoViewIfNeeded();
     await expect(deepDiveGrid).toBeVisible();
 
     const deepDiveCards = page.locator(SELECTORS.DEEP_DIVE_CARD);
     await expect(deepDiveCards.first()).toBeVisible();
-    await expect(deepDiveGrid.locator('.portfolio-icon').first()).toBeVisible();
     await expect(deepDiveGrid).not.toContainText(/[\u{1F300}-\u{1FAFF}]/u);
-    await deepDiveCards.first().click();
+    await deepDiveCards.first().locator('summary').click();
+    await deepDiveCards.first().locator('.case-study__open').click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();

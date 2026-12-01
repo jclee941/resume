@@ -1,92 +1,112 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
+const { CASE_STUDIES } = require('../../apps/portfolio/lib/hero-content-data');
 const { HERO_CONTENT } = require('./fixtures/owner-copy');
+test.use({ reducedMotion: 'reduce' });
 
-test.describe('Portfolio recruiter enhancements — case studies', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-  });
-
-  test('case-study deep dive section gives public context before cards', async ({ page }) => {
-    const section = page.locator('.case-study-deep-dives');
-    await expect(section).toBeHidden();
-    await page.locator('.project-more-btn').click();
-    await expect(section).toBeVisible();
-    await expect(section).toHaveAttribute('aria-labelledby', 'case-study-heading');
-    await expect(page.locator('#case-study-heading')).toContainText('운영 사례 심층 검토');
-    await expect(section.locator('.case-study-deep-dives__description')).toContainText('운영 맥락');
-    await expect(section.locator('.project-cards-grid')).toHaveAttribute('role', 'list');
-    await expect(section.locator('.project-cards-grid')).toHaveAttribute(
-      'aria-label',
-      '케이스 스터디'
-    );
-    await expect(section.locator('.project-card__cta').first()).toContainText('상세 검토');
-
-    await section.locator('.project-card').first().click();
-    await expect(page.locator('.deep-dive-overlay')).toHaveClass(/active/);
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          Boolean(
-            document.querySelector('.deep-dive-overlay.active')?.contains(document.activeElement)
-          )
-        )
-      )
-      .toBe(true);
-  });
-
-  test('localized pages do not leak Korean deep-dive cards', async ({ page }) => {
-    const koreanCardTitle = (
-      await page.locator('.case-study-deep-dives .project-card__title').first().innerText()
-    ).trim();
-    expect(koreanCardTitle.length).toBeGreaterThan(0);
-
-    for (const path of ['/en/', '/ja/']) {
-      await page.goto(path, { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('.case-study-deep-dives')).toHaveCount(0);
-      await expect(page.locator('body')).not.toContainText(koreanCardTitle);
-    }
-  });
-
-  test('deep dives open with the project list instead of a separate evidence shortcut', async ({
+const locales = /** @type {const} */ ([
+  ['ko', '/'],
+  ['en', '/en/'],
+  ['ja', '/ja/'],
+]);
+for (const [locale, path] of locales) {
+  test(`${locale}: all independent cases open localized details and restore focus`, async ({
     page,
-  }) => {
-    await expect(page.locator('.project-evidence-card__link, [data-evidence-project]')).toHaveCount(
-      0
+  }, testInfo) => {
+    await page.goto(path);
+    await expect(page.locator('#case-studies')).toBeVisible();
+    await expect(page.locator('#case-studies details[data-case-id]')).toHaveCount(7);
+    await expect(page.locator('.project-more-btn')).toHaveAttribute('aria-expanded', 'false');
+    for (const item of CASE_STUDIES) {
+      const detail = page.locator(`#case-${item.id}`);
+      await detail.locator('summary').click();
+      const launcher = detail.locator('.case-study__open');
+      await launcher.click();
+      const dialog = page.locator('.deep-dive-overlay.active');
+      await expect(dialog.locator('.deep-dive-header__title')).toHaveText(item.titles[locale]);
+      await expect(dialog).toContainText(item.decisions[locale]);
+      await expect(dialog.locator('.architecture-steps')).toBeVisible();
+      await expect(dialog.locator('.deep-dive-close')).toBeFocused();
+      await expect(dialog).toHaveCSS('opacity', '1');
+      await expect(dialog.locator('.deep-dive-panel')).toHaveCSS('opacity', '1');
+      await page.screenshot({ path: testInfo.outputPath(`case-${locale}-${item.id}.png`) });
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(launcher).toBeFocused();
+      await detail.locator('summary').click();
+    }
+    await page.screenshot({ path: testInfo.outputPath(`cases-${locale}.png`), fullPage: true });
+  });
+}
+
+test('career summaries open build and operations and preserve the case across locale changes', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const item of CASE_STUDIES.filter((entry) => entry.career).slice(0, 2)) {
+    const link = page.locator(`.featured-career [data-case-link="${item.id}"]`);
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page.locator('.deep-dive-overlay.active .deep-dive-header__title')).toHaveText(
+      item.titles.ko
     );
-    await expect(page.locator('.case-study-deep-dives')).toBeHidden();
-    await page.locator('.project-more-btn').click();
-    await expect(page.locator('.case-study-deep-dives')).toBeVisible();
-    const deepDivesAfterList = await page.evaluate(() => {
-      const list = document.querySelector('#project-list');
-      const deepDives = document.querySelector('.case-study-deep-dives');
-      return Boolean(
-        list &&
-        deepDives &&
-        list.compareDocumentPosition(deepDives) & Node.DOCUMENT_POSITION_FOLLOWING
-      );
-    });
-    expect(deepDivesAfterList).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(link).toBeFocused();
+  }
+  const selected = CASE_STUDIES[1];
+  await page.locator('a.lang-link[hreflang="en"]:visible').click();
+  await expect(page).toHaveURL(new RegExp(`/en/#case-${selected.id}$`));
+  await expect(page.locator(`#case-${selected.id}`)).toHaveAttribute('open', '');
+});
+
+test('Back closes the career-launched case and restores its launcher', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('.featured-career [data-case-link]').first();
+  await link.click();
+  await expect(page.locator('.deep-dive-overlay.active')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.deep-dive-overlay.active')).toHaveCount(0);
+  await expect(link).toBeFocused();
+});
+
+test('case dialog remains readable at phone width', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ja/');
+  await page.locator('.featured-career [data-case-link]').first().click();
+  const dialog = page.locator('.deep-dive-overlay.active');
+  await expect(dialog).toHaveCSS('opacity', '1');
+  await expect(dialog.locator('.deep-dive-panel')).toHaveCSS('opacity', '1');
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('case-ja-phone.png') });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.featured-career [data-case-link]').first()).toBeFocused();
+});
+
+test('all case content remains readable without JavaScript', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(new URL('/en/', testInfo.project.use.baseURL).href);
+  for (const item of CASE_STUDIES) {
+    const detail = page.locator(`#case-${item.id}`);
+    await detail.locator('summary').click();
+    await expect(detail.locator('.case-study__description')).toBeVisible();
+    await expect(detail.locator('.case-study__decisions')).toHaveText(item.decisions.en);
+    await expect(detail.locator('.case-study__open')).toBeHidden();
+  }
+  await context.close();
+});
+
+test('mobile primary CTA keeps readable text on accent background', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const primaryAction = page
+    .locator('.hero-cta')
+    .getByRole('link', { name: HERO_CONTENT.ko.actions[0] });
+  await expect(primaryAction).toBeVisible();
+  const styles = await primaryAction.evaluate((element) => {
+    const computed = window.getComputedStyle(element);
+    return { color: computed.color, backgroundImage: computed.backgroundImage };
   });
-
-  test('mobile primary CTA keeps readable text on accent background', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-
-    const primaryAction = page
-      .locator('.hero-cta')
-      .getByRole('link', { name: HERO_CONTENT.ko.actions[0] });
-    await expect(primaryAction).toBeVisible();
-
-    const styles = await primaryAction.evaluate((element) => {
-      const computed = window.getComputedStyle(element);
-      return {
-        color: computed.color,
-        backgroundImage: computed.backgroundImage,
-      };
-    });
-
-    expect(styles.backgroundImage).toContain('linear-gradient');
-    expect(styles.color).toBe('rgb(15, 17, 21)');
-  });
+  expect(styles.backgroundImage).toContain('linear-gradient');
+  expect(styles.color).toBe('rgb(15, 17, 21)');
 });

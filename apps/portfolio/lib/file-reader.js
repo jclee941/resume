@@ -124,6 +124,12 @@ function getFilesToRead(baseDir) {
       name: 'resumeEnPdfBuffer',
       optional: true,
     },
+    {
+      path: path.resolve(baseDir, '../../packages/data/resumes/master/resume_ja.pdf'),
+      encoding: null,
+      name: 'resumeJaPdfBuffer',
+      optional: true,
+    },
   ];
 }
 
@@ -188,6 +194,7 @@ async function bundleCss(baseDir) {
  * @property {Buffer} [resumePdfBuffer]
  * @property {Buffer} [resumeFullPdfBuffer]
  * @property {Buffer} [resumeEnPdfBuffer]
+ * @property {Buffer} [resumeJaPdfBuffer]
  * @property {string} mainJs
  * @property {string} cssContent
  */

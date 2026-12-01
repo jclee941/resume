@@ -332,7 +332,7 @@ tests depend on them.
 - **Award names**: a leading year is joined to the next word with a no-break space, so a
   narrow column never leaves the year alone on its line, and Japanese names get `<wbr>` where
   kanji meet katakana so they wrap between words instead of inside one; the visible text stays
-  verbatim.
+  verbatim. When an award references a public project, its link opens and focuses that card.
 - **Type**: labels in `--font-label`; values in `--font-sans`.
 - **Languages**: names and proficiency levels are translated at render time on KO and JA
   pages; the EN page shows the source values. Each language sits on its own line, and a
@@ -441,21 +441,22 @@ tests depend on them.
 
 ### Case-study grid and deep dive
 
-- **Structure**: JS-rendered `.case-study-deep-dives` grid of `.project-card` list items, each
-  holding a native `button.project-card__launcher[aria-haspopup="dialog"]` that opens
-  `.deep-dive-overlay`; the button is the card's only focus stop.
-- **Disclosure**: the section stays `hidden` until the project list's more button expands
-  it; that button's label mentions the case studies when they exist.
-- **Overlay body**: the component tiles sit under a localized heading (KO 핵심 구성, EN Key
-  components, JA 主な構成要素). Tiles use the resting accent wash and soft accent edge with
-  the component name in `--text-primary`; the success green stays reserved for status.
+- **Structure**: server-rendered `#case-studies` contains seven native `details.case-study`
+  rows in KO, EN and JA. Each summary names its case and period; the readable body remains
+  available without JavaScript. A `button.case-study__open` enhances it with the existing
+  `.deep-dive-overlay`. Canonical localized facts supply descriptions and outcomes; private
+  content-pack metadata owns case identity, source mapping and architecture.
+- **Disclosure**: the case list is independent of the project list's more button. Career
+  summary links open the matching case directly, including distinct build and operations
+  cases. Stable `#case-*` fragments survive locale switching and open the native details.
+- **Overlay body**: overview, available outcomes, architecture and tools use localized
+  headings. Empty outcomes and component sections are omitted.
 - **Architecture**: the project's box diagram is rendered as an ordered step list
   (`ol.architecture-steps > li.architecture-step`) at every width, with a down-arrow
   connector between steps and any text written between two boxes shown as that connector's
   caption. Captions sit on their own row above the step and wrap rather than being cut off.
   Only a diagram that yields fewer than two steps falls back to preformatted text.
-- **Motion**: cards fade in only under `prefers-reduced-motion: no-preference`; without
-  motion they render visible immediately.
+- **Motion**: native case rows render immediately without entrance animation.
 - **Dialog**: the overlay is the single scroll owner and the panel clips. The close control is
   a sticky in-flow 44px button (safe-area aware), visible at every scroll position. Opening
   moves focus to it exactly once; an open-instance token cancels pending entry work on close,
@@ -476,22 +477,22 @@ tests depend on them.
   auto-cycling demos, any request without a press, success animation, tooltips that hold
   required information.
 - **Required content**: the intro sentence that says which demos use synthetic data and which
-  one sends real requests; four tabs; per panel a title, one sentence saying what to try,
+  one sends real requests; five tabs; per panel a title, one sentence saying what to try,
   labelled controls and a result that states its reason; the per-demo items below.
 - **Data**: the simulated records use synthetic examples. The VPN conclusion comes from the documented career entry. Public addresses come from the documentation ranges (192.0.2.0/24,
   198.51.100.0/24, 203.0.113.0/24), private ones from 10.0.0.0/8, host names from `example.com`.
   No employer, client, person or real system appears in a demo.
-- **Structure**: `p.lab-intro`, then `div.lab` holding `div.lab-tabs` (four `button.lab-tab`)
-  and four `div.lab-panel` (ids `lab-firewall`, `lab-detection`, `lab-headers`, `lab-vpn`), each with
+- **Structure**: `p.lab-intro`, then `div.lab` holding `div.lab-tabs` (five `button.lab-tab`)
+  and five `div.lab-panel` (ids `lab-firewall`, `lab-detection`, `lab-headers`, `lab-vpn`, `lab-audit`), each with
   `h3.lab-panel__title`, `p.lab-panel__desc` and `div.lab-panel__body`. Panels are `div`s, so the
   page keeps one `section` per page region.
 - **Tabs**: WAI-ARIA tabs with automatic activation. Left/Right, Home and End move focus and
   selection, only the selected tab is in the tab order, and the selected tab takes
-  `--accent-wash-3` and a check glyph. Labels are one noun (KO 방화벽 정책/탐지 룰/응답 헤더/VPN 진단, EN
-  Firewall/Detection/Headers/VPN, JA ファイアウォール/検知ルール/ヘッダー/VPN診断). Tabs wrap
+  `--accent-wash-3` and a check glyph. Labels are one noun (KO 방화벽 정책/탐지 룰/응답 헤더/VPN 진단/감사 증빙, EN
+  Firewall/Detection/Headers/VPN/Audit evidence, JA ファイアウォール/検知ルール/ヘッダー/VPN診断/監査証跡). Tabs wrap
   without sideways scrolling at 320px, and no label breaks inside a word. A panel id in the URL
   hash selects that tab on load and on `hashchange`.
-- **Without JavaScript**: the tab row is hidden, all panels show in order. VPN evidence disclosures support native
+- **Without JavaScript**: the tab row is hidden, all panels show in order. VPN and audit evidence disclosures support native
   keyboard and touch input. The other panels show their explanatory note and disabled controls. Panels
   collapse to the selected one only under `html.js`.
 - **Session state**: nothing in the lab is stored. A reload returns every demo to its default and
@@ -534,6 +535,15 @@ tests depend on them.
   and mono tokens keep the label size.
 - **VPN diagnosis** (`#lab-vpn`) presents fictional device, session and change records as native
   disclosures. The last disclosure gives the documented incident finding and links to the role.
+- **Audit evidence review** (`#lab-audit`): primary action is to choose which evidence needs
+  follow-up. Reading priorities are the synthetic-example notice, approval/configuration/verification
+  comparison, then the selected explanation. A description list presents the change record;
+  three native `details` choices explain why an approval or configured value cannot replace
+  execution evidence. The missing verification record names the evidence needed without claiming
+  a successful test or audit result. `AUDIT_CASE.careerId` connects the demo and its actual role.
+  No private configuration, score, or invented employer outcome appears in the example.
+  Layout: existing lab panel and native disclosure recipe; label/value rows stack below a
+  32rem panel width, followed by full-width choices with `--control-min` targets and focus rings.
 - **Firewall policy simulator** (`#lab-firewall`): a packet (sample options, or source,
   destination, protocol and port fields) is evaluated top-down against an editable policy. The
   first enabled rule that matches decides, and an implicit deny closes the list. The table marks
@@ -626,7 +636,7 @@ tests depend on them.
 - `.recruiter-action-bar`: fixed glass bar above the safe area on ≤768px, labels in
   `--font-label`. It stays hidden while the hero actions or the cover letter are in view
   and sets `body.has-action-bar` while visible. Its three links size to their labels (at
-  least 44px wide) and never wrap, so localized labels such as PDF（韓国語） stay on one
+  least 44px wide) and never wrap, so localized labels such as 職務経歴書PDF stay on one
   line at 320px; the dismiss button stays a 44px square. Neighbouring controls keep
   `--space-2` between them; at 360px and below the bar reflows (the primary link on the first
   row, the other links and the dismiss button on the second) instead of shrinking targets.
@@ -710,7 +720,9 @@ full `--bg-secondary` band lose their tonal step exactly where the reader is loo
 - Touch targets are at least 44×44px (`--control-min`) with at least 8px between
   neighbours; focus-visible rings are 2px accent with offset (`--focus-ring-*`).
 - Control edges keep 3:1 against their surface (`--border-control`).
-- Print renders black on white with link targets and no interactive chrome.
+- Print renders black on white. The first page includes the full URL of the résumé PDF in
+  the reader's language. Project and career lists flow down the page, and web controls
+  such as copy buttons and lab tabs are hidden.
 
 ## 9. CSS Architecture
 

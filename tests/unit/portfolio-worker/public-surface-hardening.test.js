@@ -43,6 +43,24 @@ describe('public portfolio hardening', () => {
     }
   );
 
+  test.each(LOCALE_FILES.map((file, i) => [file, ['ko', 'en', 'ja'][i]]))(
+    '%s links the published evidence once beside the project repository',
+    (file, locale) => {
+      const dir = 'packages/data/resumes/master';
+      const { projectEvidence } = JSON.parse(read(`${dir}/web-data-overrides.json`));
+      const data = generateWebData(JSON.parse(read(`${dir}/${file}`)), locale);
+      for (const [id, proof] of Object.entries(projectEvidence)) {
+        const project = data.projects.find((p) => p.id === id);
+        const html = generateProjectCards([project], `project-evidence:${file}:${id}`);
+        const destinations = [...html.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]);
+        expect(destinations).toContain(project.githubUrl);
+        expect(destinations).toContain(proof.url);
+        expect(new Set(destinations).size).toBe(destinations.length);
+        expect(html).toContain(proof.labels[locale]);
+      }
+    }
+  );
+
   test.each(LOCALE_FILES)(
     '%s keeps restored contact evidence out of web-data phone projection',
     (file) => {

@@ -10,7 +10,7 @@ const extras = (count) => '<li data-project-extra="true"></li>'.repeat(count);
 
 describe('generateProjectMore()', () => {
   test.each([
-    ['ko', '프로젝트 3개·심층 사례 더 보기', '접기'],
+    ['ko', '프로젝트 3개 더 보기', '접기'],
     ['en', 'Show 3 more projects', 'Show fewer'],
     ['ja', '他3件のプロジェクトを表示', '閉じる'],
   ])('%s labels name the action and carry the count', (locale, more, less) => {
@@ -20,12 +20,6 @@ describe('generateProjectMore()', () => {
     expect(html).toContain(
       `data-label-closed="${more}" data-label-open="${less}">${more}</button>`
     );
-  });
-
-  test('only Korean pages mention the case studies mounted after the list', () => {
-    expect(generateProjectMore(extras(2), 'ko')).toContain('심층 사례');
-    expect(generateProjectMore(extras(2), 'en')).not.toMatch(/case stud/i);
-    expect(generateProjectMore(extras(2), 'ja')).not.toContain('詳細事例');
   });
 
   test('renders nothing without collapsed projects', () => {

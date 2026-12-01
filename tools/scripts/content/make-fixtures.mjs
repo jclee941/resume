@@ -19,6 +19,7 @@ export const FIXTURE_SELECTION = [
   'packages/data/resumes/master/resume_master.md',
   'packages/data/resumes/master/resume_summary.md',
   'packages/data/resumes/master/resume_summary_en.md',
+  'packages/data/resumes/master/resume_summary_ja.md',
   'packages/data/resumes/generated/ta.pptx',
   'apps/portfolio/index.html',
   'apps/portfolio/index-en.html',

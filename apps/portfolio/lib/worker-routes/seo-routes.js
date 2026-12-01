@@ -175,6 +175,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         '/resume.pdf': 'resume_jclee.pdf',
         '/resume-full.pdf': 'resume_jclee_full.pdf',
         '/resume-en.pdf': 'resume_en.pdf',
+        '/resume-ja.pdf': 'resume_ja.pdf',
       };
       const downloadName = pdfDownloads[url.pathname];
       if (downloadName) {

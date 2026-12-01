@@ -2,6 +2,7 @@ import { getRoleProfiles } from './recruiter-enhancements-data.js';
 import { roleProofCountText } from './recruiter-role-proofs.js';
 import { flipReorder, scrollBehavior } from './recruiter-role-motion.js';
 import { syncMatchBadges } from './recruiter-match-badge.js';
+import { refreshProjectMore } from './project-more.js';
 
 /**
  * @param {Element[]} cards
@@ -170,6 +171,7 @@ export function bindRoleControls(cards, proofCounts) {
             clearRoleFocus(cards);
             syncMatchBadges(cards, () => false);
             reorderCardsForRole(cards);
+            refreshProjectMore();
             if (status) status.textContent = '';
           };
           if (list) flipReorder(list, cards, restore);
@@ -191,6 +193,7 @@ export function bindRoleControls(cards, proofCounts) {
           });
           syncMatchBadges(cards, (card) => cardMatchesRole(card, role));
           const orderedCards = reorderCardsForRole(cards, role);
+          refreshProjectMore();
           if (status) {
             status.textContent = selectedRoleStatusText(
               selectedRole,

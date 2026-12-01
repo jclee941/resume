@@ -15,7 +15,7 @@ async function expectHiringPath(hero, content, locale) {
   );
   await expect(hero.getByRole('link', { name: content.actions[3], exact: true })).toHaveAttribute(
     'href',
-    locale === 'en' ? '/resume-en.pdf' : '/resume.pdf'
+    locale === 'ko' ? '/resume.pdf' : `/resume-${locale}.pdf`
   );
   const caseLink = hero.getByRole('link', { name: content.featuredCase.link, exact: true });
   await expect(caseLink).toHaveAttribute('href', '#featured-career');

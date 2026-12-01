@@ -9,8 +9,8 @@
   *::after {
     animation: none !important;
     transition-property:
-      opacity, visibility, color, background-color, border-color, outline-color,
-      text-decoration-color, box-shadow !important;
+      opacity, color, background-color, border-color, outline-color, text-decoration-color,
+      box-shadow !important;
     scroll-behavior: auto !important;
   }
 }

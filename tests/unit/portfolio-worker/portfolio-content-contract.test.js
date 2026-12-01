@@ -92,7 +92,9 @@ describe('portfolio first-screen hiring decision contract', () => {
       for (const term of requiredTerms) {
         expect(plainHtml).toContain(escape(term));
       }
-      expect(html).toContain(locale === 'en' ? 'href="/resume-en.pdf"' : 'href="/resume.pdf"');
+      expect(html).toContain(
+        locale === 'ko' ? 'href="/resume.pdf"' : `href="/resume-${locale}.pdf"`
+      );
       expect(html).toMatch(/href="mailto:/);
     }
   });

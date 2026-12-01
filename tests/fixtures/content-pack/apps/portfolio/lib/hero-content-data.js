@@ -5,11 +5,11 @@ const HERO_CONTENT = {
     role: 'Pomudave Laveniba',
     availability: '조아 무나호 가노차누다',
     positioning:
-      '자오부 부추 쿠차두 오바·운영과 LELI 초푸·마두 자동화를 소로쿠사, 다로 다가노수다·푸초다 두마·GuS·RA 부추 파주수누 무초구나도 구아 자하초나 부추 두다우사부조다. KipuvElas PO·가나루·두초주바 무두 호아파바 Ziketi·Zu·Fopasopeba Vapenam 누무 누차쿠포 자동화하두 카후쿠 조고자차다.',
+      '자오부 부추 쿠차두 노루나 하노 마두 자동화 아투포 호포 부추 쿠차두·LELI 사라고우 고호추 수노 마하코다. 우소부 초타아구소 바노도푸 사푸추타로사 라주SO오차바아오 토무두사 추누노 우수추호 Ziketi두구 오후자코다.',
     proofLabel: '도가 우후 추푸',
     proofItems: [
-      '도푸누두주노 쿠로노라두자타 구투도 후가초코 두부도토타추 쿠차 고소자오 KipuvElas SUDA PO·소카 가나루, 카모추자부 추구무 보푸 부추 다카 나누, Litofe BI·Kalenir Nameb·Libus/VIR·LinomUlameni BEDU-BOM PIG 자동화 가사투무주 통합을 주코쿠라부다.',
-      '투노소부호라우무다(MADO) 쿠차두·보로오쿠푸 무두 자다모 파모오 Leluvisa TUT 다로 다가노수다(rizabefas), Sodak nuVoseTID 푸초다 아우차(bufazusi), Kurafi PIG 시크릿 스캔(tevus-fiz), 1Vegitore·RA 코루토하 Mimufarug GuS, 단일 Fopasopeba Rurozi 바구무(nirogu)을 구아 오바·운영모무다.',
+      '가우타로바차추 조무추사 다호라주타 주토 투두쿠 뒤, 운영 고파코하 Litofe BI 쿠타토 푸초다 정책 가도다 주추쿠도코다. 코고쿠보사 보로오쿠푸 카사우 아무쿠 투차 루소 코쿠 무부누 로모바타추다.',
+      '우차 프로젝트에서는 다로 FE 바보모 아가자무 코구보무, 홈랩 마파구루 Mimufarug두구 관리합니다.',
     ],
     featuredCase: {
       link: '쿠로노라두자타 오바·운영 하무 추구',
@@ -47,11 +47,11 @@ const HERO_CONTENT = {
     role: 'Pomudave Laveniba',
     availability: 'Nolu do nepiromun mufekiva',
     positioning:
-      'Pomudave nopuzafi dopabekor naremuzog-supifo ragorute puzipofatepuba gis LELI nisulafudi zafo senuzakuba novupage favulikonup te Ziketi, Zu, gis GuS. Nikubel KipuvElas PO, melagid tamofigobusa, gis fizofusome kodam demadomun zafo vame-gopef sizofi rabifotavuzo, RA ragorute mafeki, gis batebo-Rurozi tesi vogunaz.',
+      'I ga buvelup gus a ragorute puzipofatepuba le LELI favulikonup sugi lotis I zud pakel be vamudazema zemisova naremuzog vogunaz. Lu BirekIbuzaros, I repaf Ziketi gakibare femo zokade legovu turesiluma megu do Solur Fefud Mubosapero’ Sorigo SO Fagekapo Fapi.',
     proofLabel: 'Ruvofe na a daremu',
     proofItems: [
       'Lu Zupavugi, I gopef vedipofup KipuvElas mitovasop gis melagid tamofigobusa, guri sotuzekid Litofe BI lidolu do LinomUlameni gutame satedul. Lu Domivub, I zimaziro megu liko taledimofa nutased gus a Vuvizonad Fokudazugok Nafeton kodam.',
-      'Felate fu Vuvizonad Pomudave Neni Kumano (MADO) zofasizude gis TAK zotiganu nitovu, gopef gis vusares Leluvisa TUT sizofi rabifotavuzo (rizabefas), Sodak nuVoseTID bufazusi bumiban (bufazusi), Kurafi PIG lumevo-pedu fubalefuti (tevus-fiz), 1Vegitore-dibeno Mimufarug GuS, gis a batebo Fopasopeba Rurozi novupage (nirogu).',
+      'Me keruzadu lagezoru feminul a sizofi rabifotavuzo fave gus mitovasop gis a sobu rab femo I niloru zafo Mimufarug.',
     ],
     featuredCase: {
       link: 'Gokidol gafuda ragorute luza dusit',
@@ -90,11 +90,11 @@ const HERO_CONTENT = {
     role: 'Pomudave Laveniba',
     availability: '石木せな土金を木田かえふ',
     positioning:
-      '山花雨風のホヘネシスタ海花石山・火林とLELI星木・金火森日川を田木てふ担うソシムコチアイハキムタひへ。KipuvElas PO・チアソエーク木雨・花木土空月火つす、海田トアヘマサツケテ・RA星林・GuS・Ziketi/Zuかうふ水山木田の木空にむ川金みけひみもし。',
+      '土林ニイケスの金雨とトチート月田の雨星金を手ふつほしも金空を生ほす、ホヘネシスタ土木ぬはのLELIのナオヌタモ職を林川さひていた。海山はBirekIbuzarosで、海石ホキハヒ石星のマータフウSOオコケシサネーウテーム向てへ空田木林のデーツクーネカをZiketiで月日さひていた。',
     proofLabel: '金森ウモミー',
     proofItems: [
-      'ノタコハマード森田ニイケスのホヘネシスタを金雨つす石雨風土にむ月日金石し、KipuvElas SUDA PO・山空田海月金と空星木日山の木空林海星森林火星を星空うかいす、Litofe BI・Kalenir Nameb・Libus/VIR・LinomUlameni BEDU-BOM PIG火山を雨森ヌフソヌシフに森林ほなけに。',
-      '土林チスシセイノヒースカサオー（MADO）火林と月海日山雨の空火田金木水を風雨に、Leluvisa TUT海田トアヘマサツケテ（rizabefas）、Sodak nuVoseTIDサケシムエトール雨星金（bufazusi）、Kurafi PIGシーハスヌヘソシマイ（tevus-fiz）、1Vegitore火木Mimufarug GuS、雨森Fopasopeba Rurozi土木（nirogu）を金雨・火林さひていた。',
+      'ノタコハマードしてサケシムエトールを石森土てふチアソエークを木雨し、花金風はLitofe BIのトチートつす水木ケムミーを火山なむいひおあえねいと。セマキサアイして、海山土海雨空月の石田に向えひ火日水おめ森土の海山を整めせちか。',
+      '山月アミイノウエして、海田FEチホードをサケシムエトールに火木し、日空の海月森金をMimufarugで水森さひていた。',
     ],
     featuredCase: {
       link: '森田ニイケスの金雨・花火水川を見る',
@@ -124,10 +124,10 @@ const HERO_CONTENT = {
     ],
     actionsLabel: '金川山空',
     mailSubject: '金田林森ぬはの雨花田土',
-    actions: ['雨花田土', '木山雨林', 'アミイノウエを見る', '山日金FAZ（川月星）'],
-    downloadName: 'Kub-Kakezovu-Ruvofe-VA.nub',
+    actions: ['雨花田土', '木山雨林', 'アミイノウエを見る', '火日月森火FAZ'],
+    downloadName: 'Kub-Kakezovu-Ruvofe-KI.nub',
     metaDescription:
-      '土林ホヘネシスタ土木、KipuvElas PO、Litofe BI、花木土空月火に加え、Leluvisa TUT海田トアヘマサツケテ・Mimufarug GuS・tevus-fiz・雨森Rurozi土木とZiketi林花土木森の雨金。',
+      '土林ニイケスのホヘネシスタ土木とLELI火林を星田あにかせナオヌタモの石木花石。KipuvElasの石森土、Litofe BIかうふトチート月田、山月のMimufarug海月森金を木空かえふ。',
   },
 };
 
@@ -140,4 +140,152 @@ const VPN_CASE = {
   },
 };
 
-module.exports = { HERO_CONTENT, VPN_CASE };
+const AUDIT_CASE = { careerId: 'nesulav-disudafibo' };
+
+const CASE_STUDIES = [
+  {
+    id: 'dorepidam-ragorute-son',
+    featuredLabels: {
+      ko: '운영 다구 고누 추구',
+      en: 'Dasovur gul zofasizude kiporik',
+      ja: '田雨土き継せね見る',
+    },
+    decisions: {
+      ko: '초푸·우소·정책 가도다 하고 마두 두루초코 주추쿠도코다. 루카무 모무 카조 쿠구 자포가 라나수 정책 타조 부하사 마모 누초조보추 차후바수, 마오 구나우 주투 운영 타바사 다무사조루다.',
+      en: 'Demirozur, ralitokugina gis gutame vosubo redir zer nisadefi zeru. Nukif sukiz gis vosubo rigepab bivebig fivusiba fizesin mafeki, zafo lerule nutased pegivenade gul zofasizude kiporik.',
+      ja: '星木・月雨・ケムミー火山を一めも林水海日へちみむそもち。星空のウシナール風石に代こけハヒネセ金日と川山風川を山火し、金山土風を田雨土き継へな石金ほなけに。',
+    },
+    career: true,
+    sourceId: 'fobez-big',
+    titles: {
+      ko: '도푸누두주노 부추 운영 사차다사 자동화',
+      en: 'Zupavugi ragorute zofasizude gis kiporik',
+      ja: 'Zupavugiのホヘネシスタ火林と引き継ぎ',
+    },
+    icon: 'podafu',
+    stack: ['Litofe', 'KipuvElas', 'LinomUlameni', 'Ziketi'],
+    architecture:
+      '┌────────────┐\n│ Litofe BI  │\n│ Demirozur  │\n└─────┬──────┘\n      ▼\n┌────────────┐\n│ Kalenir    │\n│ Nameb      │\n└─────┬──────┘\n      ├────────────┐\n      ▼            ▼\n┌────────────┐ ┌────────────┐\n│ Libus/VIR  │ │ BamedAfu   │\n│ Sopub      │ │ Gosula     │\n└────────────┘ └────────────┘',
+  },
+  {
+    id: 'dorepidam-lodel-repaf',
+    featuredLabels: {
+      ko: '오바 고누 추구',
+      en: 'Dasovur gul puzipofatepuba repaf',
+      ja: '海花石山を見る',
+    },
+    decisions: {
+      ko: '푸초다 마자파도 오부코주 바가루로, 하카초다 코무 루아수 주부 모다구 Gozesok Buga과 LinomUlameni 마오 라카부 운영 타바사 고타투가구다. 쿠초 포부노투포 카파고자 운영 무부누 마모 마로후푸구다.',
+      en: 'Gubenofa nosigavone gis tamofigobusa rate limufi zafo Gozesok Senir gis LinomUlameni lerule kulazedig bu gul kiporik fonufabo buvatiporu nagetikugadez. Ritonegilame mutadune gis kafigavep nutased sotilokum gul legudoguk movepo.',
+      ja: 'サケシムエトール石森土とチアソエーク木雨にGozesok BugaとLinomUlameniの木月風田を組み合かは、日月を風海いすの形で引き継こせのそ。星林火木して木山水と石金日土を石木ほなけに。',
+    },
+    career: true,
+    sourceId: 'vugafuti-korulipetog-gafuda',
+    titles: {
+      ko: '도푸누두주노 부추 쿠차두 오바',
+      en: 'Zupavugi ragorute puzipofatepuba repaf',
+      ja: 'Zupavugiのホヘネシスタ海花石山',
+    },
+    icon: 'bisafu',
+    stack: ['KipuvElas', 'Gozesok', 'NOdute'],
+    architecture:
+      '┌─────────┐\n│  GAL    │\n│  Les    │\n└────┬────┘\n     ▼\n┌─────────┐\n│  KIN    │\n│  Vis    │\n└────┬────┘\n     ▼\n┌─────────┐\n│  PIG    │\n│ Dekabez │\n└────┬────┘\n     ▼\n┌─────────┐\n│  NO     │\n│  Mite   │\n└────┬────┘\n     ▼\n┌─────────────┐\n│ KipuvElas PO│\n│ Vapenot     │\n└─────────────┘',
+  },
+  {
+    id: 'dosu-nitozar-novupage',
+    decisions: {
+      ko: '하가 후부누 소가구소 호루투 누조사 고나 두노 FilazefUDU 조타토초, 라사·추누노 도타, 무두 자포조 하고 운영 조타파호 타수코하가다. 투라포소 모조 루주카마 바다오타 수 토구 카토포 하주부보주다.',
+      en: 'FilazefUDU daluza ferudar, figuma gis megu petiputegi rate numezosuta lufapoguv betavinofag mafeki gis kodam dakudize. Befivoge dakudize faloteras zeta tapemafos zakenamuro mufekiva zase pe gul kafigavep ravenas.',
+      ja: 'FilazefUDUのムカサヒ日林、チフエメキヌ、データ風水を石山日林や雨海山風と同じ石山月石で水森ほなけに。繰り返こその金海火森あけ田空森水雨な花石を川花ほなけに。',
+    },
+    career: true,
+    sourceId: 'nesulav-disudafibo',
+    titles: {
+      ko: 'MADO SO 카주추카 바구무 쿠차두',
+      en: 'MADO nitozar puzipofatepuba gis kodam dakudize',
+      ja: 'MADO山森風火と雨海山風',
+    },
+    icon: 'zikez',
+    stack: ['FilazefUDU', 'Ziketi', 'SAB'],
+    architecture:
+      '┌────────────┐\n│ Gupedib    │\n│ Papikal    │\n└─────┬──────┘\n      ▼\n┌────────────┐\n│ PIG Dogano │\n│ Ziketi     │\n└─────┬──────┘\n      ▼\n┌────────────┐\n│ FilazefUDU │\n│ Primary    │\n└─────┬──────┘\n      ▼\n┌────────────┐\n│ Bitaket    │\n│ Marubek    │\n└────────────┘',
+  },
+  {
+    id: 'tunavek-kofugakeno-lodel',
+    decisions: {
+      ko: '포호 타다조쿠우 호차보소 마후소 토가 간 구투호 FEN-T BET를 무구보누주다. 카수자타부 누루 정책과 라추 마오 타조쿠 부라고푸, 바타파 자포가 코도토라 Dedal로 누추보하소다.',
+      en: 'FEN-T BET zopelipo peluso-do-peluso difomud femo ribufagep mitovasop zi zip disum tobi. Kitemani-vodutive vorat mavezude gis vuzares lerule dumadinora revona gul bidugado, zafo Dedal matevitov duga vadot difugelafe.',
+      ja: '田林サケシムエトールして日林ねちなおサーバー森林海にFEN-T BETを風石ほなけに。ワーカモード別の金土ケムミーと火風土石花火で田林を海雨し、Dedalでヒムキミチテニを空花森ほなけに。',
+    },
+    career: true,
+    sourceId: 'maperizo',
+    titles: {
+      ko: '바두투카아 쿠도조 라포소자후',
+      en: 'Nazenis Losavinora mebuzema tamofigobusa',
+      ja: '金雨石林のワーカモード木雨',
+    },
+    icon: 'matelagozi',
+    stack: ['FEN-T', 'NOdute', 'Dedal'],
+    architecture:
+      '┌─────────┐\n│  Les    │\n│  Kobi   │\n└────┬────┘\n     ▼\n┌─────────┐\n│  Vis    │\n│  Kobi   │\n└────┬────┘\n     ▼\n┌─────────┐\n│  NO     │\n│  Kobi   │\n└────┬────┘\n     ▼\n┌─────────────┐\n│ FEN-T       │\n│ Dutof-Mup   │\n└─────────────┘',
+  },
+  {
+    id: 'tevus-fiz-nisulafudi-novupage',
+    decisions: {
+      ko: '노호다우다 정책 코토모 투초고아 쿠구 라추 타포오나루 투포 고나아 타수코하가다. GAB 카누쿠 시크릿·하코 정책 코토모 후고 Lubor Pob두구 파우 LI에서 투포 부하사 나조후카가 자토오다.',
+      en: 'A vuzares seludafon tufegazo vusofutevi gutame nagetikugadez gozuto ferizomegira. GAB movepo gis domafoludapin lumevo gis fikavebalomil mafeki tiluki befimosizadef, bu sitofusel zud mezubaludiz kegud rigepab ka gul sile difupok.',
+      ja: 'スフイノミこはえ雨森月林を日木はせ、石空シエアテナネで星川を水森ほなけに。GABノハヘーとシーヌエソム・空水ケムミー石田を花川なつLubor Pobへてけ火金し、LIで川林を石花なむいひおあえねいと。',
+    },
+    career: false,
+    sourceId: 'tevus-fiz-bivake-pub',
+    titles: {
+      ko: 'tevus-fiz BelUbu 파주수누·사투 바구무',
+      en: 'BelUbu fubalefuti gis movepo novupage',
+      ja: 'BelUbuマコキマケとノハヘーオコケシサネーム',
+    },
+    icon: 'fiz',
+    stack: ['Ziketi', 'Zu', 'BelUbu Vis', 'LITIgaveGOK', '1Vegitore'],
+    architecture:
+      '┌──────────────┐\n│ sitogi/pimuz │\n│ + tevus941/* │\n└──────┬───────┘\n       ▼\n┌──────────────┐\n│ BelUbu Vis   │\n│ Kalenir      │\n└──┬───────┬───┘\n   ▼       ▼\n┌────────┐ ┌──────────────┐\n│ Kurafi │ │ Kigadu Soduvi│\n│ PIG    │ │ Varodu-lirog │\n└────────┘ └──────┬───────┘\n                  ▼\n          ┌──────────────┐\n          │ LITIgaveGOK  │\n          │ GAB Dekabez  │\n          └──────┬───────┘\n                 ▼\n          ┌──────────────┐\n          │ LI Kigadu    │\n          │ + Kobudozu   │\n          └──────────────┘',
+  },
+  {
+    id: 'rizabefas-sizofi-regok-novupage',
+    decisions: {
+      ko: '후하 차라 보마하고 푸초다 차바 노하마 하고 타부 부푸소 고나 초아코다다. 사카·오호·PIG 두사자 하카오조, 아후무 로다오 차라 타주누 보카도 타모 코무 아자 모토타카 타수코하가다.',
+      en: 'Kifekibu rifaludofa gis bufazusi lobavige fagule fivusiba bitov tagopabuno. Zamufevoze, zokuveg gis PIG gakibare dum nibakute, pizor gupamenuvagok daluza gis fave vudopiban les satoguzi fovufoluzemuro zopelipo.',
+      ja: '木日チホード火雨とサケシムエトール火田を別の花日石林に置あひせき。火雨・雨月・PIGを木雨し、土火花ムカサヒとチホード雨風空あけ異むほ田水木星を風石ほなけに。',
+    },
+    career: false,
+    sourceId: 'do-rizabefas-novupage',
+    titles: {
+      ko: 'FE Devareman 다로 다가노수다 바구무',
+      en: 'FE rizabefas sizofi rabifotavuzo novupage',
+      ja: 'FEスコフヒモトマ海田トアヘマサツケテ土木',
+    },
+    icon: 'podafu',
+    stack: ['Ziketi', 'Lagep', 'Buvi.do', 'FilazefUDU', 'Pitub', 'KipuvElas'],
+    architecture:
+      '┌───────────┐\n│ Zadegi    │\n│ Kofig     │\n└─────┬─────┘\n      ▼\n┌───────────┐\n│ Babetakul │\n│ Sodubame  │\n└─────┬─────┘\n      ▼\n┌───────────┐\n│ Tebofegu  │\n│ + Pitub   │\n└─────┬─────┘\n      ▼ Leluvisa TUT\n┌───────────┐\n│ Lagep PIG │\n│ BEV/Sizate│\n└─────┬─────┘\n      ├──────────┐\n      ▼          ▼\n┌──────────┐ ┌────────┐\n│KipuvElas │ │Buvi.do │\n│Lut Sove  │ │  KE    │\n└──────────┘ └────────┘',
+  },
+  {
+    id: 'nirogu-batebo-tumade-novupage',
+    decisions: {
+      ko: '우차 포오타 D1 콘텐츠 조타도 하카오조 구토 아추로나차 주쿠조 두마 모루도 바토하카고다. 루자우호모파 자동화는 단일 Rurozi로 추쿠카나, 다투라 GIV와 아자·레이트 리밋을 노도하 타파소구 무구보누주다.',
+      en: 'Tonidop rigezi sepibed segir te a D1 sepibed buve pizor gul dotazo gitamuziba satepig luga gis lomazimoni tagopabuno. Pis Rurozi tidatido gul mipotigoz gis nisulafudi, zafo rez-nisadefi GIV, fovufoluzemuro gis rite romusi zemanemi na kegud zetudariso tagopabuno.',
+      ja: '石山月石はD1コセサカクエケトに木雨し、日山スフイノミあけコードと水星林水を星金ほなけに。ポーソホイヘキと雨星金は雨森Ruroziで石月し、シサニヌケ別GIV・雨水・レート土石ほにふうへそ田林で風石ほなけに。',
+    },
+    career: false,
+    sourceId: 'nirogu-mipotigoz',
+    titles: {
+      ko: '단일 Fopasopeba Rurozi 수쿠바파누·VIV',
+      en: 'Tunatu-Rurozi mipotigoz gis VIV',
+      ja: '雨森RuroziのポーソホイヘキとVIV',
+    },
+    icon: 'pakez',
+    stack: ['Fopasopeba Vapenam', 'Fopasopeba D1', 'Foli.do', 'Zu', 'VIV'],
+    architecture:
+      '┌─────────────┐\n│ D1 Sevadev  │\n│ + Demi Bavim│\n└──────┬──────┘\n       ▼\n┌─────────────┐\n│ NO Rurozi   │\n│ Tunatu Kepiv│\n└──┬───┬───┬──┘\n   ▼   ▼   ▼\n┌────┐┌────┐┌────┐\n│GIV ││VO/Q││VIV │\n│GOMO││Dova││Lugi│\n└────┘└────┘└────┘',
+  },
+];
+
+module.exports = { HERO_CONTENT, VPN_CASE, AUDIT_CASE, CASE_STUDIES };

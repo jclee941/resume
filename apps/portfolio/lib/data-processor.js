@@ -4,6 +4,7 @@
  */
 
 const crypto = require('crypto');
+const { generateCaseStudies } = require('./cards/case-studies');
 
 const { TEMPLATE_CACHE } = require('./config');
 const { validatePortfolioData } = require('./validators');
@@ -85,6 +86,9 @@ function processProjectData({
   }
 
   const templates = {
+    caseStudiesHtml: generateCaseStudies(projectData, 'ko'),
+    caseStudiesEnHtml: generateCaseStudies(projectDataEn || projectData, 'en'),
+    caseStudiesJaHtml: generateCaseStudies(projectDataJa || projectData, 'ja'),
     resumeCardsHtml: generateCareerSection(
       projectData.careers,
       'ko',
@@ -189,6 +193,9 @@ function processProjectData({
     profileBentoHtml: generateProfileBento(projectData, 'ko'),
     profileBentoEnHtml: generateProfileBento(projectDataEn || projectData, 'en'),
     profileBentoJaHtml: generateProfileBento(projectDataJa || projectData, 'ja'),
+    printPdfUrl: projectData.resumeDownload?.pdfUrl || '',
+    printPdfEnUrl: projectDataEn?.resumeDownload?.pdfUrl || '',
+    printPdfJaUrl: projectDataJa?.resumeDownload?.pdfUrl || '',
     heroPortraitHtml: generateHeroPortrait(projectData, 'ko', photo),
     heroPortraitEnHtml: generateHeroPortrait(projectDataEn || projectData, 'en', photo),
     heroPortraitJaHtml: generateHeroPortrait(projectDataJa || projectData, 'ja', photo),

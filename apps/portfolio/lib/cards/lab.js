@@ -17,13 +17,14 @@ const LAB_DEMOS = [
   require('./lab-detection'),
   require('./lab-headers'),
   require('./lab-vpn'),
+  require('./lab-audit'),
 ];
 
 /** @type {LabCopy} */
 const INTRO = {
-  ko: '브라우저에서\u00a0바로\u00a0동작하는\u00a0데모입니다. 방화벽\u00a0정책과\u00a0탐지\u00a0룰\u00a0데모는 합성\u00a0데이터를\u00a0쓰고, 응답\u00a0헤더\u00a0점검은 이\u00a0사이트에 실제\u00a0요청을\u00a0보냅니다.',
-  en: 'These demos run in your browser. The firewall and detection demos use synthetic data; the header check sends real requests to this site.',
-  ja: 'ブラウザー上でそのまま動くデモです。ファイアウォールと検知ルールのデモは\u200b合成データを使い、ヘッダー点検は\u200bこのサイトに\u200b実際のリクエストを送ります。',
+  ko: '브라우저에서\u00a0바로\u00a0동작하는\u00a0데모입니다. 방화벽·탐지·VPN·감사\u00a0데모의\u00a0상황은 합성\u00a0예시이며, 응답\u00a0헤더\u00a0점검은 이\u00a0사이트에 실제\u00a0요청을\u00a0보냅니다.',
+  en: 'These demos run in your browser. Firewall, detection, VPN and audit scenarios are synthetic examples; the header check sends real requests to this site.',
+  ja: 'ブラウザー上でそのまま動くデモです。ファイアウォール・検知・VPN・監査のシナリオは\u200b架空の例です。ヘッダー点検は\u200bこのサイトに\u200b実際のリクエストを送ります。',
 };
 
 /** @type {LabCopy} */

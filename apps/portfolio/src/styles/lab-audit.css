@@ -1,0 +1,81 @@
+.lab-audit {
+  display: grid;
+  gap: var(--space-6);
+  color: var(--text-secondary);
+}
+
+.lab-audit dl {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.lab-audit dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--border-primary);
+}
+
+.lab-audit dt {
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+}
+
+.lab-audit dd {
+  margin: 0;
+  max-inline-size: var(--measure-prose);
+}
+
+.lab-audit__choices {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-audit summary {
+  min-height: var(--control-min);
+  padding: var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  color: var(--color-accent-strong);
+  background: var(--surface-interactive);
+  cursor: pointer;
+}
+
+.lab-audit summary:focus-visible,
+.lab-audit__source:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lab-audit summary:active {
+  background: var(--state-pressed-bg);
+}
+
+@media (hover: hover) {
+  .lab-audit summary:hover {
+    background: var(--state-hover-bg);
+    border-color: var(--state-hover-border);
+  }
+}
+
+.lab-audit details > p {
+  max-inline-size: var(--measure-prose);
+  padding: var(--space-4) var(--space-3);
+}
+
+.lab-audit__source {
+  justify-self: start;
+  min-height: var(--control-min);
+  padding-block: var(--space-3);
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
+@container lab-body (max-width: 32rem) {
+  .lab-audit dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}

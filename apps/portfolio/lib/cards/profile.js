@@ -2,6 +2,7 @@
 
 const { escapeHtml } = require('../template-sanitizer');
 const { formatAwardName } = require('./text-breaks');
+const { projectAnchor } = require('./project-review');
 
 /** @type {Record<string, Record<string, string>>} */
 const LANGUAGE_LABELS = {
@@ -24,6 +25,7 @@ const PROFILE_LABELS = {
     education: '학력',
     languages: '어학',
     awards: '수상',
+    awardProject: '수상작 보기',
     openSource: '오픈소스',
     military: '병역',
     photoAlt: (/** @type {string} */ name) => `${name} 증명사진`,
@@ -32,6 +34,7 @@ const PROFILE_LABELS = {
     education: 'Education',
     languages: 'Languages',
     awards: 'Awards',
+    awardProject: 'View award-winning project',
     openSource: 'Open source',
     military: 'Military service',
     photoAlt: (/** @type {string} */ name) => `Photo of ${name}`,
@@ -40,6 +43,7 @@ const PROFILE_LABELS = {
     education: '学歴',
     languages: '語学',
     awards: '受賞',
+    awardProject: '受賞作品を見る',
     openSource: 'オープンソース',
     military: '兵役',
     photoAlt: (/** @type {string} */ name) => `${name}の証明写真`,
@@ -66,6 +70,7 @@ const PROFILE_LABELS = {
 /**
  * @typedef {Object} ProfileAward
  * @property {string} [id]
+ * @property {string} [projectId]
  * @property {string} name
  * @property {string} [organization]
  * @property {string} [year]
@@ -92,6 +97,7 @@ const PROFILE_LABELS = {
  * @property {ProfileEducation} [education]
  * @property {ProfileLanguage[]} [languages]
  * @property {ProfileAward[]} [awards]
+ * @property {{id?: string, title?: string}[]} [projects]
  * @property {ProfileOssContribution[]} [ossContributions]
  * @property {ProfileMilitary} [military]
  * @property {{ title?: string }} [hero]
@@ -174,7 +180,11 @@ function generateProfileBento(data, locale = 'ko') {
           a.year && !String(a.name).includes(String(a.year))
             ? ` (${escapeHtml(String(a.year))})`
             : '';
-        return `<li>${formatAwardName(String(a.name))}${org}${year}</li>`;
+        const project = a.projectId && data.projects?.find((p) => p.id === a.projectId);
+        const link = project
+          ? ` <a class="award-project-link" href="#${escapeHtml(projectAnchor(project, 0))}">${labels.awardProject}<span class="sr-only"> · ${escapeHtml(project.title || a.name)}</span></a>`
+          : '';
+        return `<li>${formatAwardName(String(a.name))}${org}${year}${link}</li>`;
       })
       .join('');
     cards.push(`<div class="profile-card">

@@ -11,52 +11,46 @@ const ABOUT_FOLD_MIN_HIDDEN = 2;
 
 /**
  * Server-rendered disclosure button; the client binds behaviour to it and never creates it.
- * @param {{ className: string, controls: string, labels: DisclosureLabels, inner?: string, names?: DisclosureLabels }} options
+ * @param {{ className: string, controls: string, labels: DisclosureLabels, inner?: string, names?: DisclosureLabels, closedTemplate?: string }} options
  * @returns {string}
  */
-function renderDisclosureButton({ className, controls, labels, inner, names }) {
+function renderDisclosureButton({ className, controls, labels, inner, names, closedTemplate }) {
   const label = inner || escapeHtml(labels.more);
   const name = names
     ? ` aria-label="${escapeHtml(names.more)}" data-name-closed="${escapeHtml(names.more)}" data-name-open="${escapeHtml(names.less)}"`
     : '';
   return (
-    `<button type="button" class="${className}" aria-expanded="false" aria-controls="${controls}"${name} ` +
+    `<button type="button" class="${className}" aria-expanded="false" aria-controls="${controls}"${name}${closedTemplate ? ` data-label-closed-template="${escapeHtml(closedTemplate)}"` : ''} ` +
     `data-label-closed="${escapeHtml(labels.more)}" data-label-open="${escapeHtml(labels.less)}">${label}</button>`
   );
 }
 
 /**
- * @param {number} extra
- * @param {boolean} withCaseStudies
+ * @param {number | string} extra
  * @param {Locale} locale
  * @returns {DisclosureLabels}
  */
-function projectMoreLabels(extra, withCaseStudies, locale) {
+function projectMoreLabels(extra, locale) {
   if (locale === 'en') {
     return {
-      more: withCaseStudies
-        ? `Show ${extra} more projects and case studies`
-        : `Show ${extra} more projects`,
+      more: `Show ${extra} more projects`,
       less: 'Show fewer',
     };
   }
   if (locale === 'ja') {
     return {
-      more: withCaseStudies
-        ? `他${extra}件のプロジェクトと詳細事例を表示`
-        : `他${extra}件のプロジェクトを表示`,
+      more: `他${extra}件のプロジェクトを表示`,
       less: '閉じる',
     };
   }
   return {
-    more: withCaseStudies ? `프로젝트 ${extra}개·심층 사례 더 보기` : `프로젝트 ${extra}개 더 보기`,
+    more: `프로젝트 ${extra}개 더 보기`,
     less: '접기',
   };
 }
 
 /**
- * The "show more projects" disclosure that follows the project list. Korean pages also reveal
- * the case-study deep dives the client mounts there.
+ * The "show more projects" disclosure that follows the project list.
  * @param {string} projectCardsHtml
  * @param {Locale} locale
  * @returns {string}
@@ -67,7 +61,8 @@ function generateProjectMore(projectCardsHtml = '', locale) {
   const button = renderDisclosureButton({
     className: 'project-more-btn',
     controls: 'project-list',
-    labels: projectMoreLabels(extra, locale === 'ko', locale),
+    labels: projectMoreLabels(extra, locale),
+    closedTemplate: projectMoreLabels('{count}', locale).more,
   });
   return `<div class="project-more">${button}</div>`;
 }
