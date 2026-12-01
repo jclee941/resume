@@ -29,6 +29,14 @@ function externalName(title, name, locale, titleLink) {
   return escapeHtml(`${titleLink ? 'View' : 'Open'} ${target} (opens in new tab)`);
 }
 
+/** @param {import('./projects').Project} project */
+function publicDetectionRulesUrl(project) {
+  const repository = (project.githubUrl || project.repoUrl || '').replace(/\/$/, '');
+  if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(repository)) return '';
+  const file = URL.parse(sanitizeHref(project.detectionRulesUrl || ''));
+  return file?.href.startsWith(`${repository}/`) ? file.href : '';
+}
+
 /**
  * @param {import('./projects').Project} project
  * @param {'ko' | 'en' | 'ja'} locale
@@ -62,8 +70,9 @@ function renderProjectLinks(project, locale, githubUrl, demoUrl, dashboards) {
   }
 
   addExternal(githubUrl, 'GitHub', locale === 'en' ? 'GitHub repository' : 'GitHub');
-  if (githubUrl && sanitizeHref(project.detectionRulesUrl || '')) {
-    addExternal(project.detectionRulesUrl, labels.rules);
+  const rulesUrl = publicDetectionRulesUrl(project);
+  if (rulesUrl) {
+    addExternal(rulesUrl, labels.rules);
     links.push(`<a href="#lab-detection" class="project-link-btn">${labels.lab}</a>`);
   }
   if (project.evidence) addExternal(project.evidence.url, project.evidence.labels[locale]);
@@ -75,4 +84,4 @@ function renderProjectLinks(project, locale, githubUrl, demoUrl, dashboards) {
   };
 }
 
-module.exports = { renderProjectLinks };
+module.exports = { publicDetectionRulesUrl, renderProjectLinks };

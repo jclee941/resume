@@ -1,7 +1,17 @@
 import { createDeepDiveOverlay } from './project-deep-dive-overlay.js';
+import { revealCareerTarget } from './timeline.js';
 
 export function initProjectCards() {
-  const overlay = createDeepDiveOverlay();
+  let dismissing = false;
+  const overlay = createDeepDiveOverlay(() => {
+    if (dismissing) return;
+    dismissing = true;
+    history.back();
+  });
+  /** @type {Map<string, (index: number) => HTMLElement | undefined>} */
+  const cases = new Map();
+  /** @type {{ launcher: HTMLElement, scroll: number } | null} */
+  let origin = null;
   document.querySelectorAll('details[data-case-id]').forEach((element) => {
     const detail = /** @type {HTMLDetailsElement} */ (element);
     const text = (/** @type {string} */ selector) =>
@@ -24,43 +34,76 @@ export function initProjectCards() {
       ),
       metrics: [],
       architecture: text('.case-study__architecture'),
+      architectureElement: /** @type {HTMLElement | null} */ (
+        detail.querySelector('.case-study__architecture .architecture-flow')
+      ),
       tools: stack.map((name) => ({ icon: 'code', name })),
     };
     const button = /** @type {HTMLButtonElement | null} */ (
       detail.querySelector('.case-study__open')
     );
-    if (button) {
-      button.hidden = false;
-      button.addEventListener('click', () => overlay.open(project));
-    }
-    document.querySelectorAll('[data-case-link]').forEach((link) => {
-      if (link.getAttribute('data-case-link') !== project.id) return;
-      link.addEventListener('click', (event) => {
+    if (!button) return;
+    button.hidden = false;
+    const links = Array.from(document.querySelectorAll('a[data-case-link]')).filter(
+      (link) => link.getAttribute('data-case-link') === project.id
+    );
+    const launchers = [button, .../** @type {HTMLAnchorElement[]} */ (links)];
+    cases.set(detail.id, (index) => {
+      const launcher = launchers[index];
+      if (!launcher) return;
+      if (launcher === button) detail.open = true;
+      overlay.open(project, launcher);
+      return launcher;
+    });
+    launchers.forEach((launcher, index) => {
+      launcher.addEventListener('click', (event) => {
         if (
-          !(event instanceof MouseEvent) ||
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
+          launcher !== button &&
+          event instanceof MouseEvent &&
+          (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         )
           return;
         event.preventDefault();
-        detail.open = true;
-        if (window.location.hash !== `#${detail.id}`) history.pushState(null, '', `#${detail.id}`);
-        overlay.open(project);
+        if (origin) return;
+        history.pushState(
+          { ...history.state, caseDialog: { id: detail.id, index, scroll: window.scrollY } },
+          '',
+          `#${detail.id}`
+        );
+        syncCase();
       });
     });
   });
-  const revealHash = () => {
-    const target = document.getElementById(window.location.hash.slice(1));
-    if (target instanceof HTMLDetailsElement && target.matches('[data-case-id]'))
+  function syncCase() {
+    const id = window.location.hash.slice(1);
+    const state = history.state?.caseDialog;
+    if (state?.id === id && cases.has(id)) {
+      if (!origin) {
+        const launcher = cases.get(id)?.(state.index);
+        if (launcher) origin = { launcher, scroll: state.scroll };
+      }
+      return;
+    }
+    if (origin) {
+      const { launcher, scroll } = origin;
+      origin = null;
+      dismissing = false;
+      if (launcher.closest('.timeline-node') && !launcher.getClientRects().length)
+        revealCareerTarget(launcher);
+      overlay.close();
+      // Fragment handlers and native scroll restoration run after popstate.
+      requestAnimationFrame(() => {
+        if (origin) return;
+        if (document.activeElement !== launcher) launcher.focus({ preventScroll: true });
+        window.scrollTo({ top: scroll, behavior: 'instant' });
+      });
+    }
+    const target = document.getElementById(id);
+    if (target instanceof HTMLDetailsElement && target.matches('[data-case-id]')) {
       target.open = true;
-  };
-  window.addEventListener('hashchange', revealHash);
-  window.addEventListener('popstate', () => {
-    overlay.close();
-    revealHash();
-  });
-  revealHash();
+    }
+  }
+  window.addEventListener('hashchange', syncCase);
+  window.addEventListener('popstate', syncCase);
+  syncCase();
 }

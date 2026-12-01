@@ -39,6 +39,10 @@ function sharedPageOptions({ cssContent, version, buildDeployedAt, buildDeployed
 function contentOptions(templates, locale, identity) {
   const suffix = locale === 'ko' ? '' : locale[0].toUpperCase() + locale.slice(1);
   return {
+    fullResumeDownloadHtml:
+      locale === 'ko'
+        ? '<a href="/resume-full.pdf" download class="link-subtle">상세 경력서 · 5쪽</a>'
+        : '',
     resumeCardsHtml: buildFeaturedCareer(locale) + (templates[`resumeCards${suffix}Html`] || ''),
     projectCardsHtml: templates[`projectCards${suffix}Html`],
     projectMoreHtml:

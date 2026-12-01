@@ -49,15 +49,16 @@ function renderTab(demo, selected, locale) {
  * @param {LabDemo} demo
  * @param {boolean} selected
  * @param {LabLocale} locale
+ * @param {import('./projects').Project[]} projects
  * @returns {string}
  */
-function renderPanel(demo, selected, locale) {
+function renderPanel(demo, selected, locale, projects) {
   return (
     `<div class="lab-panel" id="lab-${demo.id}" role="tabpanel" ` +
     `aria-labelledby="lab-tab-${demo.id}" data-selected="${selected}">` +
     `<h3 class="lab-panel__title">${renderSentence(demo.title, locale)}</h3>` +
     `<p class="lab-panel__desc">${renderSentence(demo.description, locale)}</p>` +
-    `<div class="lab-panel__body">${demo.renderBody(locale)}</div></div>`
+    `<div class="lab-panel__body">${demo.renderBody(locale, projects)}</div></div>`
   );
 }
 
@@ -65,11 +66,14 @@ function renderPanel(demo, selected, locale) {
  * Server-rendered lab content for the `#lab` section: the first tab is selected and every tab
  * is disabled until scripts bind it.
  * @param {LabLocale} locale
+ * @param {import('./projects').Project[]} [projects] - Public project cards for this locale.
  * @returns {string}
  */
-function generateLabDemos(locale) {
+function generateLabDemos(locale, projects = []) {
   const tabs = LAB_DEMOS.map((demo, index) => renderTab(demo, index === 0, locale)).join('');
-  const panels = LAB_DEMOS.map((demo, index) => renderPanel(demo, index === 0, locale)).join('');
+  const panels = LAB_DEMOS.map((demo, index) =>
+    renderPanel(demo, index === 0, locale, projects)
+  ).join('');
   return (
     `<p class="lab-intro">${renderSentence(INTRO, locale)}</p>` +
     '<div class="lab"><div class="lab-tabs" role="tablist" ' +

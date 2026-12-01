@@ -4,6 +4,7 @@ const path = require('node:path');
 const { TEMPLATE_CACHE } = require('../../../apps/portfolio/lib/config');
 const { generateProjectCards } = require('../../../apps/portfolio/lib/cards');
 const { generateContactGrid } = require('../../../apps/portfolio/lib/cards/layout');
+const detectionLab = require('../../../apps/portfolio/lib/cards/lab-detection');
 const { generateWebData } = require('../../../tools/scripts/utils/resume-web-data-generator');
 
 const ROOT = path.resolve(__dirname, '../../..');
@@ -34,6 +35,10 @@ describe('public portfolio hardening', () => {
       const data = generateWebData(JSON.parse(read(`${dir}/${file}`)));
       const project = data.projects.find(({ id }) => id === detectionProject.id);
       const html = generateProjectCards([project], `detection-evidence:${file}`);
+      const locale = file.includes('_en') ? 'en' : file.includes('_ja') ? 'ja' : 'ko';
+      const lab = detectionLab.renderBody(locale, [project]);
+      expect(lab).toContain(`href="${detectionProject.rulesUrl}"`);
+      expect(lab).toMatch(/data-spl>[\s\S]+?<\/pre><p><a [^>]*href=/);
       expect([...html.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual([
         project.githubUrl,
         detectionProject.rulesUrl,
@@ -42,6 +47,17 @@ describe('public portfolio hardening', () => {
       expect(html.match(/<a href="#lab-detection"[^>]*>/)[0]).not.toContain('target=');
     }
   );
+
+  it('omits the lab evidence link when the repository or approved file is unavailable', () => {
+    const project = { title: 'Example', githubUrl: 'https://github.com/example/project' };
+    for (const projects of [
+      [],
+      [project],
+      [{ ...project, detectionRulesUrl: 'https://example.org/file' }],
+    ]) {
+      expect(detectionLab.renderBody('en', projects)).not.toContain('href=');
+    }
+  });
 
   test.each(LOCALE_FILES.map((file, i) => [file, ['ko', 'en', 'ja'][i]]))(
     '%s links the published evidence once beside the project repository',

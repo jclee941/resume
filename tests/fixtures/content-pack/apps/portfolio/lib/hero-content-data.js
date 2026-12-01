@@ -39,7 +39,7 @@ const HERO_CONTENT = {
     ],
     actionsLabel: '타하 아두',
     mailSubject: '채용 차무 또는 조아 아나',
-    actions: ['조아 아나', '경력 추구', '프로젝트 추구', '이력서 FAZ'],
+    actions: ['조아 아나', '경력 추구', '프로젝트 추구', '이력서 FAZ · 2쪽'],
     downloadName: '카라구_이력서.nub',
   },
   en: {

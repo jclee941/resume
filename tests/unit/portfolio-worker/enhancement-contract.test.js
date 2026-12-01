@@ -285,6 +285,10 @@ describe('Project deep-dive architecture diagram accessibility', () => {
         const flow = createArchitectureElement(project);
         expect(flow.children).toHaveLength(1);
         const list = flow.children[0];
+        if (/▼[^\n]*▼/.test(project.architecture)) {
+          expect(list.children[0].textContent).toBe(project.architecture);
+          continue;
+        }
         expect(list.tagName).toBe('OL');
         expect(list.className).toBe('architecture-steps');
         expect(list.children.length).toBe(steps.length);

@@ -49,7 +49,9 @@ test.describe('Mobile recruiter actions', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const contactAction = page.locator('.hero-cta').getByRole('link', { name: '면접 문의' });
-    const pdfAction = page.locator('.hero-cta').getByRole('link', { name: '이력서 PDF' });
+    const pdfAction = page
+      .locator('.hero-cta')
+      .getByRole('link', { name: '이력서 PDF · 2쪽', exact: true });
     await expect(contactAction).toBeVisible();
     await expect(pdfAction).toBeVisible();
 
@@ -100,7 +102,7 @@ test.describe('Mobile recruiter actions', () => {
       (stop) => stop?.isHeroCta && stop.text === '면접 문의'
     );
     const pdfIndex = firstTabStops.findIndex(
-      (stop) => stop?.isHeroCta && stop.text === '이력서 PDF'
+      (stop) => stop?.isHeroCta && stop.text === '이력서 PDF · 2쪽'
     );
     const reviewOrRoleIndex = firstTabStops.findIndex((stop) => stop?.isReviewOrRole);
 

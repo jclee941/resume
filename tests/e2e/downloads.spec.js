@@ -37,6 +37,22 @@ test.describe('Download Functionality', () => {
       expect(pdfHref).not.toContain('github.com');
     });
 
+    test('Korean experience offers the full career PDF alongside the short résumé', async ({
+      page,
+      request,
+    }) => {
+      const summary = page.locator('#hero a[download]');
+      await expect(summary).toHaveAttribute('href', '/resume.pdf');
+      await expect(summary).toHaveAccessibleName(/2쪽/);
+      const full = page.locator('#resume').getByRole('link', { name: '상세 경력서 · 5쪽' });
+      await expect(full).toHaveAttribute('href', '/resume-full.pdf');
+      await expect(full).toHaveAttribute('download');
+      const response = await request.get('/resume-full.pdf');
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toMatch(/^application\/pdf/);
+      expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    });
+
     for (const locale of ['en', 'ja']) {
       test(`${locale} hero, experience and mobile actions offer the localized PDF`, async ({
         page,

@@ -34,6 +34,7 @@ import {
  * @property {string} [decisions]
  * @property {string[]} achievements
  * @property {string} architecture
+ * @property {HTMLElement | null} [architectureElement]
  * @property {DeepDiveTool[]} tools
  */
 
@@ -89,9 +90,9 @@ function sectionHeadings() {
 }
 
 /**
- * @returns {{ open: (project: DeepDiveProject) => void, close: () => void }}
+ * @param {() => void} [dismiss]
  */
-export function createDeepDiveOverlay() {
+export function createDeepDiveOverlay(dismiss = closeDeepDive) {
   if (overlay) return { open: openDeepDive, close: closeDeepDive };
 
   overlay = document.createElement('div');
@@ -114,25 +115,27 @@ export function createDeepDiveOverlay() {
   panel.append(close, content, hint);
   overlay.appendChild(panel);
 
-  close.addEventListener('click', closeDeepDive);
+  close.addEventListener('click', dismiss);
   overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) closeDeepDive();
+    if (event.target === overlay) dismiss();
   });
-  document.addEventListener('keydown', handleKeydown);
+  document.addEventListener('keydown', (event) => handleKeydown(event, dismiss));
   document.body.appendChild(overlay);
   return { open: openDeepDive, close: closeDeepDive };
 }
 
 /**
  * @param {DeepDiveProject} project
+ * @param {HTMLElement | null} [launcher]
  */
-function openDeepDive(project) {
+function openDeepDive(project, launcher) {
   if (!overlay) return;
 
   const content = /** @type {HTMLElement} */ (overlay.querySelector('#deep-dive-content'));
   content.replaceChildren(createDeepDiveHeader(project), createDeepDiveBody(project));
 
-  if (!isOpen) previousFocus = /** @type {HTMLElement | null} */ (document.activeElement);
+  if (!isOpen)
+    previousFocus = launcher ?? /** @type {HTMLElement | null} */ (document.activeElement);
   cancelEntryWork();
   const token = ++openToken;
   overlay.inert = false;
@@ -233,7 +236,7 @@ function closeDeepDive() {
   const launcher = previousFocus;
   previousFocus = null;
   if (launcher && typeof launcher.focus === 'function' && launcher.isConnected) {
-    launcher.focus();
+    launcher.focus({ preventScroll: true });
   }
 }
 
@@ -251,12 +254,13 @@ function focusableInOverlay() {
 
 /**
  * @param {KeyboardEvent} event
+ * @param {() => void} dismiss
  */
-function handleKeydown(event) {
+function handleKeydown(event, dismiss) {
   if (!isOpen) return;
   if (event.key === 'Escape') {
     event.preventDefault();
-    closeDeepDive();
+    dismiss();
     return;
   }
   if (event.key !== 'Tab') return;
