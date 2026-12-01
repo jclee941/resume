@@ -20,7 +20,7 @@ const { keepHyphenatedTokens } = require('./text-breaks');
  * @property {LabCopy} tabLabel - One noun shown on the tab.
  * @property {LabCopy} title - Panel heading.
  * @property {LabCopy} description - One sentence saying what to try.
- * @property {(locale: LabLocale) => string} renderBody - HTML placed inside `div.lab-panel__body`.
+ * @property {(locale: LabLocale, projects: import('./projects').Project[]) => string} renderBody - HTML placed inside `div.lab-panel__body`.
  */
 
 const PHRASE_JOIN = '\u00a0';

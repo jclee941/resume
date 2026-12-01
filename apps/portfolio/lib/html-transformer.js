@@ -33,6 +33,7 @@ function applyExternalSri(html) {
  * @property {string} [heroContentHtml] - Hero section.
  * @property {string} [resumeDescriptionHtml] - Resume description.
  * @property {string} resumeCardsHtml - Resume cards.
+ * @property {string} [fullResumeDownloadHtml]
  * @property {string} projectCardsHtml - Project cards.
  * @property {string} [projectRolePathsHtml] - Role filter chips above the project list.
  * @property {string} [projectMoreHtml] - Disclosure button after the project list.
@@ -69,6 +70,7 @@ function injectPlaceholders(html, options) {
     .replace('<!-- HERO_CONTENT_PLACEHOLDER -->', options.heroContentHtml || '')
     .replace('<!-- RESUME_DESCRIPTION_PLACEHOLDER -->', options.resumeDescriptionHtml || '')
     .replace('<!-- RESUME_CARDS_PLACEHOLDER -->', options.resumeCardsHtml)
+    .replace('<!-- FULL_RESUME_DOWNLOAD_PLACEHOLDER -->', options.fullResumeDownloadHtml || '')
     .replace('<!-- PROJECT_CARDS_PLACEHOLDER -->', options.projectCardsHtml)
     .replace('<!-- PROJECT_ROLE_PATHS_PLACEHOLDER -->', options.projectRolePathsHtml || '')
     .replace('<!-- PROJECT_MORE_PLACEHOLDER -->', options.projectMoreHtml || '')

@@ -27,15 +27,23 @@ export function architectureFlowLabel(title) {
 }
 
 /**
- * @param {{ title: string, architecture: string }} project
- * @returns {HTMLDivElement}
+ * @param {{ title: string, architecture: string, architectureElement?: HTMLElement | null }} project
+ * @returns {HTMLElement}
  */
 export function createArchitectureElement(project) {
   const label = architectureFlowLabel(project.title);
+  if (project.architectureElement) {
+    const copy = /** @type {HTMLElement} */ (project.architectureElement.cloneNode(true));
+    copy.setAttribute('role', 'group');
+    copy.setAttribute('aria-label', label);
+    return copy;
+  }
   const flow = createElement('div', 'architecture-flow');
   flow.setAttribute('role', 'group');
   flow.setAttribute('aria-label', label);
-  const steps = createArchitectureSteps(project.architecture);
+  const steps = /▼[^\n]*▼/.test(project.architecture)
+    ? null
+    : createArchitectureSteps(project.architecture);
   if (steps) {
     flow.appendChild(steps);
     return flow;

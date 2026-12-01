@@ -149,4 +149,10 @@ module.exports = {
     ),
   },
   splLabel: copy('같은\u00a0규칙의\u00a0SPL', 'The same rule as SPL', '同じルールのSPL'),
+  rulesLink: copy(
+    '실제 탐지 룰 보기',
+    'View the published detection rules',
+    '実際の検知ルールを見る'
+  ),
+  newTab: copy('(새 탭)', '(opens in a new tab)', '（新しいタブで開く）'),
 };

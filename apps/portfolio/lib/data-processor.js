@@ -85,6 +85,8 @@ function processProjectData({
     /** @type {{ dataHash: string | null }} */ (TEMPLATE_CACHE).dataHash = dataHash;
   }
 
+  const projectsEn = projectDataEn?.projects || projectData.projectsEn || projectData.projects;
+  const projectsJa = projectDataJa?.projects || projectData.projects;
   const templates = {
     caseStudiesHtml: generateCaseStudies(projectData, 'ko'),
     caseStudiesEnHtml: generateCaseStudies(projectDataEn || projectData, 'en'),
@@ -103,10 +105,7 @@ function processProjectData({
         `${dataHash}:en-resume`
       )
     ),
-    projectCardsEnHtml: generateProjectCards(
-      (projectDataEn && projectDataEn.projects) || projectData.projectsEn || projectData.projects,
-      `${dataHash}:en-projects`
-    ),
+    projectCardsEnHtml: generateProjectCards(projectsEn, `${dataHash}:en-projects`),
     resumeCardsJaHtml: generateCareerSection(
       projectDataJa && projectDataJa.careers,
       'ja',
@@ -115,19 +114,10 @@ function processProjectData({
         `${dataHash}:ja-resume`
       )
     ),
-    projectCardsJaHtml: generateProjectCards(
-      (projectDataJa && projectDataJa.projects) || projectData.projects,
-      `${dataHash}:ja-projects`
-    ),
+    projectCardsJaHtml: generateProjectCards(projectsJa, `${dataHash}:ja-projects`),
     projectSchemasHtml: generateProjectSchemasHtml(projectData.projects, identity),
-    projectSchemasEnHtml: generateProjectSchemasHtml(
-      (projectDataEn && projectDataEn.projects) || projectData.projectsEn || projectData.projects,
-      identity
-    ),
-    projectSchemasJaHtml: generateProjectSchemasHtml(
-      (projectDataJa && projectDataJa.projects) || projectData.projects,
-      identity
-    ),
+    projectSchemasEnHtml: generateProjectSchemasHtml(projectsEn, identity),
+    projectSchemasJaHtml: generateProjectSchemasHtml(projectsJa, identity),
     certCardsHtml: generateCertificationCards(projectData.certifications, dataHash, 'ko'),
     certCardsEnHtml: generateCertificationCards(
       (projectDataEn && projectDataEn.certifications) || projectData.certifications,
@@ -152,9 +142,9 @@ function processProjectData({
       ...projectData.hero,
       email: projectData.contact && projectData.contact.email,
     }),
-    labDemosHtml: generateLabDemos('ko'),
-    labDemosEnHtml: generateLabDemos('en'),
-    labDemosJaHtml: generateLabDemos('ja'),
+    labDemosHtml: generateLabDemos('ko', projectData.projects),
+    labDemosEnHtml: generateLabDemos('en', projectsEn),
+    labDemosJaHtml: generateLabDemos('ja', projectsJa),
     skillDomainsHtml: generateSkillDomainCards(projectData.skills, 'ko', projectData),
     skillDomainsEnHtml: generateSkillDomainCards(
       (projectDataEn && projectDataEn.skills) || projectData.skills,

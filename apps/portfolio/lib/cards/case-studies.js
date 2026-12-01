@@ -1,4 +1,5 @@
 const { escapeHtml } = require('../template-sanitizer');
+const { renderCaseArchitecture } = require('./architecture');
 const { CASE_STUDIES = [], AUDIT_CASE, FINANCE_CAREER_ID } = require('../hero-content-data');
 const { financeTitle, renderFinanceCase } = require('./finance-case');
 
@@ -72,7 +73,7 @@ function generateCaseStudies(data, locale) {
         ? [source.businessImpact]
         : source.achievements || [];
     const stack = item.stack;
-    return `<details class="case-study" id="case-${escapeHtml(item.id)}" data-case-id="${escapeHtml(item.id)}" data-case-icon="${escapeHtml(item.icon)}"><summary><span class="case-study__title">${escapeHtml(title)}</span><span class="case-study__period">${escapeHtml(source.period || '')}</span></summary><div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3><pre class="case-study__architecture">${escapeHtml(item.architecture)}</pre><h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div><button type="button" class="case-study__open" aria-haspopup="dialog" hidden>${labels.open}</button></details>`;
+    return `<details class="case-study" id="case-${escapeHtml(item.id)}" data-case-id="${escapeHtml(item.id)}" data-case-icon="${escapeHtml(item.icon)}"><summary><span class="case-study__title">${escapeHtml(title)}</span><span class="case-study__period">${escapeHtml(source.period || '')}</span></summary><div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3>${renderCaseArchitecture(item.architecture, locale)}<h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div><button type="button" class="case-study__open" aria-haspopup="dialog" hidden>${labels.open}</button></details>`;
   }).join('');
   const financeCareer = data.careers?.find(
     (entry) => FINANCE_CAREER_ID && entry.id === FINANCE_CAREER_ID

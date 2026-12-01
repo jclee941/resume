@@ -374,7 +374,8 @@ tests depend on them.
 - **Earlier roles**: the four most recent roles stay visible; older ones carry
   `.timeline-node--older` and appear when `.timeline-more-btn`, labelled with their count,
   is pressed; they collapse only under `html.js`. Print shows every role. The resume actions row (PDF, contact) is centered under
-  that button.
+  that button. On the Korean page this row also offers the five-page career history,
+  while the hero identifies its résumé as the two-page summary.
 
 ### Certifications
 
@@ -451,14 +452,17 @@ tests depend on them.
   contract check and the valuation result remain accessible with JavaScript disabled.
 - **Disclosure**: the case list is independent of the project list's more button. Career
   summary links open the matching case directly, including distinct build and operations
-  cases. Stable `#case-*` fragments survive locale switching and open the native details.
+  cases. Either launcher records the same `#case-*` address. Back returns the reader
+  to the launcher and its scroll position, and Forward reopens the dialog. Opening a shared
+  address in a new tab expands the case inline.
 - **Overlay body**: overview, available outcomes, architecture and tools use localized
   headings. Empty outcomes and component sections are omitted.
-- **Architecture**: the project's box diagram is rendered as an ordered step list
+- **Architecture**: linear project diagrams render as an ordered step list
   (`ol.architecture-steps > li.architecture-step`) at every width, with a down-arrow
   connector between steps and any text written between two boxes shown as that connector's
   caption. Captions sit on their own row above the step and wrap rather than being cut off.
-  Only a diagram that yields fewer than two steps falls back to preformatted text.
+  A terminal fork groups sibling outputs under their source in both views. Captioned and
+  continuing forks retain the original diagram. A single box also keeps its original layout.
 - **Motion**: native case rows render immediately without entrance animation.
 - **Dialog**: the overlay is the single scroll owner and the panel clips. The close control is
   a sticky in-flow 44px button (safe-area aware), visible at every scroll position. Opening
@@ -575,7 +579,8 @@ tests depend on them.
   shows where it was made; a timeline with one row per source and its verdict (detected, missed,
   false alert, quiet); the legend of the timeline; and the equivalent SPL with its throttle
   settings. The simulation uses the same fixed buckets
-  the SPL shows.
+  the SPL shows. A published rule source, when supplied by the matching public project,
+  opens from below the result in a new tab.
 - **Response header check** (`#lab-headers`): a button sends two `HEAD` requests for the current
   page and reports what this browser received: CSP default, per-response nonce (the two nonces
   differ), `strict-dynamic`, frame blocking, HSTS, MIME sniffing, referrer, cross-origin and

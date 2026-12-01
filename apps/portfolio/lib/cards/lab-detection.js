@@ -5,6 +5,7 @@
 
 const { escapeHtml } = require('../template-sanitizer');
 const { pick, renderNoScriptNote, renderSentence } = require('./lab-common');
+const { publicDetectionRulesUrl } = require('./project-links');
 const text = require('./lab-detection-copy');
 
 /** @typedef {import('./lab-common').LabLocale} LabLocale */
@@ -179,9 +180,14 @@ module.exports = {
   },
   /**
    * @param {LabLocale} locale
+   * @param {import('./projects').Project[]} [projects]
    * @returns {string}
    */
-  renderBody(locale) {
-    return renderNoScriptNote(locale) + renderControls(locale) + renderOutput(locale);
+  renderBody(locale, projects = []) {
+    const url = projects.map(publicDetectionRulesUrl).find(Boolean);
+    const source = url
+      ? `<p><a class="project-link-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${t(text.rulesLink, locale)}<span aria-hidden="true"> ↗</span><span class="sr-only"> ${t(text.newTab, locale)}</span></a></p>`
+      : '';
+    return renderNoScriptNote(locale) + renderControls(locale) + renderOutput(locale) + source;
   },
 };
