@@ -20,7 +20,7 @@ function renderResumeSyncHistory(history) {
     const summary = item.result?.wanted?.message || item.result?.wanted?.error || '-';
     return '<div class="stat">'
       + '<div class="stat-value">' + escapeHtml(item.status || '-') + '</div>'
-      + '<div class="stat-label">' + escapeHtml((item.platforms || []).join(', ') || 'wanted') + '</div>'
+      + '<div class="stat-label">' + escapeHtml((item.platforms || []).join(', ') || '플랫폼 미상') + '</div>'
       + '<div class="stat-label">' + escapeHtml(formatDate(item.updatedAt || item.createdAt)) + '</div>'
       + '<div class="stat-label">' + escapeHtml(summary) + '</div>'
       + '</div>';
@@ -31,11 +31,11 @@ function renderResumeSessionState(sessionStatus) {
   const container = document.getElementById('resumeSessionState');
   const wanted = sessionStatus?.wanted;
   if (!wanted) {
-    container.innerHTML = '<div class="empty-state">Wanted 세션이 없습니다. 먼저 인증을 동기화하세요.</div>';
+    container.innerHTML = '<div class="empty-state">저장된 원티드 세션이 없습니다.</div>';
     return;
   }
 
-  const authText = wanted.authenticated ? 'authenticated' : 'missing';
+  const authText = wanted.authenticated ? '저장된 세션 있음' : '저장된 세션을 읽을 수 없습니다.';
   container.innerHTML = '<div class="stat">'
     + '<div class="stat-value">' + escapeHtml(authText) + '</div>'
     + '<div class="stat-label">' + escapeHtml(wanted.email || '-') + '</div>'
@@ -54,33 +54,38 @@ function showResumeSyncStatus(message, type = 'info') {
 }
 
 async function loadResumeSyncState() {
-  try {
-    const resumeId = document.getElementById('masterResumeId')?.value || 'master';
-    const [masterRes, historyRes, authRes] = await Promise.all([
-      apiFetch('/api/resume/master?resumeId=' + encodeURIComponent(resumeId)),
-      apiFetch('/api/automation/profile-sync/history?limit=10'),
-      apiFetch('/api/auth/status')
-    ]);
+  const masterState = document.getElementById('masterResumeLoadState');
+  masterState.textContent = '원본 이력서를 불러오는 중…';
+  const resumeId = document.getElementById('masterResumeId')?.value || 'master';
 
-    if (masterRes.ok) {
-      const master = await masterRes.json();
+  async function readState(url) {
+    const response = await apiFetch(url);
+    if (!response.ok) throw new Error('HTTP ' + response.status, { cause: response.status });
+    return response.json();
+  }
+
+  await Promise.all([
+    readState('/api/resume/master?resumeId=' + encodeURIComponent(resumeId)).then(master => {
       currentMasterResume = master.resume;
       document.getElementById('resumePayload').value = formatResumeJson(master.resume);
       document.getElementById('targetResumeId').value = master.meta?.targetResumeId || '';
-    }
-
-    if (historyRes.ok) {
-      const history = await historyRes.json();
+      masterState.textContent = '';
+    }).catch(error => {
+      masterState.textContent = error.cause === 404
+        ? '이 키로 저장된 원본 이력서가 없습니다. 입력한 JSON은 그대로 유지됩니다.'
+        : '원본 이력서를 불러오지 못했습니다 (' + error.message + '). 입력한 JSON은 그대로 유지됩니다.';
+    }),
+    readState('/api/automation/profile-sync/history?limit=10').then(history => {
       renderResumeSyncHistory(history.history || []);
-    }
-
-    if (authRes.ok) {
-      const authState = await authRes.json();
+    }).catch(error => {
+      document.getElementById('resumeSyncHistory').textContent = '동기화 이력을 불러오지 못했습니다 (' + error.message + ').';
+    }),
+    readState('/api/auth/status').then(authState => {
       renderResumeSessionState(authState.status || {});
-    }
-  } catch (e) {
-    showResumeSyncStatus('❌ 동기화 상태 로딩 실패: ' + e.message, 'error');
-  }
+    }).catch(error => {
+      document.getElementById('resumeSessionState').textContent = '세션 상태를 불러오지 못했습니다 (' + error.message + ').';
+    })
+  ]);
 }
 
 async function saveResumeMaster() {
@@ -117,7 +122,7 @@ async function triggerProfileSyncFromDashboard(dryRun) {
   const btn = dryRun ? document.getElementById('resumeDryRunBtn') : document.getElementById('resumeSyncBtn');
   const originalText = btn.textContent;
   btn.disabled = true;
-  btn.textContent = dryRun ? '미리보기 중...' : '업로드 중...';
+  btn.textContent = dryRun ? '점검 중…' : '반영 중…';
 
   try {
     const ssotData = parseResumePayload();
@@ -129,10 +134,10 @@ async function triggerProfileSyncFromDashboard(dryRun) {
     });
     if (res.status === 401) { promptForToken(); return; }
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.error || '동기화 실패');
-    const wantedMessage = data.platformResults?.wanted?.message || (dryRun ? '미리보기 완료' : '업로드 완료');
+    if (!res.ok || !data.success) throw new Error(data.platformResults?.wanted?.error || data.error || 'HTTP ' + res.status);
+    const wantedMessage = data.platformResults?.wanted?.message || (dryRun ? '원티드 동기화 점검 완료' : '원티드 동기화 완료');
     showResumeSyncStatus('✅ ' + wantedMessage, 'success');
-    showToast(dryRun ? '동기화 미리보기 완료' : '실제 업로드 완료');
+    showToast(dryRun ? '원티드 동기화 점검 완료' : '원티드 동기화 완료');
     await loadResumeSyncState();
   } catch (e) {
     showResumeSyncStatus('❌ 동기화 실패: ' + e.message, 'error');

@@ -122,6 +122,7 @@ async function promptForToken() {
         body: { token }
       });
       if (res.ok) {
+        loadAutoApplyAvailability();
         loadDashboard();
         loadResumeSyncState();
       } else {

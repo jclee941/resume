@@ -19,7 +19,7 @@ function initKbdHelp() {
   help.className = 'kbd-help';
   help.id = 'kbdHelp';
   help.style.display = kbdHelpVisible ? 'block' : 'none';
-  help.innerHTML = '<h4>단축키</h4><ul><li><span>새 지원 추가</span><kbd>Ctrl+N</kbd></li><li><span>모달 닫기</span><kbd>Esc</kbd></li><li><span>테마 전환</span><kbd>Ctrl+T</kbd></li><li><span>도움말 토글</span><kbd>?</kbd></li></ul>';
+  help.innerHTML = '<h4>단축키</h4><ul><li><span>지원 기록 추가</span><kbd>Ctrl+N</kbd></li><li><span>모달 닫기</span><kbd>Esc</kbd></li><li><span>테마 전환</span><kbd>Ctrl+T</kbd></li><li><span>도움말 토글</span><kbd>?</kbd></li></ul>';
   document.body.appendChild(help);
   if (kbdHelpVisible) toggle.style.display = 'none';
 }
@@ -54,24 +54,51 @@ function toggleTheme() {
   if (btn) btn.textContent = next === 'light' ? '🌙' : '☀️';
 }
 
+async function loadAutoApplyAvailability() {
+  const button = document.getElementById('applyBtn');
+  button.disabled = true;
+  try {
+    const response = await apiFetch('/api/auto-apply/status');
+    const status = response.ok ? await response.json() : null;
+    if (typeof status?.liveStartEnabled === 'boolean') {
+      button.textContent = status.liveStartEnabled ? '자동지원 실행 요청'
+        : status.enabled === false ? '자동지원 꺼짐' : '자동지원 실행 불가';
+      button.disabled = !status.liveStartEnabled;
+      return;
+    }
+  } catch {
+    // A failed read leaves live execution unavailable from this view.
+  }
+  button.textContent = '자동지원 상태 확인 불가';
+}
+
+function requestAutomationLogin() {
+  showAutomationStatus('관리자 인증이 필요합니다. 로그인한 뒤 다시 시도하세요.', 'error');
+  promptForToken();
+}
+
 async function triggerJobSearch() {
   const btn = document.getElementById('searchBtn');
   btn.disabled = true;
   btn.textContent = '검색 중...';
-  showAutomationStatus('🔍 채용공고 검색 트리거 중...');
+  showAutomationStatus('🔍 원티드 공고를 검색하고 있습니다.');
 
   try {
     const res = await apiFetch('/api/automation/search', {
       method: 'POST',
       body: { keywords: '정보보안,보안 엔지니어,보안 인프라,방화벽,SIEM', minScore: 70 }
     });
-    if (res.status === 401) { promptForToken(); return; }
+    if (res.status === 401) { requestAutomationLogin(); return; }
     const data = await res.json();
-    if (data.success) {
-      showAutomationStatus('검색 트리거 완료! 처리 중...', 'success');
-      showToast('검색 트리거됨');
+    if (res.ok && data.success) {
+      const partial = data.status === 'partial';
+      const result = (partial ? '일부 검색어를 조회하지 못했습니다. ' : '')
+        + '원티드 검색 결과에서 새 공고 ' + data.inserted + '건을 저장했습니다.';
+      showAutomationStatus(result, partial ? 'info' : 'success');
+      showToast(result);
+      if (data.inserted > 0) await loadDashboard();
     } else {
-      throw new Error(data.error || 'Failed');
+      throw new Error(res.status === 502 ? '원티드 검색 결과를 불러오지 못했습니다.' : (data.error || 'HTTP ' + res.status));
     }
   } catch (e) {
     showAutomationStatus('❌ 검색 실패: ' + e.message, 'error');
@@ -85,34 +112,36 @@ async function triggerJobSearch() {
 async function triggerAutoApply(dryRun) {
   const btn = dryRun ? document.getElementById('dryRunBtn') : document.getElementById('applyBtn');
   const originalText = btn.textContent;
+  let disabledByServer = false;
   btn.disabled = true;
-  btn.textContent = dryRun ? '테스트 중...' : '지원 중...';
-  showAutomationStatus(dryRun ? '🧪 자동지원 테스트 실행 중...' : '🚀 자동지원 실행 중...');
+  btn.textContent = '시작 요청 중…';
+  showAutomationStatus(dryRun ? '자동지원 테스트 시작을 요청하고 있습니다.' : '자동지원 시작을 요청하고 있습니다.');
 
   try {
     const res = await apiFetch('/api/auto-apply/start', {
       method: 'POST',
       body: { dryRun }
     });
-    if (res.status === 401) { promptForToken(); return; }
+    if (res.status === 401) { requestAutomationLogin(); return; }
     const data = await res.json();
     if (res.status === 409) {
-      showAutomationStatus('⚠️ ' + (data.error || 'auto-apply is disabled'), 'error');
+      disabledByServer = !dryRun;
+      showAutomationStatus('자동지원이 꺼져 있어 실행할 수 없습니다.', 'error');
       showToast('자동지원이 비활성화됨', true);
       return;
     }
-    if (data.success) {
-      showAutomationStatus((dryRun ? '테스트 시작됨' : '자동지원 시작됨') + ' (instance: ' + data.instanceId + ')', 'success');
-      showToast(dryRun ? '테스트 트리거됨' : '자동지원 트리거됨');
+    if (res.ok && data.success) {
+      showAutomationStatus((dryRun ? '자동지원 테스트 시작 요청을 접수했습니다.' : '자동지원 시작 요청을 접수했습니다.') + ' (실행 ID ' + data.instanceId + ')', 'success');
+      showToast(dryRun ? '테스트 시작 요청 접수' : '자동지원 시작 요청 접수');
     } else {
-      throw new Error(data.error || 'Failed');
+      throw new Error(data.error || 'HTTP ' + res.status);
     }
   } catch (e) {
     showAutomationStatus('❌ 실패: ' + e.message, 'error');
     showToast('실패', true);
   } finally {
-    btn.disabled = false;
-    btn.textContent = originalText;
+    btn.disabled = disabledByServer;
+    btn.textContent = disabledByServer ? '자동지원 꺼짐' : originalText;
   }
 }
 
@@ -120,13 +149,13 @@ async function triggerDailyReport() {
   showAutomationStatus('📊 일일 리포트 생성 중...');
   try {
     const res = await apiFetch('/api/automation/report', { method: 'POST' });
-    if (res.status === 401) { promptForToken(); return; }
+    if (res.status === 401) { requestAutomationLogin(); return; }
     const data = await res.json();
-    if (data.success) {
-      showAutomationStatus('✅ 리포트 생성 트리거됨! 확인', 'success');
-      showToast('리포트 트리거됨');
+    if (res.ok && data.success) {
+      showAutomationStatus('일일 리포트를 생성했습니다. 전체 기록 ' + data.report.summary.total + '건, 오늘(UTC) 추가 ' + data.report.summary.newToday + '건입니다.', 'success');
+      showToast('일일 리포트 생성 완료');
     } else {
-      throw new Error(data.error || 'Failed');
+      throw new Error(data.error || 'HTTP ' + res.status);
     }
   } catch (e) {
     showAutomationStatus('❌ 실패: ' + e.message, 'error');
@@ -146,6 +175,7 @@ function showAutomationStatus(msg, type = 'info') {
 
 initTheme();
 initKbdHelp();
+loadAutoApplyAvailability();
 loadDashboard();
 loadResumeSyncState();
 document.getElementById('resumeUploadFile').addEventListener('change', handleResumeFileUpload);
