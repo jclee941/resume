@@ -54,27 +54,55 @@ function toggleTheme() {
   if (btn) btn.textContent = next === 'light' ? '🌙' : '☀️';
 }
 
-async function loadAutoApplyAvailability() {
+let liveAvailabilityRevision = 0;
+let liveAvailability = { label: '상태 확인 중…', allowed: false };
+let liveStartPending = false;
+
+function renderLiveStartButton() {
   const button = document.getElementById('applyBtn');
-  button.disabled = true;
+  button.disabled = liveStartPending || !liveAvailability.allowed;
+  button.textContent = liveStartPending ? '시작 요청 중…' : '자동지원 ' + liveAvailability.label;
+}
+
+function invalidateLiveStartAvailability(label) {
+  ++liveAvailabilityRevision;
+  liveAvailability = { label, allowed: false };
+  renderLiveStartButton();
+}
+
+async function loadAutoApplyAvailability() {
+  invalidateLiveStartAvailability('상태 확인 중…');
+  const revision = liveAvailabilityRevision;
+  let availability = { label: '상태 확인 불가', allowed: false };
   try {
     const response = await apiFetch('/api/auto-apply/status');
     const status = response.ok ? await response.json() : null;
     if (typeof status?.liveStartEnabled === 'boolean') {
-      button.textContent = status.liveStartEnabled ? '자동지원 실행 요청'
-        : status.enabled === false ? '자동지원 꺼짐' : '자동지원 실행 불가';
-      button.disabled = !status.liveStartEnabled;
-      return;
+      availability = {
+        allowed: status.liveStartEnabled,
+        label: status.liveStartEnabled ? '실행 요청'
+          : status.enabled === false ? '꺼짐' : '실행 불가'
+      };
     }
   } catch {
     // A failed read leaves live execution unavailable from this view.
   }
-  button.textContent = '자동지원 상태 확인 불가';
+  if (revision === liveAvailabilityRevision) {
+    liveAvailability = availability;
+    renderLiveStartButton();
+  }
 }
 
-function requestAutomationLogin() {
-  showAutomationStatus('관리자 인증이 필요합니다. 로그인한 뒤 다시 시도하세요.', 'error');
-  promptForToken();
+async function requestAutomationLogin() {
+  showAutomationStatus('관리자 인증이 필요합니다.', 'error');
+  const outcome = await promptForToken();
+  if (outcome === 'authenticated') {
+    showAutomationStatus('로그인했습니다. 작업을 다시 요청하세요.', 'success');
+  } else if (outcome === 'cancelled') {
+    showAutomationStatus('관리자 인증을 취소했습니다. 작업을 실행하려면 다시 로그인하세요.', 'error');
+  } else {
+    showAutomationStatus('관리자 인증에 실패했습니다. 작업을 다시 요청해 로그인하세요.', 'error');
+  }
 }
 
 async function triggerJobSearch() {
@@ -88,7 +116,7 @@ async function triggerJobSearch() {
       method: 'POST',
       body: { keywords: '정보보안,보안 엔지니어,보안 인프라,방화벽,SIEM', minScore: 70 }
     });
-    if (res.status === 401) { requestAutomationLogin(); return; }
+    if (res.status === 401) { await requestAutomationLogin(); return; }
     const data = await res.json();
     if (res.ok && data.success) {
       const partial = data.status === 'partial';
@@ -112,7 +140,7 @@ async function triggerJobSearch() {
 async function triggerAutoApply(dryRun) {
   const btn = dryRun ? document.getElementById('dryRunBtn') : document.getElementById('applyBtn');
   const originalText = btn.textContent;
-  let disabledByServer = false;
+  if (!dryRun) liveStartPending = true;
   btn.disabled = true;
   btn.textContent = '시작 요청 중…';
   showAutomationStatus(dryRun ? '자동지원 테스트 시작을 요청하고 있습니다.' : '자동지원 시작을 요청하고 있습니다.');
@@ -122,10 +150,10 @@ async function triggerAutoApply(dryRun) {
       method: 'POST',
       body: { dryRun }
     });
-    if (res.status === 401) { requestAutomationLogin(); return; }
+    if (res.status === 401) { await requestAutomationLogin(); return; }
     const data = await res.json();
     if (res.status === 409) {
-      disabledByServer = !dryRun;
+      if (!dryRun) invalidateLiveStartAvailability('꺼짐');
       showAutomationStatus('자동지원이 꺼져 있어 실행할 수 없습니다.', 'error');
       showToast('자동지원이 비활성화됨', true);
       return;
@@ -140,8 +168,13 @@ async function triggerAutoApply(dryRun) {
     showAutomationStatus('❌ 실패: ' + e.message, 'error');
     showToast('실패', true);
   } finally {
-    btn.disabled = disabledByServer;
-    btn.textContent = disabledByServer ? '자동지원 꺼짐' : originalText;
+    if (dryRun) {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    } else {
+      liveStartPending = false;
+      renderLiveStartButton();
+    }
   }
 }
 
@@ -149,7 +182,7 @@ async function triggerDailyReport() {
   showAutomationStatus('📊 일일 리포트 생성 중...');
   try {
     const res = await apiFetch('/api/automation/report', { method: 'POST' });
-    if (res.status === 401) { requestAutomationLogin(); return; }
+    if (res.status === 401) { await requestAutomationLogin(); return; }
     const data = await res.json();
     if (res.ok && data.success) {
       showAutomationStatus('일일 리포트를 생성했습니다. 전체 기록 ' + data.report.summary.total + '건, 오늘(UTC) 추가 ' + data.report.summary.newToday + '건입니다.', 'success');

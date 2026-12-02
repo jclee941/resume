@@ -128,3 +128,82 @@ for (const result of [
     await expect(page.locator('#automationMessage')).toHaveText(result.text);
   });
 }
+
+for (const state of [
+  { result: 'accepted', status: 200, text: '로그인했습니다. 작업을 다시 요청하세요.' },
+  {
+    result: 'rejected',
+    status: 401,
+    text: '관리자 인증에 실패했습니다. 작업을 다시 요청해 로그인하세요.',
+  },
+  {
+    result: 'cancelled',
+    status: 0,
+    text: '관리자 인증을 취소했습니다. 작업을 실행하려면 다시 로그인하세요.',
+  },
+]) {
+  test(`expired search session reflects ${state.result} login without replay`, async ({ page }) => {
+    let searches = 0;
+    let logins = 0;
+    await page.route('**/api/automation/search', (route) => {
+      searches++;
+      return route.fulfill({ status: 401, json: {} });
+    });
+    await page.route('**/api/auth/login', (route) => {
+      logins++;
+      return route.fulfill({ status: state.status, json: {} });
+    });
+    page.once('dialog', (dialog) => (state.status ? dialog.accept('fixture') : dialog.dismiss()));
+    await page.goto('http://dashboard.test/job/');
+    await page.locator('#searchBtn').click();
+    await expect(page.locator('#automationMessage')).toHaveText(state.text);
+    expect(searches).toBe(1);
+    expect(logins).toBe(state.status ? 1 : 0);
+    await expect(page.locator('#applyBtn')).toBeDisabled();
+  });
+}
+
+test('an old availability response cannot enable live start after login cancellation', async ({
+  page,
+}) => {
+  const statusRequest = new Promise((resolve) => page.route('**/api/auto-apply/status', resolve));
+  await page.route('**/api/automation/search', (route) => route.fulfill({ status: 401, json: {} }));
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.goto('http://dashboard.test/job/', { waitUntil: 'domcontentloaded' });
+  const oldRead = await statusRequest;
+  await page.locator('#searchBtn').click();
+  await expect(page.locator('#automationMessage')).toContainText('취소');
+  await oldRead.fulfill({ json: { enabled: true, liveStartEnabled: true } });
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#applyBtn')).toBeDisabled();
+  await expect(page.locator('#applyBtn')).toHaveText('자동지원 로그인 필요');
+});
+
+test('live start stays disabled while login refreshes availability after a 401', async ({
+  page,
+}) => {
+  let reads = 0;
+  let starts = 0;
+  const refreshed = new Promise((resolve) =>
+    page.route('**/api/auto-apply/status', (route) => {
+      if (++reads === 1) return route.fulfill({ json: { enabled: true, liveStartEnabled: true } });
+      resolve(route);
+    })
+  );
+  await page.route('**/api/auto-apply/start', (route) => {
+    starts++;
+    return route.fulfill({ status: 401, json: {} });
+  });
+  await page.route('**/api/auth/login', (route) => route.fulfill({ json: { success: true } }));
+  page.once('dialog', (dialog) => dialog.accept('fixture'));
+  await page.goto('http://dashboard.test/job/');
+  await page.getByRole('button', { name: '자동지원 실행 요청' }).click();
+  const latest = await refreshed;
+  await expect(page.locator('#automationMessage')).toHaveText(
+    '로그인했습니다. 작업을 다시 요청하세요.'
+  );
+  await expect(page.locator('#applyBtn')).toBeDisabled();
+  await latest.fulfill({ json: { enabled: false, liveStartEnabled: false } });
+  await expect(page.getByRole('button', { name: '자동지원 꺼짐' })).toBeDisabled();
+  expect(starts).toBe(1);
+});

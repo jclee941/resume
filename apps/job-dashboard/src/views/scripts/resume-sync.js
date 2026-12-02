@@ -53,34 +53,59 @@ function showResumeSyncStatus(message, type = 'info') {
     : '3px solid #3b82f6';
 }
 
-async function loadResumeSyncState() {
+let resumeDraftRevision = 0;
+let resumeDraftEdited = false;
+
+function markResumeDraftEdited() {
+  resumeDraftEdited = true;
+  document.getElementById('masterResumeLoadState').textContent = '';
+  return ++resumeDraftRevision;
+}
+
+for (const id of ['masterResumeId', 'targetResumeId', 'resumePayload']) {
+  document.getElementById(id).addEventListener('input', markResumeDraftEdited);
+}
+
+async function readResumeState(url) {
+  const response = await apiFetch(url);
+  if (!response.ok) throw new Error('HTTP ' + response.status, { cause: response.status });
+  return response.json();
+}
+
+async function loadMasterResume() {
+  const revision = ++resumeDraftRevision;
   const masterState = document.getElementById('masterResumeLoadState');
   masterState.textContent = '원본 이력서를 불러오는 중…';
-  const resumeId = document.getElementById('masterResumeId')?.value || 'master';
-
-  async function readState(url) {
-    const response = await apiFetch(url);
-    if (!response.ok) throw new Error('HTTP ' + response.status, { cause: response.status });
-    return response.json();
+  const resumeId = document.getElementById('masterResumeId').value.trim() || 'master';
+  try {
+    const master = await readResumeState('/api/resume/master?resumeId=' + encodeURIComponent(resumeId));
+    if (revision !== resumeDraftRevision) return;
+    currentMasterResume = master.resume;
+    document.getElementById('resumePayload').value = formatResumeJson(master.resume);
+    document.getElementById('targetResumeId').value = master.meta?.targetResumeId || '';
+    resumeDraftEdited = false;
+    masterState.textContent = '';
+  } catch (error) {
+    if (revision !== resumeDraftRevision) return;
+    masterState.textContent = error.cause === 404
+      ? '이 키로 저장된 원본 이력서가 없습니다. 입력한 JSON은 그대로 유지됩니다.'
+      : '원본 이력서를 불러오지 못했습니다 (' + error.message + '). 입력한 JSON은 그대로 유지됩니다.';
   }
+}
 
+async function loadResumeSyncState({ preserveDraft = false } = {}) {
+  if (preserveDraft && resumeDraftEdited) return loadResumeSyncDetails();
+  await Promise.all([loadMasterResume(), loadResumeSyncDetails()]);
+}
+
+async function loadResumeSyncDetails() {
   await Promise.all([
-    readState('/api/resume/master?resumeId=' + encodeURIComponent(resumeId)).then(master => {
-      currentMasterResume = master.resume;
-      document.getElementById('resumePayload').value = formatResumeJson(master.resume);
-      document.getElementById('targetResumeId').value = master.meta?.targetResumeId || '';
-      masterState.textContent = '';
-    }).catch(error => {
-      masterState.textContent = error.cause === 404
-        ? '이 키로 저장된 원본 이력서가 없습니다. 입력한 JSON은 그대로 유지됩니다.'
-        : '원본 이력서를 불러오지 못했습니다 (' + error.message + '). 입력한 JSON은 그대로 유지됩니다.';
-    }),
-    readState('/api/automation/profile-sync/history?limit=10').then(history => {
+    readResumeState('/api/automation/profile-sync/history?limit=10').then(history => {
       renderResumeSyncHistory(history.history || []);
     }).catch(error => {
       document.getElementById('resumeSyncHistory').textContent = '동기화 이력을 불러오지 못했습니다 (' + error.message + ').';
     }),
-    readState('/api/auth/status').then(authState => {
+    readResumeState('/api/auth/status').then(authState => {
       renderResumeSessionState(authState.status || {});
     }).catch(error => {
       document.getElementById('resumeSessionState').textContent = '세션 상태를 불러오지 못했습니다 (' + error.message + ').';
@@ -98,6 +123,8 @@ async function saveResumeMaster() {
     const ssotData = parseResumePayload();
     const resumeId = document.getElementById('masterResumeId').value.trim() || 'master';
     const targetResumeId = document.getElementById('targetResumeId').value.trim();
+    const revision = ++resumeDraftRevision;
+    document.getElementById('masterResumeLoadState').textContent = '';
     const res = await apiFetch('/api/resume/master', {
       method: 'PUT',
       body: { resumeId, targetResumeId, ssotData, source: 'dashboard' }
@@ -105,10 +132,15 @@ async function saveResumeMaster() {
     if (res.status === 401) { promptForToken(); return; }
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || '저장 실패');
-    currentMasterResume = ssotData;
     showResumeSyncStatus('✅ 마스터 이력서 저장 완료', 'success');
     showToast('이력서 저장 완료');
-    await loadResumeSyncState();
+    if (revision === resumeDraftRevision) {
+      currentMasterResume = ssotData;
+      resumeDraftEdited = false;
+      await loadResumeSyncState();
+    } else {
+      await loadResumeSyncDetails();
+    }
   } catch (e) {
     showResumeSyncStatus('❌ 저장 실패: ' + e.message, 'error');
     showToast('이력서 저장 실패', true);
@@ -138,7 +170,7 @@ async function triggerProfileSyncFromDashboard(dryRun) {
     const wantedMessage = data.platformResults?.wanted?.message || (dryRun ? '원티드 동기화 점검 완료' : '원티드 동기화 완료');
     showResumeSyncStatus('✅ ' + wantedMessage, 'success');
     showToast(dryRun ? '원티드 동기화 점검 완료' : '원티드 동기화 완료');
-    await loadResumeSyncState();
+    await loadResumeSyncDetails();
   } catch (e) {
     showResumeSyncStatus('❌ 동기화 실패: ' + e.message, 'error');
     showToast('이력서 동기화 실패', true);
@@ -151,14 +183,17 @@ async function triggerProfileSyncFromDashboard(dryRun) {
 async function handleResumeFileUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
+  const revision = markResumeDraftEdited();
 
   try {
     const text = await file.text();
+    if (revision !== resumeDraftRevision) return;
     const parsed = JSON.parse(text);
     document.getElementById('resumePayload').value = formatResumeJson(parsed);
     currentMasterResume = parsed;
     showResumeSyncStatus('✅ JSON 파일을 불러왔습니다. 저장 또는 동기화를 실행하세요.', 'success');
   } catch (e) {
+    if (revision !== resumeDraftRevision) return;
     showResumeSyncStatus('❌ JSON 파일 파싱 실패: ' + e.message, 'error');
     showToast('JSON 파일 읽기 실패', true);
   }
