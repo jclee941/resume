@@ -57,7 +57,7 @@ function publicDetectionRulesUrl(project) {
  */
 function renderProjectLinks(project, locale, githubUrl, demoUrl, dashboards) {
   const labels = LABELS[locale];
-  const title = escapeHtml(project.title);
+  const title = project.title || project.name || labels.project;
   const onlyDashboard = dashboards.length === 1 ? dashboards[0] : undefined;
   const primary = [demoUrl, onlyDashboard?.url, githubUrl].find(
     (url) => url && (dashboards.length < 2 || !dashboards.some((d) => d.url === url))
@@ -65,31 +65,31 @@ function renderProjectLinks(project, locale, githubUrl, demoUrl, dashboards) {
   const primaryUrl = sanitizeHref(primary || '');
   const primaryName = primary === demoUrl ? labels.demo : onlyDashboard?.name || labels.project;
   const titleElement = primaryUrl
-    ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-title" aria-label="${escapeHtml(externalName(project.title, primaryName, locale, true))}">${title}<span class="arrow" aria-hidden="true">↗</span></a>`
-    : `<span class="project-title-text">${title}</span>`;
+    ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-title" aria-label="${escapeHtml(externalName(title, primaryName, locale, true))}">${escapeHtml(title)}<span class="arrow" aria-hidden="true">↗</span></a>`
+    : `<span class="project-title-text">${escapeHtml(title)}</span>`;
   const seen = new Set([primaryUrl.replace(/\/$/, '')]);
   const links = [];
   /** @param {string | undefined} rawUrl @param {string} label @param {string} [name] */
-  function addExternal(rawUrl, label, name = externalName(project.title, label, locale, false)) {
+  function addExternal(rawUrl, label, name) {
     const url = sanitizeHref(rawUrl || '');
     const key = url.replace(/\/$/, '');
     if (!url || !label || seen.has(key)) return;
     seen.add(key);
     links.push(
-      `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${escapeHtml(name)}">${escapeHtml(label)}<span class="arrow" aria-hidden="true">↗</span></a>`
+      `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="project-link-btn" aria-label="${escapeHtml(name ?? externalName(title, label, locale, false))}">${escapeHtml(label)}<span class="arrow" aria-hidden="true">↗</span></a>`
     );
   }
 
   const githubName = locale === 'en' ? 'GitHub repository' : 'GitHub';
-  addExternal(githubUrl, 'GitHub', externalName(project.title, githubName, locale, false));
+  addExternal(githubUrl, 'GitHub', externalName(title, githubName, locale, false));
   const rulesUrl = publicDetectionRulesUrl(project);
   if (rulesUrl) {
-    addExternal(rulesUrl, labels.rules, evidenceName(project.title, labels.rules, locale));
+    addExternal(rulesUrl, labels.rules, evidenceName(title, labels.rules, locale));
     links.push(`<a href="#lab-detection" class="project-link-btn">${labels.lab}</a>`);
   }
   if (project.evidence) {
     const label = project.evidence.labels[locale];
-    addExternal(project.evidence.url, label, evidenceName(project.title, label, locale));
+    addExternal(project.evidence.url, label, evidenceName(title, label, locale));
   }
   for (const dashboard of dashboards) addExternal(dashboard.url, dashboard.name);
 
