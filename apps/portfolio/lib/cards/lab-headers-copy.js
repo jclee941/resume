@@ -9,7 +9,7 @@
  * @typedef {Object} HeaderCheckCopy
  * @property {string} id - Check id, shared with the engine and the DOM contract.
  * @property {string} header - Header names shown in the row; Latin technical tokens.
- * @property {LabCopy} prevents - One sentence on what the control prevents.
+ * @property {LabCopy} explanation - How to interpret the header or the check.
  */
 
 /** @type {HeaderCheckCopy[]} */
@@ -17,7 +17,7 @@ const CHECKS = [
   {
     id: 'csp-default',
     header: "Content-Security-Policy: default-src 'none'",
-    prevents: {
+    explanation: {
       ko: '이름으로\u00a0허용하지\u00a0않은\u00a0리소스를 기본적으로\u00a0모두\u00a0차단합니다.',
       en: 'Blocks every resource type that the policy does not allow by name.',
       ja: '名前で許可していないリソースを、既定ですべて遮断します。',
@@ -26,16 +26,16 @@ const CHECKS = [
   {
     id: 'csp-nonce',
     header: 'Content-Security-Policy: script-src nonce',
-    prevents: {
-      ko: 'nonce가\u00a0맞는\u00a0스크립트만\u00a0실행하므로, 끼워\u00a0넣은\u00a0스크립트는\u00a0실행되지\u00a0않습니다. nonce는\u00a0응답마다\u00a0바뀝니다.',
-      en: 'Only scripts that carry the per-response nonce run, so injected scripts do not.',
-      ja: '挿入されたスクリプトは、nonce\u00a0が一致しないので動きません。nonce\u00a0は応答ごとに変わります。',
+    explanation: {
+      ko: '두\u00a0응답의 스크립트\u00a0nonce가 서로\u00a0다른지 확인합니다.',
+      en: 'Checks whether the two responses have different script nonces.',
+      ja: '2回の応答で\u200bスクリプトのnonceが\u200b異なるかを確認します。',
     },
   },
   {
     id: 'csp-strict-dynamic',
     header: "Content-Security-Policy: script-src 'strict-dynamic'",
-    prevents: {
+    explanation: {
       ko: 'nonce가\u00a0있는\u00a0스크립트는 다른\u00a0스크립트를\u00a0불러올\u00a0수\u00a0있습니다. 호스트\u00a0허용\u00a0목록에는\u00a0기대지\u00a0않습니다.',
       en: 'Trusts scripts that a nonced script loads and does not rely on a host allow list.',
       ja: 'nonce\u00a0付きスクリプトは\u200b他のスクリプトを読み込めます。ホスト許可リストには頼りません。',
@@ -44,7 +44,7 @@ const CHECKS = [
   {
     id: 'frame-ancestors',
     header: 'Content-Security-Policy: frame-ancestors, X-Frame-Options',
-    prevents: {
+    explanation: {
       ko: '다른\u00a0사이트가\u00a0이\u00a0페이지를\u00a0프레임에\u00a0넣어 클릭을\u00a0가로채는\u00a0공격을\u00a0막습니다.',
       en: 'Stops other sites from embedding this page in a frame to capture clicks.',
       ja: '他のサイトがこのページを\u200bフレームに埋め込んで\u200bクリックを横取りする攻撃を防ぎます。',
@@ -53,7 +53,7 @@ const CHECKS = [
   {
     id: 'hsts',
     header: 'Strict-Transport-Security',
-    prevents: {
+    explanation: {
       ko: '브라우저가\u00a0이\u00a0사이트에 HTTPS로만\u00a0접속하도록\u00a0기억하게\u00a0합니다.',
       en: 'Tells the browser to reach this site over HTTPS only.',
       ja: 'ブラウザーに、このサイトへは HTTPS\u00a0だけで接続するよう記憶させます。',
@@ -62,7 +62,7 @@ const CHECKS = [
   {
     id: 'nosniff',
     header: 'X-Content-Type-Options',
-    prevents: {
+    explanation: {
       ko: '브라우저가 선언된\u00a0콘텐츠\u00a0유형과\u00a0다른\u00a0형식으로 추측해\u00a0해석하는\u00a0동작을\u00a0막습니다.',
       en: 'Stops the browser from guessing a content type that differs from the declared one.',
       ja: 'ブラウザーがコンテンツタイプを推測して、宣言と異なる形式で解釈するのを防ぎます。',
@@ -71,7 +71,7 @@ const CHECKS = [
   {
     id: 'referrer',
     header: 'Referrer-Policy',
-    prevents: {
+    explanation: {
       ko: '다른\u00a0사이트로\u00a0이동할\u00a0때 이전\u00a0주소를\u00a0어디까지\u00a0보낼지\u00a0정합니다.',
       en: 'Sets how much of this page address is sent along when a visitor leaves for another site.',
       ja: '他のサイトへ移動するときに、参照元をどこまで送るかを決めます。',
@@ -80,7 +80,7 @@ const CHECKS = [
   {
     id: 'cross-origin',
     header: 'Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy',
-    prevents: {
+    explanation: {
       ko: '다른\u00a0출처의\u00a0창과\u00a0문서가 이\u00a0페이지의\u00a0창과\u00a0리소스에 접근하는\u00a0것을\u00a0막습니다.',
       en: 'Keeps windows and documents from other origins away from this page window and resources.',
       ja: '他のオリジンのウィンドウや文書が、このページのウィンドウとリソースに\u200b触れるのを制限します。',
@@ -89,7 +89,7 @@ const CHECKS = [
   {
     id: 'permissions',
     header: 'Permissions-Policy',
-    prevents: {
+    explanation: {
       ko: '이\u00a0페이지에서 카메라와\u00a0위치\u00a0정보를 쓰지\u00a0못하게\u00a0합니다.',
       en: 'Turns off browser features such as the camera and location for this page.',
       ja: 'このページで\u200bカメラや位置情報を\u200b使えないようにします。',
@@ -98,10 +98,10 @@ const CHECKS = [
   {
     id: 'rate-limit',
     header: 'X-RateLimit-Limit, X-RateLimit-Remaining',
-    prevents: {
-      ko: '한\u00a0클라이언트의\u00a0요청\u00a0수를\u00a0제한하고, 남은\u00a0횟수를\u00a0응답마다\u00a0알려\u00a0줍니다.',
-      en: 'Caps the requests from one client and reports the remaining count with each response.',
-      ja: 'クライアントごとのリクエスト数を\u200b制限し、残り回数を応答ごとに知らせます。',
+    explanation: {
+      ko: '응답에\u00a0표시된 요청\u00a0한도와 남은\u00a0횟수를 보여\u00a0줍니다.',
+      en: 'Shows the request limit and the remaining count reported by the server.',
+      ja: 'サーバーが返した\u200bリクエスト上限と残り回数を示します。',
     },
   },
 ];
@@ -119,7 +119,7 @@ const UI = {
   colHeader: { ko: '헤더', en: 'Header', ja: 'ヘッダー' },
   colObserved: { ko: '관측값', en: 'Observed', ja: '観測値' },
   colVerdict: { ko: '판정', en: 'Verdict', ja: '判定' },
-  colPrevents: { ko: '막는\u00a0것', en: 'What it prevents', ja: '防ぐもの' },
+  explanation: { ko: '설명', en: 'Explanation', ja: '説明' },
   checkedAt: { ko: '점검\u00a0시각', en: 'Checked at', ja: '点検時刻' },
   raw: { ko: '원본\u00a0헤더\u00a0보기', en: 'Raw headers', ja: '生ヘッダーを表示' },
   rawTitle: {

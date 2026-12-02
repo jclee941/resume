@@ -50,7 +50,7 @@ describe('getAutoApplyStatus', () => {
   });
 });
 
-function database(failure) {
+function database(failure, enabled = true) {
   return {
     prepare(sql) {
       return {
@@ -60,7 +60,7 @@ function database(failure) {
               if (failure === 'config') throw new Error('D1 unavailable');
               return {
                 results: [
-                  { key: 'auto_apply_enabled', value: 'true' },
+                  { key: 'auto_apply_enabled', value: String(enabled) },
                   { key: 'max_daily_applications', value: '30' },
                   { key: 'min_match_score', value: '60' },
                 ],
@@ -85,6 +85,28 @@ function database(failure) {
       };
     },
   };
+}
+
+for (const [name, enabled, runtimeSwitch, bound, available] of [
+  ['all start prerequisites met', true, 'true', true, true],
+  ['configuration disabled', false, 'true', true, false],
+  ['runtime switch off', true, 'false', true, false],
+  ['workflow missing', true, 'true', false, false],
+]) {
+  test(`live start availability with ${name}`, async () => {
+    const env = {
+      JOB_DB: database(undefined, enabled),
+      AUTO_APPLY_CRON_ENABLED: runtimeSwitch,
+      APPLICATION_WORKFLOW: bound
+        ? { create: () => assert.fail('status started a workflow') }
+        : undefined,
+    };
+    const response = await getAutoApplyStatus(env);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.enabled, enabled);
+    assert.equal(body.liveStartEnabled, available);
+  });
 }
 
 test('status reports stored configuration and application counts', async () => {

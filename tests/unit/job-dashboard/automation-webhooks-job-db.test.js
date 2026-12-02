@@ -70,12 +70,91 @@ describe('automation webhook handlers use JOB_DB', () => {
     const portfolioDb = createRecordingDb();
     const jobDb = createRecordingDb();
     const handler = new JobSearchHandler({ DB: portfolioDb, JOB_DB: jobDb });
-    handler.fetchWantedJobs = async () => [{ id: '42', company: 'Acme', title: 'SRE' }];
+    global.fetch.mockResolvedValueOnce(Response.json({ data: [{ id: '42', title: 'SRE' }] }));
 
     const response = await handler.triggerJobSearch({ json: async () => ({ keywords: ['SRE'] }) });
 
     expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      success: true,
+      status: 'completed',
+      totalFetched: 1,
+      inserted: 1,
+    });
     expect(jobDb.queries.some(({ sql }) => sql.includes('INTO applications'))).toBe(true);
     expect(portfolioDb.queries).toEqual([]);
+  });
+
+  test('a valid empty Wanted result completes with zero new applications', async () => {
+    const { JobSearchHandler } = await import(path.join(handlersDir, 'job-search-handler.js'));
+    const jobDb = createRecordingDb();
+    global.fetch.mockResolvedValueOnce(Response.json({ data: [] }));
+
+    const response = await new JobSearchHandler({ JOB_DB: jobDb }).triggerJobSearch({
+      json: async () => ({ keywords: [null, ' Security ', {}, ''] }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      success: true,
+      status: 'completed',
+      totalFetched: 0,
+      inserted: 0,
+      details: { keywords: ['Security'], failedKeywords: [] },
+    });
+    expect(jobDb.queries).toEqual([]);
+  });
+
+  test('unsuccessful requests and malformed Wanted responses report failed keywords', async () => {
+    const { JobSearchHandler } = await import(path.join(handlersDir, 'job-search-handler.js'));
+    const jobDb = createRecordingDb();
+    const keywords = ['Rate limit', 'Invalid JSON', 'Missing data', 'Network', 'Missing IDs'];
+    global.fetch
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(new Response('invalid'))
+      .mockResolvedValueOnce(Response.json({ error: 'service unavailable' }))
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(Response.json({ data: [{}] }));
+
+    const response = await new JobSearchHandler({ JOB_DB: jobDb }).triggerJobSearch({
+      json: async () => ({ keywords }),
+    });
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({
+      success: false,
+      status: 'failed',
+      totalFetched: 0,
+      inserted: 0,
+      details: { failedKeywords: keywords },
+    });
+    expect(jobDb.queries).toEqual([]);
+  });
+
+  test('mixed keyword responses preserve Wanted applications and report partial search', async () => {
+    const { JobSearchHandler } = await import(path.join(handlersDir, 'job-search-handler.js'));
+    const jobDb = createRecordingDb();
+    global.fetch
+      .mockResolvedValueOnce(Response.json({ data: [{ id: '42' }] }))
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(Response.json({ data: [{ id: '43' }] }));
+
+    const response = await new JobSearchHandler({ JOB_DB: jobDb }).triggerJobSearch({
+      json: async () => ({ keywords: ['Platform', 'Network', 'Operations'] }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      success: true,
+      status: 'partial',
+      totalFetched: 2,
+      inserted: 2,
+      details: { failedKeywords: ['Network'] },
+    });
+    expect(
+      jobDb.queries
+        .filter(({ sql }) => sql.includes('INTO applications'))
+        .map(({ params }) => params[0])
+    ).toEqual(['wanted_42', 'wanted_43']);
   });
 });

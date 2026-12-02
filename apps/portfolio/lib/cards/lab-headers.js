@@ -49,7 +49,7 @@ function renderRows(locale) {
         <td data-label="${text('colHeader', locale)}">${renderHeaderNames(check.header)}</td>
         <td data-col="observed" data-label="${text('colObserved', locale)}"><span class="lab-token" data-observed></span></td>
         <td data-col="verdict" data-label="${text('colVerdict', locale)}"><span class="lab-verdict"></span></td>
-        <td data-wide data-label="${text('colPrevents', locale)}"><span>${renderSentence(check.prevents, locale)}</span></td>
+        <td data-wide data-label="${text('explanation', locale)}"><span>${renderSentence(check.explanation, locale)}</span></td>
       </tr>`
   ).join('\n');
 }
@@ -116,7 +116,7 @@ module.exports = {
           <th scope="col">${text('colHeader', locale)}</th>
           <th scope="col" data-col="observed">${text('colObserved', locale)}</th>
           <th scope="col" data-col="verdict">${text('colVerdict', locale)}</th>
-          <th scope="col">${text('colPrevents', locale)}</th>
+          <th scope="col">${text('explanation', locale)}</th>
         </tr>
       </thead>
       <tbody>

@@ -1,6 +1,12 @@
 import { DASHBOARD_STYLES } from './styles.js';
 import { DASHBOARD_SCRIPTS } from './scripts.js';
 
+import { STATUS_LABELS } from './scripts/state.js';
+
+const statusOptions = Object.entries(STATUS_LABELS)
+  .map(([value, label]) => `<option value="${value}">${label}</option>`)
+  .join('');
+
 const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -12,8 +18,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
 <body>
   <header role="banner">
   <h1>
-    Job Dashboard 
-    <span class="badge badge-ok" aria-label="버전 2.1">CF Native v2.1</span>
+    Job Dashboard
   </h1>
   </header>
   
@@ -23,14 +28,14 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
       <div class="toolbar" role="toolbar" aria-label="자동화 도구">
         <button class="btn btn-primary" data-action="job-search" id="searchBtn" aria-describedby="automation-desc">🔍 채용공고 검색</button>
         <button class="btn btn-secondary" data-action="auto-apply" data-dry-run="true" id="dryRunBtn">🧪 자동지원 테스트</button>
-        <button class="btn btn-danger" data-action="auto-apply" data-dry-run="false" id="applyBtn">🚀 자동지원 실행</button>
-        <button class="btn btn-secondary" data-action="daily-report">📊 일일리포트</button>
+        <button class="btn btn-danger" data-action="auto-apply" data-dry-run="false" id="applyBtn" disabled>자동지원 상태 확인 중…</button>
+        <button class="btn btn-secondary" data-action="daily-report">📊 일일 리포트 생성</button>
       </div>
     </h2>
     <div id="automationStatus" class="automation-status" role="status" aria-live="polite">
       <div id="automationMessage"></div>
     </div>
-    <span id="automation-desc" class="sr-only">새로운 채용공고를 검색하고 자동으로 지원합니다</span>
+    <span id="automation-desc" class="sr-only">원티드에서 채용공고를 검색하고 새 공고를 지원 현황에 저장합니다.</span>
   </section>
 
   <section class="card" aria-labelledby="resume-sync-heading">
@@ -38,35 +43,36 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
       <span>이력서 동기화</span>
       <div class="toolbar" role="toolbar" aria-label="이력서 동기화 도구">
         <button class="btn btn-secondary" data-action="resume-refresh">새로고침</button>
-        <button class="btn btn-primary" data-action="resume-save" id="saveResumeBtn">업로드 저장</button>
-        <button class="btn btn-secondary" data-action="profile-sync" data-dry-run="true" id="resumeDryRunBtn">🧪 미리보기</button>
-        <button class="btn btn-danger" data-action="profile-sync" data-dry-run="false" id="resumeSyncBtn">⬆️ 실제 업로드</button>
+        <button class="btn btn-primary" data-action="resume-save" id="saveResumeBtn">원본 이력서 저장</button>
+        <button class="btn btn-secondary" data-action="profile-sync" data-dry-run="true" id="resumeDryRunBtn">🧪 원티드 동기화 점검</button>
+        <button class="btn btn-danger" data-action="profile-sync" data-dry-run="false" id="resumeSyncBtn">⬆️ 원티드에 반영</button>
       </div>
     </h2>
 
     <div class="form-group">
-      <label for="masterResumeId">Master Resume Key</label>
+      <label for="masterResumeId">원본 이력서 키</label>
       <input type="text" id="masterResumeId" value="master" autocomplete="off">
     </div>
 
     <div class="form-group">
-      <label for="targetResumeId">Wanted Resume ID</label>
-      <input type="text" id="targetResumeId" placeholder="예: 3558323" autocomplete="off">
+      <label for="targetResumeId">원티드 이력서 ID</label>
+      <input type="text" id="targetResumeId" autocomplete="off">
     </div>
 
     <div class="form-group">
-      <label for="resumeSessionState">Wanted 인증 상태</label>
+      <label for="resumeSessionState">원티드 저장 세션</label>
       <div id="resumeSessionState" class="stats"></div>
     </div>
 
     <div class="form-group">
-      <label for="resumeUploadFile">SSoT JSON 업로드</label>
+      <label for="resumeUploadFile">이력서 JSON 파일 불러오기</label>
       <input type="file" id="resumeUploadFile" accept=".json,application/json">
     </div>
 
     <div class="form-group">
-      <label for="resumePayload">SSoT JSON</label>
-      <textarea id="resumePayload" rows="12" placeholder="resume_data.json 내용을 붙여넣거나 파일을 선택하세요"></textarea>
+      <label for="resumePayload">원본 이력서 JSON</label>
+      <textarea id="resumePayload" aria-describedby="masterResumeLoadState" rows="12" placeholder="resume_data.json 내용을 붙여넣거나 파일을 선택하세요"></textarea>
+      <div id="masterResumeLoadState" role="status"></div>
     </div>
 
     <div id="resumeSyncStatus" class="automation-status" role="status" aria-live="polite">
@@ -82,7 +88,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
   <section class="card" aria-labelledby="stats-heading">
     <h2 id="stats-heading">통계</h2>
     <div id="stats" class="stats" role="region" aria-label="지원 현황 통계">
-      <div class="loading" aria-busy="true">Loading...</div>
+      <div class="loading" aria-busy="true">통계를 불러오는 중…</div>
     </div>
   </section>
   
@@ -90,14 +96,10 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
     <h2 id="applications-heading">
       <span>지원 현황</span>
       <div class="toolbar" role="toolbar" aria-label="검색 및 필터">
-        <input type="text" class="search-box" id="searchBox" placeholder="회사명, 포지션 검색..." aria-label="지원 내역 검색">
+        <input type="text" class="search-box" id="searchBox" placeholder="최근 100건에서 회사명·포지션 검색" aria-label="최근 100건에서 지원 내역 검색">
         <select id="statusFilter" aria-label="상태 필터">
           <option value="">전체 상태</option>
-          <option value="saved">저장됨</option>
-          <option value="applied">지원완료</option>
-          <option value="interview">면접</option>
-          <option value="offer">합격</option>
-          <option value="rejected">불합격</option>
+          ${statusOptions}
         </select>
         <button class="btn btn-primary" data-action="open-add" aria-keyshortcuts="Control+n">+ 추가</button>
         <span class="keyboard-hint hide-mobile" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>N</kbd></span>
@@ -123,7 +125,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
   <div class="modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 id="modalTitle">지원 추가</h3>
+        <h3 id="modalTitle">지원 기록 추가</h3>
         <button class="close-btn" data-action="close-modal" aria-label="모달 닫기">&times;</button>
       </div>
       <form id="appForm">
@@ -149,21 +151,17 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
           </select>
         </div>
         <div class="form-group">
-          <label>상태</label>
+          <label for="status">상태</label>
           <select id="status">
-            <option value="saved">저장됨</option>
-            <option value="applied">지원완료</option>
-            <option value="interview">면접</option>
-            <option value="offer">합격</option>
-            <option value="rejected">불합격</option>
+            ${statusOptions}
           </select>
         </div>
         <div class="form-group">
-          <label>채용공고 URL</label>
+          <label for="jobUrl">채용공고 URL</label>
           <input type="url" id="jobUrl" placeholder="https://...">
         </div>
         <div class="form-group">
-          <label>메모</label>
+          <label for="notes">메모</label>
           <textarea id="notes" placeholder="면접 일정, 연봉 정보 등..."></textarea>
         </div>
         <div class="form-actions">

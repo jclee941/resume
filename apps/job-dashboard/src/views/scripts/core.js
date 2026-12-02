@@ -113,23 +113,35 @@ async function loadDashboard() {
   }
 }
 
-async function promptForToken() {
-  const token = prompt('Admin Token을 입력하세요:');
-  if (token) {
-    try {
-      const res = await apiFetch('/api/auth/login', {
-        method: 'POST',
-        body: { token }
-      });
-      if (res.ok) {
-        loadDashboard();
-        loadResumeSyncState();
-      } else {
-        showToast('인증 실패', true);
-      }
-    } catch (e) {
-      showToast('인증 오류: ' + e.message, true);
+let pendingLogin = null;
+
+function promptForToken() {
+  if (!pendingLogin) {
+    pendingLogin = loginWithToken().finally(() => { pendingLogin = null; });
+  }
+  return pendingLogin;
+}
+
+async function loginWithToken() {
+  invalidateLiveStartAvailability('로그인 필요');
+  const token = prompt('관리자 토큰을 입력하세요.');
+  if (!token) return 'cancelled';
+  try {
+    const res = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: { token }
+    });
+    if (!res.ok) {
+      showToast('관리자 인증 실패 (HTTP ' + res.status + ')', true);
+      return 'failed';
     }
+    loadAutoApplyAvailability();
+    loadDashboard();
+    loadResumeSyncState({ preserveDraft: true });
+    return 'authenticated';
+  } catch (e) {
+    showToast('인증 오류: ' + e.message, true);
+    return 'failed';
   }
 }
 

@@ -16,6 +16,21 @@ describe('project dashboard links', () => {
     console.log.mockRestore();
   });
 
+  test.each([
+    ['ko', '변경 이력 보기', '변경 이력 보기 (Ops &amp; QA, 새 탭에서 열림)'],
+    ['en', 'Read the changes', 'Read the changes (Ops &amp; QA, opens in a new tab)'],
+    ['ja', '変更履歴を見る', '変更履歴を見る（Ops &amp; QA、新しいタブで開きます）'],
+  ])('keeps the evidence action first in the accessible link name on %s', (locale, label, name) => {
+    const project = {
+      title: 'Ops & QA',
+      description: label,
+      tech: 'Git',
+      evidence: { url: 'https://example.org/changes', labels: { [locale]: label } },
+    };
+    const html = generateProjectCards([project], `evidence-action-${locale}`);
+    expect(html).toContain(`aria-label="${name}">${label}<span`);
+  });
+
   test('renders named dashboard links when project has Grafana and ELK demos', () => {
     const projectData = [
       {

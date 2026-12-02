@@ -1,5 +1,5 @@
 import { BaseHandler } from './base-handler.js';
-import { normalizeError } from '@resume/shared/errors';
+import { ExternalServiceError, normalizeError } from '@resume/shared/errors';
 import { canonicalizeJobUrl } from '../job-url-canonicalization.js';
 
 /**
@@ -50,14 +50,12 @@ export class JobSearchHandler extends BaseHandler {
       maxPerKeyword = 10,
     } = body;
 
-    const keywordList = Array.isArray(keywords)
-      ? keywords
-      : String(keywords)
-          .split(',')
-          .map((k) => k.trim())
-          .filter(Boolean);
+    const keywordList = (Array.isArray(keywords) ? keywords : String(keywords).split(','))
+      .filter((keyword) => typeof keyword === 'string')
+      .map((keyword) => keyword.trim())
+      .filter(Boolean);
 
-    const cleanedKeywords = keywordList.slice(0, 5);
+    const cleanedKeywords = keywordList.length ? keywordList.slice(0, 5) : ['DevOps'];
     const db = this.env?.JOB_DB;
 
     if (!db) {
@@ -71,11 +69,16 @@ export class JobSearchHandler extends BaseHandler {
 
       const jobs = [];
       const seen = new Set();
+      const failedKeywords = [];
 
-      for (const keyword of cleanedKeywords.length ? cleanedKeywords : ['DevOps']) {
-        const wantedJobs = await this.fetchWantedJobs(keyword, {
-          limit: perKeyword,
-        });
+      for (const keyword of cleanedKeywords) {
+        const wantedJobs = await this.fetchWantedJobs(keyword, { limit: perKeyword }).catch(
+          () => null
+        );
+        if (wantedJobs === null) {
+          failedKeywords.push(keyword);
+          continue;
+        }
         for (const job of wantedJobs) {
           const jobId = job?.id;
           if (!jobId) continue;
@@ -86,6 +89,21 @@ export class JobSearchHandler extends BaseHandler {
           if (jobs.length >= maxTotal) break;
         }
         if (jobs.length >= maxTotal) break;
+      }
+
+      const details = { keywords: cleanedKeywords, maxTotal, failedKeywords };
+      if (failedKeywords.length === cleanedKeywords.length) {
+        return this.jsonResponse(
+          {
+            success: false,
+            status: 'failed',
+            error: 'Wanted search failed for every keyword',
+            totalFetched: 0,
+            inserted: 0,
+            details,
+          },
+          502
+        );
       }
 
       let inserted = 0;
@@ -141,10 +159,13 @@ export class JobSearchHandler extends BaseHandler {
 
       return this.jsonResponse({
         success: true,
-        message: 'Job search completed successfully',
+        status: failedKeywords.length ? 'partial' : 'completed',
+        message: failedKeywords.length
+          ? 'Job search completed for some keywords'
+          : 'Job search completed successfully',
         totalFetched: jobs.length,
         inserted,
-        details: { keywords: cleanedKeywords, maxTotal },
+        details,
       });
     } catch (error) {
       const normalized = normalizeError(error, {
@@ -178,10 +199,28 @@ export class JobSearchHandler extends BaseHandler {
     });
 
     if (!response.ok) {
-      return [];
+      throw new ExternalServiceError('Wanted search request failed', {
+        service: 'wanted',
+        statusCode: response.status,
+      });
     }
 
-    const data = await response.json().catch(() => null);
-    return Array.isArray(data?.data) ? data.data : [];
+    const payload = await response.json();
+    if (!Array.isArray(payload?.data)) {
+      throw new ExternalServiceError('Wanted search response has no job list', {
+        service: 'wanted',
+      });
+    }
+    const jobs = payload.data.filter(
+      (/** @type {WantedJob | null} */ job) =>
+        (typeof job?.id === 'number' && job.id > 0) ||
+        (typeof job?.id === 'string' && job.id.trim() !== '')
+    );
+    if (payload.data.length && !jobs.length) {
+      throw new ExternalServiceError('Wanted search response has no job IDs', {
+        service: 'wanted',
+      });
+    }
+    return jobs;
   }
 }

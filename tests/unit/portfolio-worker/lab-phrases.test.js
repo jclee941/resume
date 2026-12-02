@@ -82,7 +82,7 @@ describe('setLabSentence', () => {
       const sentences = [
         ...Object.values(COPY),
         ...Object.values(UI),
-        ...CHECKS.map((check) => check.prevents),
+        ...CHECKS.map((check) => check.explanation),
         detection.legend,
         ...Object.values(detection.activity),
         ...Object.values(detection.summary),
