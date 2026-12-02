@@ -189,7 +189,7 @@ describe('html-transformer', () => {
           </head>
           <body>
             <nav aria-label="주요 내비게이션">
-              <a href="/" class="nav-logo" aria-label="~/jclee 홈으로 이동">~/jclee</a>
+              <a href="/" class="nav-logo" aria-label="~/example 홈으로 이동">~/example</a>
             </nav>
           </body>
         </html>
@@ -208,7 +208,7 @@ describe('html-transformer', () => {
       expect(result).toContain('<link rel="manifest" href="/manifest_ja.json" />');
       expect(result).toContain('<meta name="author" content="イ・エシ (Example Person)" />');
       expect(result).toContain(
-        '<a href="/ja/" class="nav-logo" aria-label="~/jclee ホームへ移動">'
+        '<a href="/ja/" class="nav-logo" aria-label="~/example ホームへ移動">'
       );
       expect(result).toContain('aria-label="メインナビゲーション"');
       expect(result.match(/hreflang="ja-JP"/g)).toHaveLength(1);

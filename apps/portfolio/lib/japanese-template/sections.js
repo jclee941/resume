@@ -31,8 +31,11 @@ function applyJapaneseSections(html, identity = defaultOwnerIdentity()) {
     .replace(/aria-label="이력서 PDF 다운로드"/g, 'aria-label="職務経歴書PDFをダウンロード"')
     .replace(/>이력서 PDF 다운로드</g, '>職務経歴書PDFをダウンロード<')
     .replace(/이력서/g, '履歴書')
-    .replace(/aria-label="채용(?: 또는 |·)면접 문의하기"/g, 'aria-label="採用・面接お問い合わせ"')
-    .replace(/>채용·면접 문의하기</g, '>採用・面接お問い合わせ<')
+    .replace(
+      /aria-label="채용(?: 또는 |·)면접 문의하기"/g,
+      'aria-label="採用・面接について問い合わせる"'
+    )
+    .replace(/>채용·면접 문의하기</g, '>採用・面接について問い合わせる<')
     .replace(/>바로 본문으로 이동</g, '>メインコンテンツへスキップ<')
     .replace(/(<h2[^>]*class="section-title"[^>]*>)소개(<\/h2>)/g, '$1概要$2')
     .replace(/(<h2[^>]*class="section-title"[^>]*>)커버레터(<\/h2>)/g, '$1カバーレター$2')
@@ -50,7 +53,7 @@ function applyJapaneseSections(html, identity = defaultOwnerIdentity()) {
       /aria-label="(?:주요 내비게이션|Main navigation)"/g,
       'aria-label="メインナビゲーション"'
     )
-    .replace(/aria-label="~\/jclee 홈으로 이동"/g, 'aria-label="~/jclee ホームへ移動"')
+    .replace(/aria-label="(~\/[^"]+) 홈으로 이동"/g, 'aria-label="$1 ホームへ移動"')
     .replace(/메뉴 열기/g, 'メニューを開く')
     .replace(/메뉴 닫기/g, 'メニューを閉じる')
     .replace(/aria-label="언어 선택 \/ Language"/g, 'aria-label="言語選択 / Language"')
