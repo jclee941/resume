@@ -803,22 +803,78 @@ paths:
       tags: [Automation]
       summary: Trigger job-search webhook
       operationId: triggerAutomationSearch
+      security:
+        - AdminSessionCookie: []
+          CsrfHeader: []
+          CsrfCookie: []
+        - LegacyAdminBearer: []
+          CsrfHeader: []
+          CsrfCookie: []
       responses:
-        '202':
-          description: Search triggered
-        '400':
-          $ref: '#/components/responses/BadRequest'
+        '200':
+          description: Search completed, or partially completed if some keywords failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationSearchResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          description: Internal search or persistence error
+        '502':
+          description: Wanted search failed for every keyword
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationSearchResult'
+        '503':
+          description: Job database or admin authentication is unavailable
 
   /api/automation/report:
     post:
       tags: [Automation]
       summary: Trigger daily-report webhook
       operationId: triggerAutomationReport
+      security:
+        - AdminSessionCookie: []
+          CsrfHeader: []
+          CsrfCookie: []
+        - LegacyAdminBearer: []
+          CsrfHeader: []
+          CsrfCookie: []
       responses:
-        '202':
-          description: Report triggered
-        '400':
-          $ref: '#/components/responses/BadRequest'
+        '200':
+          description: Daily report generated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message, report]
+                properties:
+                  success: { type: boolean }
+                  message: { type: string }
+                  report:
+                    type: object
+                    properties:
+                      generatedAt: { type: string, format: date-time }
+                      summary:
+                        type: object
+                        properties:
+                          total: { type: integer }
+                          newToday: { type: integer }
+                          byStatus:
+                            type: object
+                            additionalProperties: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          description: Daily report generation failed
+        '503':
+          description: Job database or admin authentication is unavailable
 
   /api/automation/resume:
     post:
@@ -1157,6 +1213,28 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
 
   schemas:
+    AutomationSearchResult:
+      type: object
+      required: [success, status, totalFetched, inserted, details]
+      properties:
+        success: { type: boolean }
+        status: { type: string, enum: [completed, partial, failed] }
+        message: { type: string }
+        error: { type: string }
+        totalFetched: { type: integer, minimum: 0 }
+        inserted: { type: integer, minimum: 0 }
+        details:
+          type: object
+          required: [keywords, maxTotal, failedKeywords]
+          properties:
+            keywords:
+              type: array
+              items: { type: string }
+            maxTotal: { type: integer, minimum: 1, maximum: 100 }
+            failedKeywords:
+              type: array
+              items: { type: string }
+
     McpJsonRpcRequest:
       type: object
       required: [jsonrpc, method]
