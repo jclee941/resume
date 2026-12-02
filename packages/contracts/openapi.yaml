@@ -1890,6 +1890,10 @@ components:
           type: number
         enabled:
           type: boolean
+          description: Stored auto-apply configuration switch.
+        liveStartEnabled:
+          type: boolean
+          description: Whether the stored configuration, runtime switch and workflow binding permit a live start request.
         supportedPlatforms:
           type: array
           items:

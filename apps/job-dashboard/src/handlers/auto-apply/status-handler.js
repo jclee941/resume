@@ -1,3 +1,4 @@
+import { isCronSwitchOff } from '../scheduled/auto-apply-start.js';
 import { getConfig, getTodayApplicationCount } from './db-helpers.js';
 import { readPlatformSession } from '../../services/platform-session.js';
 import { DISABLED_PLATFORMS, SUPPORTED_PLATFORMS } from './constants.js';
@@ -5,7 +6,7 @@ import { jsonResponse } from '../../middleware/cors.js';
 import { ATS_DRY_RUN_PLATFORMS } from '../../workflows/application/platforms.js';
 
 /**
- * @typedef {import('./db-helpers.js').DbEnv & Parameters<typeof readPlatformSession>[0]} StatusEnv
+ * @typedef {import('./start-handler.js').AutoApplyStartHandlerEnv & Parameters<typeof readPlatformSession>[0]} StatusEnv
  * @typedef {import('./db-helpers.js').D1DatabaseLike} StatusDb
  */
 
@@ -44,6 +45,8 @@ export async function getAutoApplyStatus(env) {
 
     return jsonResponse({
       enabled: config.autoApplyEnabled,
+      liveStartEnabled:
+        config.autoApplyEnabled && !isCronSwitchOff(env) && Boolean(env.APPLICATION_WORKFLOW),
       supportedPlatforms: [...SUPPORTED_PLATFORMS, ...ATS_DRY_RUN_PLATFORMS],
       disabledPlatforms: DISABLED_PLATFORMS,
       todayApplications: todayCount,
