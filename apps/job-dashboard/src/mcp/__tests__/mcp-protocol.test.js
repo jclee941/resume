@@ -22,6 +22,7 @@ const EXPECTED_TOOLS = {
     'get_master_resume',
     'list_content_files',
     'get_content_file',
+    'list_discovered_jobs',
   ],
   destructive: [
     'run_auto_apply',
@@ -30,7 +31,13 @@ const EXPECTED_TOOLS = {
     'start_job_crawl',
     'refresh_platform_session',
   ],
-  otherWrites: ['reject_application', 'update_application_status', 'sync_application_history'],
+  otherWrites: [
+    'reject_application',
+    'update_application_status',
+    'sync_application_history',
+    'collect_public_jobs',
+    'update_discovered_job_status',
+  ],
 };
 
 function fixture() {

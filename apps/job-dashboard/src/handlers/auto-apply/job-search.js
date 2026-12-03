@@ -63,7 +63,7 @@ export async function searchPlatformJobs({
       applied: 0,
     };
 
-    for (const keyword of searchKeywords.slice(0, 5)) {
+    for (const keyword of searchKeywords.slice(0, 12)) {
       try {
         searchResults.searchAttempts++;
         const result = await searchPlatformKeyword(client, keyword);

@@ -4,13 +4,20 @@ import { BIGTECH_COLLECTORS } from '../index.js';
 import { amazon, json, kakao, OPTIONS } from './fixtures.js';
 
 describe('bigtech JSON collectors', () => {
-  it('exports the five independent source IDs', () => {
+  it('exports all twelve independent source IDs', () => {
     assert.deepEqual(Object.keys(BIGTECH_COLLECTORS).sort(), [
       'amazon',
+      'coupang',
       'daangn',
+      'greeting',
+      'jobkorea',
+      'jumpit',
       'kakao',
+      'krafton',
       'line',
       'naver',
+      'toss',
+      'woowahan',
     ]);
   });
 

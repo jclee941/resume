@@ -13,6 +13,7 @@ export const STATUS_LABELS = Object.freeze({
 
 export const DASHBOARD_SCRIPT_STATE = `
 let applications = [];
+let discoveredJobs = [];
 let currentPage = 1;
 const pageSize = 20;
 let editingId = null;

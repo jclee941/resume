@@ -12,7 +12,7 @@ import { collectCleaneye } from './cleaneye.js';
 import { collectGojobs } from './gojobs.js';
 import { enqueuePublicJobNotifications } from './notifications.js';
 import { upsertPublicPostings } from './repository.js';
-import { kstDate } from './text.js';
+import { kstDate, mapSettled } from './text.js';
 
 export const PUBLIC_JOB_SOURCES = /** @type {const} */ ([
   'alio',
@@ -23,11 +23,19 @@ export const PUBLIC_JOB_SOURCES = /** @type {const} */ ([
   'naver',
   'daangn',
   'kakao',
+  'toss',
+  'coupang',
+  'krafton',
+  'woowahan',
+  'greeting',
+  'jumpit',
+  'jobkorea',
 ]);
 export const CRON_PUBLIC_JOB_SOURCES = Object.freeze(
   PUBLIC_JOB_SOURCES.filter((source) => source !== 'cleaneye')
 );
-export const DEFAULT_DETAIL_BUDGET = 80;
+export const DEFAULT_DETAIL_BUDGET = 25;
+const SOURCE_CONCURRENCY = 4;
 
 const COLLECTORS = {
   alio: collectAlio,
@@ -70,25 +78,35 @@ export async function collectPublicJobs(env, options = {}) {
   const today = kstDate(now);
   /** @type {CollectSummary['sources']} */
   const outcomes = {};
-  /** @type {import('./repository.js').PublicPosting[]} */
-  const postings = [];
-  for (const source of sources) {
-    try {
-      const harvest = await COLLECTORS[source](fetcher, {
-        today,
-        budget: detailBudget,
-        ...(source === 'cleaneye' && env.DATA_GO_KR_API_KEY
-          ? { apiKey: env.DATA_GO_KR_API_KEY }
-          : {}),
-      });
-      const saved = await upsertPublicPostings(env.JOB_DB, harvest.postings, now);
-      postings.push(...harvest.postings);
+  /** @type {Map<string, import('./repository.js').PublicPosting>} */
+  const uniquePostings = new Map();
+  const settled = await mapSettled([...sources], SOURCE_CONCURRENCY, async (source) => {
+    const harvest = await COLLECTORS[source](fetcher, {
+      today,
+      budget: detailBudget,
+      ...(source === 'cleaneye' && env.DATA_GO_KR_API_KEY
+        ? { apiKey: env.DATA_GO_KR_API_KEY }
+        : {}),
+    });
+    const saved = await upsertPublicPostings(env.JOB_DB, harvest.postings, now);
+    return { source, harvest, saved };
+  });
+  for (let index = 0; index < sources.length; index += 1) {
+    const source = sources[index];
+    const result = settled[index];
+    if (result.status === 'fulfilled') {
+      const { harvest, saved } = result.value;
+      for (const posting of harvest.postings) {
+        if (!uniquePostings.has(posting.id)) uniquePostings.set(posting.id, posting);
+      }
       const { listed, candidates, failed } = harvest;
       outcomes[source] = { listed, candidates, failed, saved };
-    } catch (error) {
+    } else {
+      const error = result.reason;
       outcomes[source] = { error: error instanceof Error ? error.message : String(error) };
     }
   }
+  const postings = [...uniquePostings.values()];
   const notifications = env.NOTIFICATION_QUEUE
     ? await enqueuePublicJobNotifications(env, postings, now)
     : undefined;

@@ -20,6 +20,7 @@ const ADMIN_ROUTES = [
   '/api/browser',
   '/api/wanted',
   '/api/jobkorea',
+  '/api/public-jobs',
 ];
 
 const NO_AUTH_ROUTES = ['/api/auth/login', '/api/auth/logout', '/api/auth/profile'];

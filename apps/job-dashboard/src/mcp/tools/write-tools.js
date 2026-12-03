@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { VALID_STATUSES } from '../../handlers/applications/statuses.js';
+import { DISCOVERED_JOB_STATUSES } from '../../handlers/public-jobs/list-operation.js';
+import { PUBLIC_JOB_SOURCES } from '../../services/public-jobs/collect.js';
 import { RESUME_SYNC_PLATFORMS } from '../../services/resume-platform-sync/index.js';
 import { registerApiTool, writeHints } from '../tool-kit.js';
 
@@ -120,5 +122,36 @@ export function registerWriteTools(server, api) {
     inputSchema: z.object({ platform: z.enum(SESSION_PLATFORMS) }),
     annotations: writeHints({ destructive: true, external: true }),
     run: ({ platform }) => api.call('POST', `/api/${platform}/refresh-session`),
+  });
+
+  registerApiTool(server, {
+    name: 'collect_public_jobs',
+    title: 'Collect discovered jobs',
+    description:
+      'Trigger on-demand collection across public-sector, big-tech, GreetingHR, Jumpit, and JobKorea discovery sources into D1 job_search_results.',
+    inputSchema: z.object({
+      sources: z.array(z.enum(PUBLIC_JOB_SOURCES)).min(1).optional(),
+    }),
+    annotations: writeHints({ idempotent: true, external: true }),
+    run: ({ sources }) =>
+      api.call('POST', '/api/public-jobs/collect', {
+        body: sources ? { sources } : undefined,
+      }),
+  });
+
+  registerApiTool(server, {
+    name: 'update_discovered_job_status',
+    title: 'Set discovered job status',
+    description:
+      'Set the review status of a discovered posting in job_search_results (e.g. saved, applied, dismissed).',
+    inputSchema: z.object({
+      id: z.string().min(1).max(128).describe('Discovered job id'),
+      status: z.enum(DISCOVERED_JOB_STATUSES),
+    }),
+    annotations: writeHints({ idempotent: true }),
+    run: ({ id, status }) =>
+      api.call('PUT', `/api/public-jobs/${encodeURIComponent(id)}/status`, {
+        body: { status },
+      }),
   });
 }

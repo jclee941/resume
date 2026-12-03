@@ -120,6 +120,17 @@ export class ApplicationRepository {
   }
 
   /**
+   * @param {string} source
+   * @param {string} jobId
+   */
+  async findBySourceAndJobId(source, jobId) {
+    return this.db
+      .prepare('SELECT * FROM applications WHERE source = ? AND job_id = ? LIMIT 1')
+      .bind(source, jobId)
+      .first();
+  }
+
+  /**
    * @param {unknown} id
    */
   async findById(id) {

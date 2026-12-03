@@ -152,19 +152,51 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                job:
-                  $ref: '#/components/schemas/Job'
-                options:
-                  type: object
+              oneOf:
+                - type: object
+                  properties:
+                    job:
+                      $ref: '#/components/schemas/Job'
+                    options:
+                      type: object
+                - type: object
+                  required: [company, position]
+                  properties:
+                    id:
+                      type: string
+                    company:
+                      type: string
+                    position:
+                      type: string
+                    source:
+                      type: string
+                    sourceUrl:
+                      type: string
+                      nullable: true
+                    location:
+                      type: string
+                      nullable: true
+                    matchScore:
+                      type: integer
+                    status:
+                      type: string
+                    notes:
+                      type: string
       responses:
+        '200':
+          description: Existing application returned for duplicate (source, jobId)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
         '201':
           description: Application created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Application'
+        '400':
+          $ref: '#/components/responses/BadRequest'
 
   /api/applications/sync:
     post:
@@ -217,6 +249,194 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationHistorySyncResult'
 
+  /api/public-jobs:
+    get:
+      operationId: listDiscoveredJobs
+      security:
+        - AdminSessionCookie: []
+        - LegacyAdminBearer: []
+      tags: [Search]
+      summary: List discovered IT/security postings from D1 job_search_results
+      parameters:
+        - name: source
+          in: query
+          schema:
+            type: string
+            enum:
+              - alio
+              - cleaneye
+              - gojobs
+              - amazon
+              - line
+              - naver
+              - daangn
+              - kakao
+              - toss
+              - coupang
+              - krafton
+              - woowahan
+              - greeting
+              - jumpit
+              - jobkorea
+              - wanted
+              - remember
+              - linkedin
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, new, recommended, saved, applied, dismissed, ineligible]
+        - name: minScore
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: openOnly
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Discovered job list and per-source counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, total, limit, offset, bySource, jobs]
+                properties:
+                  success:
+                    type: boolean
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+                  bySource:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                  jobs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        source:
+                          type: string
+                        sourceUrl:
+                          type: string
+                          nullable: true
+                        position:
+                          type: string
+                        company:
+                          type: string
+                        location:
+                          type: string
+                          nullable: true
+                        description:
+                          type: string
+                        terms:
+                          type: array
+                          items:
+                            type: string
+                        career:
+                          type: string
+                          nullable: true
+                        matchScore:
+                          type: integer
+                        status:
+                          type: string
+                        crawledAt:
+                          type: string
+                          nullable: true
+                        expiresAt:
+                          type: string
+                          nullable: true
+        '400':
+          description: Invalid filter parameter
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '503':
+          description: Database not configured
+
+  /api/public-jobs/{id}/status:
+    put:
+      operationId: updateDiscoveredJobStatus
+      security:
+        - AdminSessionCookie: []
+          CsrfHeader: []
+          CsrfCookie: []
+        - LegacyAdminBearer: []
+          CsrfHeader: []
+          CsrfCookie: []
+      tags: [Search]
+      summary: Update the review status of a discovered job posting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [new, recommended, saved, applied, dismissed, ineligible]
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, id, status]
+                properties:
+                  success:
+                    type: boolean
+                  id:
+                    type: string
+                  status:
+                    type: string
+        '400':
+          description: Invalid payload or status
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden or invalid CSRF token
+        '404':
+          description: Discovered job not found
+        '503':
+          description: Database not configured
+
   /api/public-jobs/collect:
     post:
       operationId: collectPublicJobs
@@ -228,16 +448,15 @@ paths:
           CsrfHeader: []
           CsrfCookie: []
       tags: [Search]
-      summary: Collect open public-sector and big-tech IT/security postings into D1
+      summary: Collect open public-sector, big-tech, and Korean portal IT/security postings into D1
       description: >
         Reads 잡알리오 (job.alio.go.kr), 클린아이 잡플러스 (data.go.kr Open API openApiEmployInfo
         or job.cleaneye.go.kr, 서울·인천·경기 only) and 나라일터 (gojobs.go.kr), plus official
-        Amazon/AWS, LINE, NAVER group, Daangn and Kakao career sites. Big-tech collection keeps
-        Korea-based IT/security/network/infrastructure practitioner roles. It keeps postings whose
-        text reads as an IT/security job and upserts them into `job_search_results` as
-        `alio-<idx>`, `cleaneye-<no>` (or legacy `cleaneye-<year>-<entity>-<seq>`) and
-        `gojobs-<sn>`, or `<company-source>-<posting-id>` for big-tech postings.
-        Rows already moved off `new` keep their status and curated fields.
+        Amazon/AWS, LINE, NAVER group, Daangn, Kakao, Toss affiliates, Coupang, Krafton,
+        Woowahan, GreetingHR boards (Musinsa, Kurly, CJ Olive Young, Kakao Mobility, Kakao Pay),
+        Jumpit, and JobKorea (including company-homepage apply postings). Keeps Korea-based
+        IT/security/network/infrastructure practitioner roles and upserts them into
+        `job_search_results`. Rows already moved off `new` keep their status and curated fields.
         Open new/recommended postings are queued for Telegram when the notification queue is
         bound. Successful delivery receipts prevent repeated cards; queue failures are reported
         separately without discarding collected postings. Cards include disclosed pay with its
@@ -255,7 +474,22 @@ paths:
                   minItems: 1
                   items:
                     type: string
-                    enum: [alio, cleaneye, gojobs, amazon, line, naver, daangn, kakao]
+                    enum:
+                      - alio
+                      - cleaneye
+                      - gojobs
+                      - amazon
+                      - line
+                      - naver
+                      - daangn
+                      - kakao
+                      - toss
+                      - coupang
+                      - krafton
+                      - woowahan
+                      - greeting
+                      - jumpit
+                      - jobkorea
       responses:
         '200':
           description: Collection summary; `status` is success or partial
@@ -300,6 +534,10 @@ paths:
                           type: string
         '400':
           description: Invalid sources or body
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden or invalid CSRF token
         '502':
           description: Every requested source failed
 
@@ -801,7 +1039,7 @@ paths:
   /api/automation/search:
     post:
       tags: [Automation]
-      summary: Trigger job-search webhook
+      summary: Trigger direct Wanted job search and save results to applications
       operationId: triggerAutomationSearch
       security:
         - AdminSessionCookie: []
@@ -810,6 +1048,31 @@ paths:
         - LegacyAdminBearer: []
           CsrfHeader: []
           CsrfCookie: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                keywords:
+                  oneOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                minScore:
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 200
+                maxPerKeyword:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
       responses:
         '200':
           description: Search completed, or partially completed if some keywords failed

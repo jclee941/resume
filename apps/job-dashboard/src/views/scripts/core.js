@@ -107,6 +107,7 @@ async function loadDashboard() {
 
     renderStats(stats);
     renderApplications();
+    loadDiscoveredJobs();
   } catch (e) {
     showError(e.message || '데이터 로딩 실패', loadDashboard);
     console.error(e);
@@ -167,6 +168,10 @@ function showToast(msg, isError = false) {
 // The page CSP (nonce script-src, no 'unsafe-inline') blocks inline on*
 // attributes, so controls declare data-action and one listener dispatches.
 const DASHBOARD_ACTIONS = {
+  'collect-public-jobs': () => triggerPublicJobsCollect(),
+  'refresh-discovered': () => loadDiscoveredJobs(),
+  'dismiss-discovered': (el) => updateDiscoveredStatus(el.dataset.id, 'dismissed', { button: el }),
+  'promote-discovered': (el) => promoteDiscoveredJob(el.dataset.id, el),
   'job-search': () => triggerJobSearch(),
   'auto-apply': (el) => triggerAutoApply(el.dataset.dryRun === 'true'),
   'daily-report': () => triggerDailyReport(),

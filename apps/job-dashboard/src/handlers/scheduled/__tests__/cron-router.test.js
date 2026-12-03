@@ -131,7 +131,11 @@ describe('cron-router', () => {
       triggerType: 'cron-auto-apply',
       source: 'cron',
       platforms: ['wanted', 'remember', 'jobkorea'],
-      searchCriteria: { keywords: ['DevOps', 'SRE'], keyword: 'DevOps' },
+      searchCriteria: {
+        keywords: ['DevOps', 'SRE'],
+        keyword: 'DevOps',
+        categoryTagIds: [671, 665],
+      },
       minMatchScore: 65,
       maxDailyApplications: 7,
       dryRun: false,

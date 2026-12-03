@@ -141,11 +141,38 @@ test('interleaves multiple keywords and keeps paging when an earlier keyword alr
   );
 });
 
-test('detailText keeps posting requirements past 600 chars up to 950 chars', () => {
+test('detailText keeps posting requirements past 600 chars up to 1300 chars', () => {
   const filler = 'X'.repeat(620);
   const html = `<html><body><h3>담당업무</h3><p>${filler}</p><h3>우대사항</h3><p>FortiGate Splunk</p></body></html>`;
   const text = detailText(html);
 
-  assert.ok(text.length <= 950);
+  assert.ok(text.length <= 1300);
   assert.match(text, /우대사항 FortiGate Splunk/);
+});
+
+test('keeps paging when page 1 only contains non-immediate-apply postings and falls back to keyword when keywords is empty', async () => {
+  const externalOnly = `<!DOCTYPE html><html><body><script>self.__next_f.push([1,${JSON.stringify(
+    JSON.stringify([
+      {
+        id: '301',
+        legacyJobNo: '301',
+        title: 'External Security Engineer',
+        companyName: 'External Corp',
+        receptionOptionType: '000010',
+        careerType: '2',
+        careerRange: 5,
+        educationCode: '0',
+        areaCodeList: ['I010'],
+      },
+    ])
+  )}])</script></html>`;
+  const { fetchImpl } = searchFetch({
+    보안: [externalOnly, buildSearchPage([302])],
+  });
+
+  const jobs = await searchJobKorea({}, { keywords: [], keyword: '보안' }, { fetchImpl });
+  assert.deepEqual(
+    jobs.map((job) => job.id),
+    ['jobkorea-302']
+  );
 });
