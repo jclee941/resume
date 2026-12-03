@@ -60,7 +60,9 @@ function page(locale, matchedExtras = 6) {
     querySelectorAll: (selector) => (selector === '.role-chip' ? [chip] : []),
   };
   global.window = {
-    location: { hash: '' },
+    location: new URL('https://resume.example.com/'),
+    history: { pushState: jest.fn() },
+    addEventListener: jest.fn(),
     matchMedia: () => ({ matches: true }),
   };
   initProjectMore();

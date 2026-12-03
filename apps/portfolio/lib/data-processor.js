@@ -53,7 +53,7 @@ const {
 /**
  * Validate source data and build reusable HTML fragments.
  * @param {{projectDataRaw: string, projectDataEnRaw?: string, projectDataJaRaw?: string, profilePhotoBuffer?: Buffer, logger: {log: Function}}} options - Data processing options.
- * @returns {{projectData: { resume: unknown[], projects: unknown[] }, dataHash: string, templates: Record<string, string>}} Processed data payload.
+ * @returns {{projectData: { resume: unknown[], projects: unknown[] }, dataHash: string, templates: Record<string, string>, sharedCases: import('./cards/case-studies').SharedCase[]}} Processed data payload.
  */
 function processProjectData({
   projectDataRaw,
@@ -87,10 +87,12 @@ function processProjectData({
 
   const projectsEn = projectDataEn?.projects || projectData.projectsEn || projectData.projects;
   const projectsJa = projectDataJa?.projects || projectData.projects;
+  /** @type {import('./cards/case-studies').SharedCase[]} */
+  const sharedCases = [];
   const templates = {
-    caseStudiesHtml: generateCaseStudies(projectData, 'ko'),
-    caseStudiesEnHtml: generateCaseStudies(projectDataEn || projectData, 'en'),
-    caseStudiesJaHtml: generateCaseStudies(projectDataJa || projectData, 'ja'),
+    caseStudiesHtml: generateCaseStudies(projectData, 'ko', sharedCases),
+    caseStudiesEnHtml: generateCaseStudies(projectDataEn || projectData, 'en', sharedCases),
+    caseStudiesJaHtml: generateCaseStudies(projectDataJa || projectData, 'ja', sharedCases),
     resumeCardsHtml: generateCareerSection(
       projectData.careers,
       'ko',
@@ -215,6 +217,7 @@ function processProjectData({
     projectData,
     dataHash,
     templates,
+    sharedCases,
   };
 }
 

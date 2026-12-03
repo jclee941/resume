@@ -135,6 +135,48 @@
   font-size: var(--text-2xl);
 }
 
+.shared-case {
+  max-width: var(--measure-prose);
+  padding-block: var(--space-8);
+}
+
+.shared-case header,
+.shared-case nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.shared-case header {
+  justify-content: space-between;
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-8);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.shared-case header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min);
+  color: var(--color-accent-light);
+  text-decoration: underline;
+}
+
+.shared-case header [aria-current] {
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+}
+
+.shared-case h1 {
+  margin-bottom: var(--space-3);
+}
+
+.shared-case .case-study__outcomes,
+.shared-case .case-study__tools {
+  padding-inline-start: var(--space-6);
+}
+
 @media (max-width: 768px) {
   .case-study-deep-dives {
     margin-top: var(--space-10);

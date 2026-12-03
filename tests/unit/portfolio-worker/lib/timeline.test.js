@@ -67,6 +67,40 @@ describe('mergeCareerUiMeta()', () => {
 
 describe('generateCareerTimeline()', () => {
   test.each([
+    ['ko', '고객사'],
+    ['en', 'Client'],
+    ['ja', '顧客'],
+  ])(
+    '%s identifies the current contract and client without repeating the client',
+    (locale, label) => {
+      const source = loadMaster(locale);
+      const active = career(0, {
+        company: 'Studio',
+        period: '2025.01 ~ Present',
+        workType: 'Freelance',
+        client: 'Example & Co',
+        myRole: locale === 'ja' ? 'Data services（Example & Co）' : 'Data services (Example & Co)',
+      });
+      const former = { ...active, period: '2022.01 ~ 2022.12' };
+      const data = generateWebData(
+        {
+          ...source,
+          current: { company: active.company, startDate: '2025.01' },
+          careers: [former, active],
+        },
+        locale
+      );
+      expect(data.careers[0]).not.toHaveProperty('workType');
+      const html = generateCareerTimeline([data.careers[1]], locale);
+      expect(html).toContain('Example Engineer · Freelance');
+      expect(html).toContain(
+        `Data services<span class="timeline-client">${label} · Example &amp; Co</span>`
+      );
+      expect(html.match(/Example &amp; Co/g)).toHaveLength(1);
+    }
+  );
+
+  test.each([
     ['ko', '재직 기간', '프로젝트 기간'],
     ['en', 'Employment', 'Project period'],
     ['ja', '在籍期間', 'プロジェクト期間'],

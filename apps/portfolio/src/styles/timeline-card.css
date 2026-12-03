@@ -65,6 +65,10 @@ a.company-link:active {
   font-size: var(--text-sm);
 }
 
+.timeline-client {
+  display: block;
+}
+
 .timeline-highlights,
 .timeline-summary {
   margin: var(--space-4) 0 0;

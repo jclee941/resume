@@ -27,6 +27,7 @@ const PROFILE_LABELS = {
     awards: '수상',
     awardProject: '수상작 보기',
     openSource: '오픈소스',
+    soloDeveloper: '단독 개발',
     military: '병역',
     photoAlt: (/** @type {string} */ name) => `${name} 증명사진`,
   },
@@ -36,6 +37,7 @@ const PROFILE_LABELS = {
     awards: 'Awards',
     awardProject: 'View award-winning project',
     openSource: 'Open source',
+    soloDeveloper: 'Solo developer',
     military: 'Military service',
     photoAlt: (/** @type {string} */ name) => `Photo of ${name}`,
   },
@@ -45,6 +47,7 @@ const PROFILE_LABELS = {
     awards: '受賞',
     awardProject: '受賞作品を見る',
     openSource: 'オープンソース',
+    soloDeveloper: '個人開発',
     military: '兵役',
     photoAlt: (/** @type {string} */ name) => `${name}の証明写真`,
   },
@@ -82,6 +85,7 @@ const PROFILE_LABELS = {
  * @property {string} [name]
  * @property {string} [url]
  * @property {string} [description]
+ * @property {string} [contribution]
  * @property {string[]} [techStack]
  * @property {string} [role]
  */
@@ -210,11 +214,15 @@ function generateProfileBento(data, locale = 'ko') {
     const items = data.ossContributions
       .map((o) => {
         const name = escapeHtml(String(o.name || 'project'));
-        if (o.url) {
-          const safeUrl = /^https?:\/\//.test(String(o.url)) ? String(o.url) : '#';
-          return `<li><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${name}</a></li>`;
-        }
-        return `<li>${name}</li>`;
+        const safeUrl = /^https?:\/\//.test(String(o.url)) ? String(o.url) : '#';
+        const project = o.url
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${name}</a>`
+          : name;
+        const role = o.role === 'Solo developer' ? labels.soloDeveloper : o.role;
+        const detail = [role, o.contribution || o.description].filter(Boolean).join(' · ');
+        return detail
+          ? `<li>${project}<span class="profile-card__muted">${escapeHtml(detail)}</span></li>`
+          : `<li>${project}</li>`;
       })
       .join('');
     cards.push(`<div class="profile-card profile-card--oss">

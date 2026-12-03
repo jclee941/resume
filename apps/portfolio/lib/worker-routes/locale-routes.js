@@ -22,6 +22,22 @@ function generatePageRoutes() {
       }
 
        // Routing
+      if ((request.method === 'GET' || request.method === 'HEAD') &&
+          typeof CASE_PAGES !== 'undefined' && Object.hasOwn(CASE_PAGES, url.pathname)) {
+        const nonce = generateCspNonce();
+        const locale = url.pathname.startsWith('/cases/') ? 'ko' : url.pathname.split('/')[1];
+        const style = typeof PORTFOLIO_STYLE === 'undefined' ? '' : PORTFOLIO_STYLE;
+        const page = CASE_PAGES[url.pathname].replace('</head>', () => style + '</head>');
+        return new Response(request.method === 'HEAD' ? null : page, {
+          headers: {
+            ...applyNonceToHeaders(SECURITY_HEADERS, nonce),
+            ...CACHE_POLICIES.html,
+            ...rateLimitHeaders,
+            'Content-Type': 'text/html;charset=UTF-8',
+            'Content-Language': locale,
+          }
+        });
+      }
 
       if (
         (request.method === 'GET' || request.method === 'HEAD') &&

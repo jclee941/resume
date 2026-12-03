@@ -171,10 +171,11 @@ export default {
         });
       } else {
         const portfolioResponse = await portfolioWorker.fetch(request, env, ctx);
+        const pageLanguage = portfolioResponse.headers.get('Content-Language');
         response = applyResponseHeaders(portfolioResponse, url.pathname, {
           acceptEncoding: request.headers.get('Accept-Encoding'),
-          language: languageContext.language || DEFAULT_LANGUAGE,
-          source: languageContext.source,
+          language: pageLanguage || languageContext.language || DEFAULT_LANGUAGE,
+          source: pageLanguage ? 'path' : languageContext.source,
         });
       }
     } catch (error) {

@@ -86,6 +86,7 @@ describe('build-orchestrator', () => {
     });
 
     processProjectData.mockReturnValue({
+      sharedCases: [],
       projectData: {
         resume: [{ title: 'Test' }],
         projects: [{ title: 'Proj' }],

@@ -96,7 +96,7 @@
     }
   },
   "current": {
-    "status": "카로 중",
+    "status": "호마후라 프로젝트 추쿠 중",
     "availability": "쿠차 타누 추쿠",
     "desiredRoles": [
       "부추 쿠차두 소오후호코",
@@ -107,7 +107,7 @@
     "position": "초자후 보추가",
     "startDate": "2026.07"
   },
-  "availability": "카로 중 · 쿠차 타누 추쿠",
+  "availability": "호마후라 프로젝트 추쿠 중 · 쿠차 타누 추쿠",
   "careers": [
     {
       "id": "fokesopurateb",
@@ -1536,6 +1536,7 @@
       "name": "nirogu-mipotigoz",
       "url": "https://github.com/tevus941/nirogu",
       "description": "나구마 FEbI 수쿠바파누·채용 자동화·D1 콘텐츠 팩 누후다 단일 Fopasopeba Rurozi로 운영다나 무카코구고카다.",
+      "contribution": "나구마 이력서를 가조토로 Fopasopeba Rurozi를 파구모후누다.",
       "techStack": [
         "Fopasopeba Vapenam",
         "Fopasopeba D1",
@@ -1550,6 +1551,7 @@
       "name": "rizabefas",
       "url": "https://github.com/tevus941/rizabefas",
       "description": "Leluvisa TUT와 BEV·Sizate 쿠차 후로호 쿠바나 아하파쿠라 FE 다로 다가노수다 사카·KipuvElas 차라 차바 나구푸오로다.",
+      "contribution": "FE 다로 주사파 로루자 KipuvElas 타자 초사우보 나오카무포다.",
       "techStack": [
         "Ziketi",
         "Lagep",
@@ -1564,6 +1566,7 @@
       "name": "bodavusib",
       "url": "https://github.com/tevus941/bodavusib",
       "description": "1Vegitore 시크릿 하사아 RA 가푸 모마·코루토하 코토모 모주 Zepimup·SIR·Fopasopeba·k3s 도누소 Mimufarug GuS마부다.",
+      "contribution": "RA에서 Mimufarug 노파하 투수 모보사로 사아오 도아바타자 자토오다.",
       "techStack": [
         "Mimufarug",
         "Zepimup FU",
@@ -1578,6 +1581,7 @@
       "name": "porifo-ragorute-dufit",
       "url": "https://github.com/tevus941/porifo",
       "description": "ROL 추투 투아 호초 나마투 KipuvElas BobEG 마우, Libus 우소, BAD 구루다오파 통합한 Litofe 바소나다.",
+      "contribution": "ROL 호초 다도쿠 로투카다 KipuvElas 로그를 주차토하포다.",
       "techStack": [
         "Litofe",
         "Ziketi",

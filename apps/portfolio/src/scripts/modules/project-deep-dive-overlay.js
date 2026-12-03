@@ -1,3 +1,4 @@
+import { bindCasePermalink } from './project-sharing.js';
 import { createIconElement, getTechClass } from './project-card-formatting.js';
 import { createArchitectureElement } from './project-architecture-renderer.js';
 import {
@@ -25,6 +26,7 @@ import {
 /**
  * @typedef {Object} DeepDiveProject
  * @property {string} [id]
+ * @property {HTMLAnchorElement | null} [permalink]
  * @property {string} title
  * @property {string} period
  * @property {string} icon
@@ -133,6 +135,13 @@ function openDeepDive(project, launcher) {
 
   const content = /** @type {HTMLElement} */ (overlay.querySelector('#deep-dive-content'));
   content.replaceChildren(createDeepDiveHeader(project), createDeepDiveBody(project));
+  if (project.permalink) {
+    const links = createElement('div', 'project-links');
+    const link = /** @type {HTMLAnchorElement} */ (project.permalink.cloneNode(true));
+    links.append(link);
+    bindCasePermalink(link);
+    content.append(links);
+  }
 
   if (!isOpen)
     previousFocus = launcher ?? /** @type {HTMLElement | null} */ (document.activeElement);

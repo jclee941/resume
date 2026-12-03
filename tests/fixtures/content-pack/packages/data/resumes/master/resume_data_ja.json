@@ -83,7 +83,7 @@
     "totalExperience": "在職合計"
   },
   "current": {
-    "status": "火海木",
+    "status": "フクーアシナへてけ森木火",
     "availability": "木星石土は日木",
     "desiredRoles": [
       "ホヘネシスタ土木ニヒカミシオチウ",
@@ -1509,6 +1509,7 @@
       "name": "nirogu-mipotigoz",
       "url": "https://github.com/tevus941/nirogu",
       "description": "海山星FEbIポーソホイヘキ・風空山星風・D1コセサカクエケト木雨を雨森Fopasopeba Ruroziで火林きねホキサヌひへ。",
+      "contribution": "海山星の山日金を火田きねFopasopeba Ruroziを木空ほなけに。",
       "techStack": [
         "Fopasopeba Vapenam",
         "Fopasopeba D1",
@@ -1523,6 +1524,7 @@
       "name": "rizabefas",
       "url": "https://github.com/tevus941/rizabefas",
       "description": "Leluvisa TUTとBEV・Sizate空石山花を風石なつオサトタ型FE海田トアヘマサツケテ火雨・KipuvElasチホード土林海山ひへ。",
+      "contribution": "川花土風つすFE山川モチツを作り、KipuvElasに火田ほなけに。",
       "techStack": [
         "Ziketi",
         "Lagep",
@@ -1537,6 +1539,7 @@
       "name": "bodavusib",
       "url": "https://github.com/tevus941/bodavusib",
       "description": "1Vegitoreシーヌエソム空林とRA林日火石・クノハト石田を備なおZepimup・SIR・Fopasopeba・k3s日花星Mimufarug GuSひへ。",
+      "contribution": "Mimufarugの海雨と森花風の金月をRAで田空なむいひおあえねいと。",
       "techStack": [
         "Mimufarug",
         "Zepimup FU",
@@ -1551,6 +1554,7 @@
       "name": "porifo-ragorute-dufit",
       "url": "https://github.com/tevus941/porifo",
       "description": "ROL火石雨月の木花風川とKipuvElas BobEG川花・Libus月雨・BADキホナソアードを森林なつLitofeマキサひへ。",
+      "contribution": "ROLの風空土田を抑え、KipuvElasのソカを川花ほなけに。",
       "techStack": [
         "Litofe",
         "Ziketi",
@@ -1674,7 +1678,7 @@
     "blog": "https://blog.jclee.me",
     "blogLabel": "火花の水田川木カメチを空山。テーマ火花と林風石雨を星田"
   },
-  "availability": "火海木 · 木星石土は日木",
+  "availability": "フクーアシナへてけ森木火 · 木星石土は日木",
   "awards": [
     {
       "id": "vaze-va-fivufiko-pagefo-sobupam-dofipotugotup",

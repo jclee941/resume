@@ -3,6 +3,7 @@ import { roleProofCountText } from './recruiter-role-proofs.js';
 import { flipReorder, scrollBehavior } from './recruiter-role-motion.js';
 import { syncMatchBadges } from './recruiter-match-badge.js';
 import { refreshProjectMore } from './project-more.js';
+import { refreshLanguageLinks } from './language-links.js';
 
 /**
  * @param {Element[]} cards
@@ -85,37 +86,23 @@ function selectedRoleStatusText(role, countText) {
 }
 
 /**
- * @param {{ id: string, label: string }} role
+ * @param {{ id: string, label: string } | undefined} role
  */
 function setRoleHistoryState(role) {
-  if (!window.history?.pushState) {
-    window.location.hash = 'projects';
-    return;
-  }
-  const currentState =
-    window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+  const state = { ...window.history.state, projectAnchor: 'projects' };
   const url = new URL(window.location.href);
   url.hash = 'projects';
-  window.history.pushState(
-    {
-      ...currentState,
-      selectedRole: role.id,
-      selectedRoleLabel: role.label,
-      projectAnchor: 'projects',
-    },
-    '',
-    url
-  );
-}
-
-function clearRoleHistoryState() {
-  if (!window.history?.replaceState) return;
-  const currentState =
-    window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-  const nextState = { ...currentState };
-  delete nextState.selectedRole;
-  delete nextState.selectedRoleLabel;
-  window.history.replaceState(nextState, '', window.location.href);
+  if (role) {
+    url.searchParams.set('topic', role.id);
+    state.selectedRole = role.id;
+    state.selectedRoleLabel = role.label;
+  } else {
+    url.searchParams.delete('topic');
+    delete state.selectedRole;
+    delete state.selectedRoleLabel;
+  }
+  window.history.pushState(state, '', url);
+  refreshLanguageLinks();
 }
 
 /**
@@ -156,60 +143,62 @@ export function bindRoleControls(cards, proofCounts) {
   );
   const roleProfiles = getRoleProfiles();
   const status = document.querySelector('[data-role-status]');
-  buttons.forEach((button) => {
-    if (button.dataset.roleFilterBound !== 'true') {
-      button.dataset.roleFilterBound = 'true';
-      button.addEventListener('click', () => {
-        const role = button.getAttribute('data-role-filter') || '';
-        const roleProfile = roleProfiles.find((candidate) => candidate.id === role);
-        if (!roleProfile) return;
-        const list = cards[0]?.parentElement;
-        if (button.getAttribute('aria-pressed') === 'true') {
-          buttons.forEach((candidate) => candidate.setAttribute('aria-pressed', 'false'));
-          // The status row changes inside the same geometry transaction as the cards.
-          const restore = () => {
-            clearRoleFocus(cards);
-            syncMatchBadges(cards, () => false);
-            reorderCardsForRole(cards);
-            refreshProjectMore();
-            if (status) status.textContent = '';
-          };
-          if (list) flipReorder(list, cards, restore);
-          else restore();
-          clearRoleHistoryState();
-          scrollCarouselToStart(cards);
-          return;
-        }
-        buttons.forEach((candidate) =>
-          candidate.setAttribute('aria-pressed', String(candidate === button))
+  if (!buttons.length || buttons[0].dataset.roleFilterBound === 'true') return;
+
+  /** @param {HTMLButtonElement | undefined} button @param {boolean} interactive */
+  function applySelection(button, interactive) {
+    const role = button?.getAttribute('data-role-filter') || '';
+    const profile = roleProfiles.find((candidate) => candidate.id === role);
+    const selected = profile && {
+      ...profile,
+      label: button?.querySelector('.role-chip__label')?.textContent?.trim() || profile.label,
+    };
+    buttons.forEach((candidate) =>
+      candidate.setAttribute('aria-pressed', String(candidate === button && Boolean(selected)))
+    );
+    const render = () => {
+      clearRoleFocus(cards);
+      if (selected) {
+        cards.forEach((card) =>
+          card.classList.add(cardMatchesRole(card, role) ? 'is-role-match' : 'is-role-dimmed')
         );
-        const visibleLabel =
-          button.querySelector('.role-chip__label')?.textContent?.trim() || roleProfile.label;
-        const selectedRole = { ...roleProfile, label: visibleLabel };
-        const select = () => {
-          clearRoleFocus(cards);
-          cards.forEach((card) => {
-            card.classList.add(cardMatchesRole(card, role) ? 'is-role-match' : 'is-role-dimmed');
-          });
-          syncMatchBadges(cards, (card) => cardMatchesRole(card, role));
-          const orderedCards = reorderCardsForRole(cards, role);
-          refreshProjectMore();
-          if (status) {
-            status.textContent = selectedRoleStatusText(
-              selectedRole,
-              roleProofCountText(proofCounts, role)
-            );
-          }
-          scrollCarouselToFirstMatch(orderedCards);
-        };
-        if (list) flipReorder(list, cards, select);
-        else select();
-        setRoleHistoryState(selectedRole);
+      }
+      syncMatchBadges(cards, (card) => card.classList.contains('is-role-match'));
+      const ordered = reorderCardsForRole(cards, selected?.id);
+      refreshProjectMore();
+      if (status) {
+        status.textContent = selected
+          ? selectedRoleStatusText(selected, roleProofCountText(proofCounts, role))
+          : '';
+      }
+      if (interactive && selected) scrollCarouselToFirstMatch(ordered);
+    };
+    const list = cards[0]?.parentElement;
+    if (interactive && list) flipReorder(list, cards, render);
+    else render();
+    if (interactive) {
+      setRoleHistoryState(selected);
+      if (selected) {
         document
           .querySelector('#projects')
           ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-      });
+      } else scrollCarouselToStart(cards);
     }
+  }
+
+  function restoreSelection() {
+    const topic = new URLSearchParams(window.location.search).get('topic');
+    const target = buttons.find((button) => button.getAttribute('data-role-filter') === topic);
+    const active = buttons.find((button) => button.getAttribute('aria-pressed') === 'true');
+    if (target !== active) applySelection(target, false);
+  }
+  buttons.forEach((button) => {
+    button.dataset.roleFilterBound = 'true';
+    button.addEventListener('click', () =>
+      applySelection(button.getAttribute('aria-pressed') === 'true' ? undefined : button, true)
+    );
     button.disabled = false;
   });
+  window.addEventListener('popstate', restoreSelection);
+  restoreSelection();
 }

@@ -3,6 +3,8 @@ const { escapeHtml } = require('../template-sanitizer');
 const COPY = {
   ko: {
     title: '금융상품 응답의 필드가 바뀌면?',
+    description:
+      '단가 필드명이 바뀌면 DTO 검증에서 누락된 필드를 표시하고 평가액 계산을 중단합니다.',
     contract:
       '가상 상품의 평가액을 계산합니다. 응답 계약에는 수량(units)과 원화 단가(unitPriceKRW)가 숫자로 정의돼 있습니다.',
     choose: '비교할 가상 응답',
@@ -15,6 +17,8 @@ const COPY = {
   },
   en: {
     title: 'What if a financial product response changes?',
+    description:
+      'When the price field is renamed, DTO validation identifies the missing field and stops the valuation.',
     contract:
       'Value a fictional holding. The response contract requires two numbers: quantity (units) and unit price in won (unitPriceKRW).',
     choose: 'Compare mock responses',
@@ -27,6 +31,7 @@ const COPY = {
   },
   ja: {
     title: '金融商品の応答で項目名が変わったら？',
+    description: '単価の項目名が変わると、DTO検証で不足した項目を示し、評価額の計算を中止します。',
     contract:
       '架空の商品の評価額を計算します。応答には数量（units）とウォン建て単価（unitPriceKRW）の数値が必要です。',
     choose: '比較する模擬応答',
@@ -66,7 +71,7 @@ function financeTitle(locale) {
 }
 
 /** @param {{ period: string, description?: string }} career @param {keyof typeof COPY} locale */
-function renderFinanceCase(career, locale) {
+function financeCaseContent(career, locale) {
   const copy = COPY[locale];
   const choices = [copy.normal, copy.changed]
     .map(
@@ -75,7 +80,8 @@ function renderFinanceCase(career, locale) {
     )
     .join('');
   const results = FIXTURES.map((response, i) => renderExample(response, copy, locale, i)).join('');
-  return `<details class="case-study" id="case-finance-contract" data-case-id="finance-contract"><summary><span class="case-study__title">${copy.title}</span><span class="case-study__period">${escapeHtml(career.period)}</span></summary><div class="case-study__body" id="finance-response" tabindex="-1"><p>${copy.contract}</p><fieldset class="lab-group finance-selector"><legend class="lab-group__label">${copy.choose}</legend><div class="lab-group__options">${choices}</div>${results}</fieldset><h3>${copy.role}</h3><p>${escapeHtml(career.description || '')}</p></div></details>`;
+  const body = `<div class="case-study__body" id="finance-response" tabindex="-1"><p>${copy.contract}</p><fieldset class="lab-group finance-selector"><legend class="lab-group__label">${copy.choose}</legend><div class="lab-group__options">${choices}</div>${results}</fieldset><h3>${copy.role}</h3><p>${escapeHtml(career.description || '')}</p></div>`;
+  return { title: copy.title, description: copy.description, body };
 }
 
-module.exports = { financeTitle, renderFinanceCase };
+module.exports = { financeTitle, financeCaseContent };

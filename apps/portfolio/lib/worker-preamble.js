@@ -12,6 +12,7 @@ const { buildWorkerRuntimeHelpers } = require('./worker-runtime-helpers');
  * @property {string} indexHtml - Escaped HTML content (Korean)
  * @property {string} indexEnHtml - Escaped HTML content (English)
  * @property {string} indexJaHtml - Escaped HTML content (Japanese)
+ * @property {Record<string,string>} [casePages]
  * @property {string} resumeDataJson - Escaped portfolio data JSON (Korean)
  * @property {string} resumeDataEnJson - Escaped portfolio data JSON (English)
  * @property {string} resumeDataJaJson - Escaped portfolio data JSON (Japanese)
@@ -59,6 +60,7 @@ function generateWorkerPreamble(opts) {
 ${sharedStyle ? `const PORTFOLIO_STYLE = \`${sharedStyle}\`;\n` : ''}const INDEX_HTML = \`${ko}\`;
 const INDEX_EN_HTML = \`${en}\`;
 const INDEX_JA_HTML = \`${ja}\`;
+const CASE_PAGES = ${JSON.stringify(opts.casePages || {})};
 const RESUME_DATA_JSON = \`${opts.resumeDataJson}\`;
 const RESUME_DATA_EN_JSON = \`${opts.resumeDataEnJson}\`;
 const RESUME_DATA_JA_JSON = \`${opts.resumeDataJaJson}\`;

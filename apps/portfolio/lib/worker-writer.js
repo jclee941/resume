@@ -37,6 +37,7 @@ const {
  * @property {string} indexHtml
  * @property {string} [indexEnHtml]
  * @property {string} [indexJaHtml]
+ * @property {Record<string,string>} [casePages]
  * @property {string} [resumeDataJson]
  * @property {string} [resumeDataEnJson]
  * @property {string} [resumeDataJaJson]
@@ -71,6 +72,7 @@ function buildWorkerCode(options) {
     indexHtml: options.indexHtml,
     indexEnHtml: options.indexEnHtml || options.indexHtml,
     indexJaHtml: options.indexJaHtml || options.indexHtml,
+    casePages: options.casePages,
     resumeDataJson: options.resumeDataJson || '{}',
     resumeDataEnJson: options.resumeDataEnJson || options.resumeDataJson || '{}',
     resumeDataJaJson: options.resumeDataJaJson || options.resumeDataJson || '{}',
