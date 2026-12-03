@@ -26,7 +26,8 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
     <h2 id="automation-heading">
       <span>자동화</span>
       <div class="toolbar" role="toolbar" aria-label="자동화 도구">
-        <button class="btn btn-primary" data-action="job-search" id="searchBtn" aria-describedby="automation-desc">🔍 채용공고 검색</button>
+        <button class="btn btn-primary" data-action="collect-public-jobs" id="collectBtn">🌐 전체 공고 수집</button>
+        <button class="btn btn-primary" data-action="job-search" id="searchBtn" aria-describedby="automation-desc">🔍 원티드 검색</button>
         <button class="btn btn-secondary" data-action="auto-apply" data-dry-run="true" id="dryRunBtn">🧪 자동지원 테스트</button>
         <button class="btn btn-danger" data-action="auto-apply" data-dry-run="false" id="applyBtn" disabled>자동지원 상태 확인 중…</button>
         <button class="btn btn-secondary" data-action="daily-report">📊 일일 리포트 생성</button>
@@ -92,6 +93,51 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
     </div>
   </section>
   
+  <section class="card" aria-labelledby="discovered-heading">
+    <h2 id="discovered-heading">
+      <span>발견된 채용공고</span>
+      <div class="toolbar" role="toolbar" aria-label="발견 공고 필터">
+        <input type="text" class="search-box" id="discoveredSearchBox" placeholder="회사, 직무, 기술 검색..." aria-label="발견 공고 검색">
+        <select id="discoveredSourceFilter" aria-label="수집 소스 필터">
+          <option value="">전체 소스</option>
+          <option value="toss">토스 계열</option>
+          <option value="coupang">쿠팡</option>
+          <option value="krafton">크래프톤</option>
+          <option value="woowahan">우아한형제들</option>
+          <option value="greeting">무신사/컬리/올리브영/카카오모빌리티·페이</option>
+          <option value="jumpit">점핏</option>
+          <option value="jobkorea">잡코리아 (홈페이지포함)</option>
+          <option value="wanted">원티드</option>
+          <option value="remember">리멤버</option>
+          <option value="linkedin">링크드인</option>
+          <option value="naver">네이버</option>
+          <option value="kakao">카카오</option>
+          <option value="line">라인</option>
+          <option value="daangn">당근</option>
+          <option value="amazon">아마존/AWS</option>
+          <option value="alio">잡알리오</option>
+          <option value="gojobs">나라일터</option>
+          <option value="cleaneye">클린아이</option>
+        </select>
+        <button class="btn btn-secondary" data-action="refresh-discovered">새로고침</button>
+      </div>
+    </h2>
+    <div id="discoveredSummary" class="stats" role="region" aria-label="소스별 발견 현황"></div>
+    <table role="grid" aria-describedby="discovered-heading">
+      <thead>
+        <tr>
+          <th scope="col">점수</th>
+          <th scope="col">회사</th>
+          <th scope="col">포지션</th>
+          <th scope="col">소스</th>
+          <th scope="col" class="hide-mobile">지역/마감</th>
+          <th scope="col">액션</th>
+        </tr>
+      </thead>
+      <tbody id="discoveredJobs" aria-live="polite"></tbody>
+    </table>
+  </section>
+
   <section class="card" aria-labelledby="applications-heading">
     <h2 id="applications-heading">
       <span>지원 현황</span>
@@ -146,6 +192,20 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
             <option value="saramin">Saramin</option>
             <option value="linkedin">LinkedIn</option>
             <option value="remember">Remember</option>
+            <option value="toss">Toss</option>
+            <option value="coupang">Coupang</option>
+            <option value="krafton">Krafton</option>
+            <option value="woowahan">Woowahan</option>
+            <option value="greeting">GreetingHR</option>
+            <option value="jumpit">Jumpit</option>
+            <option value="naver">Naver</option>
+            <option value="kakao">Kakao</option>
+            <option value="line">LINE</option>
+            <option value="daangn">Daangn</option>
+            <option value="amazon">Amazon/AWS</option>
+            <option value="alio">잡알리오</option>
+            <option value="gojobs">나라일터</option>
+            <option value="cleaneye">클린아이</option>
             <option value="direct">직접지원</option>
             <option value="other">기타</option>
           </select>

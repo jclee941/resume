@@ -7,6 +7,66 @@ const locales = [
 ];
 
 for (const locale of locales) {
+  test(`${locale.lang} restores topic links, history and the original list`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`${locale.path}?ref=portfolio#projects`);
+    await expect(page.locator('html')).toHaveAttribute('data-js-ready', '');
+    const cards = page.locator('#project-list .project-item');
+    const original = await cards.evaluateAll((items) =>
+      items.map((item) => ({
+        id: item.id,
+        roles: (item.getAttribute('data-role') || '').split(/\s+/),
+        extra: item.hasAttribute('data-project-extra'),
+      }))
+    );
+    const chip = (id) => page.locator(`button[data-role-filter="${id}"]`);
+    async function expectSelection(id) {
+      const matches = original.filter((item) => item.roles.includes(id));
+      const rest = original.filter((item) => !item.roles.includes(id));
+      await expect(page.locator('.role-chip[aria-pressed="true"]')).toHaveCount(id ? 1 : 0);
+      if (id) await expect(chip(id)).toHaveAttribute('aria-pressed', 'true');
+      expect(await cards.evaluateAll((items) => items.map((item) => item.id))).toEqual(
+        [...matches, ...rest].map((item) => item.id)
+      );
+      const remaining = rest.filter((item) => item.extra).length;
+      if (remaining)
+        await expect(page.locator('.project-more-btn')).toHaveText(locale.more(remaining));
+      else await expect(page.locator('.project-more-btn')).toBeHidden();
+    }
+    await chip('infra').click();
+    await expect(page).toHaveURL(/\?ref=portfolio&topic=infra#projects$/);
+    await expectSelection('infra');
+    await chip('security').click();
+    await expectSelection('security');
+    await chip('security').click();
+    await expect(page).toHaveURL(/\?ref=portfolio#projects$/);
+    await expectSelection(null);
+    await page.goBack();
+    await expectSelection('security');
+    await page.goBack();
+    await expectSelection('infra');
+    await page.goForward();
+    await expectSelection('security');
+    await page.reload();
+    await expectSelection('security');
+    await page.goto(`${locale.path}?topic=infra#projects`);
+    await expectSelection('infra');
+    const target = original.find((item) => item.extra).id;
+    await page.goto(`${locale.path}?topic=infra#${target}`);
+    await expect(chip('infra')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator(`#${target} h3`)).toBeFocused();
+    const next = locale.lang === 'en' ? 'ja' : 'en';
+    await page.locator(`.lang-link[hreflang="${next}"]:visible`).click();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === `/${next}/` && url.search === '?topic=infra' && url.hash === `#${target}`
+    );
+    await expect(chip('infra')).toHaveAttribute('aria-pressed', 'true');
+    await page.goto(`${locale.path}?topic=unknown#projects`);
+    await expect(page.locator('html')).toHaveAttribute('data-js-ready', '');
+    await expectSelection(null);
+  });
+
   for (const width of [390, 1440]) {
     test(`${locale.lang} remaining counts match visible cards at ${width}px`, async ({
       page,

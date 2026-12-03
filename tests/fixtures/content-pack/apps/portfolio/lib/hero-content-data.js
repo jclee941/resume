@@ -289,5 +289,6 @@ const CASE_STUDIES = [
 ];
 
 const FINANCE_CAREER_ID = 'fokesopurateb';
+const SHARE_CASE_IDS = { securityOperations: 'dorepidam-ragorute-son' };
 
-module.exports = { HERO_CONTENT, VPN_CASE, AUDIT_CASE, CASE_STUDIES, FINANCE_CAREER_ID };
+module.exports = { HERO_CONTENT, VPN_CASE, AUDIT_CASE, CASE_STUDIES, FINANCE_CAREER_ID, SHARE_CASE_IDS };

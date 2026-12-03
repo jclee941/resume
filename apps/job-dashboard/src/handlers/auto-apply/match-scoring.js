@@ -19,6 +19,8 @@ import { companyKey } from './duplicate-company.js';
 import { extractRequiredYears } from './experience-years.js';
 import { skillTermGroups } from './skill-synonyms.js';
 
+const SKILL_SATURATION_COUNT = 5;
+
 /**
  * Normalize a skill name for comparison.
  * Strips dots, lowercases, and resolves common aliases.
@@ -135,7 +137,8 @@ export function calculateMatchScore(job, config) {
     const matchedGroups = skillGroups.filter((terms) =>
       terms.some((term) => mentionsTerm(normalizedText, term))
     );
-    score += (matchedGroups.length / skillGroups.length) * skillsWeight;
+    const denominator = Math.min(skillGroups.length, SKILL_SATURATION_COUNT);
+    score += Math.min(1, matchedGroups.length / denominator) * skillsWeight;
   }
 
   // --- Preferred companies (20 pts) ---
@@ -202,7 +205,21 @@ export function calculateMatchScore(job, config) {
 function hasExcludedTitle(position, keywords) {
   if (!keywords?.length) return false;
   const title = normalizeSkillName(position || '').replace(/\s+/g, ' ');
-  return keywords.some((keyword) => mentionsTerm(title, normalizeSkillName(keyword)));
+  return keywords.some((keyword) => matchesExcludedTerm(title, normalizeSkillName(keyword)));
+}
+
+/**
+ * Matches an excluded title term while avoiding Korean compound false positives such as
+ * "하이브리드" matching "리드" or "리더기" matching "리더".
+ * @param {string} title
+ * @param {string} term
+ * @returns {boolean}
+ */
+function matchesExcludedTerm(title, term) {
+  if (!term) return false;
+  if (term === '리드') return /(?<!하이브|그|솔)리드/.test(title);
+  if (term === '리더') return /(?<!브)리더(?!기)/.test(title);
+  return mentionsTerm(title, term);
 }
 
 const DEGREE_REQUIRED =

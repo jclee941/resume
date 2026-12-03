@@ -1,7 +1,15 @@
 const { escapeHtml } = require('../template-sanitizer');
 const { renderCaseArchitecture } = require('./architecture');
-const { CASE_STUDIES = [], AUDIT_CASE, FINANCE_CAREER_ID } = require('../hero-content-data');
-const { financeTitle, renderFinanceCase } = require('./finance-case');
+const {
+  CASE_STUDIES = [],
+  AUDIT_CASE,
+  FINANCE_CAREER_ID,
+  SHARE_CASE_IDS,
+} = require('../hero-content-data');
+const { financeTitle, financeCaseContent } = require('./finance-case');
+const { casePermalink } = require('./case-permalink');
+
+/** @typedef {{slug: string, id: string, locale: 'ko'|'en'|'ja', title: string, description: string, body: string, period: string}} SharedCase */
 
 const COPY = {
   ko: {
@@ -58,8 +66,9 @@ function renderCareerCaseLinks(career, locale) {
 /**
  * @param {{ careers?: Array<{id?: string, period: string, description?: string, achievements?: string[]}>, projects?: Array<{id?: string, period?: string, description?: string, achievements?: string[], businessImpact?: string}> }} data
  * @param {'ko' | 'en' | 'ja'} locale
+ * @param {SharedCase[]} [sharedCases]
  */
-function generateCaseStudies(data, locale) {
+function generateCaseStudies(data, locale, sharedCases = []) {
   const labels = COPY[locale];
   const cases = CASE_STUDIES.map((item) => {
     const source = (data[item.career ? 'careers' : 'projects'] || []).find(
@@ -73,12 +82,34 @@ function generateCaseStudies(data, locale) {
         ? [source.businessImpact]
         : source.achievements || [];
     const stack = item.stack;
-    return `<details class="case-study" id="case-${escapeHtml(item.id)}" data-case-id="${escapeHtml(item.id)}" data-case-icon="${escapeHtml(item.icon)}"><summary><span class="case-study__title">${escapeHtml(title)}</span><span class="case-study__period">${escapeHtml(source.period || '')}</span></summary><div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3>${renderCaseArchitecture(item.architecture, locale)}<h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div><button type="button" class="case-study__open" aria-haspopup="dialog" hidden>${labels.open}</button></details>`;
+    const body = `<div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3>${renderCaseArchitecture(item.architecture, locale)}<h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div>`;
+    const slug = item.id === SHARE_CASE_IDS?.securityOperations ? 'security-operations' : '';
+    if (slug) {
+      const [lead] = new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(
+        item.decisions[locale]
+      );
+      sharedCases.push({
+        slug,
+        id: item.id,
+        locale,
+        title,
+        description: lead?.segment.trim() || description,
+        body,
+        period: source.period || '',
+      });
+    }
+    return `<details class="case-study" id="case-${escapeHtml(item.id)}" data-case-id="${escapeHtml(item.id)}" data-case-icon="${escapeHtml(item.icon)}"><summary><span class="case-study__title">${escapeHtml(title)}</span><span class="case-study__period">${escapeHtml(source.period || '')}</span></summary>${body}${slug ? casePermalink(slug, locale) : ''}<button type="button" class="case-study__open" aria-haspopup="dialog" hidden>${labels.open}</button></details>`;
   }).join('');
   const financeCareer = data.careers?.find(
     (entry) => FINANCE_CAREER_ID && entry.id === FINANCE_CAREER_ID
   );
-  const financeCase = financeCareer ? renderFinanceCase(financeCareer, locale) : '';
+  let financeCase = '';
+  if (financeCareer) {
+    const slug = 'finance-contract';
+    const content = financeCaseContent(financeCareer, locale);
+    sharedCases.push({ slug, id: slug, locale, ...content, period: financeCareer.period });
+    financeCase = `<details class="case-study" id="case-finance-contract" data-case-id="finance-contract"><summary><span class="case-study__title">${escapeHtml(content.title)}</span><span class="case-study__period">${escapeHtml(financeCareer.period)}</span></summary>${content.body}${casePermalink(slug, locale)}</details>`;
+  }
   if (!cases && !financeCase) return '';
   return `<section class="case-study-deep-dives" id="case-studies" aria-labelledby="case-study-heading"><h2 id="case-study-heading" class="case-study-deep-dives__title">${labels.title}</h2><div class="case-study-list">${cases}${financeCase}</div></section>`;
 }

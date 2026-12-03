@@ -21,6 +21,8 @@ const TIMELINE_ID = 'career-timeline';
  * @property {Array<{name: string, period: string}>} [projectPeriods]
  * @property {string} role
  * @property {string} myRole
+ * @property {string} [workType]
+ * @property {string} [client]
  * @property {string} [phase]
  * @property {string} [status]
  * @property {string[]} [achievements]
@@ -128,6 +130,16 @@ function renderNode(career, index, labels, locale) {
         )
         .join('')}`
     : employmentPeriod;
+  const role = [career.role, career.workType].filter(Boolean).join(' · ');
+  const client = career.client;
+  let assignment = career.myRole || '';
+  if (client) {
+    const suffix = [`(${client})`, `（${client}）`].find((part) => assignment.endsWith(part));
+    if (suffix) assignment = assignment.slice(0, -suffix.length).trimEnd();
+  }
+  const clientLine = client
+    ? `<span class="timeline-client">${labels.client} · ${escapeHtml(client)}</span>`
+    : '';
   const achievements = career.achievements || [];
   const highlights = achievements.slice(0, VISIBLE_ACHIEVEMENTS);
   const description = career.description || '';
@@ -161,7 +173,7 @@ function renderNode(career, index, labels, locale) {
     `${renderIconSvg(PHASE_ICONS[career.phase] || PHASE_ICONS.기초, 'phase-badge__icon')}` +
     `<span class="sr-only">${escapeHtml(labels.phase)}: </span>${escapeHtml(phaseLabel)}</span>${renderStatusBadge(active, labels)}</div>` +
     `</header><div class="timeline-card"><h3 class="timeline-company"${headingAnchor}>${renderCompany(career)}</h3>` +
-    `<p class="timeline-role">${escapeHtml(career.role)}</p><p class="timeline-myrole">${escapeHtml(career.myRole)}</p>` +
+    `<p class="timeline-role">${escapeHtml(role)}</p><p class="timeline-myrole">${escapeHtml(assignment)}${clientLine}</p>` +
     `${summary}${renderCareerCaseLinks(career, locale)}${details}</div></div></li>`
   );
 }

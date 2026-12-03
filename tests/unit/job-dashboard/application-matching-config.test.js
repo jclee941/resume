@@ -90,6 +90,9 @@ describe('Application Workflow matching config', () => {
       expect(score(position)).toBe(0);
     }
     expect(score('정보보안 엔지니어')).toBeGreaterThan(0);
+    expect(score('하이브리드 인프라 엔지니어')).toBeGreaterThan(0);
+    expect(score('하이브리드 네트워크 보안')).toBeGreaterThan(0);
+    expect(score('보안리드')).toBe(0);
   });
 
   test('skips postings that require a bachelor degree unless the text waives it', async () => {
@@ -337,6 +340,22 @@ describe('Application Workflow matching config', () => {
     expect(
       calculateMatchScore({ ...fullSkillsJob, company: 'Preferred Corp' }, withPreferred)
     ).toBe(100);
+  });
+
+  test('scores vendor-agnostic security and network roles above threshold without Splunk or FortiGate', async () => {
+    const config = await getMatchingConfig(createContext([]));
+    const score = calculateMatchScore(
+      {
+        position: '보안 인프라 엔지니어',
+        description: '네트워크 방화벽, 침해대응(SOC), DLP 단말보안, Python 자동화 운영',
+        experience: '5-10년',
+        location: '서울 강남구',
+        company: 'Example Bank',
+      },
+      config
+    );
+
+    expect(score).toBeGreaterThanOrEqual(70);
   });
 });
 

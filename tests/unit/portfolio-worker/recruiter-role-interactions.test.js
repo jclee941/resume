@@ -81,6 +81,7 @@ function installFakeDom({
   global.window = {
     location: { href: 'https://resume.example.com/', hash: '' },
     history,
+    addEventListener: jest.fn(),
     matchMedia: () => ({ matches: reducedMotion }),
   };
   global.document = {
@@ -199,7 +200,8 @@ describe('recruiter-role-interactions module', () => {
       expect(badgeOf(card)).toBeNull();
     }
     expect(status.textContent).toBe('');
-    expect(history.replaceState).toHaveBeenCalledTimes(1);
+    expect(history.pushState).toHaveBeenCalledTimes(3);
+    expect(new URL(window.location.href).searchParams.has('topic')).toBe(false);
     expect(history.state.selectedRole).toBeUndefined();
     expect(history.state.existingKey).toBe('preserved');
   });

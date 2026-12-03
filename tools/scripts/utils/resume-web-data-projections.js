@@ -3,6 +3,8 @@
  *   id?: string;
  *   company: string;
  *   companyUrl?: string | null;
+ *   workType?: string;
+ *   client?: string;
  *   myRole?: string;
  *   role?: string;
  *   description?: string;
@@ -151,9 +153,10 @@ function englishProjectCardFromSource(project, overrides) {
 
 /**
  * @param {SourceCareer} career
+ * @param {boolean} [isCurrent]
  * @returns {Record<string, unknown>}
  */
-function timelineCareerFromSource(career) {
+function timelineCareerFromSource(career, isCurrent = false) {
   const projectPeriods = (career.projects || [])
     .filter((project) => project.name && project.period && project.period !== career.period)
     .map(({ name, period }) => ({ name, period }));
@@ -163,6 +166,8 @@ function timelineCareerFromSource(career) {
     companyUrl: career.companyUrl || null,
     period: career.period,
     ...(projectPeriods.length ? { projectPeriods } : {}),
+    ...(isCurrent && career.workType ? { workType: career.workType } : {}),
+    ...(isCurrent && career.client ? { client: career.client } : {}),
     role: career.role,
     myRole: career.myRole,
     description: career.description,

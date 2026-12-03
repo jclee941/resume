@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { VALID_STATUSES } from '../../handlers/applications/statuses.js';
+import {
+  DISCOVERED_JOB_SOURCES,
+  DISCOVERED_JOB_STATUSES,
+} from '../../handlers/public-jobs/list-operation.js';
 import { READ_ONLY, registerApiTool } from '../tool-kit.js';
 
 const ID = z.string().min(1).max(128).describe('Application id');
@@ -78,5 +82,34 @@ export function registerApplicationTools(server, api) {
       period === 'weekly'
         ? api.call('GET', '/api/report/weekly')
         : api.call('GET', '/api/report', { query: { date } }),
+  });
+
+  registerApiTool(server, {
+    name: 'list_discovered_jobs',
+    title: 'List discovered jobs',
+    description:
+      'List open job postings collected from public-sector, big-tech, GreetingHR, Jumpit, and JobKorea discovery pipelines.',
+    inputSchema: z.object({
+      source: z.enum(DISCOVERED_JOB_SOURCES).optional(),
+      status: z.enum(['all', ...DISCOVERED_JOB_STATUSES]).optional(),
+      minScore: z.number().int().min(0).max(100).optional(),
+      q: z.string().max(100).optional(),
+      openOnly: z.boolean().default(true),
+      limit: z.number().int().min(1).max(200).default(50),
+      offset: z.number().int().min(0).default(0),
+    }),
+    annotations: READ_ONLY,
+    run: ({ source, status, minScore, q, openOnly, limit, offset }) =>
+      api.call('GET', '/api/public-jobs', {
+        query: {
+          source,
+          status,
+          minScore,
+          q,
+          openOnly: String(openOnly),
+          limit,
+          offset,
+        },
+      }),
   });
 }

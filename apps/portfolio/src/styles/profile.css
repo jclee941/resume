@@ -64,7 +64,6 @@
   padding-left: var(--space-4);
 }
 
-/* Award issuer sits on its own line in every locale, whatever the award name length. */
 .profile-card__list li > .profile-card__muted {
   display: block;
 }
@@ -113,7 +112,7 @@
   .profile-card--oss .profile-card__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-6);
-    row-gap: var(--space-1);
+    row-gap: var(--space-3);
   }
 }
 

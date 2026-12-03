@@ -1,6 +1,13 @@
 import { BaseHandler } from './base-handler.js';
 import { ExternalServiceError, normalizeError } from '@resume/shared/errors';
+import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 import { canonicalizeJobUrl } from '../job-url-canonicalization.js';
+import { interleaveJobsByKeyword } from '../workflows/application/keyword-merge.js';
+import { loadMatchingConfig } from '../workflows/application/matching-config.js';
+import { DEFAULT_KEYWORDS } from './auto-apply/db-helpers.js';
+import { calculateMatchScore } from './auto-apply/match-scoring.js';
+
+const MAX_SEARCH_KEYWORDS = 20;
 
 /**
  * @typedef {{
@@ -8,6 +15,8 @@ import { canonicalizeJobUrl } from '../job-url-canonicalization.js';
  *     bind(...values: unknown[]): {
  *       run(): Promise<{ meta?: { changes?: number } }>;
  *     };
+ *     all?: () => Promise<{ results?: Array<Record<string, unknown>> }>;
+ *     first?: () => Promise<{ value?: unknown } | null>;
  *   };
  * }} JobSearchDb
  *
@@ -43,19 +52,19 @@ export class JobSearchHandler extends BaseHandler {
    */
   async triggerJobSearch(request) {
     const body = await request.json().catch(() => ({}));
-    const {
-      keywords = '정보보안,보안 엔지니어,보안 인프라,방화벽,SIEM',
-      minScore = 70,
-      limit = 30,
-      maxPerKeyword = 10,
-    } = body;
+    const { keywords = DEFAULT_KEYWORDS, minScore, limit = 100, maxPerKeyword = 20 } = body;
 
     const keywordList = (Array.isArray(keywords) ? keywords : String(keywords).split(','))
       .filter((keyword) => typeof keyword === 'string')
       .map((keyword) => keyword.trim())
       .filter(Boolean);
 
-    const cleanedKeywords = keywordList.length ? keywordList.slice(0, 5) : ['DevOps'];
+    const cleanedKeywords = [...new Set(keywordList)].slice(0, MAX_SEARCH_KEYWORDS);
+    const activeKeywords = cleanedKeywords.length > 0 ? cleanedKeywords : DEFAULT_KEYWORDS;
+    const effectiveMinScore =
+      minScore !== undefined && minScore !== null && minScore !== ''
+        ? Math.max(0, Math.min(100, Number(minScore) || 0))
+        : 0;
     const db = this.env?.JOB_DB;
 
     if (!db) {
@@ -64,14 +73,15 @@ export class JobSearchHandler extends BaseHandler {
 
     try {
       const now = new Date().toISOString();
-      const maxTotal = Math.max(1, Math.min(parseInt(String(limit)) || 30, 100));
-      const perKeyword = Math.max(1, Math.min(parseInt(String(maxPerKeyword)) || 10, 25));
+      const maxTotal = Math.max(1, Math.min(parseInt(String(limit)) || 100, 200));
+      const perKeyword = Math.max(1, Math.min(parseInt(String(maxPerKeyword)) || 20, 20));
 
-      const jobs = [];
-      const seen = new Set();
+      /** @type {Array<Array<{ id: string; keyword: string; job: WantedJob }>>} */
+      const perKeywordLists = [];
+      /** @type {string[]} */
       const failedKeywords = [];
 
-      for (const keyword of cleanedKeywords) {
+      for (const keyword of activeKeywords) {
         const wantedJobs = await this.fetchWantedJobs(keyword, { limit: perKeyword }).catch(
           () => null
         );
@@ -79,20 +89,27 @@ export class JobSearchHandler extends BaseHandler {
           failedKeywords.push(keyword);
           continue;
         }
+        /** @type {Array<{ id: string; keyword: string; job: WantedJob }>} */
+        const list = [];
+        const seenInKeyword = new Set();
         for (const job of wantedJobs) {
           const jobId = job?.id;
           if (!jobId) continue;
-          const key = `wanted:${jobId}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          jobs.push({ keyword, job });
-          if (jobs.length >= maxTotal) break;
+          const id = `wanted:${jobId}`;
+          if (seenInKeyword.has(id)) continue;
+          seenInKeyword.add(id);
+          list.push({ id, keyword, job });
         }
-        if (jobs.length >= maxTotal) break;
+        if (list.length > 0) perKeywordLists.push(list);
       }
 
-      const details = { keywords: cleanedKeywords, maxTotal, failedKeywords };
-      if (failedKeywords.length === cleanedKeywords.length) {
+      const details = {
+        keywords: activeKeywords,
+        maxTotal,
+        minScore: effectiveMinScore,
+        failedKeywords,
+      };
+      if (failedKeywords.length === activeKeywords.length) {
         return this.jsonResponse(
           {
             success: false,
@@ -106,21 +123,34 @@ export class JobSearchHandler extends BaseHandler {
         );
       }
 
+      const merged = interleaveJobsByKeyword(perKeywordLists).slice(0, maxTotal);
+      const matchingConfig = effectiveMinScore > 0 ? await loadMatchingConfig(this.env) : null;
+
       let inserted = 0;
-      for (const item of jobs) {
+      let filteredOut = 0;
+      for (const item of merged) {
         const job = item.job;
         const jobId = String(job.id);
 
-        const company = job.company?.name || job.company_name || job.company || 'Unknown';
-        const position = job.position?.title || job.position || job.title || 'Unknown';
+        const company = String(job.company?.name || job.company_name || job.company || 'Unknown');
+        const position = String(job.position?.title || job.position || job.title || 'Unknown');
         const location =
           job.address?.full_location || job.address?.location || job.location || null;
 
         const appId = `wanted_${jobId}`;
         const sourceUrl = `https://www.wanted.co.kr/wd/${jobId}`;
-        const matchScoreRaw = job.matching_score ?? job.matchingScore ?? 0;
-        const matchScore = Math.max(0, Math.min(100, parseInt(String(matchScoreRaw)) || 0));
-        const notes = `keyword=${item.keyword}; minScore=${minScore}`;
+        const rawProviderScore = job.matching_score ?? job.matchingScore;
+        const matchScore =
+          rawProviderScore !== undefined && rawProviderScore !== null && rawProviderScore !== ''
+            ? Math.max(0, Math.min(100, parseInt(String(rawProviderScore)) || 0))
+            : matchingConfig
+              ? calculateMatchScore({ company, position, location: location || '' }, matchingConfig)
+              : 0;
+        if (effectiveMinScore > 0 && matchScore < effectiveMinScore) {
+          filteredOut += 1;
+          continue;
+        }
+        const notes = `keyword=${item.keyword}; minScore=${effectiveMinScore}`;
 
         const result = await db
           .prepare(
@@ -163,8 +193,9 @@ export class JobSearchHandler extends BaseHandler {
         message: failedKeywords.length
           ? 'Job search completed for some keywords'
           : 'Job search completed successfully',
-        totalFetched: jobs.length,
+        totalFetched: merged.length,
         inserted,
+        filteredOut,
         details,
       });
     } catch (error) {
@@ -183,20 +214,26 @@ export class JobSearchHandler extends BaseHandler {
    * @param {{ limit?: number, offset?: number }} [options] - Options
    * @returns {Promise<Array<WantedJob>>}
    */
-  async fetchWantedJobs(keyword, { limit = 10, offset = 0 } = {}) {
+  async fetchWantedJobs(keyword, { limit = 20, offset = 0 } = {}) {
     const queryParams = new URLSearchParams({
       country: 'kr',
       query: keyword,
-      limit: String(limit),
+      limit: String(Math.min(limit, 20)),
       offset: String(offset),
-      years: '-1',
       locations: 'all',
-      job_sort: 'job.latest_order',
+      sort: 'job.latest_order',
     });
 
-    const response = await fetch(`https://www.wanted.co.kr/api/v4/jobs?${queryParams.toString()}`, {
-      signal: AbortSignal.timeout(10000),
-    });
+    const response = await fetch(
+      `https://www.wanted.co.kr/api/chaos/search/v1/position?${queryParams.toString()}`,
+      {
+        headers: {
+          'User-Agent': DEFAULT_USER_AGENT,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(10000),
+      }
+    );
 
     if (!response.ok) {
       throw new ExternalServiceError('Wanted search request failed', {

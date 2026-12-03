@@ -1,5 +1,6 @@
 import { createDeepDiveOverlay } from './project-deep-dive-overlay.js';
 import { revealCareerTarget } from './timeline.js';
+import { bindCasePermalink } from './project-sharing.js';
 
 export function initProjectCards() {
   let dismissing = false;
@@ -14,6 +15,10 @@ export function initProjectCards() {
   let origin = null;
   document.querySelectorAll('details[data-case-id]').forEach((element) => {
     const detail = /** @type {HTMLDetailsElement} */ (element);
+    const permalink = /** @type {HTMLAnchorElement | null} */ (
+      detail.querySelector('.case-permalink')
+    );
+    if (permalink) bindCasePermalink(permalink);
     const text = (/** @type {string} */ selector) =>
       detail.querySelector(selector)?.textContent || '';
     const stack = Array.from(
@@ -22,6 +27,7 @@ export function initProjectCards() {
     );
     const project = {
       id: detail.dataset.caseId,
+      permalink,
       title: text('.case-study__title'),
       period: text('.case-study__period'),
       icon: detail.dataset.caseIcon || 'layers',

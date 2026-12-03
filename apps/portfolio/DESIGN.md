@@ -295,7 +295,8 @@ tests depend on them.
   devices) and focus, pressed (`aria-pressed="true"`: `--accent-wash-3` fill and a check glyph
   before the label). Without JavaScript the filter is not offered.
 - **Filtering**: selecting a chip moves the matching projects to the top of the list, each
-  group in its original order. A match that sits behind the more button appears without
+  group in its original order. The `topic` query parameter restores that selection when
+  sharing, refreshing, or moving through browser history. A match that sits behind the more button appears without
   expanding the list. Matches keep a neutral `--border-control` edge, take an `--accent-wash-2`
   wash and show a `.project-role-badge` (check glyph plus a localized label: KO 역할 일치, EN Role
   match, JA ロール一致) above the title. Roles match whole-token keywords, and the reorder animates
@@ -371,6 +372,8 @@ tests depend on them.
 - **States**: active role dot carries a static success ring (no pulse); the expand button
   exists only when there is more (remaining achievements or the role description), and
   cards expand via `.timeline-node.is-expanded .timeline-details`.
+- **Current engagement**: when the current record identifies a contract type and client,
+  the career card shows the contract type beside the role and labels the client below it.
 - **Earlier roles**: the four most recent roles stay visible; older ones carry
   `.timeline-node--older` and appear when `.timeline-more-btn`, labelled with their count,
   is pressed; they collapse only under `html.js`. Print shows every role. The resume actions row (PDF, contact) is centered under
@@ -455,6 +458,11 @@ tests depend on them.
   cases. Either launcher records the same `#case-*` address. Back returns the reader
   to the launcher and its scroll position, and Forward reopens the dialog. Opening a shared
   address in a new tab expands the case inline.
+- The security operations and financial contract details link to standalone sharing pages at
+  `/cases/security-operations/` and `/cases/finance-contract/`. The same paths under
+  `/en/` and `/ja/` preserve the case across language changes. Each page serves its case
+  body, social metadata and preview image to readers and link crawlers. The portfolio
+  link returns to the case's original fragment.
 - **Overlay body**: overview, available outcomes, architecture and tools use localized
   headings. Empty outcomes and component sections are omitted.
 - **Architecture**: linear project diagrams render as an ordered step list

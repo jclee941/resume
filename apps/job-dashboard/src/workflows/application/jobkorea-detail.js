@@ -8,9 +8,9 @@
  */
 import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 
-export const JOBKOREA_DETAIL_LIMIT = 220;
+export const JOBKOREA_DETAIL_LIMIT = 300;
 export const JOBKOREA_DETAIL_CONCURRENCY = 6;
-export const DETAIL_TEXT_CHARS = 950;
+export const DETAIL_TEXT_CHARS = 1300;
 const DETAIL_URL = 'https://www.jobkorea.co.kr/Recruit/GI_Read_Comt_Ifrm';
 const DETAIL_TIMEOUT_MS = 20_000;
 /** Where the role itself starts; text before it is usually the company introduction. */
@@ -32,11 +32,15 @@ export function detailText(html) {
   const text = html
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&(#\d+|[a-z]+);/gi, (entity, name) =>
-      name.startsWith('#')
-        ? String.fromCodePoint(Number(name.slice(1)))
-        : (ENTITIES[name] ?? entity)
-    )
+    .replace(/&(#\d+|[a-z]+);/gi, (entity, name) => {
+      if (name.startsWith('#')) {
+        const value = Number(name.slice(1));
+        return Number.isInteger(value) && value >= 0 && value <= 0x10ffff
+          ? String.fromCodePoint(value)
+          : entity;
+      }
+      return ENTITIES[name] ?? entity;
+    })
     .replace(/\s+/g, ' ')
     .trim();
   const start = Math.max(text.search(ROLE_SECTION), 0);

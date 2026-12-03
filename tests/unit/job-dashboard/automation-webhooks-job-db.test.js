@@ -157,4 +157,47 @@ describe('automation webhook handlers use JOB_DB', () => {
         .map(({ params }) => params[0])
     ).toEqual(['wanted_42', 'wanted_43']);
   });
+
+  test('job search interleaves keywords, applies explicit minScore, and returns 502 when all fetches fail', async () => {
+    const { JobSearchHandler } = await import(path.join(handlersDir, 'job-search-handler.js'));
+    const jobDb = createRecordingDb();
+    const handler = new JobSearchHandler({ JOB_DB: jobDb });
+    handler.fetchWantedJobs = async (keyword) =>
+      keyword === '방화벽'
+        ? [
+            {
+              id: '100',
+              company: 'SecCorp',
+              position: '정보보안 방화벽 인프라 엔지니어',
+              location: '서울',
+            },
+            { id: '101', company: 'OtherCorp', position: '디자이너', location: '부산' },
+          ]
+        : [
+            {
+              id: '200',
+              company: 'NetCorp',
+              position: '네트워크 보안 SIEM 엔지니어',
+              location: '판교',
+            },
+          ];
+
+    const res = await handler.triggerJobSearch({
+      json: async () => ({ keywords: ['방화벽', 'SIEM'], minScore: 40, limit: 2 }),
+    });
+    const body = await res.json();
+    expect(res.status).toBe(200);
+    expect(body.totalFetched).toBe(2);
+    expect(body.details.keywords).toEqual(['방화벽', 'SIEM']);
+    expect(body.inserted).toBe(2);
+
+    const failingHandler = new JobSearchHandler({ JOB_DB: jobDb });
+    failingHandler.fetchWantedJobs = async () => {
+      throw new Error('Wanted search API error: 429');
+    };
+    const failRes = await failingHandler.triggerJobSearch({
+      json: async () => ({ keywords: ['보안'] }),
+    });
+    expect(failRes.status).toBe(502);
+  });
 });

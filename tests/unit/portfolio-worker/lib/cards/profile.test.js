@@ -196,6 +196,32 @@ describe('cards/profile generateProfileBento', () => {
     expect(html).toContain('href="#"');
   });
 
+  it.each([
+    ['ko', '단독 개발'],
+    ['en', 'Solo developer'],
+    ['ja', '個人開発'],
+  ])('renders the canonical role and personal contribution for %s', (locale, role) => {
+    const html = generateProfileBento(
+      {
+        ossContributions: [
+          {
+            name: 'Example',
+            role: 'Solo developer',
+            contribution: 'Built A & B',
+            description: 'Overview',
+          },
+          { name: 'Legacy', role: 'Reviewer', description: 'Reviewed <changes>' },
+          { name: 'Name only' },
+        ],
+      },
+      locale
+    );
+    expect(html).toContain(`${role} · Built A &amp; B`);
+    expect(html).not.toContain('Overview');
+    expect(html).toContain('Reviewer · Reviewed &lt;changes&gt;');
+    expect(html).toContain('<li>Name only</li>');
+  });
+
   it('escapes HTML in user-controlled fields', () => {
     const html = generateProfileBento({
       education: { school: '<script>x</script>' },

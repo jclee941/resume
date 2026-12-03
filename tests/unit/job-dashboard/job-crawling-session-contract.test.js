@@ -53,7 +53,7 @@ async function encryptedEnv(plaintext) {
   };
 }
 
-test('decrypts encrypted raw cookies and applies normalized Wanted query parameters', async () => {
+test('decrypts encrypted raw cookies and applies normalized Wanted query parameters across keywords', async () => {
   const { crawlWanted } = await crawlersPromise;
   const env = await encryptedEnv(cookieFixture);
 
@@ -65,20 +65,20 @@ test('decrypts encrypted raw cookies and applies normalized Wanted query paramet
   });
 
   assert.deepEqual(result, { jobs: [] });
-  assert.equal(fetchCalls.length, 1);
+  assert.equal(fetchCalls.length, 2);
   const request = fetchCalls[0];
   assert.equal(request.options.headers.Cookie === cookieFixture, true);
   const url = new URL(request.url);
-  assert.equal(url.pathname, '/api/v4/jobs');
+  assert.equal(url.pathname, '/api/chaos/search/v1/position');
   assert.deepEqual(Object.fromEntries(url.searchParams), {
     country: 'kr',
     query: 'platform engineering',
-    limit: '25',
+    limit: '20',
     offset: '5',
-    years: '-1',
     locations: 'Seoul',
-    job_sort: 'job.latest_order',
+    sort: 'job.latest_order',
   });
+  assert.equal(new URL(fetchCalls[1].url).searchParams.get('query'), 'security');
   assert.equal(url.searchParams.has('location'), false);
 });
 
@@ -206,13 +206,18 @@ test('normalizes string and array criteria consistently for public crawlers', as
   await crawlRemember({ keyword: ['  cloud security  ', 'platform'] });
   await crawlLinkedIn({ keywords: '  cloud security  ', location: 'Seoul' });
 
-  assert.equal(fetchCalls.length, 2);
+  assert.equal(fetchCalls.length, 3);
   assert.deepEqual(JSON.parse(fetchCalls[0].options.body), {
     page: 1,
-    per: 20,
+    per: 50,
     search: { keywords: ['cloud security'] },
   });
-  const linkedInUrl = new URL(fetchCalls[1].url);
+  assert.deepEqual(JSON.parse(fetchCalls[1].options.body), {
+    page: 1,
+    per: 50,
+    search: { keywords: ['platform'] },
+  });
+  const linkedInUrl = new URL(fetchCalls[2].url);
   assert.equal(linkedInUrl.searchParams.get('keywords'), 'cloud security');
   assert.equal(linkedInUrl.searchParams.get('location'), 'Seoul');
 });

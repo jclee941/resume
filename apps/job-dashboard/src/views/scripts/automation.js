@@ -105,6 +105,199 @@ async function requestAutomationLogin() {
   }
 }
 
+const PUBLIC_JOBS_COLLECT_BATCHES = [
+  { label: '빅테크·유니콘', sources: ['toss', 'coupang', 'krafton', 'woowahan', 'greeting'] },
+  { label: '채용포털·국내빅테크', sources: ['jumpit', 'jobkorea', 'naver', 'kakao', 'line', 'daangn', 'amazon'] },
+  { label: '공공기관', sources: ['alio', 'gojobs', 'cleaneye'] },
+];
+
+async function triggerPublicJobsCollect() {
+  const btn = document.getElementById('collectBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '수집 중...';
+  }
+
+  let savedTotal = 0;
+  let failedBatches = 0;
+  let lastError = '';
+
+  try {
+    for (let i = 0; i < PUBLIC_JOBS_COLLECT_BATCHES.length; i++) {
+      const batch = PUBLIC_JOBS_COLLECT_BATCHES[i];
+      showAutomationStatus(
+        '🌐 공고 수집 중 (' + (i + 1) + '/' + PUBLIC_JOBS_COLLECT_BATCHES.length + ': ' + batch.label + ')...'
+      );
+      const res = await apiFetch('/api/public-jobs/collect', {
+        method: 'POST',
+        body: { sources: batch.sources }
+      });
+      if (res.status === 401) { await requestAutomationLogin(); return; }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        savedTotal += Object.values(data.sources || {}).reduce((acc, s) => acc + (s?.saved || 0), 0);
+        await loadDiscoveredJobs();
+      } else {
+        failedBatches += 1;
+        lastError = data.error || ('HTTP ' + res.status);
+      }
+    }
+
+    if (failedBatches === PUBLIC_JOBS_COLLECT_BATCHES.length) {
+      throw new Error(lastError || '모든 소스 수집 실패');
+    }
+    const statusLabel = failedBatches > 0 ? 'partial' : 'success';
+    showAutomationStatus('✅ 수집 완료 (' + statusLabel + ', 저장 ' + savedTotal + '건)', 'success');
+    showToast('공고 수집 완료 (' + savedTotal + '건)');
+  } catch (e) {
+    showAutomationStatus('❌ 수집 실패: ' + e.message, 'error');
+    showToast('수집 실패', true);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🌐 전체 공고 수집';
+    }
+  }
+}
+
+async function loadDiscoveredJobs() {
+  const tbody = document.getElementById('discoveredJobs');
+  if (!tbody) return;
+  const source = document.getElementById('discoveredSourceFilter')?.value || '';
+  const q = document.getElementById('discoveredSearchBox')?.value?.trim() || '';
+  const params = new URLSearchParams({ limit: '50', openOnly: 'true' });
+  if (source) params.set('source', source);
+  if (q) params.set('q', q);
+
+  try {
+    const res = await apiFetch('/api/public-jobs?' + params.toString());
+    if (res.status === 401) return;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    discoveredJobs = data.jobs || [];
+    renderDiscoveredSummary(data.bySource || {}, data.total || 0);
+    renderDiscoveredJobs();
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6">발견 공고 로딩 실패: ' + escapeHtml(e.message) + '</td></tr>';
+  }
+}
+
+const discoveredBusyIds = new Set();
+
+function isSafeHttpUrl(url) {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim().toLowerCase();
+  return trimmed.startsWith('https://') || trimmed.startsWith('http://');
+}
+
+function renderDiscoveredSummary(bySource, total) {
+  const container = document.getElementById('discoveredSummary');
+  if (!container) return;
+  const entries = Object.entries(bySource);
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="stat"><div class="stat-value">0</div><div class="stat-label">열린 발견 공고</div></div>';
+    return;
+  }
+  const top = entries.slice(0, 8);
+  const overflowCount = entries.slice(8).reduce((acc, [, cnt]) => acc + Number(cnt || 0), 0);
+  const chips = top.map(([src, cnt]) =>
+    '<div class="stat"><div class="stat-value">' + Number(cnt) + '</div><div class="stat-label">' + escapeHtml(src) + '</div></div>'
+  );
+  if (overflowCount > 0) {
+    chips.push(
+      '<div class="stat"><div class="stat-value">' + overflowCount + '</div><div class="stat-label">기타 (' + (entries.length - 8) + ')</div></div>'
+    );
+  }
+  container.innerHTML = '<div class="stat"><div class="stat-value">' + Number(total) + '</div><div class="stat-label">전체 열린 공고</div></div>' + chips.join('');
+}
+
+function renderDiscoveredJobs() {
+  const tbody = document.getElementById('discoveredJobs');
+  if (!tbody) return;
+  if (!discoveredJobs.length) {
+    tbody.innerHTML = '<tr><td colspan="6">조건에 맞는 발견 공고가 없습니다. "🌐 전체 공고 수집"을 실행해보세요.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = discoveredJobs.map((job) => {
+    const link = isSafeHttpUrl(job.sourceUrl)
+      ? '<a href="' + escapeHtml(job.sourceUrl.trim()) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(job.position) + '</a>'
+      : escapeHtml(job.position);
+    const meta = [job.location || '-', job.expiresAt ? '마감 ' + formatDate(job.expiresAt) : '상시'].join(' · ');
+    return '<tr>'
+      + '<td><span class="badge">' + Number(job.matchScore) + '점</span></td>'
+      + '<td>' + escapeHtml(job.company) + '</td>'
+      + '<td>' + link + '</td>'
+      + '<td>' + escapeHtml(job.source) + '</td>'
+      + '<td class="hide-mobile">' + escapeHtml(meta) + '</td>'
+      + '<td>'
+      + '<button class="btn btn-primary btn-sm" data-action="promote-discovered" data-id="' + escapeHtml(job.id) + '">지원추가</button> '
+      + '<button class="btn btn-secondary btn-sm" data-action="dismiss-discovered" data-id="' + escapeHtml(job.id) + '">패스</button>'
+      + '</td>'
+      + '</tr>';
+  }).join('');
+}
+
+async function updateDiscoveredStatus(id, status, opts = {}) {
+  const { silent = false, reload = true, button = null } = opts;
+  if (!id || (!silent && discoveredBusyIds.has(id))) return false;
+  if (!silent) discoveredBusyIds.add(id);
+  if (button) button.disabled = true;
+  try {
+    const res = await apiFetch('/api/public-jobs/' + encodeURIComponent(id) + '/status', {
+      method: 'PUT',
+      body: { status }
+    });
+    if (res.status === 401) { await requestAutomationLogin(); return false; }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    discoveredJobs = discoveredJobs.filter((j) => j.id !== id);
+    renderDiscoveredJobs();
+    if (reload) await loadDiscoveredJobs();
+    if (!silent) showToast(status === 'dismissed' ? '패스 처리됨' : '상태 업데이트됨');
+    return true;
+  } catch (e) {
+    if (!silent) showToast('상태 변경 실패: ' + e.message, true);
+    return false;
+  } finally {
+    if (!silent) discoveredBusyIds.delete(id);
+    if (button) button.disabled = false;
+  }
+}
+
+async function promoteDiscoveredJob(id, button = null) {
+  if (!id || discoveredBusyIds.has(id)) return;
+  const job = discoveredJobs.find((j) => j.id === id);
+  if (!job) return;
+  discoveredBusyIds.add(id);
+  if (button) button.disabled = true;
+  try {
+    const res = await apiFetch('/api/applications', {
+      method: 'POST',
+      body: {
+        id: job.id,
+        company: job.company,
+        position: job.position,
+        source: job.source,
+        sourceUrl: isSafeHttpUrl(job.sourceUrl) ? job.sourceUrl.trim() : null,
+        location: job.location,
+        matchScore: job.matchScore,
+        status: 'saved',
+        notes: 'discovered:' + job.id
+      }
+    });
+    if (res.status === 401) { await requestAutomationLogin(); return; }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const updated = await updateDiscoveredStatus(id, 'saved', { silent: true, reload: false });
+    if (!updated) throw new Error('발견 공고 상태 업데이트 실패');
+    await loadDashboard();
+    showToast('지원 목록에 저장됨');
+  } catch (e) {
+    showToast('지원 추가 실패: ' + e.message, true);
+  } finally {
+    discoveredBusyIds.delete(id);
+    if (button) button.disabled = false;
+  }
+}
+
 async function triggerJobSearch() {
   const btn = document.getElementById('searchBtn');
   btn.disabled = true;
@@ -114,7 +307,7 @@ async function triggerJobSearch() {
   try {
     const res = await apiFetch('/api/automation/search', {
       method: 'POST',
-      body: { keywords: '정보보안,보안 엔지니어,보안 인프라,방화벽,SIEM', minScore: 70 }
+      body: { minScore: 60 }
     });
     if (res.status === 401) { await requestAutomationLogin(); return; }
     const data = await res.json();
@@ -133,7 +326,7 @@ async function triggerJobSearch() {
     showToast('검색 실패', true);
   } finally {
     btn.disabled = false;
-    btn.textContent = '🔍 채용공고 검색';
+    btn.textContent = '🔍 원티드 검색';
   }
 }
 
@@ -212,4 +405,10 @@ loadAutoApplyAvailability();
 loadDashboard();
 loadResumeSyncState();
 document.getElementById('resumeUploadFile').addEventListener('change', handleResumeFileUpload);
+document.getElementById('discoveredSourceFilter')?.addEventListener('change', loadDiscoveredJobs);
+let discoveredSearchTimer = null;
+document.getElementById('discoveredSearchBox')?.addEventListener('input', () => {
+  clearTimeout(discoveredSearchTimer);
+  discoveredSearchTimer = setTimeout(loadDiscoveredJobs, 250);
+});
 `;

@@ -1128,6 +1128,10 @@
             "type": "string",
             "description": "Contribution description"
           },
+          "contribution": {
+            "type": "string",
+            "description": "Brief localized account of the contributor's own work"
+          },
           "techStack": {
             "type": "array",
             "items": {

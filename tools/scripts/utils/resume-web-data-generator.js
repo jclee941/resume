@@ -59,6 +59,7 @@ function loadWebDataOverrides() {
 /**
  * @typedef {Object} ResumeSource
  * @property {import('./resume-web-data-projections.js').SourceCareer[]} careers
+ * @property {{ company?: string, startDate?: string }} [current]
  * @property {import('./resume-web-data-projections.js').SourceProject[]} [personalProjects]
  * @property {Array<{ id?: string, [key: string]: unknown }>} [infrastructure]
  * @property {ResumeContact} [contact]
@@ -146,7 +147,17 @@ function generateWebData(source, language = 'ko') {
   );
 
   // The timeline projects nested achievements and project periods that differ from employment.
-  const careers = source.careers.map(timelineCareerFromSource);
+  const engagement = source.current;
+  const current =
+    engagement?.company &&
+    source.careers.find(
+      (career) =>
+        career.company === engagement.company &&
+        (!engagement.startDate || career.period.split('~')[0].trim() === engagement.startDate)
+    );
+  const careers = source.careers.map((career) =>
+    timelineCareerFromSource(career, career === current)
+  );
 
   return {
     resumeDownload: {

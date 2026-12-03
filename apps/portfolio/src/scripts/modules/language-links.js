@@ -20,6 +20,22 @@ function readingFragment() {
   return section && section.id !== 'hero' ? `#${section.id}` : '';
 }
 
+export function refreshLanguageLinks() {
+  const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (
+    document.querySelectorAll('a.lang-link[hreflang]')
+  );
+  if (!links.length) return;
+  const hash = readingFragment();
+  const topic = new URLSearchParams(window.location.search).get('topic');
+  links.forEach((link) => {
+    const url = new URL(link.href);
+    if (topic) url.searchParams.set('topic', topic);
+    else url.searchParams.delete('topic');
+    url.hash = hash;
+    if (link.href !== url.href) link.setAttribute('href', url.pathname + url.search + url.hash);
+  });
+}
+
 export function initLanguageLinks() {
   const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (
     document.querySelectorAll('a.lang-link[hreflang]')
@@ -42,18 +58,13 @@ export function initLanguageLinks() {
     }
   }
 
-  function refresh() {
-    const hash = readingFragment();
-    links.forEach((link) => {
-      if (link.hash !== hash) link.setAttribute('href', link.pathname + link.search + hash);
-    });
-  }
-  if (window.location.hash) refresh();
-  window.addEventListener('hashchange', refresh);
+  if (window.location.hash || window.location.search) refreshLanguageLinks();
+  window.addEventListener('hashchange', refreshLanguageLinks);
+  window.addEventListener('popstate', refreshLanguageLinks);
   links.forEach((link) => {
     // Preserve native activation, including opening the link in another tab.
     for (const event of ['focus', 'pointerenter', 'pointerdown', 'click', 'contextmenu']) {
-      link.addEventListener(event, refresh);
+      link.addEventListener(event, refreshLanguageLinks);
     }
   });
 }

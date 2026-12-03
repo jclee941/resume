@@ -89,16 +89,39 @@ test('searches each keyword and merges results by job id in first-seen order', a
   );
 });
 
-test('trims, de-duplicates and caps keywords at twelve queries', async () => {
-  const letters = 'abcdefghijklm'.split('');
-  for (const keyword of letters) responders.set(keyword, jsonResponse([]));
+test('trims, de-duplicates and caps keywords at twenty queries', async () => {
+  const keywords = Array.from({ length: 24 }, (_, index) => `kw-${index + 1}`);
+  for (const keyword of keywords) responders.set(keyword, jsonResponse([]));
   const ctx = await ctxWithWantedSession();
 
-  await searchWanted(ctx, { keywords: [' a ', 'a', '', ...letters.slice(1)] });
+  await searchWanted(ctx, { keywords: [' kw-1 ', 'kw-1', '', ...keywords.slice(1)] });
 
   assert.deepEqual(
     requests.map((url) => url.searchParams.get('query')),
-    letters.slice(0, 12)
+    keywords.slice(0, 20)
+  );
+});
+
+test('merges Wanted category tag results when categoryTagIds are provided', async () => {
+  responders.set('security', jsonResponse([1]));
+  const baseFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname === '/api/v4/jobs' && url.searchParams.get('tag_type_ids') === '671') {
+      return jsonResponse([1, 77])();
+    }
+    return baseFetch(input);
+  };
+  const ctx = await ctxWithWantedSession();
+
+  const jobs = await searchWanted(ctx, {
+    keywords: ['security'],
+    categoryTagIds: [671],
+  });
+
+  assert.deepEqual(
+    jobs.map((job) => job.id),
+    ['wanted-1', 'wanted-77']
   );
 });
 
@@ -239,8 +262,8 @@ test('a failing detail request keeps the list job and warns', async (t) => {
   assert.equal(warn.mock.callCount(), 2);
 });
 
-test('fetches details for the first 400 jobs only, four at a time', async () => {
-  const ids = Array.from({ length: 405 }, (_, index) => index + 1);
+test('fetches details for the first 250 jobs only, four at a time', async () => {
+  const ids = Array.from({ length: 255 }, (_, index) => index + 1);
   responders.set('security', jsonResponse(ids));
   let inFlight = 0;
   let maxInFlight = 0;
@@ -257,15 +280,15 @@ test('fetches details for the first 400 jobs only, four at a time', async () => 
 
   const jobs = await searchWanted(ctx, { keywords: ['security'] });
 
-  assert.equal(jobs.length, 405);
-  assert.equal(detailRequests.length, 400);
+  assert.equal(jobs.length, 255);
+  assert.equal(detailRequests.length, 250);
   assert.deepEqual(
     [...detailRequests].sort((a, b) => Number(a) - Number(b)),
-    ids.slice(0, 400).map(String)
+    ids.slice(0, 250).map(String)
   );
   assert.equal(maxInFlight, 4);
-  assert.equal(jobs[399].description, 'req 400');
-  assert.equal(jobs[400].description, '');
+  assert.equal(jobs[249].description, 'req 250');
+  assert.equal(jobs[250].description, '');
 });
 
 test('mints a Wanted session when KV has none', async () => {
@@ -424,8 +447,8 @@ test('proportionally clips long detail text so requirements and preferred points
   assert.match(String(job.description), /우대사항 Splunk 자동화/);
 });
 
-test('interleaves keywords round-robin so later keywords reach detail enrichment within 400 cap', async () => {
-  const firstIds = Array.from({ length: 402 }, (_, index) => index + 1);
+test('interleaves keywords round-robin so later keywords reach detail enrichment within 250 cap', async () => {
+  const firstIds = Array.from({ length: 252 }, (_, index) => index + 1);
   responders.set('kw1', jsonResponse(firstIds));
   responders.set('kw2', jsonResponse([901, 902]));
   detailResponders.set('901', () =>
@@ -438,7 +461,7 @@ test('interleaves keywords round-robin so later keywords reach detail enrichment
 
   const jobs = await searchWanted(ctx, { keywords: ['kw1', 'kw2'] });
 
-  assert.equal(detailRequests.length, 400);
+  assert.equal(detailRequests.length, 250);
   const second = jobs.find((job) => job.id === 'wanted-901');
   const fourth = jobs.find((job) => job.id === 'wanted-902');
   assert.equal(jobs[1].id, 'wanted-901');

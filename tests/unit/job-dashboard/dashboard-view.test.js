@@ -116,4 +116,12 @@ describe('job dashboard view', () => {
     expect(escapeHtml('<a title="x">\'&')).toBe('&lt;a title=&quot;x&quot;&gt;&#39;&amp;');
     expect(escapeHtml(null)).toBe('');
   });
+
+  test('discovered-jobs UI blocks non-HTTP links and applications table preserves discovered sources', async () => {
+    const html = await (await fetchDashboard()).text();
+    expect(html).toContain('function isSafeHttpUrl(');
+    expect(html).toContain('무신사/컬리/올리브영/카카오모빌리티·페이');
+    expect(html).toContain('<option value="toss">Toss</option>');
+    expect(html).not.toContain("validPlatforms.includes(platformValue) ? platformValue : 'wanted'");
+  });
 });

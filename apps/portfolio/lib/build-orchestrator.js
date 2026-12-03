@@ -13,6 +13,7 @@ const { buildJapaneseManifest } = require('./japanese-template');
 const { resolveContentLastmod } = require('./content-lastmod');
 const { ownerIdentityFromPortfolioData } = require('./owner-identity');
 const { copySocialImages } = require('./build-static-assets');
+const { buildCasePages } = require('./case-share-pages');
 
 /**
  * @typedef {{ log: (message: string) => void, warn: (message: string) => void, error: (message: string) => void, debug: (message: string) => void }} BuildLogger
@@ -146,7 +147,7 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
     ja: inputs.projectDataJaRaw,
   });
 
-  const { projectData, templates } = processProjectData({
+  const { projectData, templates, sharedCases } = processProjectData({
     projectDataRaw: inputs.projectDataRaw,
     projectDataEnRaw: inputs.projectDataEnRaw,
     projectDataJaRaw: inputs.projectDataJaRaw,
@@ -162,6 +163,7 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
   logInputSummary({ logger, projectData, ...inputs });
   copyResumePdfs(logger);
   copySocialImages(baseDir);
+  const casePages = await buildCasePages(sharedCases, baseDir);
 
   const buildDeployedAt = process.env.DEPLOYED_AT || new Date().toISOString();
   const buildDeployedDate = buildDeployedAt.slice(0, 10);
@@ -200,6 +202,7 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
   const { workerSizeKB } = buildAndWriteWorker({
     baseDir,
     deployedAt,
+    casePages,
     gitSha: resolvedGitSha,
     contentLastmod,
     indexHtml: pages.indexHtml,

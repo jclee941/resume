@@ -8,7 +8,7 @@ import {
 import { interleaveJobsByKeyword } from './keyword-merge.js';
 
 const JOBKOREA_SEARCH_URL = 'https://www.jobkorea.co.kr/Search/';
-const MAX_JOBKOREA_KEYWORDS = 12;
+const MAX_JOBKOREA_KEYWORDS = 20;
 const MAX_PAGES_PER_KEYWORD = 5;
 const PAGE_TIMEOUT_MS = 20_000;
 
@@ -22,7 +22,13 @@ const PAGE_TIMEOUT_MS = 20_000;
  * @returns {string[]}
  */
 function jobKoreaKeywords(criteria) {
-  const raw = Array.isArray(criteria.keywords) ? criteria.keywords : [criteria.keyword];
+  const fromArray = Array.isArray(criteria.keywords)
+    ? criteria.keywords
+        .filter((keyword) => typeof keyword === 'string')
+        .map((keyword) => keyword.trim())
+        .filter(Boolean)
+    : [];
+  const raw = fromArray.length > 0 ? fromArray : [criteria.keyword];
   const trimmed = raw
     .filter((keyword) => typeof keyword === 'string')
     .map((keyword) => keyword.trim())
@@ -87,13 +93,16 @@ export async function searchJobKorea(_ctx, criteria, { fetchImpl = fetch } = {})
     const list = [];
     /** @type {Set<string>} */
     const seen = new Set();
+    /** @type {Set<string>} */
+    const rawSeen = new Set();
     try {
       for (let page = 1; page <= MAX_PAGES_PER_KEYWORD; page += 1) {
         const postings = parseJobKoreaSearchPage(
           await fetchSearchPage(fetchImpl, jobKoreaSearchUrl(keyword, page))
         );
-        const sizeBefore = list.length;
+        const rawBefore = rawSeen.size;
         for (const posting of postings) {
+          rawSeen.add(posting.id);
           if (!offersImmediateApply(posting)) continue;
           const job = toJobKoreaJob(posting);
           if (!seen.has(job.id)) {
@@ -101,7 +110,7 @@ export async function searchJobKorea(_ctx, criteria, { fetchImpl = fetch } = {})
             list.push(job);
           }
         }
-        if (list.length === sizeBefore) break;
+        if (rawSeen.size === rawBefore) break;
       }
     } catch (error) {
       errors.push(error);

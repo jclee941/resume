@@ -50,6 +50,7 @@ import { APPLICATION_STATUS, VALID_STATUSES } from './statuses.js';
  *     insert(app: Record<string, unknown>): Promise<unknown>;
  *     insertTimeline(event: import('./application-repository.js').ApplicationTimelineEvent): Promise<void>;
  *     findById(id: string): Promise<Record<string, unknown> | null>;
+ *     findBySourceAndJobId?(source: string, jobId: string): Promise<Record<string, unknown> | null>;
  *   };
  *   jsonResponse(data: unknown, status?: number): Response;
  * }} CreateHandler
@@ -109,12 +110,19 @@ export async function createApplication(handler, request) {
   }
 
   const data = normalizeNewApplication(/** @type {ApplicationCreateBody} */ (body));
+  const rawJobId = data.job.id != null ? String(data.job.id).trim() : '';
+  if (rawJobId && typeof handler.repository.findBySourceAndJobId === 'function') {
+    const existing = await handler.repository.findBySourceAndJobId(data.source, rawJobId);
+    if (existing) {
+      return handler.jsonResponse(existing, 200);
+    }
+  }
   const id = `app_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   const now = new Date().toISOString();
 
   await handler.repository.insert({
     id,
-    jobId: data.job.id || null,
+    jobId: rawJobId || null,
     source: data.source,
     sourceUrl: data.sourceUrl,
     canonicalUrl: data.canonicalUrl,

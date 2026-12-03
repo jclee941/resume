@@ -33,7 +33,7 @@ ON CONFLICT (id) DO UPDATE SET
 const BATCH_SIZE = 50;
 
 /**
- * @typedef {'alio' | 'cleaneye' | 'gojobs' | 'amazon' | 'line' | 'naver' | 'daangn' | 'kakao'} PublicJobSourceId
+ * @typedef {'alio' | 'cleaneye' | 'gojobs' | 'amazon' | 'line' | 'naver' | 'daangn' | 'kakao' | 'toss' | 'coupang' | 'krafton' | 'woowahan' | 'greeting' | 'jumpit' | 'jobkorea'} PublicJobSourceId
  * @typedef {{
  *   id: string;
  *   source: PublicJobSourceId;
@@ -63,6 +63,22 @@ function sqlTimestamp(date) {
 }
 
 /**
+ * @param {string | null | undefined} rawUrl
+ * @returns {string | null}
+ */
+function safeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * @param {D1Like} db
  * @param {PublicPosting[]} postings
  * @param {Date} now
@@ -72,12 +88,13 @@ export async function upsertPublicPostings(db, postings, now) {
   if (postings.length === 0) return 0;
   const stamp = sqlTimestamp(now);
   const statement = db.prepare(UPSERT_SQL);
-  const bound = postings.map((posting) =>
-    statement.bind(
+  const bound = postings.map((posting) => {
+    const safeUrl = safeHttpUrl(posting.url);
+    return statement.bind(
       posting.id,
       posting.source,
-      posting.url,
-      canonicalizeJobUrl(posting.url),
+      safeUrl,
+      canonicalizeJobUrl(safeUrl),
       posting.title,
       posting.company,
       posting.location,
@@ -89,8 +106,8 @@ export async function upsertPublicPostings(db, postings, now) {
       posting.deadline,
       stamp,
       stamp
-    )
-  );
+    );
+  });
   for (let index = 0; index < bound.length; index += BATCH_SIZE) {
     await db.batch(bound.slice(index, index + BATCH_SIZE));
   }

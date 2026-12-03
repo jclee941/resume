@@ -4,7 +4,8 @@ import { readPlatformSession } from '../../services/platform-session.js';
 import { interleaveJobsByKeyword } from './keyword-merge.js';
 import { enrichWantedJobs, formatWantedExperience } from './wanted-detail.js';
 
-const MAX_WANTED_KEYWORDS = 12;
+const MAX_WANTED_KEYWORDS = 20;
+const MAX_WANTED_CATEGORY_TAGS = 4;
 
 /**
  * @typedef {import('./platforms.js').PlatformJob} PlatformJob
@@ -26,6 +27,36 @@ function wantedKeywords(criteria) {
 }
 
 /**
+ * @param {PlatformSearchCriteria} criteria
+ * @returns {number[]}
+ */
+function wantedCategoryTagIds(criteria) {
+  const raw = criteria.categoryTagIds;
+  if (!Array.isArray(raw)) return [];
+  const ids = raw.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
+  return [...new Set(ids)].slice(0, MAX_WANTED_CATEGORY_TAGS);
+}
+
+/**
+ * @param {import('@resume/types/wanted').WantedJob[]} jobs
+ * @returns {PlatformJob[]}
+ */
+function mapWantedJobs(jobs) {
+  return jobs.map((job) => ({
+    id: `wanted-${job.id}`,
+    company: job.company || 'Unknown',
+    position: job.position || 'Unknown',
+    url: job.sourceUrl,
+    location: job.location || '',
+    experience: formatWantedExperience({
+      annual_from: job.experienceMin,
+      annual_to: job.experienceMax,
+    }),
+    description: '',
+  }));
+}
+
+/**
  * Share keyword transport, pagination and normalization with direct auto-apply.
  * @param {string} session
  * @param {string | undefined} keyword
@@ -41,18 +72,24 @@ async function queryWanted(session, keyword, location) {
         sort: 'job.latest_order',
       })
     : await client.searchJobs({ locations: location || 'all', limit: 100 });
-  return result.jobs.map((job) => ({
-    id: `wanted-${job.id}`,
-    company: job.company || 'Unknown',
-    position: job.position || 'Unknown',
-    url: job.sourceUrl,
-    location: job.location || '',
-    experience: formatWantedExperience({
-      annual_from: job.experienceMin,
-      annual_to: job.experienceMax,
-    }),
-    description: '',
-  }));
+  return mapWantedJobs(result.jobs);
+}
+
+/**
+ * @param {string} session
+ * @param {number} tagTypeId
+ * @param {string | undefined} location
+ * @returns {Promise<PlatformJob[]>}
+ */
+async function queryWantedCategory(session, tagTypeId, location) {
+  const client = new WantedAPI(session);
+  /** @type {{ jobs: import('@resume/types/wanted').WantedJob[] }} */
+  const result = await client.searchJobs({
+    tag_type_ids: tagTypeId,
+    locations: location || 'all',
+    limit: 100,
+  });
+  return mapWantedJobs(result.jobs);
 }
 
 /**
@@ -103,9 +140,9 @@ function isRejectedSession(error) {
 export async function searchWanted(ctx, criteria) {
   let session = await wantedSession(ctx.env);
   let refreshed = false;
-  const runQuery = async (/** @type {string | undefined} */ keyword) => {
+  const runWithRefresh = async (/** @type {(s: string) => Promise<PlatformJob[]>} */ execute) => {
     try {
-      return await queryWanted(session, keyword, criteria.location);
+      return await execute(session);
     } catch (error) {
       if (
         !refreshed &&
@@ -114,24 +151,28 @@ export async function searchWanted(ctx, criteria) {
       ) {
         refreshed = true;
         session = await refreshWantedSessionValue(ctx.env);
-        return queryWanted(session, keyword, criteria.location);
+        return execute(session);
       }
       throw error;
     }
   };
+  const runQuery = (/** @type {string | undefined} */ keyword) =>
+    runWithRefresh((activeSession) => queryWanted(activeSession, keyword, criteria.location));
   const keywords = wantedKeywords(criteria);
-  if (keywords.length === 0) {
+  const categoryTags = wantedCategoryTagIds(criteria);
+  if (keywords.length === 0 && categoryTags.length === 0) {
     const jobs = await runQuery(criteria.keyword);
     return enrichWantedJobs(session, jobs);
   }
 
   /** @type {PlatformJob[][]} */
-  const perKeyword = [];
+  const perSource = [];
   /** @type {unknown[]} */
   const errors = [];
+  const totalQueries = keywords.length + categoryTags.length;
   for (const keyword of keywords) {
     try {
-      perKeyword.push(await runQuery(keyword));
+      perSource.push(await runQuery(keyword));
     } catch (error) {
       errors.push(error);
       console.warn(
@@ -139,6 +180,20 @@ export async function searchWanted(ctx, criteria) {
       );
     }
   }
-  if (errors.length === keywords.length) throw errors[0];
-  return enrichWantedJobs(session, interleaveJobsByKeyword(perKeyword));
+  for (const tagId of categoryTags) {
+    try {
+      perSource.push(
+        await runWithRefresh((activeSession) =>
+          queryWantedCategory(activeSession, tagId, criteria.location)
+        )
+      );
+    } catch (error) {
+      errors.push(error);
+      console.warn(
+        `[wanted-search] category tag ${tagId} failed: ${/** @type {Error} */ (error)?.message || error}`
+      );
+    }
+  }
+  if (errors.length === totalQueries) throw errors[0];
+  return enrichWantedJobs(session, interleaveJobsByKeyword(perSource));
 }

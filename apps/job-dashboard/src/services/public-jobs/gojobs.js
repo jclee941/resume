@@ -32,6 +32,10 @@ export const GOJOBS_KEYWORDS = Object.freeze([
   '정보기술',
   '보안관제',
   '클라우드',
+  '보안',
+  '방화벽',
+  '침해',
+  '인프라',
 ]);
 const RESULT_NOTICE = /합격자|면접\s*시험|시험\s*일정|결과\s*공고|일정\s*공고/;
 const MAX_PAGES = 3;
@@ -159,9 +163,18 @@ export function toGojobsPosting(row, detail) {
  * @returns {Promise<Harvest>}
  */
 export async function collectGojobs(fetcher, { today, budget }) {
-  const searches = await mapSettled([...GOJOBS_KEYWORDS], 3, (keyword) =>
-    searchGojobs(fetcher, keyword, today)
-  );
+  /** @type {unknown} */
+  let firstError;
+  const searches = await mapSettled([...GOJOBS_KEYWORDS], 3, async (keyword) => {
+    if (firstError !== undefined) throw firstError;
+    try {
+      return await searchGojobs(fetcher, keyword, today);
+    } catch (error) {
+      if (firstError === undefined) firstError = error;
+      throw error;
+    }
+  });
+  if (firstError !== undefined) throw firstError;
   for (const result of searches) if (result.status === 'rejected') throw result.reason;
   /** @type {Map<string, GojobsRow>} */
   const found = new Map();

@@ -1,10 +1,10 @@
 import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 
-export const WANTED_DETAIL_LIMIT = 400;
+export const WANTED_DETAIL_LIMIT = 250;
 export const WANTED_DETAIL_CONCURRENCY = 4;
-export const WANTED_DETAIL_TEXT_CHARS = 750;
+export const WANTED_DETAIL_TEXT_CHARS = 1200;
 export const WANTED_DETAIL_TIMEOUT_MS = 15_000;
-const SECTION_CLIP_CAPS = /** @type {const} */ ([260, 290, 200]);
+const SECTION_CLIP_CAPS = /** @type {const} */ ([400, 480, 320]);
 
 /** Annual-to values at or above this mean "no upper bound" on Wanted. */
 const OPEN_ENDED_ANNUAL_TO = 50;
@@ -29,6 +29,7 @@ const WANTED_ID_PREFIX = 'wanted-';
  *   detail?: WantedApiDetail;
  *   address?: WantedApiAddress | null;
  *   is_remote?: boolean;
+ *   skill_tags?: Array<{ title?: string }>;
  * }} WantedApiJobDetail
  */
 
@@ -49,14 +50,16 @@ export function formatWantedExperience(range) {
 }
 
 /**
- * Joins the role-specific text sections. Company intro and benefits are left
- * out: they are boilerplate that skews skill and experience matching. Long
- * postings clip each section proportionally so requirements and preferred
- * points survive without overflowing the Workflow step result budget.
- * @param {WantedApiDetail | undefined} detail
+ * @param {WantedApiJobDetail | undefined} jobDetail
  * @returns {string}
  */
-function buildWantedDescription(detail) {
+function buildWantedDescription(jobDetail) {
+  const detail = jobDetail?.detail;
+  const skills = Array.isArray(jobDetail?.skill_tags)
+    ? jobDetail.skill_tags
+        .map((tag) => (typeof tag?.title === 'string' ? tag.title.trim() : ''))
+        .filter(Boolean)
+    : [];
   const cleaned = [detail?.main_tasks, detail?.requirements, detail?.preferred_points].map(
     (section) =>
       typeof section === 'string'
@@ -68,11 +71,16 @@ function buildWantedDescription(detail) {
         : ''
   );
   const joined = cleaned.filter(Boolean).join('\n');
-  if (joined.length <= WANTED_DETAIL_TEXT_CHARS) return joined;
-  return cleaned
-    .map((section, index) => section.slice(0, SECTION_CLIP_CAPS[index]).trim())
-    .filter(Boolean)
-    .join('\n');
+  const body =
+    joined.length <= WANTED_DETAIL_TEXT_CHARS
+      ? joined
+      : cleaned
+          .map((section, index) => section.slice(0, SECTION_CLIP_CAPS[index]).trim())
+          .filter(Boolean)
+          .join('\n');
+  if (skills.length === 0) return body;
+  const skillLine = `스킬: ${skills.join(', ')}`;
+  return body ? `${body}\n${skillLine}` : skillLine;
 }
 
 /**
@@ -115,7 +123,7 @@ async function enrichWantedJob(session, job) {
   return {
     ...job,
     location: formatWantedLocation(data.job) || job.location,
-    description: buildWantedDescription(data.job?.detail) || job.description,
+    description: buildWantedDescription(data.job) || job.description,
     experience: formatWantedExperience(data.job || {}) || job.experience,
   };
 }

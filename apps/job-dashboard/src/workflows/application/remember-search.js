@@ -5,9 +5,12 @@ import {
   toRememberJob,
 } from '../../services/remember/remember-jobs.js';
 import { withBrowserFetchRetry } from '../../services/remember/remember-retry.js';
+import { interleaveJobsByKeyword } from './keyword-merge.js';
 
-const MAX_REMEMBER_KEYWORDS = 12;
+const MAX_REMEMBER_KEYWORDS = 20;
 const REMEMBER_PAGE_SIZE = 50;
+const MAX_REMEMBER_PAGES = 2;
+const MAX_REMEMBER_REQUESTS = 28;
 
 /**
  * @typedef {import('./platforms.js').PlatformJob} PlatformJob
@@ -19,7 +22,13 @@ const REMEMBER_PAGE_SIZE = 50;
  * @returns {string[]}
  */
 function rememberKeywords(criteria) {
-  const raw = Array.isArray(criteria.keywords) ? criteria.keywords : [criteria.keyword];
+  const fromArray = Array.isArray(criteria.keywords)
+    ? criteria.keywords
+        .filter((keyword) => typeof keyword === 'string')
+        .map((keyword) => keyword.trim())
+        .filter(Boolean)
+    : [];
+  const raw = fromArray.length > 0 ? fromArray : [criteria.keyword];
   const trimmed = raw
     .filter((keyword) => typeof keyword === 'string')
     .map((keyword) => keyword.trim())
@@ -28,11 +37,6 @@ function rememberKeywords(criteria) {
 }
 
 /**
- * Searches Remember once per keyword and keeps the open postings the profile can apply to on
- * its own, merged by posting id in first-seen order. Search results already carry the posting
- * text, so no detail call is needed for scoring. A query whose browser fetch fails is retried
- * once; a keyword that still fails is logged and skipped, and the first error is thrown only when
- * every query fails.
  * @param {{ env?: Record<string, unknown> }} ctx
  * @param {PlatformSearchCriteria} criteria
  * @returns {Promise<PlatformJob[]>}
@@ -40,27 +44,50 @@ function rememberKeywords(criteria) {
 export async function searchRemember(ctx, criteria) {
   const keywords = rememberKeywords(criteria);
   const fetchImpl = rememberFetch(ctx?.env);
-  /** @type {Map<string, PlatformJob>} */
-  const merged = new Map();
+  /** @type {Array<{ keyword: string; list: PlatformJob[]; seen: Set<string>; rawSeen: Set<string>; hasMore: boolean }>} */
+  const buckets = keywords.map((keyword) => ({
+    keyword,
+    list: [],
+    seen: new Set(),
+    rawSeen: new Set(),
+    hasMore: true,
+  }));
   /** @type {unknown[]} */
   const errors = [];
-  for (const keyword of keywords) {
-    try {
-      const postings = await withBrowserFetchRetry(() =>
-        searchRememberPostings(keyword, { per: REMEMBER_PAGE_SIZE, fetchImpl })
-      );
-      for (const posting of postings) {
-        if (!isAutoApplicable(posting)) continue;
-        const job = toRememberJob(posting);
-        if (!merged.has(job.id)) merged.set(job.id, job);
+  let requests = 0;
+
+  for (let page = 1; page <= MAX_REMEMBER_PAGES; page += 1) {
+    for (const bucket of buckets) {
+      if (!bucket.hasMore || requests >= MAX_REMEMBER_REQUESTS) continue;
+      requests += 1;
+      try {
+        const postings = await withBrowserFetchRetry(() =>
+          searchRememberPostings(bucket.keyword, { page, per: REMEMBER_PAGE_SIZE, fetchImpl })
+        );
+        const rawBefore = bucket.rawSeen.size;
+        for (const posting of postings) {
+          bucket.rawSeen.add(String(posting.id));
+          if (!isAutoApplicable(posting)) continue;
+          const job = toRememberJob(posting);
+          if (!bucket.seen.has(job.id)) {
+            bucket.seen.add(job.id);
+            bucket.list.push(job);
+          }
+        }
+        if (postings.length < REMEMBER_PAGE_SIZE || bucket.rawSeen.size === rawBefore) {
+          bucket.hasMore = false;
+        }
+      } catch (error) {
+        bucket.hasMore = false;
+        if (page === 1) errors.push(error);
+        console.warn(
+          `[remember-search] query for "${bucket.keyword}" (page ${page}) failed: ${error instanceof Error ? error.message : String(error)}`
+        );
       }
-    } catch (error) {
-      errors.push(error);
-      console.warn(
-        `[remember-search] query for "${keyword}" failed: ${error instanceof Error ? error.message : String(error)}`
-      );
     }
   }
   if (keywords.length > 0 && errors.length === keywords.length) throw errors[0];
-  return [...merged.values()];
+  return interleaveJobsByKeyword(
+    buckets.filter((bucket) => bucket.list.length > 0).map((bucket) => bucket.list)
+  );
 }

@@ -14,6 +14,14 @@ const DEFAULT_KEYWORDS = [
   '금융 보안',
   'Splunk',
   'FortiGate',
+  '정보보호',
+  '침해대응',
+  'SOC',
+  'CERT',
+  '보안 운영',
+  '네트워크 엔지니어',
+  '인프라 엔지니어',
+  '시스템 엔지니어',
 ];
 const modulePath = path.join(
   __dirname,

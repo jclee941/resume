@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 
 import { createSqliteD1 } from '../../application-history/__tests__/history-test-kit.js';
 import { collectPublicJobs } from '../collect.js';
+import { enqueuePublicJobNotifications, MAX_NOTIFICATIONS_PER_RUN } from '../notifications.js';
+import { upsertPublicPostings } from '../repository.js';
 
 const ALIO_LIST = `<table class="tbl type_03"><tbody><tr>
 <td><input type="checkbox" name="idxs" value="305702" /></td><td>1</td>
@@ -29,6 +31,23 @@ function siteFetcher({ alioStatus = 200, alioDetail = ALIO_DETAIL } = {}) {
     if (url.includes('careers.daangn.com')) return new Response('<main data-job-card></main>');
     if (url.includes('careers.kakao.com'))
       return Response.json({ jobList: [], totalJobCount: 0, totalPage: 0 });
+    if (url.includes('api-public.toss.im')) return Response.json({ success: [] });
+    if (url.includes('boards-api.greenhouse.io')) return Response.json({ jobs: [] });
+    if (url.includes('career.woowahan.com'))
+      return Response.json({ data: { totalSize: 0, list: [] } });
+    if (url.includes('career.greetinghr.com'))
+      return new Response(
+        `<script id="__NEXT_DATA__">${JSON.stringify({
+          props: {
+            pageProps: {
+              dehydratedState: { queries: [{ queryKey: ['openings'], state: { data: [] } }] },
+            },
+          },
+        })}</script>`
+      );
+    if (url.includes('jumpit-api.saramin.co.kr'))
+      return Response.json({ result: { totalCount: 0, positions: [] } });
+    if (url.includes('jobkorea.co.kr')) return new Response('<html><body></body></html>');
     throw new Error(`unexpected fetch ${url}`);
   };
 }
@@ -220,5 +239,40 @@ describe('collectPublicJobs', () => {
     );
     assert.equal(summary.status, 'failed');
     assert.deepEqual(Object.keys(summary.sources), ['alio']);
+  });
+
+  it('caps per-run Telegram notification enqueue volume and sanitizes quotes, bad deadlines, and non-HTTP URLs', async () => {
+    const db = createSqliteD1();
+    const now = new Date('2026-10-15T01:00:00Z');
+    const batch = Array.from({ length: MAX_NOTIFICATIONS_PER_RUN + 5 }, (_, index) => ({
+      id: `toss-${index + 1}`,
+      source: 'toss',
+      url: index === 0 ? 'javascript:alert(1)' : `https://toss.im/career/${index + 1}?q="x"`,
+      title: `보안 엔지니어 "${index + 1}"`,
+      company: '토스',
+      location: 'Seoul',
+      description: '방화벽',
+      terms: ['보안'],
+      career: '경력',
+      score: 60 + index,
+      deadline: index === 1 ? 'not-a-date' : null,
+    }));
+    await upsertPublicPostings(db, batch, now);
+
+    const messages = [];
+    const summary = await enqueuePublicJobNotifications(
+      {
+        JOB_DB: db,
+        NOTIFICATION_QUEUE: { send: async (message) => void messages.push(message) },
+      },
+      batch,
+      now
+    );
+    assert.equal(summary.queued, MAX_NOTIFICATIONS_PER_RUN);
+    assert.equal(summary.failed, 0);
+    assert.equal(messages.length, MAX_NOTIFICATIONS_PER_RUN);
+    assert.equal(messages[0].payload.postingId, `toss-${MAX_NOTIFICATIONS_PER_RUN + 5}`);
+    assert.ok(!messages[0].payload.text.includes('?q="x"'));
+    assert.ok(messages[0].payload.text.includes('&quot;'));
   });
 });

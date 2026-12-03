@@ -1,3 +1,4 @@
+import { JOB_CATEGORIES } from '@resume/shared/clients/wanted';
 import { getConfig } from '../auto-apply/db-helpers.js';
 
 /**
@@ -36,7 +37,11 @@ export function buildAutoApplyParams(config, overrides = {}) {
     triggerType: 'cron-auto-apply',
     source: 'cron',
     platforms: AUTO_APPLY_CRON_PLATFORMS,
-    searchCriteria: { keywords: config.keywords, keyword: config.keywords[0] },
+    searchCriteria: {
+      keywords: config.keywords,
+      keyword: config.keywords[0],
+      categoryTagIds: [JOB_CATEGORIES.security, JOB_CATEGORIES.system],
+    },
     minMatchScore: config.minMatchScore,
     maxDailyApplications: config.maxDailyApplications,
     dryRun: false,

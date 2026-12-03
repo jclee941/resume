@@ -18,36 +18,70 @@ import { escapeHtml } from '../notifications.js';
  * @typedef {{ queued: number; failed: number; error?: string }} PublicJobNotificationSummary
  */
 
+export const MAX_NOTIFICATIONS_PER_RUN = 15;
+
+/**
+ * @param {string | null | undefined} deadline
+ * @returns {string}
+ */
+function formatDeadlineKst(deadline) {
+  if (!deadline) return '공고 확인';
+  const parsed = Date.parse(deadline);
+  if (!Number.isFinite(parsed)) return '공고 확인';
+  return new Date(parsed + 9 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * @param {string | null | undefined} rawUrl
+ * @returns {string | null}
+ */
+function safeHttpUrl(rawUrl) {
+  const value = String(rawUrl ?? '').trim();
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * @param {import('./repository.js').PublicPosting} posting
  * @returns {string}
  */
 function postingCard(posting) {
+  const safeUrl = safeHttpUrl(posting.url);
   return [
     `<b>${escapeHtml(posting.company.slice(0, 100))}</b>`,
     escapeHtml(posting.title.slice(0, 180)),
     `지역: ${escapeHtml(posting.location ?? '공고 확인')}`,
     `연봉·급여: ${escapeHtml(posting.salary ?? '미공개 (공고 확인)')}`,
     `관련 분야: ${escapeHtml(posting.terms.join(', '))}`,
-    `마감: ${escapeHtml(posting.deadline ? new Date(Date.parse(posting.deadline) + 9 * 3_600_000).toISOString().slice(0, 10) : '공고 확인')}`,
-    `<a href="${escapeHtml(posting.url)}">공고 확인</a>`,
+    `마감: ${escapeHtml(formatDeadlineKst(posting.deadline))}`,
+    ...(safeUrl ? [`<a href="${escapeHtml(safeUrl)}">공고 확인</a>`] : []),
   ].join('\n');
 }
 
 /**
  * Queue open, unreviewed/recommended postings that have no successful delivery receipt.
  * The consumer also checks the stable id before delivery so queue redelivery is harmless.
+ * Capped per run below Telegram's per-minute rate limit so large harvests do not spill to DLQ.
  * @param {PublicJobNotificationEnv} env
  * @param {import('./repository.js').PublicPosting[]} postings
  * @param {Date} now
+ * @param {{ maxNotifications?: number }} [options]
  * @returns {Promise<PublicJobNotificationSummary>}
  */
-export async function enqueuePublicJobNotifications(env, postings, now) {
+export async function enqueuePublicJobNotifications(env, postings, now, options = {}) {
   /** @type {PublicJobNotificationSummary} */
   const summary = { queued: 0, failed: 0 };
   const queue = env.NOTIFICATION_QUEUE;
   if (!queue) return summary;
-  for (const posting of postings) {
+  const cap = Math.max(0, options.maxNotifications ?? MAX_NOTIFICATIONS_PER_RUN);
+  const prioritized = [...postings].sort((a, b) => (b.score || 0) - (a.score || 0));
+  for (const posting of prioritized) {
+    if (summary.queued >= cap) break;
     const id = `public-job:${posting.id}`;
     try {
       const pending = await env.JOB_DB.prepare(

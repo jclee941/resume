@@ -6,6 +6,7 @@ const TIMELINE_LABELS = {
   ko: {
     timeline: '경력 타임라인',
     employment: '재직 기간',
+    client: '고객사',
     project: '프로젝트 기간',
     phase: '단계',
     detail: '상세 내용',
@@ -25,6 +26,7 @@ const TIMELINE_LABELS = {
   en: {
     timeline: 'Career timeline',
     employment: 'Employment',
+    client: 'Client',
     project: 'Project period',
     phase: 'Phase',
     detail: 'Details',
@@ -44,6 +46,7 @@ const TIMELINE_LABELS = {
   ja: {
     timeline: '経歴タイムライン',
     employment: '在籍期間',
+    client: '顧客',
     project: 'プロジェクト期間',
     phase: 'フェーズ',
     detail: '詳細',

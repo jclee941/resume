@@ -34,6 +34,9 @@ const UNANSWERABLE_REQUIREMENTS = [
  *   addresses?: Array<{ address_level1?: string; address_level2?: string }>;
  *   application_requirements?: Record<string, boolean> | null;
  *   application?: unknown;
+ *   published_at?: string;
+ *   created_at?: string;
+ *   updated_at?: string;
  * }} RememberPosting
  *
  * @typedef {{
@@ -46,18 +49,22 @@ const UNANSWERABLE_REQUIREMENTS = [
  *   location: string;
  *   experience: string;
  *   description: string;
+ *   postedAt?: string;
  * }} RememberJob
  */
 
 /**
  * @param {string} keyword
- * @param {{ per?: number; token?: string | null; fetchImpl?: typeof fetch }} [options]
+ * @param {{ page?: number; per?: number; token?: string | null; fetchImpl?: typeof fetch }} [options]
  * @returns {Promise<RememberPosting[]>}
  */
-export async function searchRememberPostings(keyword, { per = 20, token = null, fetchImpl } = {}) {
+export async function searchRememberPostings(
+  keyword,
+  { page = 1, per = 20, token = null, fetchImpl } = {}
+) {
   const payload = await rememberRequest(token, `${REMEMBER_CAREER_API_URL}/job_postings/search`, {
     method: 'POST',
-    body: { page: 1, per, search: { keywords: [keyword], include_applied_job_posting: false } },
+    body: { page, per, search: { keywords: [keyword], include_applied_job_posting: false } },
     fetchImpl,
   });
   return Array.isArray(payload?.data) ? payload.data : [];
@@ -106,6 +113,9 @@ export function toRememberJob(posting) {
     description: [posting.job_description, posting.qualifications, posting.preferred_qualifications]
       .filter(Boolean)
       .join('\n\n'),
+    ...(posting.published_at || posting.created_at || posting.updated_at
+      ? { postedAt: posting.published_at || posting.created_at || posting.updated_at }
+      : {}),
   };
 }
 
