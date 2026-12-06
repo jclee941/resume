@@ -107,7 +107,7 @@ test('consume decrements tokens and denies when capacity exhausted', async () =>
 test('refill math restores tokens at minute boundary', async () => {
   const env = { SESSIONS: new MemoryKvWithCas() };
   const limiter = new TokenBucketRateLimiter(env, { capacity: 20, refillRate: 20 / 60 });
-  const key = 'rate_limit:telegram:chat-3';
+  const key = 'rate_limit:notifications:chat-3';
 
   await env.SESSIONS.put(
     key,

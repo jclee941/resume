@@ -290,10 +290,14 @@ export class ApplicationWorkflow extends WorkflowEntrypoint {
    * @param {string} workflowId
    * @param {string} requestId
    * @param {Record<string, unknown>} job
-   * @returns {Promise<void>}
+   * @param {{
+   *   channels?: string[];
+   *   deliveredChannels?: Map<string, import('./application/profile.js').DeliveredChannelReceipt>;
+   * }} [options]
+   * @returns {Promise<import('./application/profile.js').NotificationDispatchResult>}
    */
-  async sendApprovalRequestNotification(workflowId, requestId, job) {
-    return sendApprovalRequestNotification(this, workflowId, requestId, job);
+  async sendApprovalRequestNotification(workflowId, requestId, job, options) {
+    return sendApprovalRequestNotification(this, workflowId, requestId, job, options);
   }
 
   /**

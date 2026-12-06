@@ -326,49 +326,49 @@ contactPoints:
   - orgId: 1
     name: Primary On-Call
     receivers:
-      - uid: resume_telegram_critical
-        type: webhook
+      - uid: resume_slack_critical
+        type: slack
         settings:
-          url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
-          httpMethod: POST
-          body: |
-            {
-              "chat_id": "${TELEGRAM_CHAT_ID}",
-              "text": "🚨 {{ .CommonLabels.severity | toUpper }}: {{ .CommonAnnotations.summary }}\n\n{{ .CommonAnnotations.description }}\n\n📊 Dashboard: {{ .CommonAnnotations.grafana_dashboard }}\n📖 Runbook: {{ .CommonAnnotations.runbook_url }}\n\nLabels:\n{{ range .CommonLabels.SortedPairs }}• {{ .Name }}: {{ .Value }}\n{{ end }}\n⏰ Started: {{ .StartsAt.Format \"2006-01-02 15:04:05 MST\" }}",
-              "parse_mode": "HTML"
-            }
+          url: ${SLACK_WEBHOOK_URL}
+          title: '🚨 {{ .CommonLabels.severity | toUpper }}: {{ .CommonAnnotations.summary }}'
+          text: |
+            {{ .CommonAnnotations.description }}
+
+            📊 Dashboard: {{ .CommonAnnotations.grafana_dashboard }}
+            📖 Runbook: {{ .CommonAnnotations.runbook_url }}
+
+            Labels:
+            {{ range .CommonLabels.SortedPairs }}• {{ .Name }}: {{ .Value }}
+            {{ end }}
+            {{ range .Alerts }}⏰ [{{ .Status | toUpper }}] Started: {{ .StartsAt.Format "2006-01-02 15:04:05 MST" }}
+            {{ end }}
         disableResolveMessage: false
 
   - orgId: 1
     name: Secondary On-Call
     receivers:
-      - uid: resume_telegram_warning
-        type: webhook
+      - uid: resume_slack_warning
+        type: slack
         settings:
-          url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
-          httpMethod: POST
-          body: |
-            {
-              "chat_id": "${TELEGRAM_CHAT_ID}",
-              "text": "⚠️ {{ .CommonLabels.severity | toUpper }}: {{ .CommonAnnotations.summary }}\n\n{{ .CommonAnnotations.description }}\n\nLabels:\n{{ range .CommonLabels.SortedPairs }}• {{ .Name }}: {{ .Value }}\n{{ end }}",
-              "parse_mode": "HTML"
-            }
+          url: ${SLACK_WEBHOOK_URL}
+          title: '⚠️ {{ .CommonLabels.severity | toUpper }}: {{ .CommonAnnotations.summary }}'
+          text: |
+            {{ .CommonAnnotations.description }}
+
+            Labels:
+            {{ range .CommonLabels.SortedPairs }}• {{ .Name }}: {{ .Value }}
+            {{ end }}
         disableResolveMessage: false
 
   - orgId: 1
     name: Info Notifications
     receivers:
-      - uid: resume_telegram_info
-        type: webhook
+      - uid: resume_slack_info
+        type: slack
         settings:
-          url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
-          httpMethod: POST
-          body: |
-            {
-              "chat_id": "${TELEGRAM_CHAT_ID}",
-              "text": "ℹ️ {{ .CommonAnnotations.summary }}\n{{ .CommonAnnotations.description }}",
-              "parse_mode": "HTML"
-            }
+          url: ${SLACK_WEBHOOK_URL}
+          title: 'ℹ️ {{ .CommonAnnotations.summary }}'
+          text: '{{ .CommonAnnotations.description }}'
         disableResolveMessage: false
 
 policies:

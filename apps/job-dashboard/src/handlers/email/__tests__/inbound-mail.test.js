@@ -79,7 +79,7 @@ describe('handleInboundEmail', () => {
     assert.equal(notify.mock.callCount(), 0);
   });
 
-  it('sends a Kakao forwarding-confirmation mail to Telegram without storing anything', async () => {
+  it('sends a Kakao forwarding-confirmation mail to Slack without storing anything', async () => {
     const env = { SESSIONS: kv() };
     const notify = mock.fn(async () => {});
     const raw = [

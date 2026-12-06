@@ -49,7 +49,7 @@ handlers/
 - Use typed client-facing errors for unsupported explicit candidates.
 - Daily cron refreshes only Wanted before history sync and Workflow starts.
 - Cron and on-demand JobKorea history use `fetchJobKoreaHistoryAfterLogin`, not KV cookie replay.
-- Email Routing sends only the dedicated 2FA address to the Worker; `email/inbound-mail.js` stores a JobKorea code in KV `jobkorea:2fa:code` (300 s) and relays Kakao forwarding confirmations to Telegram.
+- Email Routing sends only the dedicated 2FA address to the Worker; `email/inbound-mail.js` stores a JobKorea code in KV `jobkorea:2fa:code` (300 s) and relays Kakao forwarding confirmations to Slack.
 - The JobKorea login sends at most four email codes per UTC day and keeps device trust cookies in `auth:jobkorea-trust`.
 - `ProfileSyncHandler` passes `mintJobKoreaSession` as `jobkoreaLogin` to the sync service.
 

@@ -22,7 +22,7 @@ for (const mode of ['all-failed', 'empty', 'partial']) {
       Array(failedSearchAttempts).fill(platform)
     );
     const notifications = [];
-    t.mock.method(NotificationService.prototype, 'sendTelegramNotification', async (message) => {
+    t.mock.method(NotificationService.prototype, 'sendSlackNotification', async (message) => {
       notifications.push(message.text);
     });
     const step = lifecycleStep();
@@ -113,7 +113,7 @@ for (const failPersistence of [false, true]) {
 
 test('notification failure after completion persists failed and propagates platform failure', async (t) => {
   const original = new Error('Notification unavailable');
-  t.mock.method(NotificationService.prototype, 'sendTelegramNotification', async () => {
+  t.mock.method(NotificationService.prototype, 'sendSlackNotification', async () => {
     throw original;
   });
   const { ctx, observed } = lifecycleContext();
@@ -131,4 +131,55 @@ test('notification failure after completion persists failed and propagates platf
   );
   assert.equal(failureSteps.length, 1);
   assert.equal(step.attempts[failureSteps[0]], 1);
+});
+
+test('notification returning sent:false after completion persists failed and rejects', async (t) => {
+  t.mock.method(NotificationService.prototype, 'sendSlackNotification', async () => ({
+    sent: false,
+    reason: 'http_error',
+    status: 503,
+    error: 'Service Unavailable',
+  }));
+  const { ctx, observed } = lifecycleContext();
+  const step = lifecycleStep();
+
+  await assert.rejects(
+    runApplicationWorkflow(ctx, lifecycleEvent(), step),
+    /Slack notification delivery failed \(http_error\)/
+  );
+
+  assert.equal(observed.states.at(-1).status, 'failed');
+  assert.ok(observed.states.at(-1).completedAt);
+});
+
+test('completion notification honors Slack Retry-After via top-level step.sleep before retrying', async (t) => {
+  let calls = 0;
+  t.mock.method(NotificationService.prototype, 'sendSlackNotification', async () => {
+    calls += 1;
+    if (calls === 1) {
+      return { sent: false, reason: 'rate_limited', waitTime: 5_400_000 };
+    }
+    return { sent: true, attempts: 1 };
+  });
+  const { ctx, observed } = lifecycleContext();
+  const step = lifecycleStep();
+  const sleeps = [];
+  const baseSleep = step.sleep;
+  step.sleep = async (name, duration) => {
+    sleeps.push({ name, duration });
+    return baseSleep(name, duration);
+  };
+
+  const result = await runApplicationWorkflow(
+    ctx,
+    lifecycleEvent({ candidates: [lifecycleJob] }),
+    step
+  );
+
+  assert.equal(result.success, true);
+  assert.equal(calls, 2);
+  assert.deepEqual(sleeps, [{ name: 'send-notification-wait', duration: '5400 seconds' }]);
+  assert.equal(step.attempts['send-notification'], 1);
+  assert.equal(step.attempts['send-notification-retry'], 1);
+  assert.equal(observed.states.at(-1).status, 'completed');
 });

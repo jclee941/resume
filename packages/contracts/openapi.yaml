@@ -56,21 +56,20 @@ paths:
   /api/health/notifications:
     get:
       tags: [Health]
-      summary: Notification subsystem health (Telegram + 알림 워크플로 configuration)
+      summary: Notification subsystem health (queue, rate limiter, Slack API)
       responses:
         '200':
-          description: Notification configuration status
+          description: Notification subsystem healthy
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                  telegram:
-                    type: object
-                  automation:
-                    type: object
+                $ref: '#/components/schemas/NotificationHealthResponse'
+        '503':
+          description: Notification subsystem degraded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationHealthResponse'
 
   /api/status:
     get:
@@ -1231,6 +1230,50 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
+  /api/webhooks/slack:
+    post:
+      tags: [Automation]
+      summary: Receive Slack interactive callbacks, slash commands, and events
+      operationId: handleSlackWebhook
+      security: []
+      parameters:
+        - name: X-Slack-Request-Timestamp
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Slack request Unix timestamp in seconds (must be within +/- 300s)
+        - name: X-Slack-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Slack HMAC-SHA256 signature (v0=<hex>) verified with SLACK_SIGNING_SECRET
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Slack webhook accepted or URL verification challenge echoed
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          description: Slack webhook signing secret or allowed channel is not configured
+
   /api/test/chaos-resumes:
     get:
       tags: [Test]
@@ -2292,3 +2335,35 @@ components:
           enum: [enabled, disabled, dry-run-only, requires-opt-in]
         pendingApprovals:
           type: integer
+
+    NotificationHealthCheck:
+      type: object
+      required: [name, healthy, message]
+      properties:
+        name:
+          type: string
+        healthy:
+          type: boolean
+        message:
+          type: string
+
+    NotificationHealthResponse:
+      type: object
+      required: [status, timestamp, checks]
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded]
+        timestamp:
+          type: string
+          format: date-time
+        checks:
+          type: object
+          required: [queue, rateLimiter, slackAPI]
+          properties:
+            queue:
+              $ref: '#/components/schemas/NotificationHealthCheck'
+            rateLimiter:
+              $ref: '#/components/schemas/NotificationHealthCheck'
+            slackAPI:
+              $ref: '#/components/schemas/NotificationHealthCheck'

@@ -13,6 +13,7 @@ export { attachServerAtsCapability } from './approval-metadata.js';
 
 /** Earlier runs whose automated submission of a job failed before the gate stops offering it. */
 const MAX_PRIOR_SUBMISSION_FAILURES = 2;
+const MAX_RATE_LIMIT_DEFERRALS = 3;
 
 /**
  * @typedef {{
@@ -43,7 +44,15 @@ const MAX_PRIOR_SUBMISSION_FAILURES = 2;
  * @typedef {{
  *   env: { JOB_DB: ApprovalDb; [key: string]: unknown };
  *   createApprovalRequest(workflowId: string, job: ScoredJob, status: string, matchScore: number, metadata: ApprovalMetadata): Promise<string>;
- *   sendApprovalRequestNotification(workflowId: string, requestId: string, job: ScoredJob): Promise<void>;
+ *   sendApprovalRequestNotification(
+ *     workflowId: string,
+ *     requestId: string,
+ *     job: ScoredJob,
+ *     options?: {
+ *       channels?: string[];
+ *       deliveredChannels?: Map<string, import('./profile.js').DeliveredChannelReceipt>;
+ *     }
+ *   ): Promise<import('./profile.js').NotificationDispatchResult | void>;
  *   getApprovalStatus(requestId: string): Promise<string>;
  *   logWorkflowStep(workflowId: string, stepName: string, status: string, details: Record<string, unknown>): Promise<unknown>;
  * }} ApprovalContext
@@ -113,11 +122,61 @@ export async function processApprovalGates(
     const { requestId } = approvalResult;
     if (approvalResult.status === 'pending' && requestId) {
       // Separate step so a retried gate never re-sends the notification.
-      await step.do(
+      /** @type {Map<string, import('./profile.js').DeliveredChannelReceipt>} */
+      const deliveredChannels = new Map();
+      let notifyOutcome = await step.do(
         `approval-notify-${job.id}`,
         { retries: { limit: 2, delay: '5 seconds' }, timeout: '1 minute' },
-        async () => ctx.sendApprovalRequestNotification(workflow.id, requestId, job)
+        async () =>
+          ctx.sendApprovalRequestNotification(workflow.id, requestId, job, { deliveredChannels })
       );
+      let retryChannels = notifyOutcome?.retryChannels;
+      for (let deferral = 1; deferral <= MAX_RATE_LIMIT_DEFERRALS; deferral++) {
+        if (
+          !notifyOutcome ||
+          notifyOutcome.sent !== false ||
+          notifyOutcome.reason !== 'rate_limited' ||
+          typeof notifyOutcome.waitTime !== 'number' ||
+          notifyOutcome.waitTime <= 0
+        ) {
+          break;
+        }
+        const delaySeconds = Math.max(1, Math.ceil(notifyOutcome.waitTime / 1000));
+        const waitStepName =
+          deferral === 1
+            ? `approval-notify-wait-${job.id}`
+            : `approval-notify-wait-${job.id}-${deferral}`;
+        const retryStepName =
+          deferral === 1
+            ? `approval-notify-retry-${job.id}`
+            : `approval-notify-retry-${job.id}-${deferral}`;
+        await step.sleep(waitStepName, `${delaySeconds} seconds`);
+        notifyOutcome = await step.do(
+          retryStepName,
+          {
+            retries: { limit: 2, delay: '5 seconds', backoff: 'exponential' },
+            timeout: '1 minute',
+          },
+          async () =>
+            ctx.sendApprovalRequestNotification(workflow.id, requestId, job, {
+              ...(retryChannels ? { channels: retryChannels } : {}),
+              deliveredChannels,
+            })
+        );
+        if (notifyOutcome?.retryChannels) {
+          retryChannels = notifyOutcome.retryChannels;
+        }
+      }
+      if (
+        notifyOutcome &&
+        notifyOutcome.sent === false &&
+        notifyOutcome.reason !== 'disabled' &&
+        notifyOutcome.reason !== 'not_configured'
+      ) {
+        throw new Error(
+          `Approval notification retry failed (${notifyOutcome.reason || 'unknown'})`
+        );
+      }
     }
 
     if (company && isApprovedResult(approvalResult.status)) approvedCompanies.add(company);

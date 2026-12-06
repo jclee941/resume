@@ -1,4 +1,4 @@
-import { sendTelegramNotification, escapeHtml } from '../../services/notifications.js';
+import { sendSlackNotification, escapeSlackMrkdwn } from '../../services/notifications.js';
 import { getEscalationLevel, isServiceAffected } from './evaluation.js';
 
 /**
@@ -55,7 +55,7 @@ export async function notifyHealthFailure(workflow, healthEvaluation, startedAt)
     startedAt,
   });
 
-  await sendTelegramNotification(workflow.env, message);
+  await sendSlackNotification(workflow.env, message);
 
   return { notified: true, escalationLevel, consecutiveFailures };
 }
@@ -80,17 +80,17 @@ export function buildHealthFailureMessage({
   const bindingStatus = formatBindingStatus(healthEvaluation);
 
   let message =
-    `${emoji} <b>Health Check: ${healthEvaluation.overallHealth.toUpperCase()} [${escalationLevel.toUpperCase()}]</b>\n\n` +
-    `<b>Affected Services</b>:\n${affectedServices}`;
+    `${emoji} *Health Check: ${healthEvaluation.overallHealth.toUpperCase()} [${escalationLevel.toUpperCase()}]*\n\n` +
+    `*Affected Services*:\n${affectedServices}`;
 
   if (bindingStatus.length) {
-    message += `\n\n<b>Binding Issues</b>:\n${bindingStatus.join('\n')}`;
+    message += `\n\n*Binding Issues*:\n${bindingStatus.join('\n')}`;
   }
 
   message +=
-    `\n\n<b>Consecutive Failures</b>: ${consecutiveFailures}\n` +
-    `<b>Escalation</b>: ${escalationLevel}\n` +
-    `<b>Checked at</b>: ${startedAt}`;
+    `\n\n*Consecutive Failures*: ${consecutiveFailures}\n` +
+    `*Escalation*: ${escalationLevel}\n` +
+    `*Checked at*: ${startedAt}`;
 
   return message;
 }
@@ -104,7 +104,7 @@ function formatAffectedServices(services) {
     .filter(isServiceAffected)
     .map(
       (service) =>
-        `• ${escapeHtml(service.url)}: ${escapeHtml(service.status_label)} (${service.latencyMs}ms)`
+        `• ${escapeSlackMrkdwn(service.url)}: ${escapeSlackMrkdwn(service.status_label)} (${service.latencyMs}ms)`
     )
     .join('\n');
 }
@@ -122,11 +122,11 @@ function formatBindingStatus(healthEvaluation) {
   }
 
   if (!healthEvaluation.bindings.d1.healthy) {
-    bindingStatus.push(`• D1: DOWN (${escapeHtml(healthEvaluation.bindings.d1.error)})`);
+    bindingStatus.push(`• D1: DOWN (${escapeSlackMrkdwn(healthEvaluation.bindings.d1.error)})`);
   }
 
   if (!healthEvaluation.bindings.kv.healthy) {
-    bindingStatus.push(`• KV: DOWN (${escapeHtml(healthEvaluation.bindings.kv.error)})`);
+    bindingStatus.push(`• KV: DOWN (${escapeSlackMrkdwn(healthEvaluation.bindings.kv.error)})`);
   }
 
   return bindingStatus;

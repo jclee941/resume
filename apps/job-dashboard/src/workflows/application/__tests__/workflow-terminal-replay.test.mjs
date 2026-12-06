@@ -12,7 +12,7 @@ import {
 test('record recovery followed by distinct notification failures preserves the current terminal state', async (t) => {
   let recordAvailable = false;
   let notificationError = new Error('Synthetic first notification failure');
-  t.mock.method(NotificationService.prototype, 'sendTelegramNotification', async () => {
+  t.mock.method(NotificationService.prototype, 'sendSlackNotification', async () => {
     if (notificationError) throw notificationError;
   });
   const { ctx, observed } = lifecycleContext({
@@ -73,7 +73,7 @@ for (const searchFailed of [false, true]) {
     const expectedReplaySearches = searchFailed ? expectedFirstSearches : [];
     const original = new Error('Synthetic search notification unavailable');
     let notificationAvailable = false;
-    t.mock.method(NotificationService.prototype, 'sendTelegramNotification', async () => {
+    t.mock.method(NotificationService.prototype, 'sendSlackNotification', async () => {
       if (!notificationAvailable) throw original;
     });
     const { ctx, observed } = lifecycleContext({

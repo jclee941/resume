@@ -13,6 +13,7 @@
  *   triggerProfileSync(req: Request): Promise<Response> | Response;
  *   getProfileSyncStatus(req: Request): Promise<Response> | Response;
  *   updateProfileSyncStatus(req: Request): Promise<Response> | Response;
+ *   handleSlackWebhook(req: Request, options?: { waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> | Response;
  *   testChaosResumes(req: Request): Promise<Response> | Response;
  * }} AutomationWebhooks
  *
@@ -33,6 +34,7 @@
  *   webhooks: AutomationWebhooks;
  *   autoApply: AutomationAutoApply;
  *   resumeMaster: AutomationResumeMaster;
+ *   waitUntil?: (promise: Promise<unknown>) => void;
  * }} AutomationContext
  */
 
@@ -63,6 +65,10 @@ export function registerAutomationRoutes(router, ctx) {
 
   router.get('/api/resume/master', (req) => resumeMaster.getMasterResume(req));
   router.put('/api/resume/master', (req) => resumeMaster.uploadMasterResume(req));
+
+  router.post('/api/webhooks/slack', (req) =>
+    webhooks.handleSlackWebhook(req, { waitUntil: ctx.waitUntil })
+  );
 
   router.get('/api/test/chaos-resumes', (req) => webhooks.testChaosResumes(req));
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { processApprovalGates } from '../approval-gates.js';
+import { sendApprovalRequestNotification } from '../profile.js';
 import { searchWorkflowJobs } from '../job-search-and-scoring.js';
 
 /**
@@ -215,6 +216,311 @@ test('no sleep or resolve step when nothing is pending', async () => {
     false
   );
   assert.equal(ctx.notifications.length, 0);
+});
+
+test('schedules top-level sleep and retry steps across repeated Slack 429s even when automation webhook succeeds', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const kvStore = new Map();
+  let slackCalls = 0;
+  let webhookCalls = 0;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('automation.example.com')) {
+      webhookCalls += 1;
+      return new Response('ok', { status: 200 });
+    }
+    slackCalls += 1;
+    if (slackCalls === 1) {
+      return new Response('ratelimited', { status: 429, headers: { 'Retry-After': '45' } });
+    }
+    if (slackCalls === 2) {
+      return new Response('ratelimited', { status: 429, headers: { 'Retry-After': '5400' } });
+    }
+    return new Response('ok', { status: 200 });
+  });
+
+  const step = createStepMock();
+  const sleepDurations = [];
+  const baseSleep = step.sleep;
+  step.sleep = async (name, duration) => {
+    sleepDurations.push({ name, duration });
+    return baseSleep(name);
+  };
+
+  const ctx = createApprovalContext();
+  ctx.env = {
+    ...ctx.env,
+    SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/placeholder/test/webhook',
+    AUTOMATION_WEBHOOK_URL: 'https://automation.example.com/hook',
+    SESSIONS: {
+      get: async (key, options) => {
+        const raw = kvStore.get(key) ?? null;
+        const wantsJson = options === 'json' || options?.type === 'json';
+        return raw && wantsJson ? JSON.parse(raw) : raw;
+      },
+      put: async (key, value) => kvStore.set(key, value),
+    },
+  };
+  ctx.sendApprovalRequestNotification = (workflowId, requestId, job, options) =>
+    sendApprovalRequestNotification(ctx, workflowId, requestId, job, options);
+
+  const jobs = [jobOf('rate-job', 65, 'ExampleCorp')];
+  await processApprovalGates(ctx, step, newWorkflow(), jobs, false, 90);
+
+  assert.equal(slackCalls, 3);
+  assert.equal(webhookCalls, 1);
+  assert.deepEqual(sleepDurations.slice(0, 2), [
+    { name: 'approval-notify-wait-rate-job', duration: '45 seconds' },
+    { name: 'approval-notify-wait-rate-job-2', duration: '5400 seconds' },
+  ]);
+  assert.ok(
+    step.calls.some((call) => call.api === 'do' && call.name === 'approval-notify-retry-rate-job')
+  );
+  assert.ok(
+    step.calls.some((call) => call.api === 'do' && call.name === 'approval-notify-retry-rate-job-2')
+  );
+});
+
+test('sendApprovalRequestNotification throws when webhook-only channel fails with HTTP 503 instead of reporting not_configured', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  t.mock.method(globalThis, 'fetch', async () => new Response('Unavailable', { status: 503 }));
+
+  const ctx = createApprovalContext();
+  ctx.env = {
+    ...ctx.env,
+    AUTOMATION_WEBHOOK_URL: 'https://automation.example.com/hook',
+    SESSIONS: {
+      get: async (key) =>
+        key === 'config:notification:preferences'
+          ? { approval_required: { enabled: true, channels: ['webhook'] } }
+          : null,
+      put: async () => {},
+    },
+  };
+
+  await assert.rejects(
+    sendApprovalRequestNotification(ctx, 'wf-1', 'req-1', jobOf('wh-job', 65, 'ExampleCorp')),
+    /Approval webhook delivery failed \(http_error\)/
+  );
+});
+
+test('does not re-send delivered channel when step.do retries Slack 403 or Webhook 503 failure', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'warn', () => {});
+  const kvStore = new Map();
+  let slackCalls = 0;
+  let webhookCalls = 0;
+
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('automation.example.com')) {
+      webhookCalls += 1;
+      return new Response('ok', { status: 200 });
+    }
+    slackCalls += 1;
+    return new Response('Forbidden', { status: 403 });
+  });
+
+  const step1 = createStepMock();
+  const ctx1 = createApprovalContext();
+  ctx1.env = {
+    ...ctx1.env,
+    SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/placeholder/test/webhook',
+    AUTOMATION_WEBHOOK_URL: 'https://automation.example.com/hook',
+    SESSIONS: {
+      get: async (key, options) => {
+        const raw = kvStore.get(key) ?? null;
+        const wantsJson = options === 'json' || options?.type === 'json';
+        return raw && wantsJson ? JSON.parse(raw) : raw;
+      },
+      put: async (key, value) => kvStore.set(key, value),
+    },
+  };
+  ctx1.sendApprovalRequestNotification = (workflowId, requestId, job, options) =>
+    sendApprovalRequestNotification(ctx1, workflowId, requestId, job, options);
+
+  await assert.rejects(
+    processApprovalGates(
+      ctx1,
+      step1,
+      newWorkflow(),
+      [jobOf('err-job', 65, 'ExampleCorp')],
+      false,
+      90
+    ),
+    /Approval notification delivery failed \(http_error\)/
+  );
+  assert.equal(slackCalls, 3);
+  assert.equal(webhookCalls, 1);
+
+  slackCalls = 0;
+  webhookCalls = 0;
+  kvStore.clear();
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('automation.example.com')) {
+      webhookCalls += 1;
+      return webhookCalls === 1
+        ? new Response('Unavailable', { status: 503 })
+        : new Response('ok', { status: 200 });
+    }
+    slackCalls += 1;
+    return new Response('ok', { status: 200 });
+  });
+
+  const step2 = createStepMock();
+  const ctx2 = createApprovalContext();
+  ctx2.env = { ...ctx1.env };
+  ctx2.sendApprovalRequestNotification = (workflowId, requestId, job, options) =>
+    sendApprovalRequestNotification(ctx2, workflowId, requestId, job, options);
+
+  await processApprovalGates(
+    ctx2,
+    step2,
+    newWorkflow(),
+    [jobOf('sym-job', 65, 'ExampleCorp')],
+    false,
+    90
+  );
+  assert.equal(slackCalls, 1);
+  assert.equal(webhookCalls, 2);
+});
+
+test('sendApprovalRequestNotification honors D1 receipt even when active channels drop to 1 before new run', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'warn', () => {});
+  const receipts = new Map();
+  let slackCalls = 0;
+  let webhookCalls = 0;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('automation.example.com')) {
+      webhookCalls += 1;
+      return new Response('Unavailable', { status: 503 });
+    }
+    slackCalls += 1;
+    return new Response('ok', { status: 200 });
+  });
+
+  const ctx = {
+    env: {
+      SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/placeholder/test/webhook',
+      AUTOMATION_WEBHOOK_URL: 'https://automation.example.com/hook',
+      SESSIONS: { get: async () => null, put: async () => {} },
+      JOB_DB: {
+        prepare: (sql) => ({
+          bind: (...values) => ({
+            first: async () =>
+              sql.includes('FROM notification_history') ? (receipts.get(values[0]) ?? null) : null,
+            run: async () => {
+              if (sql.includes('INSERT INTO notification_history')) {
+                receipts.set(values[0], { status: values[5] });
+              }
+              return { meta: { changes: 1 } };
+            },
+          }),
+        }),
+      },
+    },
+  };
+
+  await assert.rejects(
+    sendApprovalRequestNotification(
+      ctx,
+      'wf-1',
+      'req-drop-1',
+      jobOf('drop-job', 65, 'ExampleCorp')
+    ),
+    /Approval webhook delivery failed \(http_error\)/
+  );
+  assert.equal(slackCalls, 1);
+  assert.equal(webhookCalls, 1);
+
+  delete ctx.env.AUTOMATION_WEBHOOK_URL;
+  const second = await sendApprovalRequestNotification(
+    ctx,
+    'wf-1',
+    'req-drop-1',
+    jobOf('drop-job', 65, 'ExampleCorp')
+  );
+  assert.deepEqual(second, { sent: true });
+  assert.equal(slackCalls, 1);
+});
+
+test('retries transient D1 receipt write failure without re-sending Slack or webhook on step retry or fresh replay', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'warn', () => {});
+  const receipts = new Map();
+  let receiptWriteAttempts = 0;
+  let slackCalls = 0;
+  let webhookCalls = 0;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('automation.example.com')) {
+      webhookCalls += 1;
+      return new Response('ok', { status: 200 });
+    }
+    slackCalls += 1;
+    return new Response('ok', { status: 200 });
+  });
+
+  const step = createStepMock();
+  const ctx = createApprovalContext();
+  const basePrepare = ctx.env.JOB_DB.prepare;
+  ctx.env = {
+    ...ctx.env,
+    SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/placeholder/test/webhook',
+    AUTOMATION_WEBHOOK_URL: 'https://automation.example.com/hook',
+    SESSIONS: { get: async () => null, put: async () => {} },
+    JOB_DB: {
+      prepare: (sql) => {
+        if (!sql.includes('notification_history')) {
+          return basePrepare(sql);
+        }
+        return {
+          bind: (...values) => ({
+            first: async () => receipts.get(values[0]) ?? null,
+            run: async () => {
+              receiptWriteAttempts += 1;
+              if (receiptWriteAttempts === 1) {
+                throw new Error('transient D1 write error');
+              }
+              receipts.set(values[0], { status: values[5] });
+              return { meta: { changes: 1 } };
+            },
+          }),
+        };
+      },
+    },
+  };
+  ctx.sendApprovalRequestNotification = (workflowId, requestId, job, options) =>
+    sendApprovalRequestNotification(ctx, workflowId, requestId, job, options);
+
+  await processApprovalGates(
+    ctx,
+    step,
+    newWorkflow(),
+    [jobOf('d1-retry-job', 65, 'ExampleCorp')],
+    false,
+    90
+  );
+
+  assert.equal(slackCalls, 1);
+  assert.equal(webhookCalls, 1);
+  assert.equal(receiptWriteAttempts, 3);
+  assert.equal(
+    receipts.get('approval-channel:approval-wf-1-d1-retry-job:slack')?.status,
+    'success'
+  );
+  assert.equal(
+    receipts.get('approval-channel:approval-wf-1-d1-retry-job:webhook')?.status,
+    'success'
+  );
+
+  const replay = await sendApprovalRequestNotification(
+    ctx,
+    'wf-1',
+    'approval-wf-1-d1-retry-job',
+    jobOf('d1-retry-job', 65, 'ExampleCorp')
+  );
+  assert.deepEqual(replay, { sent: true });
+  assert.equal(slackCalls, 1);
+  assert.equal(webhookCalls, 1);
 });
 
 test('a pending request from another workflow skips the job without sleep or notification', async () => {

@@ -18,7 +18,7 @@ Boundary: measured score 5; retained module-test domain with mixed legacy test i
 | Dashboard behavior        | `job-dashboard/`                                   | Routes, auth, application gates, migration/SQL contracts |
 | Shared utilities          | `shared/`                                          | Jest-discovered shared package tests                     |
 | Locale and data contracts | `data/`                                            | Jest-discovered parity/variant assertions                |
-| Notification logic        | `job-automation/telegram-notification.test.js`     | Inline model; does not import production logic           |
+| Notification logic        | `job-automation/slack-notification.test.js`        | Production `notifications` formatting and delivery       |
 | Worker composition        | `generate-worker.test.js`, `worker-routes.test.js` | Generated entry/routing contracts                        |
 | Scheduled wiring          | `scheduled-cron-wiring.test.js`                    | Cron composition contract                                |
 | Shared content values     | `../helpers/owner-data.js`                         | Expected values from materialized data                   |

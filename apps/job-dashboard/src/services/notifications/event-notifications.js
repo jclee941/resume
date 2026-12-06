@@ -1,6 +1,6 @@
 import { NotificationChannel, NotificationEvent } from './constants.js';
-import { sendTelegramNotification, triggerAutomationWebhook } from './delivery.js';
-import { determineStatus, escapeHtml, sanitizeData } from './formatters.js';
+import { sendSlackNotification, triggerAutomationWebhook } from './delivery.js';
+import { determineStatus, escapeSlackMrkdwn, sanitizeData } from './formatters.js';
 import { saveNotificationHistory } from './history-preferences.js';
 
 /** @type {Record<string, string>} */
@@ -22,7 +22,7 @@ const PLATFORM_NAMES = {
  *
  * @typedef {{
  *   channels?: string[];
- *   telegram?: Record<string, unknown>;
+ *   slack?: import('./delivery.js').SlackNotificationOptions;
  *   [key: string]: unknown;
  * }} NotifyOptions
  */
@@ -35,6 +35,9 @@ const PLATFORM_NAMES = {
  * @returns {Promise<Record<string, unknown>>}
  */
 export async function notify(service, eventType, data, options = {}) {
+  if (typeof service.ensurePreferencesLoaded === 'function') {
+    await service.ensurePreferencesLoaded();
+  }
   if (!service.isEnabled(eventType)) {
     return { sent: false, reason: 'disabled' };
   }
@@ -52,11 +55,8 @@ export async function notify(service, eventType, data, options = {}) {
     status: 'pending',
   };
 
-  if (
-    channels.includes(NotificationChannel.TELEGRAM) ||
-    channels.includes(NotificationChannel.BOTH)
-  ) {
-    results.telegram = await sendTelegramNotification(service, data, options.telegram);
+  if (channels.includes(NotificationChannel.SLACK) || channels.includes(NotificationChannel.BOTH)) {
+    results.slack = await sendSlackNotification(service, data, options.slack);
   }
 
   if (
@@ -86,27 +86,57 @@ export async function notify(service, eventType, data, options = {}) {
  * @param {NotificationJob} job
  * @param {number | string} matchScore
  * @param {string} applicationId
+ * @param {NotifyOptions} [options]
  * @returns {Promise<Record<string, unknown>>}
  */
-export async function sendApprovalRequest(service, job, matchScore, applicationId) {
+export async function sendApprovalRequest(service, job, matchScore, applicationId, options = {}) {
+  const position = escapeSlackMrkdwn(job.position || job.title);
+  const company = escapeSlackMrkdwn(job.company);
+  const platform = escapeSlackMrkdwn(job.platform || job.source);
+
+  const summaryText =
+    '🔔 *Job Application Approval Request*\n\n' +
+    `*Position:* ${position}\n` +
+    `*Company:* ${company}\n` +
+    `*Platform:* ${platform}\n` +
+    `*Match Score:* ${matchScore}/100`;
+
   const message = {
-    text:
-      '🔔 <b>Job Application Approval Request</b>\n\n' +
-      `<b>Position:</b> ${escapeHtml(job.position || job.title)}\n` +
-      `<b>Company:</b> ${escapeHtml(job.company)}\n` +
-      `<b>Platform:</b> ${escapeHtml(job.platform || job.source)}\n` +
-      `<b>Match Score:</b> ${matchScore}/100\n\n` +
-      '<b>Actions:</b> Click buttons below to approve or reject',
-    parse_mode: 'HTML',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '✅ Approve', callback_data: `approve:${applicationId}` },
-          { text: '❌ Reject', callback_data: `reject:${applicationId}` },
+    text: `${summaryText}\n\n*Actions:* Click buttons below to approve or reject`,
+    blocks: [
+      {
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: summaryText,
+        },
+      },
+      {
+        type: 'actions',
+        elements: [
+          {
+            type: 'button',
+            text: { type: 'plain_text', text: '✅ Approve', emoji: true },
+            style: 'primary',
+            action_id: 'approve_application',
+            value: String(applicationId),
+          },
+          {
+            type: 'button',
+            text: { type: 'plain_text', text: '❌ Reject', emoji: true },
+            style: 'danger',
+            action_id: 'reject_application',
+            value: String(applicationId),
+          },
+          {
+            type: 'button',
+            text: { type: 'plain_text', text: '📋 View Details', emoji: true },
+            action_id: 'view_application',
+            value: String(applicationId),
+          },
         ],
-        [{ text: '📋 View Details', callback_data: `view:${applicationId}` }],
-      ],
-    },
+      },
+    ],
   };
 
   return notify(
@@ -119,7 +149,8 @@ export async function sendApprovalRequest(service, job, matchScore, applicationI
       message,
     },
     {
-      telegram: message,
+      ...options,
+      slack: message,
     }
   );
 }
@@ -139,18 +170,17 @@ export async function sendApplicationSuccess(service, job, applicationId, platfo
     timestamp: new Date().toISOString(),
   };
 
-  const telegramMessage = {
+  const slackMessage = {
     text:
-      '✅ <b>Application Submitted Successfully</b>\n\n' +
-      `<b>Company:</b> ${escapeHtml(job.company)}\n` +
-      `<b>Position:</b> ${escapeHtml(job.position || job.title)}\n` +
-      `<b>Platform:</b> ${escapeHtml(platform)}\n` +
-      `<b>Application ID:</b> <code>${applicationId}</code>`,
-    parse_mode: 'HTML',
+      '✅ *Application Submitted Successfully*\n\n' +
+      `*Company:* ${escapeSlackMrkdwn(job.company)}\n` +
+      `*Position:* ${escapeSlackMrkdwn(job.position || job.title)}\n` +
+      `*Platform:* ${escapeSlackMrkdwn(platform)}\n` +
+      `*Application ID:* \`${applicationId}\``,
   };
 
   return notify(service, NotificationEvent.APPLICATION_SUCCESS, data, {
-    telegram: telegramMessage,
+    slack: slackMessage,
   });
 }
 
@@ -171,18 +201,17 @@ export async function sendApplicationFailed(service, job, applicationId, error, 
     timestamp: new Date().toISOString(),
   };
 
-  const telegramMessage = {
+  const slackMessage = {
     text:
-      '❌ <b>Application Failed</b>\n\n' +
-      `<b>Company:</b> ${escapeHtml(job.company)}\n` +
-      `<b>Position:</b> ${escapeHtml(job.position || job.title)}\n` +
-      `<b>Platform:</b> ${escapeHtml(platform)}\n` +
-      `<b>Error:</b> <pre>${escapeHtml(data.error)}</pre>`,
-    parse_mode: 'HTML',
+      '❌ *Application Failed*\n\n' +
+      `*Company:* ${escapeSlackMrkdwn(job.company)}\n` +
+      `*Position:* ${escapeSlackMrkdwn(job.position || job.title)}\n` +
+      `*Platform:* ${escapeSlackMrkdwn(platform)}\n` +
+      `*Error:* \`\`\`${escapeSlackMrkdwn(data.error)}\`\`\``,
   };
 
   return notify(service, NotificationEvent.APPLICATION_FAILED, data, {
-    telegram: telegramMessage,
+    slack: slackMessage,
   });
 }
 
@@ -198,20 +227,19 @@ export async function sendDailySummary(service, stats) {
     timestamp: new Date().toISOString(),
   };
 
-  const telegramMessage = {
+  const slackMessage = {
     text:
-      '📊 <b>Daily Application Summary</b>\n\n' +
-      `<b>Date:</b> ${data.date}\n` +
-      `<b>Total Applied:</b> ${stats.applied || 0}\n` +
-      `<b>Pending Approval:</b> ${stats.pending || 0}\n` +
-      `<b>Failed:</b> ${stats.failed || 0}\n` +
-      `<b>Success Rate:</b> ${stats.successRate || 0}%`,
-    parse_mode: 'HTML',
+      '📊 *Daily Application Summary*\n\n' +
+      `*Date:* ${data.date}\n` +
+      `*Total Applied:* ${stats.applied || 0}\n` +
+      `*Pending Approval:* ${stats.pending || 0}\n` +
+      `*Failed:* ${stats.failed || 0}\n` +
+      `*Success Rate:* ${stats.successRate || 0}%`,
   };
 
   return notify(service, NotificationEvent.DAILY_SUMMARY, data, {
-    telegram: telegramMessage,
-    channels: [NotificationChannel.TELEGRAM],
+    slack: slackMessage,
+    channels: [NotificationChannel.SLACK],
   });
 }
 
@@ -228,18 +256,17 @@ export async function sendCaptchaDetected(service, job, platform) {
     timestamp: new Date().toISOString(),
   };
 
-  const telegramMessage = {
+  const slackMessage = {
     text:
-      '🤖 <b>CAPTCHA Detected - Manual Intervention Required</b>\n\n' +
-      `<b>Company:</b> ${escapeHtml(job.company)}\n` +
-      `<b>Position:</b> ${escapeHtml(job.position || job.title)}\n` +
-      `<b>Platform:</b> ${escapeHtml(platform)}\n\n` +
+      '🤖 *CAPTCHA Detected - Manual Intervention Required*\n\n' +
+      `*Company:* ${escapeSlackMrkdwn(job.company)}\n` +
+      `*Position:* ${escapeSlackMrkdwn(job.position || job.title)}\n` +
+      `*Platform:* ${escapeSlackMrkdwn(platform)}\n\n` +
       'Please check the platform manually to continue.',
-    parse_mode: 'HTML',
   };
 
   return notify(service, NotificationEvent.CAPTCHA_DETECTED, data, {
-    telegram: telegramMessage,
+    slack: slackMessage,
   });
 }
 
@@ -262,15 +289,14 @@ export async function sendResumeSync(service, platform, resumeId, success = true
   const icon = success ? '✅' : '❌';
   const status = success ? 'completed' : 'failed';
 
-  const telegramMessage = {
+  const slackMessage = {
     text:
-      `${icon} <b>Resume Sync ${status.toUpperCase()}</b>\n\n` +
-      `<b>Platform:</b> ${PLATFORM_NAMES[platform] || platform}\n` +
-      `<b>Resume ID:</b> <code>${resumeId}</code>`,
-    parse_mode: 'HTML',
+      `${icon} *Resume Sync ${status.toUpperCase()}*\n\n` +
+      `*Platform:* ${escapeSlackMrkdwn(PLATFORM_NAMES[platform] || platform)}\n` +
+      `*Resume ID:* \`${escapeSlackMrkdwn(resumeId)}\``,
   };
 
   return notify(service, NotificationEvent.RESUME_SYNC, data, {
-    telegram: telegramMessage,
+    slack: slackMessage,
   });
 }

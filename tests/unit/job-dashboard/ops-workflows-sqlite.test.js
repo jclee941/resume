@@ -254,7 +254,7 @@ describe('ops workflows against the schema.sql database', () => {
       consecutiveFailures: 3,
       startedAt: '2026-09-29T16:00:00Z',
     });
-    expect(message).toContain('<b>Consecutive Failures</b>: 3\n');
+    expect(message).toContain('*Consecutive Failures*: 3\n');
   });
 
   test('resume sync history records a run once even when the step retries', async () => {

@@ -1,4 +1,9 @@
 import { NotificationService } from '../../services/notifications.js';
+import { NotificationEvent } from '../../services/notifications/constants.js';
+import {
+  hasSuccessfulReceipt,
+  saveDeliveryReceipt,
+} from '../../services/notifications/history-preferences.js';
 import { loadMatchingConfig } from './matching-config.js';
 
 /**
@@ -31,6 +36,7 @@ import { loadMatchingConfig } from './matching-config.js';
  *   prepare(query: string): {
  *     bind(...values: unknown[]): {
  *       first(): Promise<{ data?: string; [key: string]: unknown } | null>;
+ *       run?: () => Promise<unknown>;
  *     };
  *     all?: () => Promise<{ results?: Array<Record<string, unknown>> }>;
  *   };
@@ -43,8 +49,25 @@ import { loadMatchingConfig } from './matching-config.js';
  * }} ProfileEnv
  *
  * @typedef {{
+ *   sent: boolean;
+ *   reason?: string;
+ *   waitTime?: number;
+ *   retryChannels?: string[];
+ * }} NotificationDispatchResult
+ *
+ * @typedef {{
+ *   persisted: boolean;
+ *   result: Record<string, unknown>;
+ * }} DeliveredChannelReceipt
+ *
+ * @typedef {{
  *   env: ProfileEnv;
- *   sendApprovalRequestNotification?: (workflowId: string, requestId: string, job: JobProfile) => Promise<void>;
+ *   sendApprovalRequestNotification?: (
+ *     workflowId: string,
+ *     requestId: string,
+ *     job: JobProfile,
+ *     options?: { channels?: string[]; deliveredChannels?: Map<string, DeliveredChannelReceipt> }
+ *   ) => Promise<NotificationDispatchResult | void>;
  * }} ProfileContext
  *
  * @typedef {{
@@ -190,14 +213,147 @@ export async function getMatchingConfig(ctx) {
  * @param {string} _workflowId
  * @param {string} requestId
  * @param {Record<string, unknown>} job
- * @returns {Promise<void>}
+ * @param {{ channels?: string[]; deliveredChannels?: Map<string, DeliveredChannelReceipt> }} [options]
+ * @returns {Promise<NotificationDispatchResult>}
  */
-export async function sendApprovalRequestNotification(ctx, _workflowId, requestId, job) {
+export async function sendApprovalRequestNotification(
+  ctx,
+  _workflowId,
+  requestId,
+  job,
+  options = {}
+) {
   const notificationService = new NotificationService(ctx.env);
-  await notificationService.sendApprovalRequest(
-    job,
-    /** @type {number} */ (job.matchScore),
-    requestId
+  await notificationService.ensurePreferencesLoaded();
+  if (!notificationService.isEnabled(NotificationEvent.APPROVAL_REQUIRED)) {
+    return { sent: false, reason: 'disabled' };
+  }
+  const baseChannels =
+    options.channels || notificationService.getChannels(NotificationEvent.APPROVAL_REQUIRED);
+  if (baseChannels.length === 0) {
+    return { sent: false, reason: 'not_configured' };
+  }
+  /** @type {string[]} */
+  const pendingChannels = [];
+  const checkReceipts = Boolean(ctx.env?.JOB_DB && requestId);
+  for (const ch of baseChannels) {
+    const state = options.deliveredChannels?.get(ch);
+    if (state) {
+      if (!state.persisted && requestId) {
+        await saveDeliveryReceipt(ctx.env?.JOB_DB, {
+          id: `approval-channel:${requestId}:${ch}`,
+          eventType: `approval_${ch}`,
+          data: { requestId },
+          channels: [ch],
+          status: 'success',
+          results: { [ch]: state.result },
+        });
+        state.persisted = true;
+      }
+      continue;
+    }
+    if (
+      checkReceipts &&
+      (await hasSuccessfulReceipt(ctx.env.JOB_DB, `approval-channel:${requestId}:${ch}`))
+    ) {
+      options.deliveredChannels?.set(ch, { persisted: true, result: { sent: true } });
+      continue;
+    }
+    pendingChannels.push(ch);
+  }
+  if (pendingChannels.length === 0) {
+    return { sent: true };
+  }
+
+  const result = /** @type {Record<string, unknown> | null | undefined} */ (
+    await notificationService.sendApprovalRequest(
+      job,
+      /** @type {number} */ (job.matchScore),
+      requestId,
+      { channels: pendingChannels }
+    )
+  );
+  if (!result) {
+    return { sent: true };
+  }
+  if (result.reason === 'disabled') {
+    return { sent: false, reason: 'disabled' };
+  }
+  const results = /** @type {Record<string, unknown> | undefined} */ (result.results);
+  const slackResult =
+    /** @type {{ sent?: boolean; reason?: string; waitTime?: number; error?: string } | undefined} */ (
+      results?.slack
+    );
+  const webhookResult =
+    /** @type {{ sent?: boolean; reason?: string; error?: string } | undefined} */ (
+      results?.webhook
+    );
+  const slackFailed = Boolean(
+    slackResult && slackResult.sent === false && slackResult.reason !== 'not_configured'
+  );
+  const webhookFailed = Boolean(
+    webhookResult && webhookResult.sent === false && webhookResult.reason !== 'not_configured'
+  );
+
+  /** @type {Array<[string, { sent?: boolean } | undefined]>} */
+  const dispatched = [
+    ['slack', slackResult],
+    ['webhook', webhookResult],
+  ];
+  /** @type {Array<[string, DeliveredChannelReceipt]>} */
+  const pendingPersistence = [];
+  for (const [ch, chResult] of dispatched) {
+    if (chResult?.sent !== true) continue;
+    const state = {
+      persisted: !requestId,
+      result: /** @type {Record<string, unknown>} */ (chResult),
+    };
+    options.deliveredChannels?.set(ch, state);
+    if (requestId) {
+      pendingPersistence.push([ch, state]);
+    }
+  }
+  for (const [ch, state] of pendingPersistence) {
+    await saveDeliveryReceipt(ctx.env?.JOB_DB, {
+      id: `approval-channel:${requestId}:${ch}`,
+      eventType: `approval_${ch}`,
+      data: { requestId },
+      channels: [ch],
+      status: 'success',
+      results: { [ch]: state.result },
+    });
+    state.persisted = true;
+  }
+
+  if (!slackFailed && !webhookFailed) {
+    return slackResult?.sent || webhookResult?.sent || result.sent
+      ? { sent: true }
+      : { sent: false, reason: 'not_configured' };
+  }
+
+  if (
+    slackFailed &&
+    !webhookFailed &&
+    slackResult &&
+    slackResult.reason === 'rate_limited' &&
+    typeof slackResult.waitTime === 'number' &&
+    slackResult.waitTime > 0
+  ) {
+    return {
+      sent: false,
+      reason: 'rate_limited',
+      waitTime: slackResult.waitTime,
+      retryChannels: ['slack'],
+    };
+  }
+
+  if (slackFailed && slackResult) {
+    throw new Error(
+      `Approval notification delivery failed (${slackResult.reason || 'unknown'}): ${slackResult.error || 'unknown error'}`
+    );
+  }
+  throw new Error(
+    `Approval webhook delivery failed (${webhookResult?.reason || 'unknown'}): ${webhookResult?.error || 'unknown error'}`
   );
 }
 
@@ -208,5 +364,15 @@ export async function sendApprovalRequestNotification(ctx, _workflowId, requestI
  */
 export async function sendNotification(ctx, message) {
   const notificationService = new NotificationService(ctx.env);
-  await notificationService.sendTelegramNotification({ text: message });
+  const result = await notificationService.sendSlackNotification({ text: message });
+  if (
+    result &&
+    result.sent === false &&
+    result.reason !== 'not_configured' &&
+    result.reason !== 'disabled'
+  ) {
+    throw new Error(
+      `Slack notification delivery failed (${result.reason || 'unknown'}): ${result.error || 'unknown error'}`
+    );
+  }
 }

@@ -83,9 +83,9 @@ describe('collectPublicJobs', () => {
       assert.deepEqual(summary.notifications, { queued: 1, failed: 0 });
       assert.equal(messages.length, 1);
       assert.equal(messages[0].id, 'public-job:alio-305702');
-      assert.equal(messages[0].type, 'telegram');
+      assert.equal(messages[0].type, 'slack');
       assert.equal(messages[0].payload.postingId, 'alio-305702');
-      assert.match(messages[0].payload.text, /한국수출입은행/);
+      assert.match(messages[0].payload.text, /\*한국수출입은행\*/);
       assert.ok(messages[0].payload.text.includes(`연봉·급여: ${expected}`));
       if (field) {
         const saved = db.sqlite.prepare('SELECT description FROM job_search_results').get();
@@ -93,7 +93,7 @@ describe('collectPublicJobs', () => {
       }
       assert.match(
         messages[0].payload.text,
-        /https:\/\/job\.alio\.go\.kr\/recruitview\.do\?idx=305702/
+        /<https:\/\/job\.alio\.go\.kr\/recruitview\.do\?idx=305702\|공고 확인>/
       );
     });
   }
@@ -116,7 +116,7 @@ describe('collectPublicJobs', () => {
         db.sqlite
           .prepare(
             `INSERT INTO notification_history (id, event_type, data, channels, timestamp, status)
-             VALUES ('public-job:alio-305702', 'public_job', '{}', '["telegram"]', 'now', 'success')`
+             VALUES ('public-job:alio-305702', 'public_job', '{}', '["slack"]', 'now', 'success')`
           )
           .run();
       }
@@ -241,14 +241,14 @@ describe('collectPublicJobs', () => {
     assert.deepEqual(Object.keys(summary.sources), ['alio']);
   });
 
-  it('caps per-run Telegram notification enqueue volume and sanitizes quotes, bad deadlines, and non-HTTP URLs', async () => {
+  it('caps per-run Slack notification enqueue volume and sanitizes bad deadlines, Slack mrkdwn characters, and non-HTTP URLs', async () => {
     const db = createSqliteD1();
     const now = new Date('2026-10-15T01:00:00Z');
     const batch = Array.from({ length: MAX_NOTIFICATIONS_PER_RUN + 5 }, (_, index) => ({
       id: `toss-${index + 1}`,
       source: 'toss',
       url: index === 0 ? 'javascript:alert(1)' : `https://toss.im/career/${index + 1}?q="x"`,
-      title: `보안 엔지니어 "${index + 1}"`,
+      title: `보안 엔지니어 <${index + 1}> & "팀"`,
       company: '토스',
       location: 'Seoul',
       description: '방화벽',
@@ -273,6 +273,21 @@ describe('collectPublicJobs', () => {
     assert.equal(messages.length, MAX_NOTIFICATIONS_PER_RUN);
     assert.equal(messages[0].payload.postingId, `toss-${MAX_NOTIFICATIONS_PER_RUN + 5}`);
     assert.ok(!messages[0].payload.text.includes('?q="x"'));
-    assert.ok(messages[0].payload.text.includes('&quot;'));
+    assert.ok(messages[0].payload.text.includes('&lt;20&gt; &amp; "팀"'));
+    assert.ok(!messages[0].payload.text.includes('&quot;'));
+    assert.ok(messages[0].payload.text.includes('<https://toss.im/career/20?q=%22x%22|공고 확인>'));
+
+    const unsafeMessages = [];
+    await enqueuePublicJobNotifications(
+      {
+        JOB_DB: db,
+        NOTIFICATION_QUEUE: { send: async (message) => void unsafeMessages.push(message) },
+      },
+      [batch[0]],
+      now,
+      { maxNotifications: 1 }
+    );
+    assert.equal(unsafeMessages.length, 1);
+    assert.ok(!unsafeMessages[0].payload.text.includes('javascript:'));
   });
 });

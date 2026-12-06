@@ -13,7 +13,9 @@ describe('job-dashboard exported queue entry routing', () => {
   });
 
   beforeEach(() => {
-    fetchMock = jest.fn(async () => new Response(JSON.stringify({ ok: true, result: {} })));
+    fetchMock = jest.fn(
+      async () => new Response(JSON.stringify({ ok: true, ts: '1.0', channel: 'C1' }))
+    );
     globalThis.fetch = fetchMock;
   });
 
@@ -43,8 +45,12 @@ describe('job-dashboard exported queue entry routing', () => {
   }
 
   test('notifications batch goes through the notification consumer, not the crawl dispatcher', async () => {
-    const env = { ...workflowEnv(), TELEGRAM_BOT_TOKEN: 'fake-token', TELEGRAM_CHAT_ID: '1' };
-    const ok = message({ id: 'n1', type: 'telegram', priority: 'normal', payload: { text: 'hi' } });
+    const env = {
+      ...workflowEnv(),
+      SLACK_BOT_TOKEN: 'fake-slack-bot-token',
+      SLACK_CHANNEL_ID: 'C1',
+    };
+    const ok = message({ id: 'n1', type: 'slack', priority: 'normal', payload: { text: 'hi' } });
     const bad = message({ id: 'n2', type: 'carrier-pigeon', priority: 'normal', payload: {} });
 
     await worker.queue({ queue: 'notifications', messages: [ok, bad] }, env, ctx());
@@ -55,13 +61,16 @@ describe('job-dashboard exported queue entry routing', () => {
     expect(bad.ack).not.toHaveBeenCalled();
     expect(env.JOB_CRAWLING_WORKFLOW.create).not.toHaveBeenCalled();
     for (const call of fetchMock.mock.calls) {
-      expect(String(call[0])).toContain('api.telegram.org');
+      expect(String(call[0])).toContain('slack.com/api/chat.postMessage');
     }
   });
 
   test('malformed notification message is retried while valid ones are still delivered', async () => {
-    const env = { ...workflowEnv(), TELEGRAM_BOT_TOKEN: 'fake-token', TELEGRAM_CHAT_ID: '1' };
-    const ok = message({ id: 'n1', type: 'telegram', priority: 'normal', payload: { text: 'hi' } });
+    const env = {
+      ...workflowEnv(),
+      SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/placeholder/test/webhook',
+    };
+    const ok = message({ id: 'n1', type: 'slack', priority: 'normal', payload: { text: 'hi' } });
     const empty = message(undefined);
 
     await worker.queue({ queue: 'notifications', messages: [empty, ok] }, env, ctx());
@@ -69,6 +78,7 @@ describe('job-dashboard exported queue entry routing', () => {
     expect(ok.ack).toHaveBeenCalledTimes(1);
     expect(empty.ack).not.toHaveBeenCalled();
     expect(empty.retry).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain('hooks.slack.com');
   });
 
   test('crawl-tasks batch still dispatches crawl workflows', async () => {
@@ -84,7 +94,7 @@ describe('job-dashboard exported queue entry routing', () => {
 
   test('unknown crawl message type is retried, never acknowledged', async () => {
     const env = workflowEnv();
-    const msg = message({ type: 'telegram', payload: { text: 'x' } });
+    const msg = message({ type: 'slack', payload: { text: 'x' } });
 
     await worker.queue({ queue: 'crawl-tasks', messages: [msg] }, env, ctx());
 

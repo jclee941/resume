@@ -1,4 +1,5 @@
 import { jsonResponse } from '../middleware/cors.js';
+import { isValidSlackWebhookUrl } from '../services/notifications/delivery.js';
 
 /**
  * @typedef {{
@@ -11,8 +12,9 @@ import { jsonResponse } from '../middleware/cors.js';
  *   JOB_DB?: HealthDb;
  *   NOTIFICATION_QUEUE?: unknown;
  *   RATE_LIMIT_KV?: unknown;
- *   TELEGRAM_BOT_TOKEN?: string;
- *   TELEGRAM_CHAT_ID?: string;
+ *   SLACK_WEBHOOK_URL?: string;
+ *   SLACK_BOT_TOKEN?: string;
+ *   SLACK_CHANNEL_ID?: string;
  *   [key: string]: unknown;
  * }} HealthEnv
  *
@@ -98,7 +100,7 @@ export function registerHealthRoutes(router, ctx) {
     const checks = await Promise.all([
       checkQueueHealth(env),
       checkRateLimiterHealth(env),
-      checkTelegramAPI(env),
+      checkSlackAPI(env),
     ]);
 
     const health = {
@@ -158,18 +160,19 @@ async function checkRateLimiterHealth(env) {
  * @param {HealthEnv} env
  * @returns {Promise<{ name: string; healthy: boolean; message: string }>}
  */
-async function checkTelegramAPI(env) {
+async function checkSlackAPI(env) {
   try {
-    const hasToken = !!env.TELEGRAM_BOT_TOKEN;
-    const hasChatId = !!env.TELEGRAM_CHAT_ID;
+    const hasBot = !!(env.SLACK_BOT_TOKEN && env.SLACK_CHANNEL_ID);
+    const hasWebhook = isValidSlackWebhookUrl(env.SLACK_WEBHOOK_URL);
+    const healthy = hasBot || hasWebhook;
     return {
-      name: 'telegramAPI',
-      healthy: hasToken && hasChatId,
-      message: hasToken && hasChatId ? 'Credentials configured' : 'Missing configuration',
+      name: 'slackAPI',
+      healthy,
+      message: healthy ? 'Credentials configured' : 'Missing or invalid configuration',
     };
   } catch (error) {
     return {
-      name: 'telegramAPI',
+      name: 'slackAPI',
       healthy: false,
       message: error instanceof Error ? error.message : String(error),
     };

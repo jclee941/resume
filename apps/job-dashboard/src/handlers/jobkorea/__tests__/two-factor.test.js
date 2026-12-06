@@ -103,7 +103,7 @@ describe('resolveTwoFactor', () => {
     assert.equal(notify.mock.callCount(), 0);
   });
 
-  it('fails with JOBKOREA_2FA_CODE_TIMEOUT and one Telegram note when no fresh code arrives', async () => {
+  it('fails with JOBKOREA_2FA_CODE_TIMEOUT and one Slack note when no fresh code arrives', async () => {
     const kv = memoryKv();
     // A code from before this send must not be entered.
     const page = challengePage({ onSend: codeArrives(kv, '111111', SENT_AT - 60_000) });

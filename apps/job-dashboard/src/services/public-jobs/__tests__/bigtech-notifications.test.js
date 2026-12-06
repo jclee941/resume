@@ -44,7 +44,7 @@ describe('big-tech posting notifications', () => {
     db.sqlite
       .prepare(
         `INSERT INTO notification_history (id, event_type, data, channels, timestamp, status)
-       VALUES (?, 'public_job', '{}', '["telegram"]', 'now', 'success')`
+       VALUES (?, 'public_job', '{}', '["slack"]', 'now', 'success')`
       )
       .run(messages[0].id);
     const repeated = await collectPublicJobs(env, options);

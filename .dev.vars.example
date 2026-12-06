@@ -6,6 +6,10 @@ SIGNING_SECRET=replace-with-local-secret
 CF_API_KEY=replace-with-api-key
 CF_EMAIL=replace-with-email
 AUTOMATION_WEBHOOK_URL=
+SLACK_WEBHOOK_URL=
+SLACK_BOT_TOKEN=
+SLACK_CHANNEL_ID=
+SLACK_SIGNING_SECRET=
 
 # === @resume/env required keys (validated at boot via packages/env) ===
 # AES-GCM 256-bit symmetric key, base64-encoded (32 raw bytes).

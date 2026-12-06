@@ -7,7 +7,7 @@
  * @module handlers/jobkorea/two-factor
  */
 
-import { sendTelegramNotification } from '../../services/notifications.js';
+import { sendSlackNotification } from '../../services/notifications.js';
 import { reserveTwoFactorSend, waitForTwoFactorCode } from './two-factor-code.js';
 
 export const JOBKOREA_2FA_REQUIRED = 'JOBKOREA_2FA_REQUIRED';
@@ -129,25 +129,20 @@ async function passChallenge(page, env, { codeWait, clock, assertOpen }) {
  * @param {string} text
  * @returns {Promise<unknown>}
  */
-function notifyTelegram(env, text) {
-  return sendTelegramNotification(env, { text });
+function notifySlack(env, text) {
+  return sendSlackNotification(env, { text });
 }
 
 /**
  * Clears the challenge the page is on. A failure throws JOBKOREA_2FA_REQUIRED with a `reason`, after
- * one Telegram note, so callers keep treating it as "JobKorea needs two-factor authentication".
+ * one Slack note, so callers keep treating it as "JobKorea needs two-factor authentication".
  * @param {import('@cloudflare/puppeteer').Page} page
  * @param {TwoFactorEnv} env
  * @param {TwoFactorOptions} [options]
  * @returns {Promise<void>}
  */
 export async function resolveTwoFactor(page, env, options = {}) {
-  const {
-    codeWait = {},
-    clock = Date.now,
-    notify = notifyTelegram,
-    assertOpen = () => {},
-  } = options;
+  const { codeWait = {}, clock = Date.now, notify = notifySlack, assertOpen = () => {} } = options;
   try {
     await passChallenge(page, env, { codeWait, clock, assertOpen });
   } catch (error) {
@@ -156,7 +151,7 @@ export async function resolveTwoFactor(page, env, options = {}) {
       await notify(
         env,
         `JobKorea two-factor login failed (${reason}); JobKorea runs are skipped.`
-      ).catch((notifyError) => console.warn('[jobkorea-2fa] Telegram note failed:', notifyError));
+      ).catch((notifyError) => console.warn('[jobkorea-2fa] Slack note failed:', notifyError));
     }
     throw error;
   }

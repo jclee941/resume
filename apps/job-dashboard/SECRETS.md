@@ -84,3 +84,15 @@ npx wrangler secret put ENCRYPTION_KEY --env production
 - Rotate ENCRYPTION_KEY periodically (invalidates all sessions)
 - WEBHOOK_SECRET must match automation workflow configuration
 - ADMIN_TOKEN should be unique per environment
+
+## Notification Secrets (Slack)
+
+Configure outbound delivery via Bot API credentials (preferred when both are set) or an Incoming Webhook URL:
+
+- `SLACK_WEBHOOK_URL`: Slack Incoming Webhook URL (`https://hooks.slack.com/services/...`)
+- `SLACK_BOT_TOKEN` + `SLACK_CHANNEL_ID`: Slack Bot token (`chat:write`) and target channel ID
+
+For inbound Slack interactive callbacks, slash commands, and events (`POST /api/webhooks/slack`), configure **both** secrets below (fail-closed — `SLACK_CHANNEL_ID` is required even when outbound delivery uses `SLACK_WEBHOOK_URL`):
+
+- `SLACK_SIGNING_SECRET`: HMAC-SHA256 signing secret from Slack App Basic Information
+- `SLACK_CHANNEL_ID`: Allowed Slack channel ID for interactive actions and commands

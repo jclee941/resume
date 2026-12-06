@@ -1,6 +1,6 @@
 /// <reference path="../../../../packages/types/src/cloudflare-workers.d.ts" />
 import { WorkflowEntrypoint } from 'cloudflare:workers';
-import { sendTelegramNotification } from '../services/notifications.js';
+import { sendSlackNotification } from '../services/notifications.js';
 import { formatReportMessage, generateReportContent } from './daily-report-content.js';
 import {
   calculateTrends,
@@ -8,6 +8,8 @@ import {
   getPlatformStats,
   getSearchStats,
 } from './daily-report-stats.js';
+
+const MAX_RATE_LIMIT_DEFERRALS = 3;
 
 /**
  * @typedef {{
@@ -25,8 +27,9 @@ import {
  * @typedef {import('./daily-report-stats.js').DailyReportEnv &
  *   import('../services/notifications.js').NotificationEnv & {
  *   JOB_DB: DailyReportDb;
- *   TELEGRAM_BOT_TOKEN?: string;
- *   TELEGRAM_CHAT_ID?: string;
+ *   SLACK_WEBHOOK_URL?: string;
+ *   SLACK_BOT_TOKEN?: string;
+ *   SLACK_CHANNEL_ID?: string;
  *   [key: string]: unknown;
  * }} DailyReportWorkflowEnv
  *
@@ -147,17 +150,66 @@ export class DailyReportWorkflow extends WorkflowEntrypoint {
 
     report.content = content;
 
-    await step.do(
+    const sendReportAttempt = async () => {
+      const delivery = await sendSlackNotification(this.env, formatReportMessage(content));
+      if (delivery.sent) {
+        return { notified: true };
+      }
+      if (delivery.reason === 'not_configured' || delivery.reason === 'disabled') {
+        return { notified: false, reason: delivery.reason };
+      }
+      if (
+        delivery.reason === 'rate_limited' &&
+        typeof delivery.waitTime === 'number' &&
+        delivery.waitTime > 0
+      ) {
+        return { notified: false, reason: 'rate_limited', waitTime: delivery.waitTime };
+      }
+      throw new Error(
+        `Daily report Slack notification failed (${delivery.reason || 'unknown'}): ${delivery.error || 'unknown error'}`
+      );
+    };
+
+    /** @type {{ notified: boolean; reason?: string; waitTime?: number }} */
+    let notificationOutcome = await step.do(
       'send-notification',
       {
         retries: { limit: 3, delay: '10 seconds', backoff: 'exponential' },
         timeout: '30 seconds',
       },
-      async () => {
-        await sendTelegramNotification(this.env, formatReportMessage(content));
-        return { notified: true };
-      }
+      sendReportAttempt
     );
+
+    for (let deferral = 1; deferral <= MAX_RATE_LIMIT_DEFERRALS; deferral++) {
+      if (
+        notificationOutcome?.notified !== false ||
+        notificationOutcome.reason !== 'rate_limited' ||
+        typeof notificationOutcome.waitTime !== 'number' ||
+        notificationOutcome.waitTime <= 0
+      ) {
+        break;
+      }
+      const delaySeconds = Math.max(1, Math.ceil(notificationOutcome.waitTime / 1000));
+      const waitStepName =
+        deferral === 1
+          ? 'wait-notification-rate-limit'
+          : `wait-notification-rate-limit-${deferral}`;
+      const retryStepName =
+        deferral === 1 ? 'send-notification-retry' : `send-notification-retry-${deferral}`;
+      await step.sleep(waitStepName, `${delaySeconds} seconds`);
+      notificationOutcome = await step.do(
+        retryStepName,
+        {
+          retries: { limit: 3, delay: '10 seconds', backoff: 'exponential' },
+          timeout: '30 seconds',
+        },
+        sendReportAttempt
+      );
+    }
+
+    if (notificationOutcome?.notified === false && notificationOutcome.reason === 'rate_limited') {
+      throw new Error('Daily report Slack notification retry failed (rate_limited)');
+    }
 
     report.status = 'completed';
     report.completedAt = new Date().toISOString();
@@ -172,6 +224,6 @@ export class DailyReportWorkflow extends WorkflowEntrypoint {
    * @param {string | { text: string }} message
    */
   async sendNotification(message) {
-    await sendTelegramNotification(this.env, message);
+    await sendSlackNotification(this.env, message);
   }
 }

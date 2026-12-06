@@ -1,0 +1,287 @@
+import {
+  approveApplication,
+  rejectApplication,
+  viewApplicationDetails,
+} from './application-actions.js';
+import { respondToSlackResponseUrl, sendSlackNotification } from './delivery.js';
+
+/**
+ * @typedef {{
+ *   prepare(query: string): {
+ *     bind(...values: unknown[]): {
+ *       run(): Promise<{ meta?: { changes?: number } }>;
+ *       first(): Promise<Record<string, unknown> | null>;
+ *     };
+ *   };
+ * }} D1DatabaseLike
+ */
+
+/**
+ * @typedef {{
+ *   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+ * }} KvNamespaceLike
+ */
+
+/**
+ * @typedef {Object} NotificationCommandService
+ * @property {{ JOB_DB: D1DatabaseLike; SESSIONS: KvNamespaceLike }} env
+ * @property {string} [slackWebhookUrl]
+ * @property {string} [slackBotToken]
+ * @property {string} [slackChannelId]
+ * @property {import('./delivery.js').RateLimiterLike} rateLimiter
+ */
+
+/**
+ * @typedef {{
+ *   action_id?: string;
+ *   value?: string;
+ *   [key: string]: unknown;
+ * }} SlackBlockAction
+ */
+
+/**
+ * @typedef {{
+ *   type?: string;
+ *   actions?: SlackBlockAction[];
+ *   response_url?: string;
+ *   channel?: { id?: string };
+ *   user?: { id?: string };
+ *   [key: string]: unknown;
+ * }} SlackInteractionPayload
+ */
+
+/**
+ * @typedef {{
+ *   channel_id?: string;
+ *   response_url?: string;
+ *   command?: string;
+ *   text?: string;
+ *   [key: string]: unknown;
+ * }} SlackCommandPayload
+ */
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload | null | undefined} payload
+ * @param {string} text
+ * @returns {Promise<unknown>}
+ */
+async function replyToCommand(service, payload, text) {
+  if (payload?.response_url) {
+    return respondToSlackResponseUrl(payload.response_url, {
+      response_type: 'ephemeral',
+      text,
+    });
+  }
+  return sendSlackNotification(
+    service,
+    { text },
+    payload?.channel_id ? { channel: payload.channel_id } : undefined
+  );
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {string} command
+ * @param {string[]} args
+ * @param {SlackCommandPayload} [payload]
+ * @returns {Promise<unknown>}
+ */
+export async function handleSlackCommand(service, command, args, payload = {}) {
+  const normalized = (command || '').trim().replace(/^\//, '').toLowerCase();
+
+  switch (normalized) {
+    case 'status':
+      return handleStatusCommand(service, payload);
+    case 'approve':
+      return handleApproveCommand(service, payload, args);
+    case 'reject':
+      return handleRejectCommand(service, payload, args);
+    case 'help':
+      return handleHelpCommand(service, payload);
+    default:
+      return replyToCommand(
+        service,
+        payload,
+        `Unknown command: ${command}\nUse /help for available commands.`
+      );
+  }
+}
+
+const EXPLICIT_ACTION_IDS = new Map([
+  ['approve_application', 'approve'],
+  ['reject_application', 'reject'],
+  ['view_application', 'view'],
+]);
+
+/**
+ * @param {SlackBlockAction} firstAction
+ * @returns {{ action: string; applicationId: string } | null}
+ */
+function parseActionChoice(firstAction) {
+  const actionId = typeof firstAction.action_id === 'string' ? firstAction.action_id.trim() : '';
+  const rawValue = typeof firstAction.value === 'string' ? firstAction.value.trim() : '';
+  if (!rawValue) return null;
+
+  const explicitAction = EXPLICIT_ACTION_IDS.get(actionId);
+  if (explicitAction) {
+    return { action: explicitAction, applicationId: rawValue };
+  }
+
+  if (rawValue.includes(':')) {
+    const [prefix, ...rest] = rawValue.split(':');
+    const applicationId = rest.join(':');
+    if (prefix && applicationId) {
+      return { action: prefix, applicationId };
+    }
+    return null;
+  }
+
+  if (actionId.startsWith('approve')) return { action: 'approve', applicationId: rawValue };
+  if (actionId.startsWith('reject')) return { action: 'reject', applicationId: rawValue };
+  if (actionId.startsWith('view')) return { action: 'view', applicationId: rawValue };
+  return actionId ? { action: actionId, applicationId: rawValue } : null;
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackInteractionPayload | null | undefined} payload
+ * @returns {Promise<unknown>}
+ */
+export async function handleSlackInteraction(service, payload) {
+  const firstAction = Array.isArray(payload?.actions) ? payload.actions[0] : null;
+  if (!firstAction || typeof firstAction !== 'object') {
+    return { handled: false, reason: 'invalid_action_payload' };
+  }
+
+  const parsed = parseActionChoice(firstAction);
+  if (!parsed) {
+    return { handled: false, reason: 'invalid_action_payload' };
+  }
+
+  const { action, applicationId } = parsed;
+  const channelId = payload?.channel?.id;
+
+  /** @type {{ success: boolean; message: string }} */
+  let result;
+  switch (action) {
+    case 'approve':
+      result = await approveApplication(service, applicationId);
+      break;
+    case 'reject':
+      result = await rejectApplication(service, applicationId);
+      break;
+    case 'view':
+      result = await viewApplicationDetails(
+        service,
+        applicationId,
+        channelId ? { channel: channelId } : undefined
+      );
+      break;
+    default:
+      return { handled: false, reason: 'unknown_action' };
+  }
+
+  if (payload?.response_url) {
+    await respondToSlackResponseUrl(payload.response_url, {
+      response_type: 'ephemeral',
+      replace_original: false,
+      text: result.message,
+    });
+  } else {
+    await sendSlackNotification(
+      service,
+      { text: result.message },
+      channelId ? { channel: channelId } : undefined
+    );
+  }
+
+  return { handled: true, action, applicationId, result };
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload} [payload]
+ * @returns {Promise<unknown>}
+ */
+export async function handleStatusCommand(service, payload = {}) {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+
+    const stats = await service.env.JOB_DB.prepare(
+      `
+        SELECT
+          COUNT(*) as total,
+          SUM(CASE WHEN status = 'applied' THEN 1 ELSE 0 END) as applied,
+          SUM(CASE WHEN status = 'awaiting_approval' THEN 1 ELSE 0 END) as pending,
+          SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed
+        FROM applications
+        WHERE date(applied_at) = date(?)
+      `
+    )
+      .bind(today)
+      .first();
+
+    const text =
+      `📊 *Today's Applications (${today})*\n\n` +
+      `*Total:* ${stats?.total || 0}\n` +
+      `*Applied:* ${stats?.applied || 0}\n` +
+      `*Pending Approval:* ${stats?.pending || 0}\n` +
+      `*Failed:* ${stats?.failed || 0}`;
+
+    return replyToCommand(service, payload, text);
+  } catch (error) {
+    console.error('[NotificationService] Status command error:', error);
+    return replyToCommand(service, payload, '❌ Failed to fetch status. Please try again later.');
+  }
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload | undefined} payload
+ * @param {string[]} args
+ * @returns {Promise<unknown>}
+ */
+export async function handleApproveCommand(service, payload, args) {
+  /** @type {string} */
+  const applicationId = args[0];
+  if (!applicationId) {
+    return replyToCommand(service, payload, '⚠️ Usage: /approve <application_id>');
+  }
+
+  const result = await approveApplication(service, applicationId);
+  return replyToCommand(service, payload, result.message);
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload | undefined} payload
+ * @param {string[]} args
+ * @returns {Promise<unknown>}
+ */
+export async function handleRejectCommand(service, payload, args) {
+  /** @type {string} */
+  const applicationId = args[0];
+  if (!applicationId) {
+    return replyToCommand(service, payload, '⚠️ Usage: /reject <application_id>');
+  }
+
+  const result = await rejectApplication(service, applicationId);
+  return replyToCommand(service, payload, result.message);
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload} [payload]
+ * @returns {Promise<unknown>}
+ */
+export async function handleHelpCommand(service, payload = {}) {
+  const text =
+    '🤖 *Job Automation Bot Commands*\n\n' +
+    "*/status* - Show today's applications\n" +
+    '*/approve <id>* - Approve pending application\n' +
+    '*/reject <id>* - Reject pending application\n' +
+    '*/help* - Show this help message';
+
+  return replyToCommand(service, payload, text);
+}

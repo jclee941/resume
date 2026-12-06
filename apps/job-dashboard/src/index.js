@@ -146,6 +146,7 @@ export default /** @satisfies {import('./worker-env.js').DashboardWorker} */ ({
       diagnostics,
       resumeMaster,
       log,
+      waitUntil: (/** @type {Promise<unknown>} */ promise) => ctx.waitUntil(promise),
     };
     registerHealthRoutes(router, routeCtx);
     registerAuthRoutes(router, routeCtx);
