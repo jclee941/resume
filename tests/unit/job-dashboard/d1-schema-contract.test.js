@@ -29,7 +29,7 @@ const DYNAMIC = [
   ],
   [
     'apps/job-dashboard/src/services/notifications/application-actions.js',
-    "UPDATE applications SET status = ?, 1 = datetime('now') WHERE id = ?",
+    "UPDATE applications SET status = ?, 1 = datetime('now') WHERE id = ? AND status = 'pending'",
   ],
 ];
 const KNOWN_UNCOMPILABLE = [...NOT_SQL, ...DYNAMIC].map(([file, text]) => `${file}: ${text}`);

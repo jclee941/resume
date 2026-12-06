@@ -2,7 +2,7 @@
 name: job-discovery-and-alerts
 description: >-
   Triggers and inspects job crawling, public-sector and big-tech collectors,
-  Cleaneye API collection, hourly cron schedules, and Telegram alerts. Use when
+  Cleaneye API collection, hourly cron schedules, and Slack alerts. Use when
   discovering openings, querying job stats or reports, or debugging collector
   runs.
 ---
@@ -10,7 +10,7 @@ description: >-
 # Job Discovery & Alerts
 
 Operates automated job collection across domestic platforms, public-sector feeds,
-and big-tech career pages, plus Telegram notifications and reporting.
+and big-tech career pages, plus Slack notifications and reporting.
 
 ## Components
 
@@ -42,7 +42,8 @@ and big-tech career pages, plus Telegram notifications and reporting.
 
 ## Guardrails
 
-- Keep notifications routed through `NOTIFICATION_QUEUE` / `TELEGRAM_BOT_TOKEN` +
-  `TELEGRAM_CHAT_ID`; inspect `notifications-dlq` and `crawl-tasks-dlq` when alerts drop.
+- Keep notifications routed through `NOTIFICATION_QUEUE` / `SLACK_WEBHOOK_URL` (or
+  `SLACK_BOT_TOKEN` + `SLACK_CHANNEL_ID`); inspect `notifications-dlq` and
+  `crawl-tasks-dlq` when alerts drop.
 - Verify collected postings against D1 `applications` and historical company
   records before queueing any application workflow.

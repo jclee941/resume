@@ -1,4 +1,4 @@
-import { sendTelegramNotification, escapeHtml } from '../services/notifications.js';
+import { sendSlackNotification, escapeSlackMrkdwn } from '../services/notifications.js';
 
 const ERROR_PREVIEW_LENGTH = 200;
 
@@ -16,19 +16,19 @@ export async function notifyResumeSyncOutcome(env, { resumeId, dryRun, results }
   const allSucceeded = outcomes.every(([, result]) => result.success);
   const lines = outcomes.map(([platform, result]) => {
     const detail = result.error
-      ? ` ${escapeHtml(String(result.error).slice(0, ERROR_PREVIEW_LENGTH))}`
+      ? ` ${escapeSlackMrkdwn(String(result.error).slice(0, ERROR_PREVIEW_LENGTH))}`
       : '';
-    return `<b>${escapeHtml(platform)}</b>: ${result.success ? 'ok' : 'failed'}${detail}`;
+    return `*${escapeSlackMrkdwn(platform)}*: ${result.success ? 'ok' : 'failed'}${detail}`;
   });
   const title = dryRun
-    ? '👀 <b>Resume Sync Preview (Dry Run)</b>'
+    ? '👀 *Resume Sync Preview (Dry Run)*'
     : allSucceeded
-      ? '✅ <b>Resume Sync Complete</b>'
-      : '⚠️ <b>Resume Sync Completed With Issues</b>';
+      ? '✅ *Resume Sync Complete*'
+      : '⚠️ *Resume Sync Completed With Issues*';
 
-  await sendTelegramNotification(
+  await sendSlackNotification(
     env,
-    `${title}\n\n<b>Resume</b>: ${escapeHtml(resumeId)}\n<b>Platforms</b>:\n${lines.join('\n')}`
+    `${title}\n\n*Resume*: ${escapeSlackMrkdwn(resumeId)}\n*Platforms*:\n${lines.join('\n')}`
   );
   return { notified: true };
 }

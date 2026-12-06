@@ -1,4 +1,8 @@
-import { notifyFailure, notifyNoJobs } from './workflow-notifications.js';
+import {
+  notifyFailure,
+  notifyNoJobs,
+  runRateLimitedNotificationStep,
+} from './workflow-notifications.js';
 
 /**
  * @param {import('../application.js').ApplicationWorkflow} ctx
@@ -22,14 +26,14 @@ export async function completeWithoutJobs(
   workflow.status = failed ? 'failed' : 'completed';
   workflow.completedAt = new Date().toISOString();
   workflow.steps.push({ step: 'complete', status: failed ? 'failed' : 'no-jobs-found', message });
-  await step.do(
+  await runRateLimitedNotificationStep(
+    step,
     failed ? 'notify-search-failure' : 'notify-no-jobs',
     { retries: { limit: 2, delay: '10 seconds' }, timeout: '30 seconds' },
-    async () => {
-      if (failed) await notifyFailure(notificationService, triggerType, platforms, message);
-      else await notifyNoJobs(notificationService, triggerType, platforms);
-      return { notified: true };
-    }
+    async () =>
+      failed
+        ? notifyFailure(notificationService, triggerType, platforms, message)
+        : notifyNoJobs(notificationService, triggerType, platforms)
   );
   await step.do(
     'persist-search-outcome',

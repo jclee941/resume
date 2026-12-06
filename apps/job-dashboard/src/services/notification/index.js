@@ -1,28 +1,27 @@
 /**
  * Notification Service for Job Dashboard
- * Dual-channel support: Telegram Bot API + automation webhooks
- * Features: Approval gates, action buttons, notification history, preferences
+ * Dual-channel support: Slack (Bot API / Incoming Webhook) + automation webhooks
+ * Features: Approval gates, interactive buttons, notification history, preferences
  *
- * This is the main notification service that consolidates all notification functionality.
- * For legacy code, the sendTelegramNotification function is also exported from this module.
+ * Compatibility re-export barrel; new callers should import from '../notifications.js'.
  */
 
 import {
   NotificationService,
   NotificationEvent,
   NotificationChannel,
-  sendTelegramNotification,
-  escapeHtml,
+  sendSlackNotification,
+  escapeSlackMrkdwn,
+  formatSlackLink,
 } from '../notifications.js';
 
-// Re-export everything from the main notifications module
 export {
   NotificationService,
   NotificationEvent,
   NotificationChannel,
-  sendTelegramNotification,
-  escapeHtml,
+  sendSlackNotification,
+  escapeSlackMrkdwn,
+  formatSlackLink,
 };
 
-// Default export
 export default NotificationService;

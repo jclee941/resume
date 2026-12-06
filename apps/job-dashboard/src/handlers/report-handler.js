@@ -1,6 +1,6 @@
 import { BaseHandler } from './base-handler.js';
 import { normalizeError } from '@resume/shared/errors';
-import { sendTelegramNotification, escapeHtml } from '../services/notifications.js';
+import { sendSlackNotification, escapeSlackMrkdwn } from '../services/notifications.js';
 
 /**
  * @typedef {{ status: string; count: number }} StatusSummaryRow
@@ -21,8 +21,9 @@ import { sendTelegramNotification, escapeHtml } from '../services/notifications.
  *
  * @typedef {{
  *   JOB_DB?: ReportDb;
- *   TELEGRAM_BOT_TOKEN?: string;
- *   TELEGRAM_CHAT_ID?: string | number;
+ *   SLACK_WEBHOOK_URL?: string;
+ *   SLACK_BOT_TOKEN?: string;
+ *   SLACK_CHANNEL_ID?: string;
  *   [key: string]: unknown;
  * } & import('../services/notifications.js').NotificationEnv} ReportEnv
  */
@@ -150,11 +151,11 @@ export class ReportHandler extends BaseHandler {
               .join('\n')
           : 'None';
 
-      await sendTelegramNotification(
+      await sendSlackNotification(
         this.env,
-        `📊 <b>Daily Job Report</b> - ${now.toISOString().split('T')[0]}\n\n` +
-          `<b>Summary</b>\nTotal: ${report.summary.total} | New Today: ${report.summary.newToday}\n${escapeHtml(statusLine)}\n\n` +
-          `<b>High Priority</b>\n${escapeHtml(highPriorityList)}`
+        `📊 *Daily Job Report* - ${now.toISOString().split('T')[0]}\n\n` +
+          `*Summary*\nTotal: ${report.summary.total} | New Today: ${report.summary.newToday}\n${escapeSlackMrkdwn(statusLine)}\n\n` +
+          `*High Priority*\n${escapeSlackMrkdwn(highPriorityList)}`
       );
 
       return this.jsonResponse({

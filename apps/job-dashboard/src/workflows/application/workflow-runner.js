@@ -9,7 +9,11 @@ import {
   searchWorkflowJobs,
 } from './job-search-and-scoring.js';
 import { createWorkflowRecord, completeWorkflow } from './workflow-records.js';
-import { createNotificationService, notifyCompletion } from './workflow-notifications.js';
+import {
+  createNotificationService,
+  notifyCompletion,
+  runRateLimitedNotificationStep,
+} from './workflow-notifications.js';
 import {
   completeAtDailyLimit,
   completeWithoutJobs,
@@ -92,15 +96,14 @@ export async function runApplicationWorkflow(ctx, event, step) {
     );
 
     completeWorkflow(workflow);
-    await step.do(
-      'notify-completion',
+    await runRateLimitedNotificationStep(
+      step,
+      'send-notification',
       {
         retries: { limit: 2, delay: '10 seconds' },
         timeout: '30 seconds',
       },
-      async () => {
-        await notifyCompletion(notificationService, workflow, triggerType, dryRun, approvedJobs);
-      }
+      async () => notifyCompletion(notificationService, workflow, triggerType, dryRun, approvedJobs)
     );
 
     workflow.steps.push({ step: 'notify', status: 'completed' });

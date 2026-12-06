@@ -1,4 +1,4 @@
-import { escapeHtml, sendTelegramNotification } from '../../services/notifications.js';
+import { escapeSlackMrkdwn, sendSlackNotification } from '../../services/notifications.js';
 
 /**
  * Send the crawl summary notification.
@@ -13,16 +13,19 @@ export async function notifyJobCrawlingResults(env, platforms, results, matchedJ
   const topJobs =
     matchedJobs
       .slice(0, 5)
-      .map((j) => `  • ${escapeHtml(j.company)} - ${escapeHtml(j.position)} (${j.matchScore}%)`)
+      .map(
+        (j) =>
+          `  • ${escapeSlackMrkdwn(j.company)} - ${escapeSlackMrkdwn(j.position)} (${j.matchScore}%)`
+      )
       .join('\n') || 'None';
 
-  const delivery = await sendTelegramNotification(
+  const delivery = await sendSlackNotification(
     env,
-    '🔍 <b>Job Search Results</b>\n\n' +
-      `<b>Platforms</b>: ${escapeHtml(platforms.join(', '))}\n` +
-      `<b>Found</b>: ${results.totalJobs} jobs\n` +
-      `<b>Matched</b>: ${matchedJobs.length} jobs\n\n` +
-      `<b>Top Matches</b>:\n${topJobs}`
+    '🔍 *Job Search Results*\n\n' +
+      `*Platforms*: ${escapeSlackMrkdwn(platforms.join(', '))}\n` +
+      `*Found*: ${results.totalJobs} jobs\n` +
+      `*Matched*: ${matchedJobs.length} jobs\n\n` +
+      `*Top Matches*:\n${topJobs}`
   );
   return {
     notified: delivery.sent,
@@ -36,5 +39,5 @@ export async function notifyJobCrawlingResults(env, platforms, results, matchedJ
  * @returns {Promise<void>}
  */
 export async function sendNotification(env, message) {
-  await sendTelegramNotification(env, message);
+  await sendSlackNotification(env, message);
 }

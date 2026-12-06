@@ -44,8 +44,9 @@ import { NotificationService } from '../services/notifications.js';
  * @typedef {import('../services/notifications.js').NotificationEnv & {
  *   NOTIFICATION_QUEUE: NotificationQueueBinding;
  *   RATE_LIMIT_KV: RateLimitKvBinding;
- *   TELEGRAM_BOT_TOKEN?: string;
- *   TELEGRAM_CHAT_ID?: string;
+ *   SLACK_WEBHOOK_URL?: string;
+ *   SLACK_BOT_TOKEN?: string;
+ *   SLACK_CHANNEL_ID?: string;
  *   [key: string]: unknown;
  * }} DlqEnv
  */
@@ -169,21 +170,20 @@ async function logFailedNotification(job, attempts, env) {
  */
 async function alertAdmin(job, attempts, _env, service) {
   const message = `
-🚨 <b>Critical Notification Failed</b>
+🚨 *Critical Notification Failed*
 
-<b>Job ID:</b> ${job.id}
-<b>Type:</b> ${job.type}
-<b>Priority:</b> ${job.priority}
-<b>Attempts:</b> ${attempts}/${MAX_CRITICAL_RETRIES}
-<b>Time:</b> ${new Date().toISOString()}
+*Job ID:* ${job.id}
+*Type:* ${job.type}
+*Priority:* ${job.priority}
+*Attempts:* ${attempts}/${MAX_CRITICAL_RETRIES}
+*Time:* ${new Date().toISOString()}
 
 Manual intervention required.
   `.trim();
 
   try {
-    await service.sendTelegramNotification({
+    await service.sendSlackNotification({
       text: message,
-      parse_mode: 'HTML',
     });
   } catch (error) {
     console.error(

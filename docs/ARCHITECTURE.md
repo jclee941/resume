@@ -152,7 +152,7 @@ resume Worker scheduled()/fetch() → apps/job-dashboard handlers
 - Auto-Apply & History Sync: Wanted, Remember, JobKorea
            │
            ▼ store results & notify
-D1 JOB_DB (applications, job_search_results, sync_logs, content_files) · KV (SESSIONS, RATE_LIMIT_KV, NONCE_KV) · Telegram Queue
+D1 JOB_DB (applications, job_search_results, sync_logs, content_files) · KV (SESSIONS, RATE_LIMIT_KV, NONCE_KV) · Notification Queue (Slack)
 ```
 
 Scheduled job automation runs inside the merged `resume` Worker: Cron Triggers

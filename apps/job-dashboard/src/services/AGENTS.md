@@ -17,7 +17,7 @@ services/
   application-history/    Adapters, timestamps, repository, sync orchestration
   bigtech-jobs/           Fetch-only collectors behind the `BIGTECH_COLLECTORS` registry
   notification/           Singular compatibility export barrel
-  notifications/          Delivery, formatting, history, Telegram actions
+  notifications/          Delivery, formatting, history, Slack actions
   public-jobs/            Public-sector posting collection into job_search_results
   remember/               Login, search, apply, Browser Rendering REST
   resume-platform-sync/   Platform-specific resume editors and dispatch

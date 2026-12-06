@@ -1,5 +1,5 @@
 import { normalizeError } from '@resume/shared/errors';
-import { sendTelegramNotification } from '../../services/notifications.js';
+import { sendSlackNotification } from '../../services/notifications.js';
 
 /**
  * @typedef {import('../profile-sync-handler.js').ProfileSyncHandler} ProfileSyncStatusHandler
@@ -79,9 +79,9 @@ export async function updateProfileSyncStatusResponse(handler, request) {
     if (status === 'completed') {
       const platforms = result?.platforms || [];
       const successCount = platforms.filter((platform) => platform.success).length;
-      await sendTelegramNotification(
+      await sendSlackNotification(
         handler.env,
-        `✅ <b>Profile Sync Complete</b>: ${successCount}/${platforms.length} platforms updated`
+        `✅ *Profile Sync Complete*: ${successCount}/${platforms.length} platforms updated`
       );
     }
 

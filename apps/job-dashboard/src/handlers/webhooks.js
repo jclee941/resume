@@ -3,7 +3,7 @@ import { ResumeSyncHandler } from './resume-sync-handler.js';
 import { ReportHandler } from './report-handler.js';
 import { ProfileSyncHandler } from './profile-sync-handler.js';
 import { TestHandler } from './test-handler.js';
-import { TelegramWebhookHandler } from './telegram-webhook-handler.js';
+import { SlackWebhookHandler } from './slack-webhook-handler.js';
 
 /**
  * @typedef {{
@@ -20,8 +20,10 @@ import { TelegramWebhookHandler } from './telegram-webhook-handler.js';
  *
  * @typedef {{
  *   JOB_DB?: WebhookDb;
- *   TELEGRAM_BOT_TOKEN?: string;
- *   TELEGRAM_CHAT_ID?: string | number;
+ *   SLACK_WEBHOOK_URL?: string;
+ *   SLACK_BOT_TOKEN?: string;
+ *   SLACK_CHANNEL_ID?: string;
+ *   SLACK_SIGNING_SECRET?: string;
  *   [key: string]: unknown;
  * } & import('../services/notifications.js').NotificationEnv &
  *   ConstructorParameters<typeof ProfileSyncHandler>[0]} WebhookEnv
@@ -43,7 +45,7 @@ export class WebhookHandler {
     this.report = new ReportHandler(env, auth);
     this.profileSync = new ProfileSyncHandler(env, auth);
     this.test = new TestHandler(env, auth);
-    this.telegram = new TelegramWebhookHandler(env);
+    this.slack = new SlackWebhookHandler(env);
   }
 
   /**
@@ -113,6 +115,15 @@ export class WebhookHandler {
    */
   updateProfileSyncStatus(request) {
     return this.profileSync.updateProfileSyncStatus(request);
+  }
+
+  /**
+   * @param {Request} request
+   * @param {{ waitUntil?: (promise: Promise<unknown>) => void }} [options]
+   * @returns {Promise<Response>}
+   */
+  handleSlackWebhook(request, options) {
+    return this.slack.handleWebhook(request, options);
   }
 
   /**

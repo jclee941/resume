@@ -1,5 +1,5 @@
-import { escapeHtml } from './formatters.js';
-import { sendTelegramNotification } from './delivery.js';
+import { escapeSlackMrkdwn } from './formatters.js';
+import { sendSlackNotification } from './delivery.js';
 
 /**
  * @typedef {{
@@ -26,10 +26,17 @@ import { sendTelegramNotification } from './delivery.js';
  *
  * @typedef {{
  *   env: { JOB_DB: ActionDb };
- *   telegramToken?: string;
- *   telegramChatId?: string | number;
+ *   slackWebhookUrl?: string;
+ *   slackBotToken?: string;
+ *   slackChannelId?: string;
  *   rateLimiter: import('./delivery.js').RateLimiterLike;
  * }} ActionService
+ */
+
+/**
+ * @typedef {{ ok: true }
+ *   | { ok: false; reason: 'already_decided'; currentStatus: string }
+ *   | { ok: false; reason: 'not_found' }} DecisionOutcome
  */
 
 // Approval buttons carry approval_requests ids (ApplicationWorkflow and the
@@ -38,7 +45,7 @@ import { sendTelegramNotification } from './delivery.js';
  * @param {ActionService} service
  * @param {string} id
  * @param {string} decision
- * @returns {Promise<boolean>}
+ * @returns {Promise<DecisionOutcome>}
  */
 async function recordDecision(service, id, decision) {
   const db = service.env.JOB_DB;
@@ -46,23 +53,49 @@ async function recordDecision(service, id, decision) {
     .prepare(
       `
         UPDATE approval_requests
-        SET status = ?, reviewed_by = 'telegram', reviewed_at = datetime('now'),
+        SET status = ?, reviewed_by = 'slack', reviewed_at = datetime('now'),
             updated_at = datetime('now')
-        WHERE id = ?
+        WHERE id = ? AND status = 'pending'
       `
     )
     .bind(decision, id)
     .run();
-  if (approval.meta?.changes) return true;
+  if (approval.meta?.changes) return { ok: true };
+
+  const existingApproval = await db
+    .prepare('SELECT status FROM approval_requests WHERE id = ?')
+    .bind(id)
+    .first();
+  if (existingApproval) {
+    return {
+      ok: false,
+      reason: 'already_decided',
+      currentStatus: String(existingApproval.status || 'unknown'),
+    };
+  }
 
   const decidedAtColumn = decision === 'approved' ? 'approved_at' : 'rejected_at';
   const application = await db
     .prepare(
-      `UPDATE applications SET status = ?, ${decidedAtColumn} = datetime('now') WHERE id = ?`
+      `UPDATE applications SET status = ?, ${decidedAtColumn} = datetime('now') WHERE id = ? AND status = 'pending'`
     )
     .bind(decision, id)
     .run();
-  return Boolean(application.meta?.changes);
+  if (application.meta?.changes) return { ok: true };
+
+  const existingApplication = await db
+    .prepare('SELECT status FROM applications WHERE id = ?')
+    .bind(id)
+    .first();
+  if (existingApplication) {
+    return {
+      ok: false,
+      reason: 'already_decided',
+      currentStatus: String(existingApplication.status || 'unknown'),
+    };
+  }
+
+  return { ok: false, reason: 'not_found' };
 }
 
 /**
@@ -72,7 +105,14 @@ async function recordDecision(service, id, decision) {
  */
 export async function approveApplication(service, applicationId) {
   try {
-    if (!(await recordDecision(service, applicationId, 'approved'))) {
+    const outcome = await recordDecision(service, applicationId, 'approved');
+    if (!outcome.ok) {
+      if (outcome.reason === 'already_decided') {
+        return {
+          success: false,
+          message: `⚠️ Application ${applicationId} is already ${outcome.currentStatus} and cannot be changed.`,
+        };
+      }
       return { success: false, message: `❌ Application ${applicationId} not found.` };
     }
     return { success: true, message: `✅ Application ${applicationId} approved.` };
@@ -92,7 +132,14 @@ export async function approveApplication(service, applicationId) {
  */
 export async function rejectApplication(service, applicationId) {
   try {
-    if (!(await recordDecision(service, applicationId, 'rejected'))) {
+    const outcome = await recordDecision(service, applicationId, 'rejected');
+    if (!outcome.ok) {
+      if (outcome.reason === 'already_decided') {
+        return {
+          success: false,
+          message: `⚠️ Application ${applicationId} is already ${outcome.currentStatus} and cannot be changed.`,
+        };
+      }
       return { success: false, message: `❌ Application ${applicationId} not found.` };
     }
     return { success: true, message: `❌ Application ${applicationId} rejected.` };
@@ -108,9 +155,10 @@ export async function rejectApplication(service, applicationId) {
 /**
  * @param {ActionService} service
  * @param {string} applicationId
+ * @param {{ channel?: string }} [options]
  * @returns {Promise<{ success: boolean; message: string }>}
  */
-export async function viewApplicationDetails(service, applicationId) {
+export async function viewApplicationDetails(service, applicationId, options = {}) {
   try {
     const db = service.env.JOB_DB;
     const approval = await db
@@ -120,7 +168,11 @@ export async function viewApplicationDetails(service, applicationId) {
       .bind(applicationId)
       .first();
     if (approval) {
-      await sendTelegramNotification(service, { text: formatApprovalDetails(approval) });
+      await sendSlackNotification(
+        service,
+        { text: formatApprovalDetails(approval) },
+        options.channel ? { channel: options.channel } : undefined
+      );
       return { success: true, message: 'Details sent.' };
     }
 
@@ -134,15 +186,19 @@ export async function viewApplicationDetails(service, applicationId) {
     }
 
     const text =
-      '📋 <b>Application Details</b>\n\n' +
-      `<b>ID:</b> <code>${application.id}</code>\n` +
-      `<b>Company:</b> ${escapeHtml(application.company)}\n` +
-      `<b>Position:</b> ${escapeHtml(application.position)}\n` +
-      `<b>Platform:</b> ${escapeHtml(application.source)}\n` +
-      `<b>Status:</b> ${application.status}\n` +
-      `<b>Applied:</b> ${application.applied_at || 'N/A'}`;
+      '📋 *Application Details*\n\n' +
+      `*ID:* \`${escapeSlackMrkdwn(application.id)}\`\n` +
+      `*Company:* ${escapeSlackMrkdwn(application.company)}\n` +
+      `*Position:* ${escapeSlackMrkdwn(application.position)}\n` +
+      `*Platform:* ${escapeSlackMrkdwn(application.source)}\n` +
+      `*Status:* ${escapeSlackMrkdwn(application.status)}\n` +
+      `*Applied:* ${escapeSlackMrkdwn(application.applied_at || 'N/A')}`;
 
-    await sendTelegramNotification(service, { text });
+    await sendSlackNotification(
+      service,
+      { text },
+      options.channel ? { channel: options.channel } : undefined
+    );
     return { success: true, message: 'Details sent.' };
   } catch (error) {
     console.error('[NotificationService] View error:', error);
@@ -159,12 +215,12 @@ export async function viewApplicationDetails(service, applicationId) {
  */
 function formatApprovalDetails(approval) {
   return (
-    '📋 <b>Approval Request</b>\n\n' +
-    `<b>ID:</b> <code>${escapeHtml(approval.id)}</code>\n` +
-    `<b>Company:</b> ${escapeHtml(approval.company)}\n` +
-    `<b>Position:</b> ${escapeHtml(approval.job_title)}\n` +
-    `<b>Platform:</b> ${escapeHtml(approval.platform)}\n` +
-    `<b>Match Score:</b> ${approval.match_score}/100\n` +
-    `<b>Status:</b> ${escapeHtml(approval.status)}`
+    '📋 *Approval Request*\n\n' +
+    `*ID:* \`${escapeSlackMrkdwn(approval.id)}\`\n` +
+    `*Company:* ${escapeSlackMrkdwn(approval.company)}\n` +
+    `*Position:* ${escapeSlackMrkdwn(approval.job_title)}\n` +
+    `*Platform:* ${escapeSlackMrkdwn(approval.platform)}\n` +
+    `*Match Score:* ${approval.match_score}/100\n` +
+    `*Status:* ${escapeSlackMrkdwn(approval.status)}`
   );
 }

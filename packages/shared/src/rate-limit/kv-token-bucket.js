@@ -64,7 +64,7 @@ export class TokenBucketRateLimiter {
     this.kv = /** @type {TokenBucketKvNamespace} */ (options.kv || env?.SESSIONS);
     this.capacity = options.capacity || DEFAULT_CAPACITY;
     this.refillRate = options.refillRate || DEFAULT_REFILL_RATE;
-    this.keyPrefix = options.keyPrefix || 'rate_limit:telegram';
+    this.keyPrefix = options.keyPrefix || 'rate_limit:notifications';
     this.ttlSeconds = options.ttlSeconds || DEFAULT_TTL_SECONDS;
     this.maxRetries = options.maxRetries || DEFAULT_MAX_RETRIES;
   }

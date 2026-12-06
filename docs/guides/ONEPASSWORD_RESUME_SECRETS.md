@@ -25,8 +25,7 @@ on the `homelab/resume` item:
   Remember through the Browser Rendering REST API; the account id reuses `CLOUDFLARE_ACCOUNT_ID`)
 - `skcareers/email`
 - `skcareers/password`
-- `TELEGRAM_BOT_TOKEN`
-- `TELEGRAM_CHAT_ID`
+- `SLACK_WEBHOOK_URL` (Incoming Webhook URL for Slack notifications)
 - `DATA_GO_KR_API_KEY` (public-data portal service key for Cleaneye `openApiEmployInfo`)
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_KEY`
@@ -37,6 +36,9 @@ on the `homelab/resume` item:
 Create these fields on the `homelab/resume` item when the matching integration is
 enabled:
 
+- `SLACK_BOT_TOKEN` (Slack Bot OAuth token with `chat:write`, alternative/preferred with `SLACK_CHANNEL_ID`)
+- `SLACK_CHANNEL_ID` (target Slack channel ID for Bot API posts)
+- `SLACK_SIGNING_SECRET` (optional Slack signing secret for interactive callbacks/slash commands)
 - `WANTED_COOKIES`
 - `JOBKOREA_COOKIES`
 - `ADMIN_TOKEN`

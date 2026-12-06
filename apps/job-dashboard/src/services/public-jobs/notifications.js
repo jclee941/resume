@@ -1,4 +1,4 @@
-import { escapeHtml } from '../notifications.js';
+import { escapeSlackMrkdwn, formatSlackLink } from '../notifications.js';
 
 /**
  * @typedef {{
@@ -9,7 +9,7 @@ import { escapeHtml } from '../notifications.js';
  *   };
  *   NOTIFICATION_QUEUE?: { send(message: {
  *     id: string;
- *     type: 'telegram';
+ *     type: 'slack';
  *     priority: 'normal';
  *     payload: { text: string; postingId: string };
  *     createdAt: number;
@@ -53,20 +53,20 @@ function safeHttpUrl(rawUrl) {
 function postingCard(posting) {
   const safeUrl = safeHttpUrl(posting.url);
   return [
-    `<b>${escapeHtml(posting.company.slice(0, 100))}</b>`,
-    escapeHtml(posting.title.slice(0, 180)),
-    `지역: ${escapeHtml(posting.location ?? '공고 확인')}`,
-    `연봉·급여: ${escapeHtml(posting.salary ?? '미공개 (공고 확인)')}`,
-    `관련 분야: ${escapeHtml(posting.terms.join(', '))}`,
-    `마감: ${escapeHtml(formatDeadlineKst(posting.deadline))}`,
-    ...(safeUrl ? [`<a href="${escapeHtml(safeUrl)}">공고 확인</a>`] : []),
+    `*${escapeSlackMrkdwn(posting.company.slice(0, 100))}*`,
+    escapeSlackMrkdwn(posting.title.slice(0, 180)),
+    `지역: ${escapeSlackMrkdwn(posting.location ?? '공고 확인')}`,
+    `연봉·급여: ${escapeSlackMrkdwn(posting.salary ?? '미공개 (공고 확인)')}`,
+    `관련 분야: ${escapeSlackMrkdwn(posting.terms.join(', '))}`,
+    `마감: ${escapeSlackMrkdwn(formatDeadlineKst(posting.deadline))}`,
+    ...(safeUrl ? [formatSlackLink(safeUrl, '공고 확인')] : []),
   ].join('\n');
 }
 
 /**
  * Queue open, unreviewed/recommended postings that have no successful delivery receipt.
  * The consumer also checks the stable id before delivery so queue redelivery is harmless.
- * Capped per run below Telegram's per-minute rate limit so large harvests do not spill to DLQ.
+ * Capped per run below Slack's per-minute rate limit so large harvests do not spill to DLQ.
  * @param {PublicJobNotificationEnv} env
  * @param {import('./repository.js').PublicPosting[]} postings
  * @param {Date} now
@@ -96,7 +96,7 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
       if (!pending) continue;
       await queue.send({
         id,
-        type: 'telegram',
+        type: 'slack',
         priority: 'normal',
         payload: { text: postingCard(posting), postingId: posting.id },
         createdAt: now.getTime(),

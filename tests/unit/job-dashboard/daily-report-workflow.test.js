@@ -2,6 +2,7 @@
 // relative to "now", so a report requested for a past date covered the wrong days.
 describe('DailyReportWorkflow report date', () => {
   let DailyReportWorkflow;
+  const realFetch = globalThis.fetch;
 
   beforeAll(async () => {
     jest.unstable_mockModule(
@@ -17,6 +18,11 @@ describe('DailyReportWorkflow report date', () => {
     );
     ({ DailyReportWorkflow } =
       await import('../../../apps/job-dashboard/src/workflows/daily-report.js'));
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+    jest.restoreAllMocks();
   });
 
   function createRecordingDb() {
@@ -74,5 +80,66 @@ describe('DailyReportWorkflow report date', () => {
     }
     expect(trends.sql).toContain(trendWindow);
     expect(result.report.date).toBe('2026-09-01');
+  });
+
+  test('sleeps for deferred Retry-After and retries send-notification step on rate limit', async () => {
+    const db = createRecordingDb();
+    const calls = [];
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('ratelimited', { status: 429, headers: { 'Retry-After': '45' } })
+      )
+      .mockResolvedValueOnce(
+        new Response('ratelimited', { status: 429, headers: { 'Retry-After': '5400' } })
+      )
+      .mockResolvedValueOnce(new Response('ok', { status: 200 }));
+    globalThis.fetch = fetchMock;
+
+    const rateKv = new Map();
+    const workflow = new DailyReportWorkflow(
+      {},
+      {
+        JOB_DB: db,
+        SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/placeholder/test/webhook',
+        SESSIONS: {
+          get: async (key, options) => {
+            const raw = rateKv.get(key) ?? null;
+            const wantsJson = options === 'json' || options?.type === 'json';
+            return raw && wantsJson ? JSON.parse(raw) : raw;
+          },
+          put: async (key, value) => rateKv.set(key, value),
+        },
+      }
+    );
+    const trackingStep = {
+      async do(name, _config, callback) {
+        calls.push({ api: 'do', name });
+        return callback();
+      },
+      async sleep(name, duration) {
+        calls.push({ api: 'sleep', name, duration });
+      },
+    };
+
+    const result = await workflow.run(
+      { instanceId: 'report-rate-limit', payload: { type: 'daily', date: '2026-09-01' } },
+      trackingStep
+    );
+
+    expect(result.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(calls).toContainEqual({
+      api: 'sleep',
+      name: 'wait-notification-rate-limit',
+      duration: '45 seconds',
+    });
+    expect(calls).toContainEqual({ api: 'do', name: 'send-notification-retry' });
+    expect(calls).toContainEqual({
+      api: 'sleep',
+      name: 'wait-notification-rate-limit-2',
+      duration: '5400 seconds',
+    });
+    expect(calls).toContainEqual({ api: 'do', name: 'send-notification-retry-2' });
   });
 });

@@ -91,8 +91,10 @@
  * @property {string} [ENCRYPTION_KEY]
  * @property {string} [SIGNING_SECRET]
  * @property {string} [CLOUDFLARE_API_TOKEN]
- * @property {string} [TELEGRAM_BOT_TOKEN]
- * @property {string} [TELEGRAM_CHAT_ID]
+ * @property {string} [SLACK_WEBHOOK_URL]
+ * @property {string} [SLACK_BOT_TOKEN]
+ * @property {string} [SLACK_CHANNEL_ID]
+ * @property {string} [SLACK_SIGNING_SECRET]
  * @property {string} [DATA_GO_KR_API_KEY]
  */
 

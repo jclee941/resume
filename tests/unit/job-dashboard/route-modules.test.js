@@ -79,7 +79,7 @@ describe('job-dashboard route modules', () => {
         patterns: ['/api/stats', '/api/stats/weekly', '/api/report', '/api/report/weekly'],
       },
       automation: {
-        count: 14,
+        count: 15,
         patterns: [
           '/api/automation/search',
           '/api/automation/report',
@@ -93,6 +93,7 @@ describe('job-dashboard route modules', () => {
           '/api/automation/profile-sync/:syncId',
           '/api/automation/profile-sync/callback',
           '/api/resume/master',
+          '/api/webhooks/slack',
           '/api/test/chaos-resumes',
         ],
       },
@@ -150,14 +151,14 @@ describe('job-dashboard route modules', () => {
   });
 
   describe('total route count across all modules', () => {
-    test('all modules together register exactly 56 routes', () => {
+    test('all modules together register exactly 57 routes', () => {
       let totalRoutes = 0;
       for (const mod of modules) {
         const src = fs.readFileSync(path.join(ROUTES_DIR, `${mod}.js`), 'utf8');
         const routeCalls = src.match(/router\.(get|post|put|delete)\(/g) || [];
         totalRoutes += routeCalls.length;
       }
-      expect(totalRoutes).toBe(56);
+      expect(totalRoutes).toBe(57);
     });
   });
 });

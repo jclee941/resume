@@ -73,7 +73,7 @@ describe('JobKorea two-factor login', () => {
 
   it('adds one 2FA line to the completion notification', async () => {
     const texts = [];
-    const service = { sendTelegramNotification: async ({ text }) => void texts.push(text) };
+    const service = { sendSlackNotification: async ({ text }) => void texts.push(text) };
     const stats = { jobsFound: 3, jobsApproved: 3, jobsApplied: 0, jobsFailed: 1 };
 
     await notifyCompletion(
@@ -91,7 +91,7 @@ describe('JobKorea two-factor login', () => {
 
   it('reports accurate completion status, icon, and error lines across outcomes', async () => {
     const texts = [];
-    const service = { sendTelegramNotification: async ({ text }) => void texts.push(text) };
+    const service = { sendSlackNotification: async ({ text }) => void texts.push(text) };
 
     await notifyCompletion(
       service,
@@ -128,25 +128,13 @@ describe('JobKorea two-factor login', () => {
       []
     );
 
-    assert.match(
-      texts[0],
-      /^✅ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: Success/
-    );
-    assert.doesNotMatch(texts[0], /<b>Errors<\/b>/);
-    assert.match(
-      texts[1],
-      /^⚠️ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: Partial/
-    );
-    assert.match(texts[1], /<b>Errors<\/b>:\n {2}• jobkorea-10: Dialog blocked &amp; timed out/);
-    assert.match(
-      texts[2],
-      /^❌ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: Failed/
-    );
-    assert.match(texts[2], /<b>Errors<\/b>:\n {2}• wanted-20: HTTP &lt;500&gt; upstream failed/);
-    assert.match(
-      texts[3],
-      /^ℹ️ <b>Application Workflow Complete<\/b>[\s\S]*<b>Status<\/b>: No Action/
-    );
+    assert.match(texts[0], /^✅ \*Application Workflow Complete\*[\s\S]*\*Status\*: Success/);
+    assert.doesNotMatch(texts[0], /\*Errors\*:/);
+    assert.match(texts[1], /^⚠️ \*Application Workflow Complete\*[\s\S]*\*Status\*: Partial/);
+    assert.match(texts[1], /\*Errors\*:\n {2}• jobkorea-10: Dialog blocked &amp; timed out/);
+    assert.match(texts[2], /^❌ \*Application Workflow Complete\*[\s\S]*\*Status\*: Failed/);
+    assert.match(texts[2], /\*Errors\*:\n {2}• wanted-20: HTTP &lt;500&gt; upstream failed/);
+    assert.match(texts[3], /^ℹ️ \*Application Workflow Complete\*[\s\S]*\*Status\*: No Action/);
   });
 
   it('records partial or failed status on apply-jobs step when failures occur', async () => {

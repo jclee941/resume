@@ -1,6 +1,6 @@
-export const TELEGRAM_MAX_LENGTH = 4096;
+export const SLACK_MAX_LENGTH = 4000;
 export const WEBHOOK_TIMEOUT_MS = 10000;
-export const TELEGRAM_TIMEOUT_MS = 10000;
+export const SLACK_TIMEOUT_MS = 10000;
 export const MAX_RETRIES = 3;
 export const RETRY_DELAYS = [1000, 2000, 4000];
 
@@ -16,7 +16,7 @@ export const NotificationEvent = {
 };
 
 export const NotificationChannel = {
-  TELEGRAM: 'telegram',
+  SLACK: 'slack',
   WEBHOOK: 'webhook',
   BOTH: 'both',
 };
@@ -25,7 +25,7 @@ const DEFAULT_NOTIFICATION_PREFERENCES = {
   approval_required: { channels: [NotificationChannel.BOTH], enabled: true },
   application_success: { channels: [NotificationChannel.BOTH], enabled: true },
   application_failed: { channels: [NotificationChannel.BOTH], enabled: true },
-  daily_summary: { channels: [NotificationChannel.TELEGRAM], enabled: true },
+  daily_summary: { channels: [NotificationChannel.SLACK], enabled: true },
   captcha_detected: { channels: [NotificationChannel.BOTH], enabled: true },
   job_started: { channels: [NotificationChannel.WEBHOOK], enabled: false },
   job_completed: { channels: [NotificationChannel.WEBHOOK], enabled: false },

@@ -54,7 +54,7 @@ npx wrangler versions upload --config wrangler.jsonc
 - **Cloudflare Workers Builds (`WORKERS_CI=1`)**: Requires D1 content-pack pull credentials so `npm run build` pulls real personal content from D1 `content_files` fail-closed (fixtures are refused when `WORKERS_CI=1`).
 - **Production Worker runtime secrets** (managed via `wrangler secret put` / Cloudflare dashboard):
   - Core auth & crypto: `ENCRYPTION_KEY`, `ADMIN_TOKEN`
-  - Notifications (optional): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+  - Notifications (optional): `SLACK_WEBHOOK_URL` or (`SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, optional `SLACK_SIGNING_SECRET`)
   - Public/big-tech & platform integrations (optional): `DATA_GO_KR_API_KEY` (enables Cleaneye `data.go.kr` Open API in cron and on-demand collection), `WANTED_*`, `JOBKOREA_*`, `REMEMBER_*`, `SKCAREERS_*`
 - **GitHub CI**: No Cloudflare deploy secret required for the validation-only flow (`CONTENT_SOURCE=fixtures`).
 

@@ -67,7 +67,7 @@ npx wrangler d1 migrations list job-dashboard-db --config wrangler.jsonc --remot
 
 ### Public-Sector & Big-Tech Job Collectors (`POST /job/api/public-jobs/collect`)
 
-Collects open IT/security postings into D1 `job_search_results` and queues Telegram notifications
+Collects open IT/security postings into D1 `job_search_results` and queues Slack notifications
 on demand or via the hourly cron at `22`, `04`, and `10 UTC` (`07`, `13`, `19 KST`):
 
 - **Public-sector (3)**: `alio` (`job.alio.go.kr`), `cleaneye` (`apis.data.go.kr` Open API
@@ -106,7 +106,7 @@ Stateless Streamable HTTP MCP endpoint (`POST`-only, requiring
     and `10 UTC` (`07`, `13`, `19 KST`).
 - **Inbound `email()` Handler** (`src/handlers/email/inbound-mail.js`): Processes
   emails routed to the dedicated JobKorea 2FA address, stores extracted codes in
-  KV (`jobkorea:2fa:code`, 300 s TTL), and relays forwarding confirmations to Telegram.
+  KV (`jobkorea:2fa:code`, 300 s TTL), and relays forwarding confirmations to Slack.
 - **Foreign ATS Walkthrough**: Run `npm run foreign-apply:dry-run -- --ats-stub`
   from the repository root to exercise `greenhouse`, `lever`, and `ashby` stubs
   end-to-end in dry-run mode.
@@ -148,7 +148,7 @@ Never store secrets in `wrangler.jsonc` or git. Reference-only template:
 Core & optional Worker secrets (`npx wrangler secret put <NAME> --config wrangler.jsonc`):
 
 - **Required runtime security**: `ENCRYPTION_KEY` (32-byte base64), `ADMIN_TOKEN`
-- **Telegram notifications**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+- **Slack notifications**: `SLACK_WEBHOOK_URL` or (`SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`), plus optional `SLACK_SIGNING_SECRET`
 - **Cleaneye Open API**: `DATA_GO_KR_API_KEY`
 - **Platform credentials**: `WANTED_*`, `JOBKOREA_*`, `REMEMBER_*`, `SKCAREERS_*`
 - **Optional webhook verification**: `WEBHOOK_SECRET`

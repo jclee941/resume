@@ -4,6 +4,11 @@
  */
 
 import { NotificationService } from '../services/notifications.js';
+import { NotificationEvent } from '../services/notifications/constants.js';
+import {
+  hasSuccessfulReceipt,
+  saveDeliveryReceipt,
+} from '../services/notifications/history-preferences.js';
 
 /**
  * @typedef {{
@@ -38,8 +43,9 @@ import { NotificationService } from '../services/notifications.js';
  *
  * @typedef {{
  *   sent: boolean;
+ *   reason?: string;
  *   waitTime?: number;
- *   results?: Record<string, { sent?: boolean; waitTime?: number }>;
+ *   results?: Record<string, { sent?: boolean; reason?: string; waitTime?: number }>;
  * }} DeliveryResult
  */
 
@@ -75,7 +81,7 @@ export default {
 
     // Group by type for batch optimization
     const groupedByType = sortedMessages.reduce((acc, msg) => {
-      const type = msg.body.type || 'telegram';
+      const type = msg.body.type || 'slack';
       if (!acc[type]) acc[type] = [];
       acc[type].push(msg);
       return acc;
@@ -86,11 +92,19 @@ export default {
       for (const message of messages) {
         try {
           const delivery = await processNotification(message.body, notificationService);
-          if (!delivery.sent) {
+          const anyChannelFailed = Object.values(delivery.results || {}).some(
+            (result) => result.sent === false && result.reason !== 'not_configured'
+          );
+          if (!delivery.sent || anyChannelFailed) {
+            if (!delivery.sent && delivery.reason === 'disabled') {
+              message.ack();
+              results.processed++;
+              continue;
+            }
             const waitTime = Math.max(
               0,
               ...[delivery, ...Object.values(delivery.results || {})]
-                .filter((result) => result.sent === false)
+                .filter((result) => result.sent === false && result.reason !== 'not_configured')
                 .map((result) => result.waitTime || 0)
             );
             if (waitTime > 0) {
@@ -139,51 +153,73 @@ export default {
  */
 async function processNotification(job, service) {
   switch (job.type) {
+    case 'slack':
     case 'telegram': {
       const isPublicPosting =
         typeof job.payload.postingId === 'string' &&
         job.id === `public-job:${job.payload.postingId}`;
-      if (isPublicPosting) {
-        const receipt = await service.env.JOB_DB.prepare(
-          'SELECT status FROM notification_history WHERE id = ?'
-        )
-          .bind(job.id)
-          .first();
-        if (receipt?.status === 'success') return { sent: true };
+      if (isPublicPosting && (await hasSuccessfulReceipt(service.env.JOB_DB, job.id))) {
+        return { sent: true };
       }
-      const delivery = await service.sendTelegramNotification(job.payload);
+      const delivery = await service.sendSlackNotification(job.payload);
       if (isPublicPosting) {
-        await service.env.JOB_DB.prepare(
-          `INSERT INTO notification_history (
-            id, event_type, data, channels, timestamp, status, results
-          ) VALUES (?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET
-            timestamp = excluded.timestamp,
-            status = excluded.status,
-            results = excluded.results
-          WHERE notification_history.status != 'success'`
-        )
-          .bind(
-            job.id,
-            'public_job',
-            JSON.stringify({ postingId: job.payload.postingId }),
-            JSON.stringify(['telegram']),
-            new Date().toISOString(),
-            delivery.sent ? 'success' : 'failed',
-            JSON.stringify({ telegram: delivery })
-          )
-          .run();
+        await saveDeliveryReceipt(service.env.JOB_DB, {
+          id: job.id,
+          eventType: 'public_job',
+          data: { postingId: job.payload.postingId },
+          channels: ['slack'],
+          status: delivery.sent ? 'success' : 'failed',
+          results: { slack: delivery },
+        });
       }
       return delivery;
     }
-    case 'approval':
-      return /** @type {DeliveryResult} */ (
-        await service.sendApprovalRequest(
-          job.payload.job,
-          job.payload.matchScore,
-          job.payload.requestId
-        )
+    case 'approval': {
+      await service.ensurePreferencesLoaded();
+      if (!service.isEnabled(NotificationEvent.APPROVAL_REQUIRED)) {
+        return { sent: false, reason: 'disabled' };
+      }
+      const candidateChannels = service.getChannels(NotificationEvent.APPROVAL_REQUIRED);
+      if (candidateChannels.length === 0) {
+        return { sent: false, results: {} };
+      }
+      const requestId = job.payload.requestId;
+      /** @type {string[]} */
+      let pendingChannels = candidateChannels;
+      if (service.env?.JOB_DB && requestId) {
+        pendingChannels = [];
+        for (const ch of candidateChannels) {
+          if (
+            await hasSuccessfulReceipt(service.env.JOB_DB, `approval-channel:${requestId}:${ch}`)
+          ) {
+            continue;
+          }
+          pendingChannels.push(ch);
+        }
+        if (pendingChannels.length === 0) {
+          return { sent: true };
+        }
+      }
+      const delivery = /** @type {DeliveryResult} */ (
+        await service.sendApprovalRequest(job.payload.job, job.payload.matchScore, requestId, {
+          channels: pendingChannels,
+        })
       );
+      if (service.env?.JOB_DB && requestId) {
+        for (const [ch, chResult] of Object.entries(delivery.results || {})) {
+          if (chResult?.sent !== true) continue;
+          await saveDeliveryReceipt(service.env.JOB_DB, {
+            id: `approval-channel:${requestId}:${ch}`,
+            eventType: `approval_${ch}`,
+            data: { requestId },
+            channels: [ch],
+            status: 'success',
+            results: { [ch]: chResult },
+          });
+        }
+      }
+      return delivery;
+    }
     default:
       throw new Error(`Unknown notification type: ${job.type}`);
   }

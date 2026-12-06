@@ -1,7 +1,7 @@
 /**
  * Notification Service for Job Dashboard
- * Dual-channel support: Telegram Bot API + automation webhooks
- * Features: Approval gates, action buttons, notification history, preferences
+ * Dual-channel support: Slack (Bot API / Incoming Webhook) + automation webhooks
+ * Features: Approval gates, interactive buttons, notification history, preferences
  */
 
 import { TokenBucketRateLimiter } from '@resume/shared/rate-limit';
@@ -11,10 +11,11 @@ import {
   NotificationEvent,
 } from './notifications/constants.js';
 import {
-  answerCallbackQuery,
   checkRateLimit,
+  hasSlackConfig,
   recordMessageSent,
-  sendTelegramNotification as deliverTelegramNotification,
+  respondToSlackResponseUrl,
+  sendSlackNotification as deliverSlackNotification,
   triggerAutomationWebhook,
 } from './notifications/delivery.js';
 import {
@@ -26,7 +27,12 @@ import {
   sendDailySummary,
   sendResumeSync,
 } from './notifications/event-notifications.js';
-import { escapeHtml, sanitizeData, determineStatus } from './notifications/formatters.js';
+import {
+  determineStatus,
+  escapeSlackMrkdwn,
+  formatSlackLink,
+  sanitizeData,
+} from './notifications/formatters.js';
 import {
   getNotificationHistory,
   loadPreferences,
@@ -42,12 +48,12 @@ import {
   handleApproveCommand,
   handleHelpCommand,
   handleRejectCommand,
+  handleSlackCommand,
+  handleSlackInteraction,
   handleStatusCommand,
-  handleTelegramCallback,
-  handleTelegramCommand,
-} from './notifications/telegram-commands.js';
+} from './notifications/slack-commands.js';
 
-export { NotificationEvent, NotificationChannel, escapeHtml };
+export { NotificationEvent, NotificationChannel, escapeSlackMrkdwn, formatSlackLink };
 
 /**
  * @typedef {{
@@ -77,8 +83,10 @@ export { NotificationEvent, NotificationChannel, escapeHtml };
 
 /**
  * @typedef {Record<string, unknown> & {
- *   TELEGRAM_BOT_TOKEN?: string;
- *   TELEGRAM_CHAT_ID?: string | number;
+ *   SLACK_WEBHOOK_URL?: string;
+ *   SLACK_BOT_TOKEN?: string;
+ *   SLACK_CHANNEL_ID?: string;
+ *   SLACK_SIGNING_SECRET?: string;
  *   AUTOMATION_WEBHOOK_URL?: string;
  *   WEBHOOK_URL?: string;
  *   JOB_DB: D1DatabaseLike;
@@ -94,9 +102,13 @@ export class NotificationService {
     /** @type {NotificationEnv} */
     this.env = /** @type {NotificationEnv} */ (env);
     /** @type {string | undefined} */
-    this.telegramToken = env?.TELEGRAM_BOT_TOKEN;
-    /** @type {string | number | undefined} */
-    this.telegramChatId = env?.TELEGRAM_CHAT_ID;
+    this.slackWebhookUrl = env?.SLACK_WEBHOOK_URL;
+    /** @type {string | undefined} */
+    this.slackBotToken = env?.SLACK_BOT_TOKEN;
+    /** @type {string | undefined} */
+    this.slackChannelId = env?.SLACK_CHANNEL_ID;
+    /** @type {string | undefined} */
+    this.slackSigningSecret = env?.SLACK_SIGNING_SECRET;
     /** @type {string | undefined} */
     this.automationWebhookUrl = env?.AUTOMATION_WEBHOOK_URL || env?.WEBHOOK_URL;
     /** @type {TokenBucketRateLimiter} */
@@ -107,12 +119,26 @@ export class NotificationService {
       {
         capacity: 20,
         refillRate: 20 / 60,
-        keyPrefix: 'rate_limit:telegram',
+        keyPrefix: 'rate_limit:slack',
         ttlSeconds: 60,
       }
     );
     /** @type {Record<string, NotificationPreference> & Record<string, unknown>} */
     this.preferences = createDefaultNotificationPreferences();
+    /** @type {boolean} */
+    this._preferencesLoaded = false;
+  }
+
+  /**
+   * @returns {Promise<boolean>}
+   */
+  async ensurePreferencesLoaded() {
+    if (this._preferencesLoaded) return true;
+    const loaded = await this.loadPreferences();
+    if (loaded) {
+      this._preferencesLoaded = true;
+    }
+    return loaded;
   }
 
   /**
@@ -130,10 +156,21 @@ export class NotificationService {
    */
   getChannels(eventType) {
     const preference = this.preferences[eventType];
-    const channels = preference?.channels || [NotificationChannel.TELEGRAM];
-    return channels.filter((channel) => {
-      if (channel === NotificationChannel.TELEGRAM) {
-        return !!(this.telegramToken && this.telegramChatId);
+    const rawChannels = preference?.channels || [NotificationChannel.SLACK];
+    const expanded = [
+      ...new Set(
+        rawChannels.flatMap((ch) => {
+          if (ch === 'telegram') return [NotificationChannel.SLACK];
+          if (ch === NotificationChannel.BOTH) {
+            return [NotificationChannel.SLACK, NotificationChannel.WEBHOOK];
+          }
+          return [ch];
+        })
+      ),
+    ];
+    return expanded.filter((channel) => {
+      if (channel === NotificationChannel.SLACK) {
+        return hasSlackConfig(this);
       }
       if (channel === NotificationChannel.WEBHOOK) {
         return !!this.automationWebhookUrl;
@@ -143,25 +180,25 @@ export class NotificationService {
   }
 
   /**
-   * @param {string | number} chatId
+   * @param {string | number} key
    * @returns {Promise<unknown>}
    */
-  async checkRateLimit(chatId) {
-    return checkRateLimit(this, chatId);
+  async checkRateLimit(key) {
+    return checkRateLimit(this, key);
   }
 
   /**
-   * @param {string | number} chatId
+   * @param {string | number} key
    * @returns {Promise<void>}
    */
-  async recordMessageSent(chatId) {
-    return recordMessageSent(this, chatId);
+  async recordMessageSent(key) {
+    return recordMessageSent(this, key);
   }
 
   /**
    * @param {string} eventType
    * @param {Record<string, unknown>} data
-   * @param {Record<string, unknown>} [options]
+   * @param {import('./notifications/event-notifications.js').NotifyOptions} [options]
    * @returns {Promise<unknown>}
    */
   async notify(eventType, data, options = {}) {
@@ -172,10 +209,11 @@ export class NotificationService {
    * @param {Record<string, unknown>} job
    * @param {number} matchScore
    * @param {string} applicationId
+   * @param {import('./notifications/event-notifications.js').NotifyOptions} [options]
    * @returns {Promise<unknown>}
    */
-  async sendApprovalRequest(job, matchScore, applicationId) {
-    return sendApprovalRequest(this, job, matchScore, applicationId);
+  async sendApprovalRequest(job, matchScore, applicationId, options = {}) {
+    return sendApprovalRequest(this, job, matchScore, applicationId, options);
   }
 
   /**
@@ -227,12 +265,12 @@ export class NotificationService {
   }
 
   /**
-   * @param {Parameters<typeof deliverTelegramNotification>[1]} data
-   * @param {Parameters<typeof deliverTelegramNotification>[2]} [options]
-   * @returns {ReturnType<typeof deliverTelegramNotification>}
+   * @param {Parameters<typeof deliverSlackNotification>[1]} data
+   * @param {Parameters<typeof deliverSlackNotification>[2]} [options]
+   * @returns {ReturnType<typeof deliverSlackNotification>}
    */
-  async sendTelegramNotification(data, options = {}) {
-    return deliverTelegramNotification(this, data, options);
+  async sendSlackNotification(data, options = {}) {
+    return deliverSlackNotification(this, data, options);
   }
 
   /**
@@ -247,53 +285,53 @@ export class NotificationService {
   /**
    * @param {string} command
    * @param {string[]} args
-   * @param {import('./notifications/telegram-commands.js').TelegramMessage} message
+   * @param {import('./notifications/slack-commands.js').SlackCommandPayload} [payload]
    * @returns {Promise<unknown>}
    */
-  async handleTelegramCommand(command, args, message) {
-    return handleTelegramCommand(this, command, args, message);
+  async handleSlackCommand(command, args, payload) {
+    return handleSlackCommand(this, command, args, payload);
   }
 
   /**
-   * @param {import('./notifications/telegram-commands.js').TelegramCallbackQuery} query
+   * @param {import('./notifications/slack-commands.js').SlackInteractionPayload} payload
    * @returns {Promise<unknown>}
    */
-  async handleTelegramCallback(query) {
-    return handleTelegramCallback(this, query);
+  async handleSlackInteraction(payload) {
+    return handleSlackInteraction(this, payload);
   }
 
   /**
-   * @param {string | number | undefined} [chatId]
+   * @param {import('./notifications/slack-commands.js').SlackCommandPayload} [payload]
    * @returns {Promise<unknown>}
    */
-  async handleStatusCommand(chatId) {
-    return handleStatusCommand(this, chatId);
+  async handleStatusCommand(payload) {
+    return handleStatusCommand(this, payload);
   }
 
   /**
-   * @param {string | number | undefined} chatId
+   * @param {import('./notifications/slack-commands.js').SlackCommandPayload | undefined} payload
    * @param {string[]} args
    * @returns {Promise<unknown>}
    */
-  async handleApproveCommand(chatId, args) {
-    return handleApproveCommand(this, chatId, args);
+  async handleApproveCommand(payload, args) {
+    return handleApproveCommand(this, payload, args);
   }
 
   /**
-   * @param {string | number | undefined} chatId
+   * @param {import('./notifications/slack-commands.js').SlackCommandPayload | undefined} payload
    * @param {string[]} args
    * @returns {Promise<unknown>}
    */
-  async handleRejectCommand(chatId, args) {
-    return handleRejectCommand(this, chatId, args);
+  async handleRejectCommand(payload, args) {
+    return handleRejectCommand(this, payload, args);
   }
 
   /**
-   * @param {string | number | undefined} [chatId]
+   * @param {import('./notifications/slack-commands.js').SlackCommandPayload} [payload]
    * @returns {Promise<unknown>}
    */
-  async handleHelpCommand(chatId) {
-    return handleHelpCommand(this, chatId);
+  async handleHelpCommand(payload) {
+    return handleHelpCommand(this, payload);
   }
 
   /**
@@ -321,12 +359,12 @@ export class NotificationService {
   }
 
   /**
-   * @param {string} callbackQueryId
-   * @param {string} [text]
+   * @param {string | undefined} responseUrl
+   * @param {Record<string, unknown>} payload
    * @returns {Promise<unknown>}
    */
-  async answerCallbackQuery(callbackQueryId, text) {
-    return answerCallbackQuery(this, callbackQueryId, text);
+  async respondToSlackResponseUrl(responseUrl, payload) {
+    return respondToSlackResponseUrl(responseUrl, payload);
   }
 
   /**
@@ -355,7 +393,7 @@ export class NotificationService {
   }
 
   /**
-   * @returns {Promise<unknown>}
+   * @returns {Promise<boolean>}
    */
   async loadPreferences() {
     return loadPreferences(this);
@@ -380,11 +418,12 @@ export class NotificationService {
 
 /**
  * @param {NotificationEnv} env
- * @param {Parameters<typeof deliverTelegramNotification>[1]} message
- * @returns {ReturnType<typeof deliverTelegramNotification>}
+ * @param {Parameters<typeof deliverSlackNotification>[1]} message
+ * @param {Parameters<typeof deliverSlackNotification>[2]} [options]
+ * @returns {ReturnType<typeof deliverSlackNotification>}
  */
-export async function sendTelegramNotification(env, message) {
-  return new NotificationService(env).sendTelegramNotification(message);
+export async function sendSlackNotification(env, message, options = {}) {
+  return new NotificationService(env).sendSlackNotification(message, options);
 }
 
 export default NotificationService;
