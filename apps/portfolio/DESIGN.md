@@ -427,8 +427,8 @@ tests depend on them.
   `--narrow` top-to-bottom), each `role="img"` with its own `<title>`/`<desc>`.
 - **Data**: a `diagram` spec on the project in the SSoT; nodes name only components that the
   project's own text mentions. Edge labels are localized; tech names stay identical. Labels
-  are offset from their line and carry a `--bg-card` halo so the line never cuts through
-  the text.
+  sit inside a `--bg-primary` backdrop pill (`edge__label-bg`) painted above all paths so lines
+  never cut through text.
 - **Layout**: SVGs render at intrinsic size (`max-width: 100%`) so text keeps one scale.
   Featured cards place the narrow variant in a right column from 1024px; tablets show the
   wide variant below the notes; phones show the narrow variant. The wide variant spaces its
@@ -465,12 +465,13 @@ tests depend on them.
   link returns to the case's original fragment.
 - **Overlay body**: overview, available outcomes, architecture and tools use localized
   headings. Empty outcomes and component sections are omitted.
-- **Architecture**: linear project diagrams render as an ordered step list
-  (`ol.architecture-steps > li.architecture-step`) at every width, with a down-arrow
+- **Architecture**: case-study diagrams render server-side and in dialogs as an ordered step
+  list (`ol.architecture-steps > li.architecture-step`) at every width, with a down-arrow
   connector between steps and any text written between two boxes shown as that connector's
   caption. Captions sit on their own row above the step and wrap rather than being cut off.
-  A terminal fork groups sibling outputs under their source in both views. Captioned and
-  continuing forks retain the original diagram. A single box also keeps its original layout.
+  Terminal and continuing forks group sibling outputs in inset branch cards under their source
+  in both views (`ul.architecture-outputs`, with vertical `ol.architecture-branch-steps` chains
+  for continuing branches). Unstructured or single-box diagrams fall back to the monospace box.
 - **Motion**: native case rows render immediately without entrance animation.
 - **Dialog**: the overlay is the single scroll owner and the panel clips. The close control is
   a sticky in-flow 44px button (safe-area aware), visible at every scroll position. Opening
@@ -578,14 +579,20 @@ tests depend on them.
   threshold, time window, count mode (failures or distinct accounts), service-account exception
   and repeat-alert suppression, plus presets. From 768px the preset group spans the row and
   the time window and count mode sit side by side under it; from 1024px the three groups share
-  a row, where time window and count mode keep their options on one line and the preset group
-  wraps first. The time-window label carries the unit (KO 시간 창 (분)) and its options are bare
-  numbers. Each source row puts its timeline beside the row text from 1024px and under it
-  below that; on a phone the address and the verdict share the first line of a row and the
-  description and ground truth run under them at full width. Output, in this order: the summary
-  (attacks detected and missed, false alerts, alerts sent) right under the controls, so a change
-  shows where it was made; a timeline with one row per source and its verdict (detected, missed,
-  false alert, quiet); the legend of the timeline; and the equivalent SPL with its throttle
+  the top row with balanced spacing, and the threshold slider shares the second row with the two
+  switches aligned to the same `--control-min` baseline. The time-window label carries the unit
+  (KO 시간 창 (분)) and its five bare-number options keep equal tabular widths (fitting one row
+  down to 320px). Each source row puts its timeline beside the row text from 1024px and under it
+  below that; from 768px the fixed-width address (`--lab-det-addr-width`), ground truth and
+  verdict align on the first line while the activity description spans the full info width
+  beneath them so verdict changes never reflow prose; on a phone the address and the verdict
+  share the first line of a row and the description and ground truth run under them at full
+  width. Output, in this order: the summary (attacks detected and missed, false alerts, alerts
+  sent) right under the controls, so a change shows where it was made; a timeline with an axis
+  header (`0m`–`60m` aligned to the padded track coordinates so boundary marks at `0m` and `60m`
+  never clip), one row per source and its verdict (detected, missed, false alert, quiet), and
+  aspect-preserving non-scaling-stroke marks; a visual swatch legend aligned to the track
+  symbols (with a screen-reader sentence equivalent); and the equivalent SPL with its throttle
   settings. The simulation uses the same fixed buckets
   the SPL shows. A published rule source, when supplied by the matching public project,
   opens from below the result in a new tab.

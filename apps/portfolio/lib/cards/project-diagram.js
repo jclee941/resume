@@ -35,6 +35,18 @@ function estWidth(text) {
   return 32 + Array.from(text).reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8), 0);
 }
 
+/** @param {string} text */
+function estEdgeLabelWidth(text) {
+  const chars = Array.from(text);
+  const isCjk = chars.some((ch) => ch.charCodeAt(0) > 255);
+  const glyphs = chars.reduce((sum, ch) => {
+    if (ch.charCodeAt(0) > 255) return sum + 12.5;
+    if (isCjk) return sum + (ch === ' ' ? 4 : 7);
+    return sum + 8;
+  }, 0);
+  return Math.ceil(glyphs + 14);
+}
+
 /** @param {DiagramSpec} spec */
 function validateDiagramSpec(spec) {
   if (!spec || !Array.isArray(spec.nodes) || !Array.isArray(spec.edges))
@@ -250,10 +262,10 @@ function renderEdgeLabels(edges, node, isWide) {
       anchor = 'start';
     }
 
-    const pillW = Math.max(28, estWidth(e.label) - 18);
-    const pillH = 18;
-    const pillX = anchor === 'middle' ? lx - pillW / 2 : lx - 6;
-    const pillY = ly - 13;
+    const pillW = Math.max(28, estEdgeLabelWidth(e.label));
+    const pillH = 20;
+    const pillX = anchor === 'middle' ? lx - pillW / 2 : lx - 7;
+    const pillY = ly - 14;
     rendered.push(
       `<rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="4" class="edge__label-bg" />` +
         `<text x="${lx}" y="${ly}" class="${textClass('edge__label', e.label)}" text-anchor="${anchor}">${escapeHtml(e.label)}</text>`

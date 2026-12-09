@@ -109,6 +109,12 @@
   --measure-closing: 62ch;
   --measure-timeline: 46em;
   --measure-lab-en: 34em;
+  --lab-det-window-width: 3.125rem;
+  --lab-det-addr-width: 7.5rem;
+  --lab-det-threshold-min: 14rem;
+  --lab-det-readout-width: 2.75rem;
+  --lab-det-track-inset: 2%;
+  --lab-det-fail-opacity: 0.58;
   --check-inline-width: 0.35em;
   --check-inline-height: 0.65em;
   --check-inline-lift: -0.1em;

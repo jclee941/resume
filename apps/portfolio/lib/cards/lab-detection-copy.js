@@ -20,15 +20,26 @@ module.exports = {
     window: copy('시간\u00a0창\u00a0(분)', 'Time window (min)', '時間幅（分）'),
     mode: copy('집계\u00a0방식', 'Count mode', '集計方式'),
     exception: copy(
-      '서비스\u00a0계정\u00a0예외 \u2028(svc-batch)',
-      'Service\u00a0account\u00a0exception \u2028(svc-batch)',
-      'サービスアカウントの除外 \u2028（svc-batch）'
+      '서비스\u00a0계정\u00a0예외\u2028(svc-batch)',
+      'Service\u00a0account\u00a0exception\u2028(svc-batch)',
+      'サービスアカウントの除外\u2028(svc-batch)'
     ),
     suppression: copy(
-      '반복\u00a0경보\u00a0억제 \u2028(30분)',
-      'Repeat-alert\u00a0suppression \u2028(30\u00a0min)',
-      '繰り返しアラートの抑制 \u2028（30分）'
+      '반복\u00a0경보\u00a0억제\u2028(30분)',
+      'Repeat-alert\u00a0suppression\u2028(30\u00a0min)',
+      '繰り返しアラートの抑制\u2028(30分)'
     ),
+  },
+  axisHeader: {
+    source: copy('출발지 · 활동', 'Source · Activity', '送信元・活動'),
+    verdict: copy('판정', 'Verdict', '判定'),
+  },
+  legendItems: {
+    fail: copy('실패', 'Failure', '失敗'),
+    ok: copy('성공', 'Success', '成功'),
+    bucket: copy('조건\u00a0충족\u00a0창', 'Triggered\u00a0window', '条件一致幅'),
+    alert: copy('경보\u00a0발송', 'Sent\u00a0alert', 'アラート送信'),
+    unit: copy('가로축:\u00a0분', 'Axis:\u00a0minutes', '横軸:\u00a0分'),
   },
   /** @type {Record<string, LabCopy>} */
   presets: {
@@ -71,7 +82,7 @@ module.exports = {
       '20個のアカウントへのパスワードスプレー'
     ),
     slow: copy(
-      '한\u00a0계정(backup-admin)에 6분마다\u00a0한\u00a0번\u00a0시도하는\u00a0저속\u00a0공격',
+      '한\u00a0계정(backup-admin)에 6분마다\u00a0한\u00a0번 시도하는\u00a0저속\u00a0공격',
       'Low and slow on one account (backup-admin), one attempt every 6 minutes',
       '1つのアカウント\u200b（backup-admin）に\u200b6分ごとに1回試す低速な攻撃'
     ),
@@ -118,17 +129,17 @@ module.exports = {
       '攻撃{total}件のうち{detected}件を検知し、{missed}件を見逃しました。'
     ),
     'false-zero': copy(
-      '정상\u00a0활동에서는\u00a0오탐이\u00a0없었습니다.',
+      '정상\u00a0활동에서는 오탐이\u00a0없었습니다.',
       'No normal activity raised an alert.',
       '正常な操作の誤検知はありません。'
     ),
     'false-one': copy(
-      '정상\u00a0활동에서\u00a0오탐이\u00a01건\u00a0있었습니다.',
+      '정상\u00a0활동에서 오탐이\u00a01건\u00a0있었습니다.',
       'Normal activity raised one\u00a0false\u00a0alert.',
       '正常な操作の誤検知は1件です。'
     ),
     'false-many': copy(
-      '정상\u00a0활동에서\u00a0오탐이\u00a0{false}건\u00a0있었습니다.',
+      '정상\u00a0활동에서 오탐이\u00a0{false}건\u00a0있었습니다.',
       'Normal activity raised {false}\u00a0false\u00a0alerts.',
       '正常な操作の誤検知は{false}件です。'
     ),

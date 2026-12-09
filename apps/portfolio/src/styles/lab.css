@@ -217,7 +217,6 @@ html:lang(en)
       .lab-field__error,
       .lab-fw__findings li,
       .lab-det-row__what,
-      .lab-det-row__truth,
       .lab-headers__message
     ) {
     font-size: var(--text-base);
