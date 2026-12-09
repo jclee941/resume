@@ -112,7 +112,7 @@ describe('job-dashboard route modules', () => {
         ],
       },
       admin: {
-        count: 12,
+        count: 14,
         patterns: [
           '/api/diagnostics/bindings',
           '/api/applications/sync',
@@ -124,6 +124,8 @@ describe('job-dashboard route modules', () => {
           '/api/queue/status',
           '/api/wanted/refresh-session',
           '/api/jobkorea/refresh-session',
+          '/api/remember/refresh-session',
+          '/api/remember/mfa/verify',
         ],
       },
     };
@@ -151,14 +153,14 @@ describe('job-dashboard route modules', () => {
   });
 
   describe('total route count across all modules', () => {
-    test('all modules together register exactly 57 routes', () => {
+    test('all modules together register exactly 59 routes', () => {
       let totalRoutes = 0;
       for (const mod of modules) {
         const src = fs.readFileSync(path.join(ROUTES_DIR, `${mod}.js`), 'utf8');
         const routeCalls = src.match(/router\.(get|post|put|delete)\(/g) || [];
         totalRoutes += routeCalls.length;
       }
-      expect(totalRoutes).toBe(57);
+      expect(totalRoutes).toBe(59);
     });
   });
 });

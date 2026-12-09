@@ -9,6 +9,8 @@ import {
 } from '../handlers/public-jobs/list-operation.js';
 import { refreshWantedSession } from '../handlers/wanted/mint-session.js';
 import { refreshJobKoreaSession } from '../handlers/jobkorea/mint-session.js';
+import { refreshRememberSession } from '../services/remember/remember-session.js';
+import { completeRememberMfa } from '../services/remember/remember-mfa.js';
 import { enqueueTask } from '../queues/queue-enqueuer.js';
 import { getQueueCapability, parseQueueRequest, QUEUE_NAME } from '../queues/queue-request.js';
 
@@ -19,12 +21,16 @@ import { getQueueCapability, parseQueueRequest, QUEUE_NAME } from '../queues/que
  *   & Parameters<typeof smokeCookiesFor>[0]
  *   & Parameters<typeof refreshWantedSession>[0]
  *   & Parameters<typeof refreshJobKoreaSession>[0]
+ *   & Parameters<typeof refreshRememberSession>[0]
  *   & Parameters<typeof handleApplicationHistorySync>[0]
  *   & Parameters<typeof handlePublicJobsCollect>[0]
  *   & Parameters<typeof handleListDiscoveredJobs>[0]
  *   & Parameters<typeof enqueueTask>[0]
  *   & NonNullable<Parameters<typeof getQueueCapability>[0]>
- *   & { JOB_DB: Parameters<typeof getConfig>[0] }} AdminEnv
+ *   & {
+ *       JOB_DB: Parameters<typeof getConfig>[0];
+ *       RESUME_SYNC_WORKFLOW?: { create(options?: { params?: unknown }): Promise<{ id: string }> };
+ *     }} AdminEnv
  *
  * @typedef {{
  *   get(path: string, handler: RouteHandler): void;
@@ -136,4 +142,94 @@ export function registerAdminRoutes(router, ctx) {
     const r = await refreshJobKoreaSession(env);
     return jsonResponse(r, r.ok ? 200 : 502);
   });
+
+  // Mint a fresh Remember session token and store it in KV as `auth:remember`.
+  // When Remember requires SMS MFA, starts an encrypted challenge in KV, sends
+  // one SMS OTP, notifies Slack, and returns 202 so the caller can complete it.
+  router.post('/api/remember/refresh-session', async () => {
+    const r = await refreshRememberSession(env);
+    return jsonResponse(r, rememberRefreshStatus(r));
+  });
+
+  router.post('/api/remember/mfa/verify', async (req) => {
+    /** @type {{ code?: unknown; triggerSync?: unknown } | null} */
+    let body;
+    try {
+      body = /** @type {{ code?: unknown; triggerSync?: unknown } | null} */ (await req.json());
+    } catch {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_JSON', error: 'Request body must be valid JSON' },
+        400
+      );
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_JSON', error: 'Request body must be a JSON object' },
+        400
+      );
+    }
+    if (body.triggerSync !== undefined && typeof body.triggerSync !== 'boolean') {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_TRIGGER_SYNC', error: 'triggerSync must be a boolean' },
+        400
+      );
+    }
+    const code = typeof body.code === 'string' ? body.code : '';
+    const triggerSync = body.triggerSync !== false;
+    const result = await completeRememberMfa(env, code);
+    if (!result.ok) {
+      return jsonResponse(result, rememberMfaErrorStatus(result));
+    }
+    if (!triggerSync || !env.RESUME_SYNC_WORKFLOW) {
+      return jsonResponse(result, 200);
+    }
+    try {
+      const instance = await env.RESUME_SYNC_WORKFLOW.create({
+        params: { platforms: ['remember'], dryRun: false, source: 'remember-mfa' },
+      });
+      return jsonResponse({ ...result, syncInstanceId: instance.id }, 200);
+    } catch (error) {
+      const syncError = error instanceof Error ? error.message : String(error);
+      log.error('Remember resume sync trigger after MFA failed', { error: syncError });
+      return jsonResponse({ ...result, syncError }, 200);
+    }
+  });
+}
+
+/**
+ * @param {{ ok: boolean; mfaInitiated?: boolean; limitReached?: boolean; code?: string }} result
+ * @returns {number}
+ */
+function rememberRefreshStatus(result) {
+  if (result.ok) return 200;
+  if (result.mfaInitiated) return 202;
+  if (
+    result.limitReached ||
+    result.code === 'REMEMBER_MFA_SEND_LIMIT' ||
+    result.code === 'REMEMBER_MFA_MAX_ATTEMPTS'
+  ) {
+    return 429;
+  }
+  if (result.code === 'REMEMBER_MFA_NOT_CONFIGURED') return 503;
+  return 502;
+}
+
+/**
+ * @param {{ code: string; upstreamStatus?: number; rejected?: boolean; challengeCleared?: boolean }} result
+ * @returns {number}
+ */
+function rememberMfaErrorStatus({ code, upstreamStatus, rejected, challengeCleared }) {
+  if (code === 'REMEMBER_MFA_INVALID_CODE') return 400;
+  if (code === 'REMEMBER_MFA_MAX_ATTEMPTS') return 429;
+  if (code === 'REMEMBER_MFA_NO_CHALLENGE' || code === 'REMEMBER_MFA_EXPIRED' || challengeCleared) {
+    return 409;
+  }
+  if (code === 'REMEMBER_MFA_NOT_CONFIGURED') return 503;
+  if (
+    rejected ||
+    (typeof upstreamStatus === 'number' && upstreamStatus >= 400 && upstreamStatus < 500)
+  ) {
+    return 422;
+  }
+  return 502;
 }

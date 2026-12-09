@@ -167,4 +167,9 @@ describe('auth-service mintSessionToken / verifySessionToken (P1-5)', () => {
     expect(enqueueRequiresAuth).toBe(true);
     expect(statusRequiresAuth).toBe(false);
   });
+
+  test('requiresAuth protects Remember refresh and MFA verify endpoints', () => {
+    expect(auth.requiresAuth('/api/remember/refresh-session')).toBe(true);
+    expect(auth.requiresAuth('/api/remember/mfa/verify')).toBe(true);
+  });
 });

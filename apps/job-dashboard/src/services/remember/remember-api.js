@@ -11,6 +11,30 @@ export const REMEMBER_API_URL = 'https://api.rememberapp.co.kr/v2';
 export const REMEMBER_CAREER_API_URL = 'https://career-api.rememberapp.co.kr';
 export const REMEMBER_PROFILE_API_URL = 'https://open-profile-api.rememberapp.co.kr';
 export const REMEMBER_CAREER_URL = 'https://career.rememberapp.co.kr';
+export const AUTH_REMEMBER_KEY = 'auth:remember';
+export const REMEMBER_SESSION_TTL_S = 60 * 60 * 24 * 12;
+
+/**
+ * Shared request headers for Remember web/API auth & MFA endpoints.
+ * @param {string} [deviceId]
+ * @param {string} [referer]
+ * @returns {Record<string, string>}
+ */
+export function rememberAuthHeaders(
+  deviceId,
+  referer = `${REMEMBER_WEB_URL}/onboarding/login/withEmail`
+) {
+  return {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    'Accept-Language': 'ko-KR',
+    Package: 'kr.co.rememberapp',
+    Origin: REMEMBER_WEB_URL,
+    Referer: referer,
+    'User-Agent': DEFAULT_USER_AGENT,
+    ...(deviceId ? { Cookie: `_remember_device_id=${deviceId}` } : {}),
+  };
+}
 
 export class RememberApiError extends Error {
   /**
@@ -78,7 +102,7 @@ export async function rememberRequest(
  * @param {string} text
  * @returns {any}
  */
-function parseJson(text) {
+export function parseJson(text) {
   if (!text) return null;
   try {
     return JSON.parse(text);

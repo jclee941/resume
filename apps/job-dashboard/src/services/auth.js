@@ -20,6 +20,7 @@ const ADMIN_ROUTES = [
   '/api/browser',
   '/api/wanted',
   '/api/jobkorea',
+  '/api/remember',
   '/api/public-jobs',
 ];
 

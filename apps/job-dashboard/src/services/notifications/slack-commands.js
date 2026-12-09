@@ -3,7 +3,11 @@ import {
   rejectApplication,
   viewApplicationDetails,
 } from './application-actions.js';
+import { completeRememberMfa } from '../remember/remember-mfa.js';
+import { refreshRememberSession } from '../remember/remember-session.js';
 import { respondToSlackResponseUrl, sendSlackNotification } from './delivery.js';
+
+export const SLACK_MFA_PUSHBULLET_TIMEOUT_MS = 15_000;
 
 /**
  * @typedef {{
@@ -24,7 +28,14 @@ import { respondToSlackResponseUrl, sendSlackNotification } from './delivery.js'
 
 /**
  * @typedef {Object} NotificationCommandService
- * @property {{ JOB_DB: D1DatabaseLike; SESSIONS: KvNamespaceLike }} env
+ * @property {{
+ *   JOB_DB: D1DatabaseLike;
+ *   SESSIONS: KvNamespaceLike;
+ *   REMEMBER_DEVICE_ID?: string;
+ *   ENCRYPTION_KEY?: string;
+ *   RESUME_SYNC_WORKFLOW?: { create(options?: { params?: unknown }): Promise<{ id: string }> };
+ *   [key: string]: unknown;
+ * }} env
  * @property {string} [slackWebhookUrl]
  * @property {string} [slackBotToken]
  * @property {string} [slackChannelId]
@@ -97,6 +108,10 @@ export async function handleSlackCommand(service, command, args, payload = {}) {
       return handleApproveCommand(service, payload, args);
     case 'reject':
       return handleRejectCommand(service, payload, args);
+    case 'mfa':
+    case 'remember_mfa':
+    case 'remember-mfa':
+      return handleRememberMfaCommand(service, payload, args);
     case 'help':
       return handleHelpCommand(service, payload);
     default:
@@ -271,6 +286,99 @@ export async function handleRejectCommand(service, payload, args) {
 }
 
 /**
+ * Start a Remember session refresh / SMS MFA OTP or verify a pending code from Slack without
+ * echoing the OTP code.
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload | undefined} payload
+ * @param {string[]} args
+ * @returns {Promise<unknown>}
+ */
+export async function handleRememberMfaCommand(service, payload, args) {
+  const input = typeof args[0] === 'string' ? args[0].trim() : '';
+  if (!input) {
+    return replyToCommand(service, payload, '⚠️ Usage: /mfa start | <4-8 digit code> [--no-sync]');
+  }
+  const flag = typeof args[1] === 'string' ? args[1].trim().toLowerCase() : '';
+  if (flag && flag !== '--no-sync' && flag !== 'no-sync') {
+    return replyToCommand(service, payload, '⚠️ Usage: /mfa start | <4-8 digit code> [--no-sync]');
+  }
+  const skipSync = flag === '--no-sync' || flag === 'no-sync';
+
+  try {
+    if (input.toLowerCase() === 'start' || input.toLowerCase() === 'refresh') {
+      const remEnv = /** @type {import('../remember/remember-session.js').RememberEnv} */ (
+        /** @type {unknown} */ (service.env)
+      );
+      const r = await refreshRememberSession(remEnv, {
+        pushbulletWait: {
+          timeoutMs: SLACK_MFA_PUSHBULLET_TIMEOUT_MS,
+          intervalMs: 2_000,
+          requestTimeoutMs: 4_000,
+        },
+      });
+      if (r.ok) {
+        const viaPushbullet = r.mfaCompleted ? ' via Pushbullet MFA' : '';
+        return replyToCommand(
+          service,
+          payload,
+          `✅ Remember session refreshed${viaPushbullet} (${r.key}).`
+        );
+      }
+      if (r.mfaInitiated) {
+        const phoneSuffix = r.maskedPhone ? ` (${r.maskedPhone})` : '';
+        return replyToCommand(
+          service,
+          payload,
+          `📱 Remember SMS OTP challenge active${phoneSuffix}. Reply \`/mfa <code>\`.`
+        );
+      }
+      return replyToCommand(
+        service,
+        payload,
+        `❌ Remember refresh failed (${r.code || 'ERROR'}): ${r.error}`
+      );
+    }
+
+    const mfaEnv = /** @type {import('../remember/remember-mfa.js').RememberMfaEnv} */ (
+      /** @type {unknown} */ (service.env)
+    );
+    const result = await completeRememberMfa(mfaEnv, input);
+    if (!result.ok) {
+      return replyToCommand(
+        service,
+        payload,
+        `❌ Remember MFA failed (${result.code}): ${result.error}`
+      );
+    }
+
+    let syncDetail = '';
+    const syncWorkflow = service.env.RESUME_SYNC_WORKFLOW;
+    if (skipSync) {
+      syncDetail = ' (sync skipped)';
+    } else if (syncWorkflow) {
+      try {
+        const instance = await syncWorkflow.create({
+          params: { platforms: ['remember'], dryRun: false, source: 'remember-mfa' },
+        });
+        syncDetail = `\n🔄 Remember resume sync started: \`${instance.id}\``;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        syncDetail = `\n⚠️ Session stored, but resume sync start failed: ${message}`;
+      }
+    }
+
+    return replyToCommand(
+      service,
+      payload,
+      `✅ Remember MFA verified and session saved (${result.key}).${syncDetail}`
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return replyToCommand(service, payload, `❌ Remember MFA error: ${message}`);
+  }
+}
+
+/**
  * @param {NotificationCommandService} service
  * @param {SlackCommandPayload} [payload]
  * @returns {Promise<unknown>}
@@ -281,6 +389,7 @@ export async function handleHelpCommand(service, payload = {}) {
     "*/status* - Show today's applications\n" +
     '*/approve <id>* - Approve pending application\n' +
     '*/reject <id>* - Reject pending application\n' +
+    '*/mfa start | <code> [--no-sync]* - Request Remember SMS OTP or verify and trigger live sync\n' +
     '*/help* - Show this help message';
 
   return replyToCommand(service, payload, text);

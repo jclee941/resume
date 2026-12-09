@@ -2,7 +2,11 @@ import { afterEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { SlackWebhookHandler } from '../../../handlers/slack-webhook-handler.js';
-import { handleSlackCommand, handleSlackInteraction } from '../slack-commands.js';
+import {
+  SLACK_MFA_PUSHBULLET_TIMEOUT_MS,
+  handleSlackCommand,
+  handleSlackInteraction,
+} from '../slack-commands.js';
 
 const realFetch = globalThis.fetch;
 
@@ -326,5 +330,299 @@ describe('SlackWebhookHandler', () => {
     assert.equal(pending.length, 1);
     await Promise.all(pending);
     assert.deepEqual(writes, [{ status: 'approved', id: 'approval-async-1' }]);
+  });
+
+  it('verifies Remember SMS MFA via /mfa <code>, starts ResumeSyncWorkflow, and never echoes OTP', async () => {
+    const fetchMock = mock.fn(async (url) => {
+      if (String(url).includes('/auths/login/mfa')) {
+        return Response.json({ code: 'ok', data: { device: { token: 'new-rem-tok' } } });
+      }
+      return Response.json({ ok: true });
+    });
+    globalThis.fetch = fetchMock;
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    const challengeCipher = await encrypt(
+      JSON.stringify({
+        verificationToken: 'vt-slack-cmd',
+        maskedPhone: '010-57**-**92',
+        sentAt: now,
+        smsExpiresAt: now + 180_000,
+        tokenExpiresAt: now + 1_800_000,
+      }),
+      { ENCRYPTION_KEY: encKey }
+    );
+    kv.set('remember:mfa:challenge', challengeCipher);
+
+    const startedWorkflows = [];
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+    service.env.RESUME_SYNC_WORKFLOW = {
+      create: async (opts) => {
+        startedWorkflows.push(opts);
+        return { id: 'wf-rem-mfa-1' };
+      },
+    };
+
+    await handleSlackCommand(service, 'mfa', ['987654'], {
+      response_url: 'https://hooks.slack.com/actions/test/mfa',
+    });
+
+    assert.equal(startedWorkflows.length, 1);
+    assert.deepEqual(startedWorkflows[0], {
+      params: { platforms: ['remember'], dryRun: false, source: 'remember-mfa' },
+    });
+    assert.ok(kv.has('auth:remember'));
+    assert.equal(kv.has('remember:mfa:challenge'), false);
+
+    const replyCall = fetchMock.mock.calls.find((c) =>
+      String(c.arguments[0]).includes('hooks.slack.com')
+    );
+    const replyBody = JSON.parse(replyCall.arguments[1].body);
+    assert.match(replyBody.text, /wf-rem-mfa-1/);
+    assert.ok(!replyBody.text.includes('987654'));
+  });
+
+  it('supports /mfa start and rejects missing or invalid OTP without echoing input', async () => {
+    const replies = [];
+    globalThis.fetch = mock.fn(async (_url, init) => {
+      replies.push(JSON.parse(init.body).text);
+      return Response.json({ ok: true });
+    });
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    kv.set(
+      'remember:mfa:challenge',
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-active',
+          maskedPhone: '010-57**-**92',
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+        }),
+        { ENCRYPTION_KEY: encKey }
+      )
+    );
+
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+
+    await handleSlackCommand(service, 'mfa', ['start'], {
+      response_url: 'https://hooks.slack.com/actions/test/start',
+    });
+    assert.match(replies[0], /010-57\*\*-\*\*92/);
+
+    await handleSlackCommand(service, 'mfa', [], {
+      response_url: 'https://hooks.slack.com/actions/test/empty',
+    });
+    assert.match(replies[1], /Usage: \/mfa/);
+
+    await handleSlackCommand(service, 'mfa', ['notdigits'], {
+      response_url: 'https://hooks.slack.com/actions/test/bad',
+    });
+    assert.match(replies[2], /REMEMBER_MFA_INVALID_CODE/);
+    assert.ok(!replies[2].includes('notdigits'));
+  });
+
+  it('announces Pushbullet auto-completion when /mfa start resolves pending challenge via SMS inbox', async () => {
+    const replies = [];
+    const futureS = Math.floor(Date.now() / 1000) + 5;
+    globalThis.fetch = mock.fn(async (url, init) => {
+      const target = String(url);
+      if (target.includes('api.pushbullet.com/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'd-sl', active: true, has_sms: true }] });
+      }
+      if (target.includes('api.pushbullet.com/v2/permanents/')) {
+        return Response.json({
+          encrypted: false,
+          threads: [
+            {
+              id: '1510',
+              latest: {
+                id: 'sl-1',
+                direction: 'incoming',
+                timestamp: futureS,
+                body: '[Web발신]\n[인증번호: 314159] 리멤버 인증번호를 입력해주세요.',
+              },
+            },
+          ],
+        });
+      }
+      if (target.endsWith('/auths/login/mfa')) {
+        return Response.json({ code: 'ok', data: { device: { token: 'slack-pb-tok' } } });
+      }
+      replies.push(JSON.parse(init.body).text);
+      return Response.json({ ok: true });
+    });
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    kv.set(
+      'remember:mfa:challenge',
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-pb-sl',
+          maskedPhone: '010-57**-**92',
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+          pushbulletBaselineIds: { 'd-sl': [] },
+        }),
+        { ENCRYPTION_KEY: encKey }
+      )
+    );
+
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.PUSHBULLET_API_KEY = 'pb-slack-key';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+
+    await handleSlackCommand(service, 'mfa', ['start'], {
+      response_url: 'https://hooks.slack.com/actions/test/pb-start',
+    });
+    assert.match(replies[0], /via Pushbullet MFA/);
+  });
+
+  it('bounds /mfa start Pushbullet wait under waitUntil 30s budget and falls back cleanly on encrypted inbox', async () => {
+    assert.ok(SLACK_MFA_PUSHBULLET_TIMEOUT_MS <= 20_000);
+
+    const responseReplies = [];
+    const channelNotes = [];
+    globalThis.fetch = mock.fn(async (url, init) => {
+      const target = String(url);
+      if (target.includes('api.pushbullet.com/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'd-sl2', active: true, has_sms: true }] });
+      }
+      if (target.includes('api.pushbullet.com/v2/permanents/')) {
+        return Response.json({ encrypted: true, threads: [] });
+      }
+      if (target.endsWith('/auths/login')) {
+        return Response.json({
+          code: 'ok',
+          data: { mfa: { required: true, verification_token: 'vt-sl-fb', expires_in: 1800 } },
+        });
+      }
+      if (target.endsWith('/sessions/mfa/sms')) {
+        return Response.json({
+          code: 'ok',
+          data: { certification: { masked_phone: '010-57**-**92', expires_in: 180 } },
+        });
+      }
+      if (target.includes('hooks.slack.com/actions/test/fb')) {
+        responseReplies.push(JSON.parse(init.body).text);
+        return Response.json({ ok: true });
+      }
+      if (target.includes('hooks.slack.com')) {
+        channelNotes.push(JSON.parse(init.body).text);
+        return Response.json({ ok: true });
+      }
+      return Response.json({ ok: true });
+    });
+
+    const kv = new Map();
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = btoa('0123456789abcdef0123456789abcdef');
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.REMEMBER_EMAIL = 'me@example.com';
+    service.env.REMEMBER_PASSWORD = 'secret';
+    service.env.PUSHBULLET_API_KEY = 'pb-slack-key';
+    service.env.SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/T/B/X';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+
+    await handleSlackCommand(service, 'mfa', ['start'], {
+      response_url: 'https://hooks.slack.com/actions/test/fb',
+    });
+
+    assert.equal(responseReplies.length, 1);
+    assert.match(responseReplies[0], /SMS OTP challenge active/);
+    assert.equal(channelNotes.length, 1);
+    assert.match(channelNotes[0], /PUSHBULLET_ENCRYPTED/);
+  });
+
+  it('supports /mfa <code> --no-sync without triggering ResumeSyncWorkflow', async () => {
+    const replies = [];
+    globalThis.fetch = mock.fn(async (url, init) => {
+      const target = String(url);
+      if (target.endsWith('/auths/login/mfa')) {
+        return Response.json({ code: 'ok', data: { device: { token: 'nosync-tok' } } });
+      }
+      replies.push(JSON.parse(init.body).text);
+      return Response.json({ ok: true });
+    });
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    kv.set(
+      'remember:mfa:challenge',
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-nosync',
+          maskedPhone: null,
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+        }),
+        { ENCRYPTION_KEY: encKey }
+      )
+    );
+
+    const startedWorkflows = [];
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+    service.env.RESUME_SYNC_WORKFLOW = {
+      create: async (opts) => {
+        startedWorkflows.push(opts);
+        return { id: 'should-not-start' };
+      },
+    };
+
+    await handleSlackCommand(service, 'mfa', ['654321', '--no-sync'], {
+      response_url: 'https://hooks.slack.com/actions/test/nosync',
+    });
+
+    assert.equal(startedWorkflows.length, 0);
+    assert.ok(kv.has('auth:remember'));
+    assert.match(replies[0], /sync skipped/);
   });
 });

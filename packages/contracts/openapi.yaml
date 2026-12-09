@@ -1378,6 +1378,104 @@ paths:
               schema:
                 $ref: '#/components/schemas/QueueStatusDisabled'
 
+  /api/remember/refresh-session:
+    post:
+      tags: [Admin]
+      summary: Refresh Remember session (auto-completing SMS MFA via Pushbullet when configured)
+      description: Logs into Remember and stores auth:remember in KV. When MFA is required and PUSHBULLET_API_KEY is configured, automatically reads the SMS OTP via Pushbullet and returns HTTP 200 (mfaCompleted=true). When unconfigured or Pushbullet falls back, leaves an encrypted challenge active, notifies Slack, and returns HTTP 202.
+      operationId: refreshRememberSession
+      responses:
+        '200':
+          description: Remember session minted (directly or via Pushbullet SMS MFA) and stored in KV
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, key, length]
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  key: { type: string }
+                  length: { type: integer }
+                  mfaCompleted: { type: boolean }
+                  mfaSource: { type: string, enum: [pushbullet] }
+        '202':
+          description: Remember requires SMS MFA verification; encrypted challenge active and Slack notified for manual fallback
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, mfaRequired, mfaInitiated, code]
+                properties:
+                  ok: { type: boolean, enum: [false] }
+                  mfaRequired: { type: boolean, enum: [true] }
+                  mfaInitiated: { type: boolean, enum: [true] }
+                  code: { type: string }
+                  maskedPhone: { type: string, nullable: true }
+                  alreadyPending: { type: boolean }
+                  expiresAt: { type: string, format: date-time }
+                  smsExpiresAt: { type: string, format: date-time }
+                  pushbulletFallbackReason: { type: string }
+                  autoVerifyFailed: { type: string }
+                  error: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          description: Daily Remember MFA SMS send limit or maximum auto-verification attempts reached
+        '502':
+          description: Remember login, MFA SMS initiation, or Pushbullet auto-verification failed
+        '503':
+          description: Remember MFA encryption or KV configuration unavailable
+
+  /api/remember/mfa/verify:
+    post:
+      tags: [Admin]
+      summary: Verify Remember SMS MFA OTP, store session in KV, and trigger live Remember sync by default
+      description: Completes a pending Remember SMS MFA challenge and stores auth:remember in KV. By default (triggerSync=true), immediately triggers a live (dryRun=false) ResumeSyncWorkflow for Remember.
+      operationId: verifyRememberMfa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  pattern: '^\d{4,8}$'
+                triggerSync:
+                  type: boolean
+                  default: true
+                  description: Starts a live (dryRun=false) Remember resume sync when true
+      responses:
+        '200':
+          description: MFA verified and session persisted (with optional live ResumeSyncWorkflow id)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, key, length]
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  key: { type: string }
+                  length: { type: integer }
+                  syncInstanceId: { type: string }
+                  syncError: { type: string }
+        '400':
+          description: Malformed JSON body (INVALID_JSON), invalid OTP code format (REMEMBER_MFA_INVALID_CODE), or non-boolean triggerSync (INVALID_TRIGGER_SYNC)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: No active, valid, or unexpired pending MFA challenge (REMEMBER_MFA_NO_CHALLENGE, REMEMBER_MFA_EXPIRED, or invalidated upstream token)
+        '422':
+          description: Remember rejected the verification code (upstream 4xx or 200 with non-ok error code)
+        '429':
+          description: Maximum OTP verification attempts exceeded (REMEMBER_MFA_MAX_ATTEMPTS)
+        '502':
+          description: Upstream Remember MFA verification failed
+        '503':
+          description: Remember MFA storage, encryption, or device configuration missing (REMEMBER_MFA_NOT_CONFIGURED)
+
   /mcp:
     post:
       tags: [MCP]

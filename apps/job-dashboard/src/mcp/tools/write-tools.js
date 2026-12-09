@@ -6,8 +6,8 @@ import { RESUME_SYNC_PLATFORMS } from '../../services/resume-platform-sync/index
 import { registerApiTool, writeHints } from '../tool-kit.js';
 
 const INSTANCE_ID = z.string().min(1).max(128).describe('Application workflow instance id');
-const SESSION_PLATFORMS = ['wanted', 'jobkorea'];
-const HISTORY_PLATFORMS = [...SESSION_PLATFORMS, 'remember'];
+const SESSION_PLATFORMS = ['wanted', 'jobkorea', 'remember'];
+const HISTORY_PLATFORMS = [...SESSION_PLATFORMS];
 
 /**
  * Tools that change state. Each one calls the same route as its REST endpoint,
@@ -118,10 +118,30 @@ export function registerWriteTools(server, api) {
   registerApiTool(server, {
     name: 'refresh_platform_session',
     title: 'Refresh platform session',
-    description: 'Mint a fresh login session for a job platform and store it in KV.',
+    description:
+      'Mint a fresh login session for a job platform and store it in KV. For remember, when PUSHBULLET_API_KEY is configured, automatically reads the SMS OTP via Pushbullet and returns HTTP 200; when unconfigured or Pushbullet falls back, starts an encrypted SMS MFA challenge and returns HTTP 202.',
     inputSchema: z.object({ platform: z.enum(SESSION_PLATFORMS) }),
     annotations: writeHints({ destructive: true, external: true }),
     run: ({ platform }) => api.call('POST', `/api/${platform}/refresh-session`),
+  });
+
+  registerApiTool(server, {
+    name: 'verify_remember_mfa',
+    title: 'Verify Remember SMS MFA',
+    description:
+      'Complete a pending Remember SMS MFA challenge (POST /api/remember/mfa/verify) with the 4-8 digit OTP code and persist auth:remember in KV. When triggerSync is omitted or true (default), triggers a live (dryRun: false) Remember resume sync workflow.',
+    inputSchema: z.object({
+      code: z
+        .string()
+        .regex(/^\d{4,8}$/)
+        .describe('4-8 digit SMS verification code'),
+      triggerSync: z
+        .boolean()
+        .default(true)
+        .describe('Trigger a live (dryRun: false) Remember resume sync on verification success'),
+    }),
+    annotations: writeHints({ destructive: true, external: true }),
+    run: (args) => api.call('POST', '/api/remember/mfa/verify', { body: args }),
   });
 
   registerApiTool(server, {
