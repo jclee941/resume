@@ -7,24 +7,30 @@
  * Cloudflare egress.
  * @module services/remember/remember-session
  */
-import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 import { readPlatformSession, writePlatformSession } from '../platform-session.js';
-import { REMEMBER_WEB_URL, RememberApiError } from './remember-api.js';
+import {
+  AUTH_REMEMBER_KEY,
+  REMEMBER_SESSION_TTL_S,
+  REMEMBER_WEB_URL,
+  RememberApiError,
+  parseJson,
+  rememberAuthHeaders,
+} from './remember-api.js';
 import { rememberFetch } from './remember-fetch.js';
+import {
+  REMEMBER_MFA_REQUIRED,
+  RememberMfaRequiredError,
+  initiateRememberMfa,
+  peekActiveRememberMfaChallenge,
+  sanitizeUpstreamMessage,
+} from './remember-mfa.js';
 
-export const AUTH_REMEMBER_KEY = 'auth:remember';
-export const REMEMBER_SESSION_TTL_S = 60 * 60 * 24 * 12;
+export { AUTH_REMEMBER_KEY, REMEMBER_SESSION_TTL_S };
 
 /**
- * @typedef {{
+ * @typedef {import('./remember-mfa.js').RememberMfaEnv & {
  *   REMEMBER_EMAIL?: string;
  *   REMEMBER_PASSWORD?: string;
- *   REMEMBER_DEVICE_ID?: string;
- *   SESSIONS: { get: Function; put: Function };
- *   ENCRYPTION_KEY?: string;
- *   REMEMBER_BROWSER_ACCOUNT_ID?: string;
- *   REMEMBER_BROWSER_API_TOKEN?: string;
- *   [key: string]: unknown;
  * }} RememberEnv
  */
 
@@ -40,22 +46,22 @@ export async function mintRememberToken(env, { fetchImpl = rememberFetch(env) } 
   }
   const response = await fetchImpl(`${REMEMBER_WEB_URL}/auths/login`, {
     method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'Accept-Language': 'ko-KR',
-      Package: 'kr.co.rememberapp',
-      Origin: REMEMBER_WEB_URL,
-      Referer: `${REMEMBER_WEB_URL}/onboarding/login/withEmail`,
-      'User-Agent': DEFAULT_USER_AGENT,
-      Cookie: `_remember_device_id=${deviceId}`,
-    },
+    headers: rememberAuthHeaders(deviceId),
     body: JSON.stringify({ email, password }),
   });
-  const payload = await response.json().catch(() => null);
+  const payload = parseJson(await response.text());
   if (!response.ok || payload?.code !== 'ok') {
-    const detail = payload?.message ? `: ${payload.message}` : '';
-    throw new Error(`Remember login failed (${response.status} ${payload?.code ?? ''})${detail}`);
+    const detail = sanitizeUpstreamMessage(payload?.message);
+    const suffix = detail ? `: ${detail}` : '';
+    throw new Error(`Remember login failed (${response.status} ${payload?.code ?? ''})${suffix}`);
+  }
+  const mfa = payload?.data?.mfa;
+  if (
+    mfa?.required === true &&
+    typeof mfa.verification_token === 'string' &&
+    mfa.verification_token
+  ) {
+    throw new RememberMfaRequiredError(mfa);
   }
   const token = payload?.data?.device?.token;
   if (typeof token !== 'string' || !token) {
@@ -65,28 +71,169 @@ export async function mintRememberToken(env, { fetchImpl = rememberFetch(env) } 
 }
 
 /**
- * Mint a Remember session and store it encrypted in KV. Never throws.
+ * Mint a Remember session and store it encrypted in KV. When Remember requires SMS MFA, triggers
+ * (or reuses) an encrypted KV challenge unless `initiateMfa: false` is passed (the default for
+ * unattended background callers). Never throws.
  * @param {RememberEnv} env
- * @param {{ fetchImpl?: typeof fetch }} [opts]
- * @returns {Promise<{ ok: true; key: string; length: number } | { ok: false; error: string }>}
+ * @param {{
+ *   fetchImpl?: typeof fetch;
+ *   initiateMfa?: boolean;
+ *   clock?: () => number;
+ *   notify?: (env: RememberEnv, text: string) => Promise<unknown>;
+ * }} [opts]
+ * @returns {Promise<
+ *   | { ok: true; key: string; length: number }
+ *   | {
+ *       ok: false;
+ *       error: string;
+ *       code?: string;
+ *       mfaRequired?: boolean;
+ *       mfaInitiated?: boolean;
+ *       maskedPhone?: string | null;
+ *       alreadyPending?: boolean;
+ *       limitReached?: boolean;
+ *       expiresAt?: string;
+ *       smsExpiresAt?: string;
+ *     }
+ * >}
  */
 export async function refreshRememberSession(env, opts = {}) {
+  if (!env?.SESSIONS?.put) {
+    return { ok: false, error: 'SESSIONS KV binding is required' };
+  }
+  const initiateMfa = opts.initiateMfa !== false;
+  if (initiateMfa && env.ENCRYPTION_KEY) {
+    const active = await peekActiveRememberMfaChallenge(env, { clock: opts.clock });
+    if (active) {
+      return {
+        ok: false,
+        mfaRequired: true,
+        mfaInitiated: true,
+        alreadyPending: true,
+        code: REMEMBER_MFA_REQUIRED,
+        maskedPhone: active.maskedPhone,
+        expiresAt: active.expiresAt,
+        smsExpiresAt: active.smsExpiresAt,
+        error: 'Remember SMS MFA challenge already pending',
+      };
+    }
+  }
+  const fetchImpl = opts.fetchImpl ?? rememberFetch(env);
   try {
-    const token = await mintRememberToken(env, { fetchImpl: opts.fetchImpl ?? rememberFetch(env) });
-    await writePlatformSession(env, 'remember', token, REMEMBER_SESSION_TTL_S);
+    const token = await mintRememberToken(env, { fetchImpl });
+    await writePlatformSession(
+      { SESSIONS: env.SESSIONS, ENCRYPTION_KEY: env.ENCRYPTION_KEY },
+      'remember',
+      token,
+      REMEMBER_SESSION_TTL_S
+    );
     return { ok: true, key: AUTH_REMEMBER_KEY, length: token.length };
   } catch (error) {
+    if (error instanceof RememberMfaRequiredError) {
+      return handleMfaRequiredError(env, error, {
+        fetchImpl,
+        initiateMfa,
+        clock: opts.clock,
+        notify: opts.notify,
+      });
+    }
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
 /**
+ * @param {RememberEnv} env
+ * @param {RememberMfaRequiredError} error
+ * @param {{
+ *   fetchImpl: typeof fetch;
+ *   initiateMfa: boolean;
+ *   clock?: () => number;
+ *   notify?: (env: RememberEnv, text: string) => Promise<unknown>;
+ * }} opts
+ * @returns {Promise<{
+ *   ok: false;
+ *   error: string;
+ *   code: string;
+ *   mfaRequired: true;
+ *   mfaInitiated: boolean;
+ *   maskedPhone?: string | null;
+ *   alreadyPending?: boolean;
+ *   limitReached?: boolean;
+ *   expiresAt?: string;
+ *   smsExpiresAt?: string;
+ * }>}
+ */
+async function handleMfaRequiredError(env, error, opts) {
+  if (!opts.initiateMfa) {
+    return {
+      ok: false,
+      mfaRequired: true,
+      mfaInitiated: false,
+      code: REMEMBER_MFA_REQUIRED,
+      error:
+        'Remember login requires SMS MFA verification; trigger POST /api/remember/refresh-session or Slack /mfa start',
+    };
+  }
+  if (!env?.ENCRYPTION_KEY) {
+    return {
+      ok: false,
+      mfaRequired: true,
+      mfaInitiated: false,
+      code: 'REMEMBER_MFA_NOT_CONFIGURED',
+      error: 'Remember MFA requires ENCRYPTION_KEY',
+    };
+  }
+  try {
+    const mfaState = await initiateRememberMfa(env, error.mfa, {
+      fetchImpl: opts.fetchImpl,
+      clock: opts.clock,
+      notify: opts.notify,
+    });
+    if (mfaState.limitReached) {
+      return {
+        ok: false,
+        mfaRequired: true,
+        mfaInitiated: false,
+        limitReached: true,
+        code: 'REMEMBER_MFA_SEND_LIMIT',
+        error: mfaState.error ?? 'Daily Remember MFA SMS send limit reached',
+      };
+    }
+    return {
+      ok: false,
+      mfaRequired: true,
+      mfaInitiated: true,
+      code: REMEMBER_MFA_REQUIRED,
+      maskedPhone: mfaState.maskedPhone,
+      alreadyPending: mfaState.alreadyPending,
+      ...(mfaState.expiresAt ? { expiresAt: mfaState.expiresAt } : {}),
+      ...(mfaState.smsExpiresAt ? { smsExpiresAt: mfaState.smsExpiresAt } : {}),
+      error: error.message,
+    };
+  } catch (mfaError) {
+    return {
+      ok: false,
+      mfaRequired: true,
+      mfaInitiated: false,
+      code: 'REMEMBER_MFA_SEND_FAILED',
+      error: mfaError instanceof Error ? mfaError.message : String(mfaError),
+    };
+  }
+}
+
+/**
  * Run `fn` with the stored session token, logging in again when KV has none or Remember
- * answers 401 for the stored one.
+ * answers 401 for the stored one. Defaults to `initiateMfa: false` so background syncs do not
+ * send unsolicited 180s SMS codes or burn the daily limit.
  * @template T
  * @param {RememberEnv} env
  * @param {(token: string, fetchImpl: typeof fetch) => Promise<T>} fn
- * @param {{ fetchImpl?: typeof fetch }} [opts]
+ * @param {{
+ *   fetchImpl?: typeof fetch;
+ *   initiateMfa?: boolean;
+ *   clock?: () => number;
+ *   notify?: (env: RememberEnv, text: string) => Promise<unknown>;
+ * }} [opts]
  * @returns {Promise<T>}
  */
 export async function withRememberToken(env, fn, opts = {}) {
@@ -99,8 +246,18 @@ export async function withRememberToken(env, fn, opts = {}) {
       if (!needsRelogin(error)) throw error;
     }
   }
-  const refreshed = await refreshRememberSession(env, { fetchImpl });
-  if (!refreshed.ok) throw new Error(`Remember session refresh failed: ${refreshed.error}`);
+  const refreshed = await refreshRememberSession(env, {
+    fetchImpl,
+    initiateMfa: opts.initiateMfa ?? false,
+    clock: opts.clock,
+    notify: opts.notify,
+  });
+  if (!refreshed.ok) {
+    throw Object.assign(
+      new Error(`Remember session refresh failed: ${refreshed.error}`),
+      refreshed.code ? { code: refreshed.code } : {}
+    );
+  }
   const minted = await readPlatformSession(env, 'remember');
   if (!minted) throw new Error('No Remember session after refresh');
   return fn(minted, fetchImpl);

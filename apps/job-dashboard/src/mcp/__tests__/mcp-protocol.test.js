@@ -30,6 +30,7 @@ const EXPECTED_TOOLS = {
     'start_resume_sync',
     'start_job_crawl',
     'refresh_platform_session',
+    'verify_remember_mfa',
   ],
   otherWrites: [
     'reject_application',

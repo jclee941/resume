@@ -327,4 +327,116 @@ describe('SlackWebhookHandler', () => {
     await Promise.all(pending);
     assert.deepEqual(writes, [{ status: 'approved', id: 'approval-async-1' }]);
   });
+
+  it('verifies Remember SMS MFA via /mfa <code>, starts ResumeSyncWorkflow, and never echoes OTP', async () => {
+    const fetchMock = mock.fn(async (url) => {
+      if (String(url).includes('/auths/login/mfa')) {
+        return Response.json({ code: 'ok', data: { device: { token: 'new-rem-tok' } } });
+      }
+      return Response.json({ ok: true });
+    });
+    globalThis.fetch = fetchMock;
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    const challengeCipher = await encrypt(
+      JSON.stringify({
+        verificationToken: 'vt-slack-cmd',
+        maskedPhone: '010-57**-**92',
+        sentAt: now,
+        smsExpiresAt: now + 180_000,
+        tokenExpiresAt: now + 1_800_000,
+      }),
+      { ENCRYPTION_KEY: encKey }
+    );
+    kv.set('remember:mfa:challenge', challengeCipher);
+
+    const startedWorkflows = [];
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+    service.env.RESUME_SYNC_WORKFLOW = {
+      create: async (opts) => {
+        startedWorkflows.push(opts);
+        return { id: 'wf-rem-mfa-1' };
+      },
+    };
+
+    await handleSlackCommand(service, 'mfa', ['987654'], {
+      response_url: 'https://hooks.slack.com/actions/test/mfa',
+    });
+
+    assert.equal(startedWorkflows.length, 1);
+    assert.deepEqual(startedWorkflows[0], {
+      params: { platforms: ['remember'], dryRun: false, source: 'remember-mfa' },
+    });
+    assert.ok(kv.has('auth:remember'));
+    assert.equal(kv.has('remember:mfa:challenge'), false);
+
+    const replyCall = fetchMock.mock.calls.find((c) =>
+      String(c.arguments[0]).includes('hooks.slack.com')
+    );
+    const replyBody = JSON.parse(replyCall.arguments[1].body);
+    assert.match(replyBody.text, /wf-rem-mfa-1/);
+    assert.ok(!replyBody.text.includes('987654'));
+  });
+
+  it('supports /mfa start and rejects missing or invalid OTP without echoing input', async () => {
+    const replies = [];
+    globalThis.fetch = mock.fn(async (_url, init) => {
+      replies.push(JSON.parse(init.body).text);
+      return Response.json({ ok: true });
+    });
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    kv.set(
+      'remember:mfa:challenge',
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-active',
+          maskedPhone: '010-57**-**92',
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+        }),
+        { ENCRYPTION_KEY: encKey }
+      )
+    );
+
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+
+    await handleSlackCommand(service, 'mfa', ['start'], {
+      response_url: 'https://hooks.slack.com/actions/test/start',
+    });
+    assert.match(replies[0], /010-57\*\*-\*\*92/);
+
+    await handleSlackCommand(service, 'mfa', [], {
+      response_url: 'https://hooks.slack.com/actions/test/empty',
+    });
+    assert.match(replies[1], /Usage: \/mfa/);
+
+    await handleSlackCommand(service, 'mfa', ['notdigits'], {
+      response_url: 'https://hooks.slack.com/actions/test/bad',
+    });
+    assert.match(replies[2], /REMEMBER_MFA_INVALID_CODE/);
+    assert.ok(!replies[2].includes('notdigits'));
+  });
 });

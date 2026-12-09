@@ -304,6 +304,8 @@
     "apps/job-dashboard/src/services/auth-webhook-signature.js",
     "apps/job-dashboard/src/services/linkedin-client.js",
     "apps/job-dashboard/src/services/remember-client.js",
+    "apps/job-dashboard/src/services/remember/remember-mfa.js",
+    "apps/job-dashboard/src/services/remember/remember-session.js",
     "apps/job-dashboard/src/workflows/application/ats-dry-run-client.js",
     "apps/job-dashboard/src/workflows/cleanup.js",
     "apps/job-dashboard/src/workflows/health-check/metrics.js",
