@@ -168,6 +168,12 @@ export function registerAdminRoutes(router, ctx) {
         400
       );
     }
+    if (body.triggerSync !== undefined && typeof body.triggerSync !== 'boolean') {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_TRIGGER_SYNC', error: 'triggerSync must be a boolean' },
+        400
+      );
+    }
     const code = typeof body.code === 'string' ? body.code : '';
     const triggerSync = body.triggerSync !== false;
     const result = await completeRememberMfa(env, code);
@@ -209,15 +215,20 @@ function rememberRefreshStatus(result) {
 }
 
 /**
- * @param {{ code: string; upstreamStatus?: number }} result
+ * @param {{ code: string; upstreamStatus?: number; rejected?: boolean; challengeCleared?: boolean }} result
  * @returns {number}
  */
-function rememberMfaErrorStatus({ code, upstreamStatus }) {
+function rememberMfaErrorStatus({ code, upstreamStatus, rejected, challengeCleared }) {
   if (code === 'REMEMBER_MFA_INVALID_CODE') return 400;
-  if (code === 'REMEMBER_MFA_NO_CHALLENGE' || code === 'REMEMBER_MFA_EXPIRED') return 409;
   if (code === 'REMEMBER_MFA_MAX_ATTEMPTS') return 429;
+  if (code === 'REMEMBER_MFA_NO_CHALLENGE' || code === 'REMEMBER_MFA_EXPIRED' || challengeCleared) {
+    return 409;
+  }
   if (code === 'REMEMBER_MFA_NOT_CONFIGURED') return 503;
-  if (typeof upstreamStatus === 'number' && upstreamStatus >= 400 && upstreamStatus < 500) {
+  if (
+    rejected ||
+    (typeof upstreamStatus === 'number' && upstreamStatus >= 400 && upstreamStatus < 500)
+  ) {
     return 422;
   }
   return 502;

@@ -588,4 +588,87 @@ describe('Remember MFA automation', () => {
     });
     assert.deepEqual(recoveredOk, { status: 'completed', key: 'auth:remember', length: 11 });
   });
+
+  it('distinguishes HTTP 200 JSON error codes from HTTP 200 HTML blocks and rolls back explicit SMS send failures', async () => {
+    const { env, kv, notify } = createEnv();
+    const pbEnv = { ...env, PUSHBULLET_API_KEY: 'pb-test' };
+    const now = 1_796_805_000_000;
+
+    // 1) Four explicit 500 SMS request failures roll back slots so the 5th attempt still sends
+    for (let i = 0; i < MAX_REMEMBER_MFA_SENDS_PER_DAY; i += 1) {
+      await assert.rejects(
+        initiateRememberMfa(
+          pbEnv,
+          { required: true, verification_token: `vt-err-${i}`, expires_in: 1800 },
+          {
+            fetchImpl: async () => Response.json({ code: 'upstream_down' }, { status: 500 }),
+            clock: () => now + i * 1000,
+            notify,
+          }
+        ),
+        /500 upstream_down/
+      );
+    }
+
+    const fifthOk = await initiateRememberMfa(
+      pbEnv,
+      { required: true, verification_token: 'vt-after-rollback', expires_in: 1800 },
+      {
+        deferNotify: true,
+        pushbulletBaselineIds: { 'd-1': [] },
+        fetchImpl: async () =>
+          Response.json({ code: 'ok', data: { certification: { expires_in: 180 } } }),
+        clock: () => now + 10_000,
+        notify,
+      }
+    );
+    assert.equal(fifthOk.sent, true);
+
+    // 2) HTTP 200 non-JSON HTML error does not consume Pushbullet SMS ID or count attempts
+    const pbFetchMsg = async (url) => {
+      if (String(url).endsWith('/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'd-1', active: true, has_sms: true }] });
+      }
+      return Response.json({
+        encrypted: false,
+        threads: [
+          {
+            id: '1510',
+            latest: {
+              id: 'html-retry-msg',
+              direction: 'incoming',
+              timestamp: Math.floor(now / 1000) + 12,
+              body: '[Web발신]\n[인증번호: 777888] 리멤버 인증번호를 입력해주세요.',
+            },
+          },
+        ],
+      });
+    };
+
+    const htmlErr = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 13_000,
+      pushbulletFetchImpl: pbFetchMsg,
+      fetchImpl: async () => new Response('<html>WAF Block</html>', { status: 200 }),
+    });
+    assert.equal(htmlErr.status, 'error');
+    assert.equal(kv.has(REMEMBER_MFA_CHALLENGE_KEY), true);
+
+    // Same SMS ID still works because 200 HTML did not mark it consumed
+    const direct200Reject = await completeRememberMfa(pbEnv, '111222', {
+      clock: () => now + 14_000,
+      fetchImpl: async () =>
+        Response.json({ code: 'invalid_certification', message: 'mismatch' }, { status: 200 }),
+    });
+    assert.equal(direct200Reject.ok, false);
+    assert.equal(direct200Reject.rejected, true);
+    assert.equal(direct200Reject.upstreamStatus, 200);
+
+    const recoveredAfterHtml = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 15_000,
+      pushbulletFetchImpl: pbFetchMsg,
+      fetchImpl: async () =>
+        Response.json({ code: 'ok', data: { device: { token: 'tok-after-html' } } }),
+    });
+    assert.deepEqual(recoveredAfterHtml, { status: 'completed', key: 'auth:remember', length: 14 });
+  });
 });

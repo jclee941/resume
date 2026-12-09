@@ -296,8 +296,13 @@ export async function handleRejectCommand(service, payload, args) {
 export async function handleRememberMfaCommand(service, payload, args) {
   const input = typeof args[0] === 'string' ? args[0].trim() : '';
   if (!input) {
-    return replyToCommand(service, payload, '⚠️ Usage: /mfa start | <4-8 digit code>');
+    return replyToCommand(service, payload, '⚠️ Usage: /mfa start | <4-8 digit code> [--no-sync]');
   }
+  const flag = typeof args[1] === 'string' ? args[1].trim().toLowerCase() : '';
+  if (flag && flag !== '--no-sync' && flag !== 'no-sync') {
+    return replyToCommand(service, payload, '⚠️ Usage: /mfa start | <4-8 digit code> [--no-sync]');
+  }
+  const skipSync = flag === '--no-sync' || flag === 'no-sync';
 
   try {
     if (input.toLowerCase() === 'start' || input.toLowerCase() === 'refresh') {
@@ -348,7 +353,9 @@ export async function handleRememberMfaCommand(service, payload, args) {
 
     let syncDetail = '';
     const syncWorkflow = service.env.RESUME_SYNC_WORKFLOW;
-    if (syncWorkflow) {
+    if (skipSync) {
+      syncDetail = ' (sync skipped)';
+    } else if (syncWorkflow) {
       try {
         const instance = await syncWorkflow.create({
           params: { platforms: ['remember'], dryRun: false, source: 'remember-mfa' },
@@ -382,7 +389,7 @@ export async function handleHelpCommand(service, payload = {}) {
     "*/status* - Show today's applications\n" +
     '*/approve <id>* - Approve pending application\n' +
     '*/reject <id>* - Reject pending application\n' +
-    '*/mfa start | <code>* - Request Remember SMS OTP or verify and trigger live sync\n' +
+    '*/mfa start | <code> [--no-sync]* - Request Remember SMS OTP or verify and trigger live sync\n' +
     '*/help* - Show this help message';
 
   return replyToCommand(service, payload, text);

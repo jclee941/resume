@@ -274,6 +274,26 @@ async function reserveSendSlot(kv, now) {
 }
 
 /**
+ * Roll back one daily send slot when Remember returned an explicit non-delivery failure response.
+ * @param {RememberMfaKv} kv
+ * @param {number} now
+ * @returns {Promise<void>}
+ */
+async function releaseSendSlot(kv, now) {
+  const key = `${REMEMBER_MFA_SEND_KEY_PREFIX}${new Date(now).toISOString().slice(0, 10)}`;
+  try {
+    const used = Number(await kv.get(key)) || 0;
+    if (used <= 0) return;
+    await kv.put(key, String(used - 1), { expirationTtl: SEND_KEY_TTL_S });
+  } catch (error) {
+    console.warn(
+      '[remember-mfa] failed to roll back send slot:',
+      error instanceof Error ? error.message : String(error)
+    );
+  }
+}
+
+/**
  * Check whether any encrypted pending Remember MFA challenge exists in KV without exposing secrets.
  * @param {RememberMfaEnv} env
  * @returns {Promise<boolean>}
@@ -381,8 +401,11 @@ export async function requestRememberMfaSms(env, verificationToken, opts = {}) {
   if (!response.ok || payload?.code !== 'ok') {
     const detail = sanitizeUpstreamMessage(payload?.message);
     const suffix = detail ? `: ${detail}` : '';
-    throw new Error(
-      `Remember MFA SMS request failed (${response.status} ${payload?.code ?? ''})${suffix}`
+    throw Object.assign(
+      new Error(
+        `Remember MFA SMS request failed (${response.status} ${payload?.code ?? ''})${suffix}`
+      ),
+      { explicitFailure: true }
     );
   }
   const cert = payload?.data?.certification;
@@ -453,7 +476,16 @@ export async function initiateRememberMfa(env, mfa, opts = {}) {
     };
   }
 
-  const sms = await requestRememberMfaSms(env, verificationToken, { fetchImpl });
+  /** @type {{ maskedPhone: string | null; expiresIn: number; sentAt: string | null }} */
+  let sms;
+  try {
+    sms = await requestRememberMfaSms(env, verificationToken, { fetchImpl });
+  } catch (error) {
+    if (/** @type {{ explicitFailure?: boolean } | null} */ (error)?.explicitFailure === true) {
+      await releaseSendSlot(env.SESSIONS, now);
+    }
+    throw error;
+  }
   const rawTokenTtlS = Number(mfa.expires_in);
   const tokenTtlS = Math.max(
     60,
@@ -565,7 +597,17 @@ async function recordFailedVerifyAttempt(env, challenge, now) {
  * @param {RememberMfaEnv} env
  * @param {string} rawCode
  * @param {{ fetchImpl?: typeof fetch; clock?: () => number }} [opts]
- * @returns {Promise<{ ok: true; key: string; length: number } | { ok: false; code: string; error: string; upstreamStatus?: number }>}
+ * @returns {Promise<
+ *   | { ok: true; key: string; length: number }
+ *   | {
+ *       ok: false;
+ *       code: string;
+ *       error: string;
+ *       upstreamStatus?: number;
+ *       rejected?: boolean;
+ *       challengeCleared?: boolean;
+ *     }
+ * >}
  */
 export async function completeRememberMfa(env, rawCode, opts = {}) {
   const code = typeof rawCode === 'string' ? rawCode.trim() : '';
@@ -635,29 +677,33 @@ export async function completeRememberMfa(env, rawCode, opts = {}) {
 
   const payload = parseJson(responseText);
   if (!response.ok || payload?.code !== 'ok') {
+    const serverCode = typeof payload?.code === 'string' && payload.code ? payload.code : '';
+    const isExplicitRejection =
+      response.status < 500 && (response.status >= 400 || serverCode.length > 0);
+    let challengeCleared = false;
     if (shouldClearChallengeOnVerifyError(payload)) {
       await safeDeletePendingChallenge(env);
-    } else if (
-      response.status < 500 &&
-      !(await recordFailedVerifyAttempt(env, challenge, clock()))
-    ) {
+      challengeCleared = true;
+    } else if (isExplicitRejection && !(await recordFailedVerifyAttempt(env, challenge, clock()))) {
       return {
         ok: false,
         code: 'REMEMBER_MFA_MAX_ATTEMPTS',
         error: 'Maximum Remember MFA verification attempts exceeded; trigger a new refresh',
+        upstreamStatus: response.status,
+        rejected: true,
+        challengeCleared: true,
       };
     }
-    const serverCode =
-      typeof payload?.code === 'string' && payload.code
-        ? payload.code
-        : 'REMEMBER_MFA_VERIFY_FAILED';
+    const reportedCode = serverCode || 'REMEMBER_MFA_VERIFY_FAILED';
     const detail = sanitizeUpstreamMessage(payload?.message);
     const suffix = detail ? `: ${detail}` : '';
     return {
       ok: false,
-      code: serverCode,
-      error: `Remember MFA verification failed (${response.status} ${serverCode})${suffix}`,
+      code: reportedCode,
+      error: `Remember MFA verification failed (${response.status} ${reportedCode})${suffix}`,
       upstreamStatus: response.status,
+      rejected: isExplicitRejection,
+      challengeCleared,
     };
   }
 
@@ -761,11 +807,7 @@ export async function tryCompletePendingChallengeWithPushbullet(env, opts = {}) 
     return { status: 'completed', key: verified.key, length: verified.length };
   }
   const stillPending = await hasPendingRememberMfaChallenge(env);
-  if (
-    stillPending &&
-    typeof verified.upstreamStatus === 'number' &&
-    verified.upstreamStatus < 500
-  ) {
+  if (stillPending && verified.rejected) {
     await updatePendingChallengeBaseline(env, inbox.snapshotSeen(), now);
   }
   return {

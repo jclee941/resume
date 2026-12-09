@@ -275,5 +275,53 @@ describe('Remember admin routes status mapping', () => {
       ).status,
       503
     );
+
+    // Rejects non-boolean triggerSync (400 INVALID_TRIGGER_SYNC) without running workflow
+    const badSync = createAdminHarness();
+    const badSyncRes = await badSync.call('/api/remember/mfa/verify', {
+      body: JSON.stringify({ code: '123456', triggerSync: 'false' }),
+    });
+    assert.equal(badSyncRes.status, 400);
+    assert.equal((await badSyncRes.json()).code, 'INVALID_TRIGGER_SYNC');
+    assert.equal(badSync.startedWorkflows.length, 0);
+
+    // Maps HTTP 200 non-ok code -> 422, HTTP 200 non-JSON HTML -> 502, and invalidated token -> 409
+    await seedChallenge(harness.kv);
+    globalThis.fetch = async () =>
+      Response.json({ code: 'invalid_certification', message: 'bad' }, { status: 200 });
+    assert.equal(
+      (await harness.call('/api/remember/mfa/verify', { body: JSON.stringify({ code: '123456' }) }))
+        .status,
+      422
+    );
+
+    globalThis.fetch = async () => new Response('<html>blocked</html>', { status: 200 });
+    assert.equal(
+      (await harness.call('/api/remember/mfa/verify', { body: JSON.stringify({ code: '123456' }) }))
+        .status,
+      502
+    );
+
+    globalThis.fetch = async () =>
+      Response.json({ code: 'mfa_token_invalid', message: 'expired' }, { status: 200 });
+    assert.equal(
+      (await harness.call('/api/remember/mfa/verify', { body: JSON.stringify({ code: '123456' }) }))
+        .status,
+      409
+    );
+
+    // Missing SESSIONS.get returns 503 on refresh-session
+    const partialKvRouter = new Router();
+    registerAdminRoutes(partialKvRouter, {
+      env: /** @type {any} */ ({ SESSIONS: { put: async () => {} } }),
+      diagnostics: { checkBindings: async () => new Response('ok') },
+      log: { error: () => {} },
+    });
+    const refreshUrl = 'https://resume.jclee.me/api/remember/refresh-session';
+    const missingGetRes = await partialKvRouter.handle(
+      new Request(refreshUrl, { method: 'POST' }),
+      new URL(refreshUrl)
+    );
+    assert.equal(missingGetRes.status, 503);
   });
 });

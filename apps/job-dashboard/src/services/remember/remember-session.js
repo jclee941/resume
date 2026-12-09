@@ -129,13 +129,30 @@ export async function mintRememberToken(env, { fetchImpl = rememberFetch(env) } 
  * @returns {Promise<RefreshRememberSuccess | RefreshRememberFailure>}
  */
 export async function refreshRememberSession(env, opts = {}) {
-  if (!env?.SESSIONS?.put) {
-    return { ok: false, error: 'SESSIONS KV binding is required' };
+  if (typeof env?.SESSIONS?.get !== 'function' || typeof env?.SESSIONS?.put !== 'function') {
+    return {
+      ok: false,
+      code: 'REMEMBER_MFA_NOT_CONFIGURED',
+      error: 'SESSIONS KV binding with get/put is required',
+    };
   }
   const initiateMfa = opts.initiateMfa !== false;
-  if (initiateMfa && env.ENCRYPTION_KEY) {
+  if (env.ENCRYPTION_KEY) {
     const active = await peekActiveRememberMfaChallenge(env, { clock: opts.clock });
     if (active) {
+      if (!initiateMfa) {
+        return {
+          ok: false,
+          mfaRequired: true,
+          mfaInitiated: false,
+          alreadyPending: true,
+          code: REMEMBER_MFA_REQUIRED,
+          maskedPhone: active.maskedPhone,
+          expiresAt: active.expiresAt,
+          smsExpiresAt: active.smsExpiresAt,
+          error: 'Remember SMS MFA challenge already pending',
+        };
+      }
       if (env.PUSHBULLET_API_KEY && opts.autoVerifyPushbullet !== false) {
         const completed = await resolvePendingChallengeViaPushbullet(env, active, opts);
         if (completed) return completed;
@@ -426,7 +443,7 @@ async function runPushbulletMfaFlow(env, error, opts) {
     };
   }
 
-  if (typeof verified.upstreamStatus === 'number' && verified.upstreamStatus < 500) {
+  if (verified.rejected) {
     await updatePendingChallengeBaseline(env, inbox.snapshotSeen(), nowFn());
   }
 

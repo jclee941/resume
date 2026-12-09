@@ -570,4 +570,59 @@ describe('SlackWebhookHandler', () => {
     assert.equal(channelNotes.length, 1);
     assert.match(channelNotes[0], /PUSHBULLET_ENCRYPTED/);
   });
+
+  it('supports /mfa <code> --no-sync without triggering ResumeSyncWorkflow', async () => {
+    const replies = [];
+    globalThis.fetch = mock.fn(async (url, init) => {
+      const target = String(url);
+      if (target.endsWith('/auths/login/mfa')) {
+        return Response.json({ code: 'ok', data: { device: { token: 'nosync-tok' } } });
+      }
+      replies.push(JSON.parse(init.body).text);
+      return Response.json({ ok: true });
+    });
+
+    const kv = new Map();
+    const encKey = btoa('0123456789abcdef0123456789abcdef');
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = Date.now();
+    kv.set(
+      'remember:mfa:challenge',
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-nosync',
+          maskedPhone: null,
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+        }),
+        { ENCRYPTION_KEY: encKey }
+      )
+    );
+
+    const startedWorkflows = [];
+    const { service } = makeApprovalService();
+    service.env.ENCRYPTION_KEY = encKey;
+    service.env.REMEMBER_DEVICE_ID = 'dev-slack';
+    service.env.SESSIONS = {
+      get: async (key) => kv.get(key) ?? null,
+      put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
+    };
+    service.env.RESUME_SYNC_WORKFLOW = {
+      create: async (opts) => {
+        startedWorkflows.push(opts);
+        return { id: 'should-not-start' };
+      },
+    };
+
+    await handleSlackCommand(service, 'mfa', ['654321', '--no-sync'], {
+      response_url: 'https://hooks.slack.com/actions/test/nosync',
+    });
+
+    assert.equal(startedWorkflows.length, 0);
+    assert.ok(kv.has('auth:remember'));
+    assert.match(replies[0], /sync skipped/);
+  });
 });

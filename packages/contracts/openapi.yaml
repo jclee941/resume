@@ -1462,13 +1462,13 @@ paths:
                   syncInstanceId: { type: string }
                   syncError: { type: string }
         '400':
-          description: Malformed JSON body (INVALID_JSON) or invalid OTP code format (REMEMBER_MFA_INVALID_CODE)
+          description: Malformed JSON body (INVALID_JSON), invalid OTP code format (REMEMBER_MFA_INVALID_CODE), or non-boolean triggerSync (INVALID_TRIGGER_SYNC)
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
-          description: No active or unexpired pending MFA challenge (REMEMBER_MFA_NO_CHALLENGE or REMEMBER_MFA_EXPIRED)
+          description: No active, valid, or unexpired pending MFA challenge (REMEMBER_MFA_NO_CHALLENGE, REMEMBER_MFA_EXPIRED, or invalidated upstream token)
         '422':
-          description: Remember rejected the verification code (upstream 4xx)
+          description: Remember rejected the verification code (upstream 4xx or 200 with non-ok error code)
         '429':
           description: Maximum OTP verification attempts exceeded (REMEMBER_MFA_MAX_ATTEMPTS)
         '502':

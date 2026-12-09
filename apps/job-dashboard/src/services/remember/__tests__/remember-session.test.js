@@ -470,6 +470,48 @@ describe('refreshRememberSession & withRememberToken', () => {
     assert.equal(sleepCalls.length, 0);
     assert.equal(notifications.length, 0);
   });
+
+  it('returns REMEMBER_MFA_NOT_CONFIGURED when SESSIONS.get is missing and avoids /auths/login when initiateMfa=false sees active challenge', async () => {
+    const missingGet = await refreshRememberSession(
+      /** @type {any} */ ({ SESSIONS: { put: async () => {} } })
+    );
+    assert.equal(missingGet.ok, false);
+    assert.equal(missingGet.code, 'REMEMBER_MFA_NOT_CONFIGURED');
+
+    const kv = new Map();
+    const env = createEnv(kv);
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = 1_796_805_000_000;
+    kv.set(
+      REMEMBER_MFA_CHALLENGE_KEY,
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-active-keep',
+          maskedPhone: '010-57**-**92',
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+        }),
+        env
+      )
+    );
+
+    let loginCalls = 0;
+    const bgRes = await refreshRememberSession(env, {
+      initiateMfa: false,
+      clock: () => now + 10_000,
+      fetchImpl: async () => {
+        loginCalls += 1;
+        throw new Error('should not hit /auths/login');
+      },
+    });
+    assert.equal(bgRes.ok, false);
+    assert.equal(bgRes.mfaInitiated, false);
+    assert.equal(bgRes.alreadyPending, true);
+    assert.equal(bgRes.code, REMEMBER_MFA_REQUIRED);
+    assert.equal(loginCalls, 0);
+  });
 });
 
 describe('withRememberToken', () => {
