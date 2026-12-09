@@ -62,9 +62,14 @@
 }
 
 .project-diagram__via {
+  padding: var(--space-0-5) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }
 
 .project-diagram__nodes {
@@ -173,11 +178,6 @@
 .edge__label {
   font-size: var(--diagram-text-sm);
   fill: var(--text-secondary);
-  paint-order: stroke;
-  stroke: var(--bg-card);
-  stroke-width: var(--diagram-halo);
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 @media (forced-colors: active) {
@@ -185,7 +185,7 @@
     border: 1px solid CanvasText;
     background: Canvas;
   }
-  .node__bg {
+  .project-diagram .node .node__bg {
     fill: Canvas;
     stroke: CanvasText;
   }
@@ -204,6 +204,6 @@
   }
   .edge__label {
     fill: CanvasText;
-    stroke: Canvas;
+    stroke: none;
   }
 }

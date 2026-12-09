@@ -14,6 +14,8 @@ const text = require('./lab-detection-copy');
 const WINDOWS = [1, 5, 15, 30, 60];
 const PRESETS = ['default', 'spray', 'wide'];
 const MODES = ['count', 'distinct'];
+const TRACK_PAD = 12;
+const MINUTE_SCALE = 9.6;
 const SOURCES = [
   { id: 'brute', address: '198.51.100.23', truth: 'attack' },
   { id: 'spray', address: '203.0.113.77', truth: 'attack' },
@@ -32,6 +34,12 @@ const DEFAULT_SPL = [
   'alert.suppress.fields = src',
   'alert.suppress.period = 30m',
 ].join('\n');
+
+/**
+ * @param {number} minute
+ * @returns {number}
+ */
+const toX = (minute) => Math.round((TRACK_PAD + minute * MINUTE_SCALE) * 100) / 100;
 
 /**
  * @param {LabCopy} copy
@@ -64,14 +72,24 @@ const option = (attribute, value, label, pressed) =>
 
 /**
  * @param {string} name
- * @param {string} label
+ * @param {LabCopy} copy
+ * @param {LabLocale} locale
  * @param {boolean} on
  * @returns {string}
  */
-const toggle = (name, label, on) =>
-  `<button type="button" class="lab-switch" role="switch" data-toggle="${name}" ` +
-  `aria-checked="${on}" disabled><span class="lab-switch__track" aria-hidden="true"></span>` +
-  `<span>${label}</span></button>`;
+const toggle = (name, copy, locale, on) => {
+  const [title, meta = ''] = pick(copy, locale)
+    .split('\u2028')
+    .map((part) => escapeHtml(part.replaceAll('\u00a0', ' ').trim()));
+  const textHtml = meta
+    ? `<span class="lab-det__switch-text"><span class="lab-det__switch-label">${title}</span> <span class="lab-det__switch-meta">${meta}</span></span>`
+    : `<span class="lab-det__switch-text"><span class="lab-det__switch-label">${title}</span></span>`;
+  return (
+    `<button type="button" class="lab-switch" role="switch" data-toggle="${name}" ` +
+    `aria-checked="${on}" disabled><span class="lab-switch__track" aria-hidden="true"></span>` +
+    `${textHtml}</button>`
+  );
+};
 
 /**
  * @param {LabLocale} locale
@@ -95,16 +113,21 @@ function renderControls(locale) {
     '</div></div>';
   const switches = `<div class="lab-det__switches">${toggle(
     'exception',
-    renderSentence(c.exception, locale),
+    c.exception,
+    locale,
     false
-  )}${toggle('suppression', renderSentence(c.suppression, locale), true)}</div>`;
+  )}${toggle('suppression', c.suppression, locale, true)}</div>`;
   return [
     '<div class="lab-det__controls">',
+    '<div class="lab-det__options-row">',
     group('preset', t(c.preset, locale), presets),
     group('window', t(c.window, locale), windows),
     group('mode', t(c.mode, locale), modes),
+    '</div>',
+    '<div class="lab-det__tuning-row">',
     threshold,
     switches,
+    '</div>',
     '</div>',
   ].join('');
 }
@@ -117,8 +140,12 @@ function renderControls(locale) {
 function renderRow(source, locale) {
   const truth = t(text.truth[source.truth], locale);
   const grid = [0, 15, 30, 45, 60]
-    .map((m) => `<line class="lab-det-track__grid" x1="${m}" x2="${m}" y1="0" y2="12"/>`)
+    .map((m) => {
+      const x = toX(m);
+      return `<line class="lab-det-track__grid" x1="${x}" x2="${x}" y1="0" y2="32"/>`;
+    })
     .join('');
+  const baseline = `<line class="lab-det-track__baseline" x1="${toX(0)}" x2="${toX(60)}" y1="21" y2="21"/>`;
   return (
     `<li class="lab-det-row" data-source="${source.id}" data-truth="${source.truth}">` +
     '<div class="lab-det-row__info">' +
@@ -126,8 +153,8 @@ function renderRow(source, locale) {
     '<span class="lab-verdict lab-det-row__outcome"></span>' +
     `<span class="lab-det-row__what">${renderSentence(text.activity[source.id], locale)}</span>` +
     `<span class="lab-det-row__truth">${truth}</span></div>` +
-    '<svg class="lab-det-track" viewBox="0 0 60 12" preserveAspectRatio="none" ' +
-    `aria-hidden="true" focusable="false">${grid}` +
+    '<svg class="lab-det-track" viewBox="0 0 600 32" preserveAspectRatio="none" ' +
+    `aria-hidden="true" focusable="false">${grid}${baseline}` +
     '<g data-layer="buckets"></g><g data-layer="marks"></g><g data-layer="alerts"></g></svg></li>'
   );
 }
@@ -136,8 +163,32 @@ function renderRow(source, locale) {
  * @param {LabLocale} locale
  * @returns {string}
  */
+function renderLegend(locale) {
+  const l = text.legendItems;
+  const items = [
+    ['fail', t(l.fail, locale)],
+    ['ok', t(l.ok, locale)],
+    ['bucket', t(l.bucket, locale)],
+    ['alert', t(l.alert, locale)],
+  ]
+    .map(
+      ([kind, label]) =>
+        `<li class="lab-det-legend__item"><span class="lab-det-legend__swatch lab-det-legend__swatch--${kind}"></span>${label}</li>`
+    )
+    .join('');
+  return (
+    `<ul class="lab-det-legend" aria-hidden="true">${items}` +
+    `<li class="lab-det-legend__item lab-det-legend__unit">${t(l.unit, locale)}</li></ul>` +
+    `<p class="sr-only">${renderSentence(text.legend, locale)}</p>`
+  );
+}
+
+/**
+ * @param {LabLocale} locale
+ * @returns {string}
+ */
 function renderOutput(locale) {
-  const axis = [0, 15, 30, 45, 60].map((m) => `<span class="lab-det-axis__tick">${m}</span>`);
+  const axis = [0, 15, 30, 45, 60].map((m) => `<span class="lab-det-axis__tick">${m}m</span>`);
   // Japanese sentences follow each other without a space.
   const summaryParts = ['attacks', 'false', 'alerts']
     .map((part) => `<span data-summary-part="${part}"></span>`)
@@ -148,17 +199,22 @@ function renderOutput(locale) {
   const labels = Object.entries(text.outcomes)
     .map(([id, copy]) => `data-label-${id}="${t(copy, locale)}"`)
     .join(' ');
-  return (
-    `<div class="lab-result" role="status" data-summary ${summaryTemplates}>` +
-    `<p class="lab-result__reason" data-summary-text>${summaryParts}</p></div>` +
-    `<ul class="lab-det-rows" aria-label="${t(text.sourcesLabel, locale)}" ${labels}>` +
-    `<li class="lab-det-axis" aria-hidden="true"><span></span><span class="lab-det-axis__scale">${axis.join('')}</span></li>${SOURCES.map(
-      (source) => renderRow(source, locale)
-    ).join('')}</ul>` +
-    `<p class="lab-note">${renderSentence(text.legend, locale)}</p>` +
-    `<p class="lab-field__label">${t(text.splLabel, locale)}</p>` +
-    `<pre class="lab-code" data-spl>${escapeHtml(DEFAULT_SPL)}</pre>`
-  );
+  const axisMeta =
+    '<span class="lab-det-axis__meta">' +
+    `<span>${t(text.axisHeader.source, locale)}</span>` +
+    `<span>${t(text.axisHeader.verdict, locale)}</span>` +
+    '</span>';
+  return [
+    `<div class="lab-result lab-det__summary" role="status" data-summary ${summaryTemplates}>`,
+    `<p class="lab-result__reason" data-summary-text>${summaryParts}</p></div>`,
+    `<ul class="lab-det-rows" aria-label="${t(text.sourcesLabel, locale)}" ${labels}>`,
+    `<li class="lab-det-axis" aria-hidden="true">${axisMeta}<span class="lab-det-axis__scale">${axis.join('')}</span></li>`,
+    SOURCES.map((source) => renderRow(source, locale)).join(''),
+    '</ul>',
+    renderLegend(locale),
+    `<p class="lab-field__label lab-det__spl-label">${t(text.splLabel, locale)}</p>`,
+    `<pre class="lab-code" data-spl>${escapeHtml(DEFAULT_SPL)}</pre>`,
+  ].join('');
 }
 
 module.exports = {
@@ -186,8 +242,8 @@ module.exports = {
   renderBody(locale, projects = []) {
     const url = projects.map(publicDetectionRulesUrl).find(Boolean);
     const source = url
-      ? `<p><a class="project-link-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${t(text.rulesLink, locale)}<span aria-hidden="true"> ↗</span><span class="sr-only"> ${t(text.newTab, locale)}</span></a></p>`
+      ? `<p><a class="project-link-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${t(text.rulesLink, locale)}<span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> ${t(text.newTab, locale)}</span></a></p>`
       : '';
-    return renderNoScriptNote(locale) + renderControls(locale) + renderOutput(locale) + source;
+    return `${renderNoScriptNote(locale)}${renderControls(locale)}${renderOutput(locale)}${source}`;
   },
 };

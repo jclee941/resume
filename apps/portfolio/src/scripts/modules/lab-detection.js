@@ -27,7 +27,17 @@ import {
 /** @typedef {import('./lab-shared.js').LabVerdictKind} LabVerdictKind */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const TRACK_HEIGHT = 12;
+const TRACK_PAD = 12;
+const MINUTE_SCALE = 9.6;
+const TRACK_HEIGHT = 32;
+
+/**
+ * Maps a minute offset (0..60) into the padded SVG coordinate space (12..588) so boundary marks
+ * at 0m and 60m stay clear of the track edges.
+ * @param {number} minute
+ * @returns {number}
+ */
+const toX = (minute) => Math.round((TRACK_PAD + minute * MINUTE_SCALE) * 100) / 100;
 
 /** @type {Record<string, LabVerdictKind>} */
 const VERDICT_KINDS = {
@@ -52,6 +62,7 @@ function svgShape(tag, className, geometry) {
 
 /**
  * Draws the failure and success marks of one source; they do not depend on the settings.
+ * Success marks use a non-scaling-stroke point line so they stay square at every track width.
  * @param {HTMLElement} row
  * @param {string} id
  * @returns {void}
@@ -59,19 +70,20 @@ function svgShape(tag, className, geometry) {
 function drawMarks(row, id) {
   const layer = labElement(row, '[data-layer="marks"]');
   EVENTS[id].forEach((event) => {
+    const x = toX(event.minute);
     layer.appendChild(
       event.ok
-        ? svgShape('rect', 'lab-det-mark lab-det-mark--ok', {
-            x: event.minute - 0.25,
-            y: 8.5,
-            width: 0.5,
-            height: 2.5,
+        ? svgShape('line', 'lab-det-mark lab-det-mark--ok', {
+            x1: x,
+            x2: x,
+            y1: 26,
+            y2: 26.01,
           })
         : svgShape('line', 'lab-det-mark lab-det-mark--fail', {
-            x1: event.minute,
-            x2: event.minute,
-            y1: 1.5,
-            y2: 7,
+            x1: x,
+            x2: x,
+            y1: 6,
+            y2: 19,
           })
     );
   });
@@ -88,25 +100,38 @@ function drawResult(row, result) {
   buckets.replaceChildren(
     ...result.buckets
       .filter((bucket) => bucket.fired)
-      .map((bucket) =>
-        svgShape('rect', 'lab-det-bucket', {
-          x: bucket.start,
-          y: 0,
-          width: bucket.end - bucket.start,
-          height: TRACK_HEIGHT,
-        })
-      )
+      .flatMap((bucket) => {
+        const startX = toX(bucket.start);
+        const endX = toX(bucket.end);
+        return [
+          svgShape('rect', 'lab-det-bucket', {
+            x: startX,
+            y: 1,
+            width: Math.round((endX - startX) * 100) / 100,
+            height: TRACK_HEIGHT - 2,
+          }),
+          svgShape('line', 'lab-det-bucket-top', {
+            x1: startX,
+            x2: endX,
+            y1: 1.5,
+            y2: 1.5,
+          }),
+        ];
+      })
   );
   alerts.replaceChildren(
-    ...result.alerts.flatMap((minute) => [
-      svgShape('line', 'lab-det-alert', { x1: minute, x2: minute, y1: 0, y2: TRACK_HEIGHT }),
-      svgShape('rect', 'lab-det-alert lab-det-alert--head', {
-        x: minute - 0.5,
-        y: 0,
-        width: 1,
-        height: 2.5,
-      }),
-    ])
+    ...result.alerts.flatMap((minute) => {
+      const x = toX(minute);
+      return [
+        svgShape('line', 'lab-det-alert', { x1: x, x2: x, y1: 4, y2: TRACK_HEIGHT - 1 }),
+        svgShape('line', 'lab-det-alert lab-det-alert--head', {
+          x1: x,
+          x2: x,
+          y1: 4,
+          y2: 4.01,
+        }),
+      ];
+    })
   );
 }
 

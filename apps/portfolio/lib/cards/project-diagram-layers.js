@@ -17,7 +17,7 @@ function textClass(base, text) {
   return CJK_PATTERN.test(text) ? `${base} ${base}--cjk` : base;
 }
 
-const LAYER_GAP = 40;
+const LAYER_GAP = 48;
 const EDGE_PAD = 16;
 
 /**
