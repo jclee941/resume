@@ -131,6 +131,78 @@ describe('Remember admin routes status mapping', () => {
     assert.equal((await missingCfg.call('/api/remember/refresh-session')).status, 503);
   });
 
+  it('POST /api/remember/refresh-session returns 200 when Pushbullet auto-verifies MFA', async () => {
+    const kv = new Map();
+    const env = {
+      REMEMBER_EMAIL: 'me@example.com',
+      REMEMBER_PASSWORD: 'secret',
+      REMEMBER_DEVICE_ID: 'device-route',
+      ENCRYPTION_KEY,
+      PUSHBULLET_API_KEY: 'pb-route-key',
+      SESSIONS: {
+        get: async (key) => kv.get(key) ?? null,
+        put: async (key, value) => void kv.set(key, value),
+        delete: async (key) => void kv.delete(key),
+      },
+    };
+    const router = new Router();
+    registerAdminRoutes(router, {
+      env: /** @type {any} */ (env),
+      diagnostics: { checkBindings: async () => new Response('ok') },
+      log: { error: () => {} },
+    });
+
+    const futureS = Math.floor(Date.now() / 1000) + 5;
+    let pbThreadReads = 0;
+    globalThis.fetch = async (url) => {
+      const target = String(url);
+      if (target.includes('api.pushbullet.com/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'd-rt', active: true, has_sms: true }] });
+      }
+      if (target.includes('api.pushbullet.com/v2/permanents/')) {
+        pbThreadReads += 1;
+        return Response.json({
+          encrypted: false,
+          threads:
+            pbThreadReads === 1
+              ? []
+              : [
+                  {
+                    id: '1510',
+                    latest: {
+                      id: 'rt-1',
+                      direction: 'incoming',
+                      timestamp: futureS,
+                      body: '[Web발신]\n[인증번호: 778899] 리멤버 인증번호를 입력해주세요.',
+                    },
+                  },
+                ],
+        });
+      }
+      if (target.endsWith('/auths/login')) {
+        return Response.json({
+          code: 'ok',
+          data: { mfa: { required: true, verification_token: 'vt-rt-pb', expires_in: 1800 } },
+        });
+      }
+      if (target.endsWith('/sessions/mfa/sms')) {
+        return Response.json({
+          code: 'ok',
+          data: { certification: { masked_phone: '010-57**-**92', expires_in: 180 } },
+        });
+      }
+      return Response.json({ code: 'ok', data: { device: { token: 'rt-pb-token' } } });
+    };
+
+    const targetUrl = 'https://resume.jclee.me/api/remember/refresh-session';
+    const res = await router.handle(new Request(targetUrl, { method: 'POST' }), new URL(targetUrl));
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.mfaCompleted, true);
+    assert.equal(body.mfaSource, 'pushbullet');
+  });
+
   it('POST /api/remember/mfa/verify maps 200 (with/without triggerSync), 400, 409, 422, 429, 502, and 503', async () => {
     const harness = createAdminHarness();
 

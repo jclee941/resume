@@ -8,7 +8,9 @@ import {
   REMEMBER_MFA_CHALLENGE_KEY,
   completeRememberMfa,
   initiateRememberMfa,
+  notifyRememberMfaChallenge,
   peekActiveRememberMfaChallenge,
+  tryCompletePendingChallengeWithPushbullet,
 } from '../remember-mfa.js';
 
 const ENCRYPTION_KEY = btoa('0123456789abcdef0123456789abcdef');
@@ -383,5 +385,207 @@ describe('Remember MFA automation', () => {
     assert.equal(capped.ok, false);
     assert.equal(capped.code, 'REMEMBER_MFA_MAX_ATTEMPTS');
     assert.equal(kv.has(REMEMBER_MFA_CHALLENGE_KEY), false);
+  });
+
+  it('defers Slack notice when requested and completes a pending challenge via tryCompletePendingChallengeWithPushbullet', async () => {
+    const { env, kv, notifications, notify } = createEnv();
+    const pbEnv = { ...env, PUSHBULLET_API_KEY: 'pb-test' };
+    const now = 1_796_805_000_000;
+
+    const initRes = await initiateRememberMfa(
+      pbEnv,
+      { required: true, verification_token: 'vt-defer', expires_in: 1800 },
+      {
+        deferNotify: true,
+        pushbulletBaselineIds: { 'd-1': ['old-1'] },
+        fetchImpl: async () =>
+          Response.json({
+            code: 'ok',
+            data: { certification: { masked_phone: '010-57**-**92', expires_in: 180 } },
+          }),
+        clock: () => now,
+        notify,
+      }
+    );
+    assert.equal(initRes.sent, true);
+    assert.equal(notifications.length, 0);
+
+    await notifyRememberMfaChallenge(
+      pbEnv,
+      { ...initRes, fallbackReason: 'PUSHBULLET_TIMEOUT' },
+      { notify }
+    );
+    assert.equal(notifications.length, 1);
+    assert.match(notifications[0], /PUSHBULLET_TIMEOUT/);
+
+    const completed = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 5000,
+      pushbulletFetchImpl: async (url) => {
+        if (String(url).endsWith('/v2/devices')) {
+          return Response.json({ devices: [{ iden: 'd-1', active: true, has_sms: true }] });
+        }
+        return Response.json({
+          encrypted: false,
+          threads: [
+            {
+              id: '1510',
+              latest: {
+                id: 'old-1',
+                direction: 'incoming',
+                timestamp: Math.floor(now / 1000),
+                body: '[Web발신]\n[인증번호: 000000] 리멤버 인증번호를 입력해주세요.',
+              },
+            },
+            {
+              id: '1511',
+              latest: {
+                id: 'new-2',
+                direction: 'incoming',
+                timestamp: Math.floor(now / 1000) + 2,
+                body: '[Web발신]\n[인증번호: 246810] 리멤버 인증번호를 입력해주세요.',
+              },
+            },
+          ],
+        });
+      },
+      fetchImpl: async (_url, init) => {
+        const parsed = JSON.parse(String(init.body));
+        assert.equal(parsed.code, '246810');
+        assert.equal(parsed.verification_token, 'vt-defer');
+        return Response.json({ code: 'ok', data: { device: { token: 'pb-done-tok' } } });
+      },
+    });
+    assert.deepEqual(completed, { status: 'completed', key: 'auth:remember', length: 11 });
+    assert.equal(kv.has(REMEMBER_MFA_CHALLENGE_KEY), false);
+    assert.equal(await readPlatformSession(pbEnv, 'remember'), 'pb-done-tok');
+  });
+
+  it('consumes rejected 4xx SMS IDs in KV baseline, preserves transient 5xx IDs, and skips sentAt<=0 legacy challenges', async () => {
+    const { env, kv, notify } = createEnv();
+    const pbEnv = { ...env, PUSHBULLET_API_KEY: 'pb-test' };
+    const now = 1_796_805_000_000;
+
+    // 1) Legacy challenge with sentAt <= 0 safely returns no_code
+    const { encrypt } = await import('@resume/shared/crypto');
+    kv.set(
+      REMEMBER_MFA_CHALLENGE_KEY,
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-legacy',
+          maskedPhone: null,
+          sentAt: 0,
+          smsExpiresAt: now + 120_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+        }),
+        pbEnv
+      )
+    );
+    const legacy = await tryCompletePendingChallengeWithPushbullet(pbEnv, { clock: () => now });
+    assert.deepEqual(legacy, { status: 'no_code' });
+
+    // 2) Upstream 422 rejects bad SMS once and marks message ID consumed so subsequent retries do not re-submit it
+    kv.delete(REMEMBER_MFA_CHALLENGE_KEY);
+    await initiateRememberMfa(
+      pbEnv,
+      { required: true, verification_token: 'vt-consume', expires_in: 1800 },
+      {
+        deferNotify: true,
+        pushbulletBaselineIds: { 'd-1': ['old-1'] },
+        fetchImpl: async () =>
+          Response.json({ code: 'ok', data: { certification: { expires_in: 180 } } }),
+        clock: () => now,
+        notify,
+      }
+    );
+
+    const pbFetchBad = async (url) => {
+      if (String(url).endsWith('/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'd-1', active: true, has_sms: true }] });
+      }
+      return Response.json({
+        encrypted: false,
+        threads: [
+          {
+            id: '1510',
+            latest: {
+              id: 'bad-msg-1',
+              direction: 'incoming',
+              timestamp: Math.floor(now / 1000) + 2,
+              body: '[Web발신]\n[인증번호: 999999] 리멤버 인증번호를 입력해주세요.',
+            },
+          },
+        ],
+      });
+    };
+
+    let verifyCalls = 0;
+    const firstReject = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 3000,
+      pushbulletFetchImpl: pbFetchBad,
+      fetchImpl: async () => {
+        verifyCalls += 1;
+        return Response.json({ code: 'invalid_certification', message: 'bad' }, { status: 422 });
+      },
+    });
+    assert.equal(firstReject.status, 'error');
+    assert.equal(verifyCalls, 1);
+
+    const secondTry = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 4000,
+      pushbulletFetchImpl: pbFetchBad,
+      fetchImpl: async () => {
+        verifyCalls += 1;
+        return Response.json({ code: 'ok', data: { device: { token: 'should-not-hit' } } });
+      },
+    });
+    assert.deepEqual(secondTry, { status: 'no_code' });
+    assert.equal(verifyCalls, 1);
+
+    // 3) Upstream 500 preserves SMS ID so subsequent recovery completes with the same SMS
+    const pbFetchGood = async (url) => {
+      if (String(url).endsWith('/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'd-1', active: true, has_sms: true }] });
+      }
+      return Response.json({
+        encrypted: false,
+        threads: [
+          {
+            id: '1510',
+            latest: {
+              id: 'good-msg-2',
+              direction: 'incoming',
+              timestamp: Math.floor(now / 1000) + 5,
+              body: '[Web발신]\n[인증번호: 654321] 리멤버 인증번호를 입력해주세요.',
+            },
+          },
+        ],
+      });
+    };
+
+    const transientFail = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 6000,
+      pushbulletFetchImpl: pbFetchGood,
+      fetchImpl: async () => Response.json({ code: 'upstream_err' }, { status: 500 }),
+    });
+    assert.equal(transientFail.status, 'error');
+
+    const networkFail = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 6500,
+      pushbulletFetchImpl: pbFetchGood,
+      fetchImpl: async () => {
+        throw new Error('network reset');
+      },
+    });
+    assert.equal(networkFail.status, 'error');
+    assert.equal(networkFail.code, 'REMEMBER_MFA_REQUEST_FAILED');
+
+    const recoveredOk = await tryCompletePendingChallengeWithPushbullet(pbEnv, {
+      clock: () => now + 7000,
+      pushbulletFetchImpl: pbFetchGood,
+      fetchImpl: async () =>
+        Response.json({ code: 'ok', data: { device: { token: 'tok-500-rec' } } }),
+    });
+    assert.deepEqual(recoveredOk, { status: 'completed', key: 'auth:remember', length: 11 });
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { writePlatformSession } from '../../platform-session.js';
+import { readPlatformSession, writePlatformSession } from '../../platform-session.js';
 import { RememberApiError } from '../remember-api.js';
 import {
   REMEMBER_MFA_CHALLENGE_KEY,
@@ -25,6 +25,7 @@ function createEnv(kv = new Map()) {
     SESSIONS: {
       get: async (key) => kv.get(key) ?? null,
       put: async (key, value) => void kv.set(key, value),
+      delete: async (key) => void kv.delete(key),
     },
   };
 }
@@ -181,6 +182,293 @@ describe('refreshRememberSession & withRememberToken', () => {
     assert.equal(limited.mfaInitiated, false);
     assert.equal(limited.limitReached, true);
     assert.equal(limited.code, 'REMEMBER_MFA_SEND_LIMIT');
+  });
+
+  it('auto-completes MFA unattended via Pushbullet with zero Slack noise and falls back on timeout/retry', async () => {
+    const kv = new Map();
+    const env = { ...createEnv(kv), PUSHBULLET_API_KEY: 'pb-live-key' };
+    const notifications = [];
+    let now = 1_796_805_000_000;
+    let pbPollCount = 0;
+
+    const remFetch = async (url, init) => {
+      const target = String(url);
+      if (target.endsWith('/auths/login')) {
+        return Response.json({
+          code: 'ok',
+          data: { mfa: { required: true, verification_token: 'vt-pb', expires_in: 1800 } },
+        });
+      }
+      if (target.endsWith('/sessions/mfa/sms')) {
+        return Response.json({
+          code: 'ok',
+          data: { certification: { masked_phone: '010-57**-**92', expires_in: 180 } },
+        });
+      }
+      if (target.endsWith('/auths/login/mfa')) {
+        const body = JSON.parse(String(init.body));
+        assert.equal(body.code, '819273');
+        assert.equal(body.verification_token, 'vt-pb');
+        return Response.json({ code: 'ok', data: { device: { token: 'pb-session-token' } } });
+      }
+      throw new Error(`unexpected rem url ${target}`);
+    };
+
+    const pbFetch = async (url) => {
+      const target = String(url);
+      if (target.endsWith('/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'dev-pb', active: true, has_sms: true }] });
+      }
+      pbPollCount += 1;
+      if (pbPollCount === 1) {
+        return Response.json({ encrypted: false, threads: [] });
+      }
+      return Response.json({
+        encrypted: false,
+        threads: [
+          {
+            id: '1510',
+            latest: {
+              id: 'm-1',
+              direction: 'incoming',
+              timestamp: Math.floor(now / 1000) + 1,
+              body: '[Web발신]\n[인증번호: 819273] 리멤버 인증번호를 입력해주세요.',
+            },
+          },
+        ],
+      });
+    };
+
+    const okRes = await refreshRememberSession(env, {
+      fetchImpl: remFetch,
+      pushbulletFetchImpl: pbFetch,
+      pushbulletWait: {
+        timeoutMs: 5_000,
+        intervalMs: 1_000,
+        sleep: async (ms) => {
+          now += ms;
+        },
+      },
+      clock: () => now,
+      notify: async (_env, text) => notifications.push(text),
+    });
+
+    assert.equal(okRes.ok, true);
+    assert.equal(okRes.mfaCompleted, true);
+    assert.equal(okRes.mfaSource, 'pushbullet');
+    assert.equal(notifications.length, 0);
+    assert.equal(await readPlatformSession(env, 'remember'), 'pb-session-token');
+    assert.equal(kv.has(REMEMBER_MFA_CHALLENGE_KEY), false);
+
+    // Timeout leaves encrypted challenge active with baseline IDs, notifies Slack once, and retries without sending another SMS
+    const kvRetry = new Map();
+    const retryEnv = { ...createEnv(kvRetry), PUSHBULLET_API_KEY: 'pb-live-key' };
+    const retryNotes = [];
+    let smsSent = 0;
+    let smsArrived = false;
+    const retryRemFetch = async (url, init) => {
+      const target = String(url);
+      if (target.endsWith('/auths/login')) {
+        return Response.json({
+          code: 'ok',
+          data: { mfa: { required: true, verification_token: 'vt-retry', expires_in: 1800 } },
+        });
+      }
+      if (target.endsWith('/sessions/mfa/sms')) {
+        smsSent += 1;
+        return Response.json({
+          code: 'ok',
+          data: { certification: { masked_phone: '010-57**-**92', expires_in: 180 } },
+        });
+      }
+      if (target.endsWith('/auths/login/mfa')) {
+        const body = JSON.parse(String(init.body));
+        assert.equal(body.code, '445566');
+        return Response.json({ code: 'ok', data: { device: { token: 'retried-tok' } } });
+      }
+      throw new Error(`unexpected ${target}`);
+    };
+    const retryPbFetch = async (url) => {
+      if (String(url).endsWith('/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'dev-pb', active: true, has_sms: true }] });
+      }
+      return Response.json({
+        encrypted: false,
+        threads: smsArrived
+          ? [
+              {
+                id: '1510',
+                latest: {
+                  id: 'm-late',
+                  direction: 'incoming',
+                  timestamp: Math.floor(now / 1000) + 10,
+                  body: '[Web발신]\n[인증번호: 445566] 리멤버 인증번호를 입력해주세요.',
+                },
+              },
+            ]
+          : [],
+      });
+    };
+
+    const timedOutRes = await refreshRememberSession(retryEnv, {
+      fetchImpl: retryRemFetch,
+      pushbulletFetchImpl: retryPbFetch,
+      pushbulletWait: {
+        timeoutMs: 1_500,
+        intervalMs: 1_000,
+        sleep: async (ms) => {
+          now += ms;
+        },
+      },
+      clock: () => now,
+      notify: async (_env, text) => retryNotes.push(text),
+    });
+    assert.equal(timedOutRes.ok, false);
+    assert.equal(timedOutRes.mfaInitiated, true);
+    assert.equal(timedOutRes.pushbulletFallbackReason, 'PUSHBULLET_TIMEOUT');
+    assert.equal(smsSent, 1);
+    assert.equal(retryNotes.length, 1);
+    assert.match(retryNotes[0], /PUSHBULLET_TIMEOUT/);
+
+    smsArrived = true;
+    const completedOnRetry = await refreshRememberSession(retryEnv, {
+      fetchImpl: retryRemFetch,
+      pushbulletFetchImpl: retryPbFetch,
+      clock: () => now + 5_000,
+      notify: async (_env, text) => retryNotes.push(text),
+    });
+    assert.equal(completedOnRetry.ok, true);
+    assert.equal(completedOnRetry.mfaCompleted, true);
+    assert.equal(smsSent, 1);
+    assert.equal(await readPlatformSession(retryEnv, 'remember'), 'retried-tok');
+  });
+
+  it('guards unattended withRememberToken against sending SMS when Pushbullet preflight fails', async () => {
+    const kv = new Map();
+    const env = { ...createEnv(kv), PUSHBULLET_API_KEY: 'pb-live-key' };
+    let smsSent = 0;
+
+    const remFetch = async (url) => {
+      if (String(url).endsWith('/auths/login')) {
+        return Response.json({
+          code: 'ok',
+          data: { mfa: { required: true, verification_token: 'vt-guard', expires_in: 1800 } },
+        });
+      }
+      if (String(url).endsWith('/sessions/mfa/sms')) {
+        smsSent += 1;
+        return Response.json({ code: 'ok', data: { certification: { expires_in: 180 } } });
+      }
+      throw new Error(`unexpected ${url}`);
+    };
+
+    const encryptedPbFetch = async (url) => {
+      if (String(url).endsWith('/v2/devices')) {
+        return Response.json({ devices: [{ iden: 'dev-enc', active: true, has_sms: true }] });
+      }
+      return Response.json({ encrypted: true, threads: [] });
+    };
+
+    await assert.rejects(
+      withRememberToken(env, async () => 'unreachable', {
+        fetchImpl: remFetch,
+        pushbulletFetchImpl: encryptedPbFetch,
+      }),
+      (err) => err.code === 'PUSHBULLET_ENCRYPTED'
+    );
+    assert.equal(smsSent, 0);
+  });
+
+  it('delegates immediately without waiting or double-notifying when initiated challenge hits alreadyPending race', async () => {
+    const kv = new Map();
+    const { encrypt } = await import('@resume/shared/crypto');
+    const now = 1_796_805_000_000;
+    let firstPeekDone = false;
+    const baseEnv = createEnv(kv);
+    const racedEnv = {
+      ...baseEnv,
+      PUSHBULLET_API_KEY: 'pb-race-key',
+      SESSIONS: {
+        get: async (key) => {
+          if (key === REMEMBER_MFA_CHALLENGE_KEY && !firstPeekDone) {
+            firstPeekDone = true;
+            return null;
+          }
+          return kv.get(key) ?? null;
+        },
+        put: async (key, value) => void kv.set(key, value),
+        delete: async (key) => void kv.delete(key),
+      },
+    };
+
+    kv.set(
+      REMEMBER_MFA_CHALLENGE_KEY,
+      await encrypt(
+        JSON.stringify({
+          verificationToken: 'vt-winner',
+          maskedPhone: '010-57**-**92',
+          sentAt: now,
+          smsExpiresAt: now + 180_000,
+          tokenExpiresAt: now + 1_800_000,
+          attempts: 0,
+          pushbulletBaselineIds: { 'd-race': [] },
+        }),
+        racedEnv
+      )
+    );
+
+    const notifications = [];
+    const sleepCalls = [];
+    const res = await refreshRememberSession(racedEnv, {
+      clock: () => now + 5_000,
+      notify: async (_env, text) => notifications.push(text),
+      pushbulletWait: {
+        timeoutMs: 60_000,
+        intervalMs: 3_000,
+        sleep: async (ms) => {
+          sleepCalls.push(ms);
+        },
+      },
+      pushbulletFetchImpl: async (url) => {
+        if (String(url).endsWith('/v2/devices')) {
+          return Response.json({ devices: [{ iden: 'd-race', active: true, has_sms: true }] });
+        }
+        return Response.json({
+          encrypted: false,
+          threads: [
+            {
+              id: '1510',
+              latest: {
+                id: 'race-msg-1',
+                direction: 'incoming',
+                timestamp: Math.floor(now / 1000) + 2,
+                body: '[Web발신]\n[인증번호: 556677] 리멤버 인증번호를 입력해주세요.',
+              },
+            },
+          ],
+        });
+      },
+      fetchImpl: async (url, init) => {
+        if (String(url).endsWith('/auths/login')) {
+          return Response.json({
+            code: 'ok',
+            data: { mfa: { required: true, verification_token: 'vt-loser', expires_in: 1800 } },
+          });
+        }
+        if (String(url).endsWith('/auths/login/mfa')) {
+          const parsed = JSON.parse(String(init.body));
+          assert.equal(parsed.verification_token, 'vt-winner');
+          assert.equal(parsed.code, '556677');
+          return Response.json({ code: 'ok', data: { device: { token: 'winner-tok' } } });
+        }
+        throw new Error(`unexpected ${url}`);
+      },
+    });
+
+    assert.equal(res.ok, true);
+    assert.equal(res.mfaCompleted, true);
+    assert.equal(sleepCalls.length, 0);
+    assert.equal(notifications.length, 0);
   });
 });
 

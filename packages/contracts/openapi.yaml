@@ -1381,11 +1381,12 @@ paths:
   /api/remember/refresh-session:
     post:
       tags: [Admin]
-      summary: Refresh Remember session (or start SMS MFA challenge)
+      summary: Refresh Remember session (auto-completing SMS MFA via Pushbullet when configured)
+      description: Logs into Remember and stores auth:remember in KV. When MFA is required and PUSHBULLET_API_KEY is configured, automatically reads the SMS OTP via Pushbullet and returns HTTP 200 (mfaCompleted=true). When unconfigured or Pushbullet falls back, leaves an encrypted challenge active, notifies Slack, and returns HTTP 202.
       operationId: refreshRememberSession
       responses:
         '200':
-          description: Remember session minted and stored in KV
+          description: Remember session minted (directly or via Pushbullet SMS MFA) and stored in KV
           content:
             application/json:
               schema:
@@ -1395,8 +1396,10 @@ paths:
                   ok: { type: boolean, enum: [true] }
                   key: { type: string }
                   length: { type: integer }
+                  mfaCompleted: { type: boolean }
+                  mfaSource: { type: string, enum: [pushbullet] }
         '202':
-          description: Remember requires SMS MFA verification; encrypted challenge active and Slack notified
+          description: Remember requires SMS MFA verification; encrypted challenge active and Slack notified for manual fallback
           content:
             application/json:
               schema:
@@ -1411,13 +1414,15 @@ paths:
                   alreadyPending: { type: boolean }
                   expiresAt: { type: string, format: date-time }
                   smsExpiresAt: { type: string, format: date-time }
+                  pushbulletFallbackReason: { type: string }
+                  autoVerifyFailed: { type: string }
                   error: { type: string }
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
-          description: Daily Remember MFA SMS send limit reached
+          description: Daily Remember MFA SMS send limit or maximum auto-verification attempts reached
         '502':
-          description: Remember login or MFA SMS initiation failed
+          description: Remember login, MFA SMS initiation, or Pushbullet auto-verification failed
         '503':
           description: Remember MFA encryption or KV configuration unavailable
 

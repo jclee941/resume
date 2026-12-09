@@ -7,6 +7,8 @@ import { completeRememberMfa } from '../remember/remember-mfa.js';
 import { refreshRememberSession } from '../remember/remember-session.js';
 import { respondToSlackResponseUrl, sendSlackNotification } from './delivery.js';
 
+export const SLACK_MFA_PUSHBULLET_TIMEOUT_MS = 15_000;
+
 /**
  * @typedef {{
  *   prepare(query: string): {
@@ -302,9 +304,20 @@ export async function handleRememberMfaCommand(service, payload, args) {
       const remEnv = /** @type {import('../remember/remember-session.js').RememberEnv} */ (
         /** @type {unknown} */ (service.env)
       );
-      const r = await refreshRememberSession(remEnv);
+      const r = await refreshRememberSession(remEnv, {
+        pushbulletWait: {
+          timeoutMs: SLACK_MFA_PUSHBULLET_TIMEOUT_MS,
+          intervalMs: 2_000,
+          requestTimeoutMs: 4_000,
+        },
+      });
       if (r.ok) {
-        return replyToCommand(service, payload, `✅ Remember session refreshed (${r.key}).`);
+        const viaPushbullet = r.mfaCompleted ? ' via Pushbullet MFA' : '';
+        return replyToCommand(
+          service,
+          payload,
+          `✅ Remember session refreshed${viaPushbullet} (${r.key}).`
+        );
       }
       if (r.mfaInitiated) {
         const phoneSuffix = r.maskedPhone ? ` (${r.maskedPhone})` : '';

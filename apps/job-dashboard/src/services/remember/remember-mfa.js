@@ -18,6 +18,12 @@ import {
   rememberAuthHeaders,
 } from './remember-api.js';
 import { rememberFetch } from './remember-fetch.js';
+import {
+  CLOCK_SKEW_S,
+  MAX_BASELINE_IDS_PER_DEVICE,
+  PushbulletSmsError,
+  openPushbulletSmsInbox,
+} from './pushbullet-sms.js';
 
 export const REMEMBER_MFA_REQUIRED = 'REMEMBER_MFA_REQUIRED';
 export const REMEMBER_MFA_CHALLENGE_KEY = 'remember:mfa:challenge';
@@ -53,12 +59,14 @@ const CODE_PATTERN = /^\d{4,8}$/;
  *   smsExpiresAt: number;
  *   tokenExpiresAt: number;
  *   attempts: number;
+ *   pushbulletBaselineIds?: Record<string, string[]>;
  * }} RememberMfaChallenge
  *
  * @typedef {{
  *   REMEMBER_DEVICE_ID?: string;
  *   REMEMBER_BROWSER_ACCOUNT_ID?: string;
  *   REMEMBER_BROWSER_API_TOKEN?: string;
+ *   PUSHBULLET_API_KEY?: string;
  *   ENCRYPTION_KEY?: string;
  *   SESSIONS?: RememberMfaKv;
  *   JOB_DB?: import('../notifications.js').NotificationEnv['JOB_DB'];
@@ -133,6 +141,73 @@ async function safeDeletePendingChallenge(env) {
 }
 
 /**
+ * @param {unknown} raw
+ * @returns {Record<string, string[]> | undefined}
+ */
+function sanitizeBaselineIds(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  /** @type {Record<string, string[]>} */
+  const out = {};
+  let count = 0;
+  for (const [deviceId, ids] of Object.entries(raw)) {
+    if (!deviceId || !Array.isArray(ids)) continue;
+    out[deviceId] = ids
+      .filter((id) => typeof id === 'string' && id.length > 0)
+      .slice(0, MAX_BASELINE_IDS_PER_DEVICE);
+    count += 1;
+  }
+  return count > 0 ? out : undefined;
+}
+
+/**
+ * Merge newly seen Pushbullet message IDs in front of existing baseline IDs, deduplicated and
+ * capped at MAX_BASELINE_IDS_PER_DEVICE per device.
+ * @param {Record<string, string[]> | undefined} existing
+ * @param {Record<string, string[]>} incoming
+ * @returns {Record<string, string[]> | undefined}
+ */
+function mergeBaselineIds(existing, incoming) {
+  const cleanIncoming = sanitizeBaselineIds(incoming) ?? {};
+  const cleanExisting = sanitizeBaselineIds(existing) ?? {};
+  /** @type {Record<string, string[]>} */
+  const merged = {};
+  const deviceIds = new Set([...Object.keys(cleanIncoming), ...Object.keys(cleanExisting)]);
+  for (const deviceId of deviceIds) {
+    const combined = [...(cleanIncoming[deviceId] ?? []), ...(cleanExisting[deviceId] ?? [])];
+    merged[deviceId] = Array.from(new Set(combined)).slice(0, MAX_BASELINE_IDS_PER_DEVICE);
+  }
+  return Object.keys(merged).length > 0 ? merged : undefined;
+}
+
+/**
+ * Update stored Pushbullet baseline message IDs on an active challenge so rejected SMS IDs are not
+ * resubmitted and counted repeatedly toward MAX_REMEMBER_MFA_VERIFY_ATTEMPTS.
+ * @param {RememberMfaEnv} env
+ * @param {Record<string, string[]>} baselineIds
+ * @param {number} [now]
+ * @returns {Promise<boolean>}
+ */
+export async function updatePendingChallengeBaseline(env, baselineIds, now = Date.now()) {
+  const challenge = await readPendingChallenge(env);
+  if (!challenge || challenge.tokenExpiresAt <= now) {
+    return false;
+  }
+  const merged = mergeBaselineIds(challenge.pushbulletBaselineIds, baselineIds);
+  if (!merged) return false;
+  const remainingTtlS = Math.max(60, Math.ceil((challenge.tokenExpiresAt - now) / 1000));
+  try {
+    await savePendingChallenge(env, { ...challenge, pushbulletBaselineIds: merged }, remainingTtlS);
+    return true;
+  } catch (error) {
+    console.warn(
+      '[remember-mfa] failed to update Pushbullet baseline IDs:',
+      error instanceof Error ? error.message : String(error)
+    );
+    return false;
+  }
+}
+
+/**
  * @param {RememberMfaEnv} env
  * @returns {Promise<RememberMfaChallenge | null>}
  */
@@ -156,6 +231,7 @@ async function readPendingChallenge(env) {
       parsed.verificationToken.length > 0 &&
       typeof parsed.tokenExpiresAt === 'number'
     ) {
+      const pushbulletBaselineIds = sanitizeBaselineIds(parsed.pushbulletBaselineIds);
       return {
         verificationToken: parsed.verificationToken,
         maskedPhone: typeof parsed.maskedPhone === 'string' ? parsed.maskedPhone : null,
@@ -163,6 +239,7 @@ async function readPendingChallenge(env) {
         smsExpiresAt: typeof parsed.smsExpiresAt === 'number' ? parsed.smsExpiresAt : 0,
         tokenExpiresAt: parsed.tokenExpiresAt,
         attempts: typeof parsed.attempts === 'number' && parsed.attempts >= 0 ? parsed.attempts : 0,
+        ...(pushbulletBaselineIds ? { pushbulletBaselineIds } : {}),
       };
     }
   } catch {
@@ -197,18 +274,68 @@ async function reserveSendSlot(kv, now) {
 }
 
 /**
- * @param {{ maskedPhone: string | null; tokenExpiresAt: number; smsExpiresAt: number }} challenge
+ * Check whether any encrypted pending Remember MFA challenge exists in KV without exposing secrets.
+ * @param {RememberMfaEnv} env
+ * @returns {Promise<boolean>}
+ */
+export async function hasPendingRememberMfaChallenge(env) {
+  return (await readPendingChallenge(env)) !== null;
+}
+
+/**
+ * @param {{ maskedPhone: string | null; tokenExpiresAt: number; smsExpiresAt: number; fallbackReason?: string }} challenge
  * @returns {string}
  */
-function buildSlackMfaMessage({ maskedPhone, tokenExpiresAt, smsExpiresAt }) {
+function buildSlackMfaMessage({ maskedPhone, tokenExpiresAt, smsExpiresAt, fallbackReason }) {
   const phoneLabel = maskedPhone ? ` (${maskedPhone})` : '';
   const smsDeadline = new Date(smsExpiresAt).toISOString();
   const tokenDeadline = new Date(tokenExpiresAt).toISOString();
-  return [
+  const lines = [
     `[Remember] 2단계 인증(SMS OTP)${phoneLabel} 코드가 발송되었습니다.`,
     '- 인증 완료 방법: Slack에서 `/mfa <6자리코드>` 답장 또는 `verify_remember_mfa` MCP 호출',
     `- SMS 유효: ${smsDeadline} | 챌린지 만료: ${tokenDeadline}`,
-  ].join('\n');
+  ];
+  const cleanReason = sanitizeUpstreamMessage(fallbackReason);
+  if (cleanReason) {
+    lines.push(`- Pushbullet 자동 인증 전환 사유: ${cleanReason}`);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Send one Slack notification for a pending Remember MFA challenge. Never throws.
+ * @param {RememberMfaEnv} env
+ * @param {{
+ *   maskedPhone: string | null;
+ *   expiresAt?: string;
+ *   smsExpiresAt?: string;
+ *   fallbackReason?: string;
+ * }} summary
+ * @param {{ notify?: (env: RememberMfaEnv, text: string) => Promise<unknown> }} [opts]
+ * @returns {Promise<boolean>}
+ */
+export async function notifyRememberMfaChallenge(env, summary, opts = {}) {
+  const notify = opts.notify ?? defaultNotify;
+  const tokenExpiresAt = summary.expiresAt ? Date.parse(summary.expiresAt) : Date.now();
+  const smsExpiresAt = summary.smsExpiresAt ? Date.parse(summary.smsExpiresAt) : tokenExpiresAt;
+  try {
+    await notify(
+      env,
+      buildSlackMfaMessage({
+        maskedPhone: summary.maskedPhone ?? null,
+        tokenExpiresAt: Number.isFinite(tokenExpiresAt) ? tokenExpiresAt : Date.now(),
+        smsExpiresAt: Number.isFinite(smsExpiresAt) ? smsExpiresAt : Date.now(),
+        fallbackReason: summary.fallbackReason,
+      })
+    );
+    return true;
+  } catch (error) {
+    console.warn(
+      '[remember-mfa] Slack notification failed:',
+      error instanceof Error ? error.message : String(error)
+    );
+    return false;
+  }
 }
 
 /**
@@ -278,12 +405,16 @@ export async function requestRememberMfaSms(env, verificationToken, opts = {}) {
  *   fetchImpl?: typeof fetch;
  *   clock?: () => number;
  *   notify?: (env: RememberMfaEnv, text: string) => Promise<unknown>;
+ *   deferNotify?: boolean;
+ *   pushbulletBaselineIds?: Record<string, string[]>;
+ *   fallbackReason?: string;
  * }} [opts]
  * @returns {Promise<{
  *   sent: boolean;
  *   alreadyPending: boolean;
  *   limitReached: boolean;
  *   maskedPhone: string | null;
+ *   sentAt?: number;
  *   expiresAt?: string;
  *   smsExpiresAt?: string;
  *   error?: string;
@@ -333,6 +464,7 @@ export async function initiateRememberMfa(env, mfa, opts = {}) {
   );
   const tokenExpiresAt = now + tokenTtlS * 1000;
   const smsExpiresAt = Math.min(tokenExpiresAt, now + sms.expiresIn * 1000);
+  const baseline = sanitizeBaselineIds(opts.pushbulletBaselineIds);
   /** @type {RememberMfaChallenge} */
   const challenge = {
     verificationToken,
@@ -341,15 +473,22 @@ export async function initiateRememberMfa(env, mfa, opts = {}) {
     smsExpiresAt,
     tokenExpiresAt,
     attempts: 0,
+    ...(baseline ? { pushbulletBaselineIds: baseline } : {}),
   };
   await savePendingChallenge(env, challenge, tokenTtlS);
 
-  try {
-    await notify(env, buildSlackMfaMessage(challenge));
-  } catch (error) {
-    console.warn(
-      '[remember-mfa] Slack notification failed:',
-      error instanceof Error ? error.message : String(error)
+  const expiresAt = new Date(tokenExpiresAt).toISOString();
+  const smsExpiresAtIso = new Date(smsExpiresAt).toISOString();
+  if (!opts.deferNotify) {
+    await notifyRememberMfaChallenge(
+      env,
+      {
+        maskedPhone: sms.maskedPhone,
+        expiresAt,
+        smsExpiresAt: smsExpiresAtIso,
+        fallbackReason: opts.fallbackReason,
+      },
+      { notify }
     );
   }
 
@@ -358,8 +497,9 @@ export async function initiateRememberMfa(env, mfa, opts = {}) {
     alreadyPending: false,
     limitReached: false,
     maskedPhone: sms.maskedPhone,
-    expiresAt: new Date(tokenExpiresAt).toISOString(),
-    smsExpiresAt: new Date(smsExpiresAt).toISOString(),
+    sentAt: now,
+    expiresAt,
+    smsExpiresAt: smsExpiresAtIso,
   };
 }
 
@@ -549,4 +689,89 @@ export async function completeRememberMfa(env, rawCode, opts = {}) {
 
   await safeDeletePendingChallenge(env);
   return { ok: true, key: AUTH_REMEMBER_KEY, length: token.length };
+}
+
+/**
+ * Check Pushbullet once for an SMS arriving after an existing pending Remember MFA challenge and
+ * verify it without sending another SMS. Never throws or leaks internal challenge fields.
+ * @param {RememberMfaEnv} env
+ * @param {{
+ *   fetchImpl?: typeof fetch;
+ *   pushbulletFetchImpl?: typeof fetch;
+ *   requestTimeoutMs?: number;
+ *   clock?: () => number;
+ * }} [opts]
+ * @returns {Promise<
+ *   | { status: 'no_challenge' | 'no_code' | 'not_configured' }
+ *   | { status: 'completed'; key: string; length: number }
+ *   | { status: 'error'; code: string; error: string; challengeCleared: boolean }
+ * >}
+ */
+export async function tryCompletePendingChallengeWithPushbullet(env, opts = {}) {
+  const token = typeof env?.PUSHBULLET_API_KEY === 'string' ? env.PUSHBULLET_API_KEY.trim() : '';
+  if (!token) {
+    return { status: 'not_configured' };
+  }
+  const clock = opts.clock ?? Date.now;
+  const now = clock();
+  const challenge = await readPendingChallenge(env);
+  if (
+    !challenge ||
+    challenge.tokenExpiresAt <= now + CHALLENGE_REUSE_BUFFER_MS ||
+    challenge.smsExpiresAt <= now + CHALLENGE_REUSE_BUFFER_MS
+  ) {
+    return { status: 'no_challenge' };
+  }
+  if (challenge.sentAt <= 0) {
+    return { status: 'no_code' };
+  }
+
+  /** @type {import('./pushbullet-sms.js').PushbulletSmsInbox} */
+  let inbox;
+  /** @type {string | null} */
+  let code;
+  try {
+    inbox = await openPushbulletSmsInbox(env, {
+      fetchImpl: opts.pushbulletFetchImpl,
+      requestTimeoutMs: opts.requestTimeoutMs,
+      ...(challenge.pushbulletBaselineIds
+        ? { initialSeen: challenge.pushbulletBaselineIds }
+        : { skipBaseline: true }),
+    });
+    code = await inbox.readCode(challenge.sentAt - CLOCK_SKEW_S * 1000);
+  } catch (error) {
+    const codeName = error instanceof PushbulletSmsError ? error.code : 'PUSHBULLET_UNAVAILABLE';
+    return {
+      status: 'error',
+      code: codeName,
+      error: error instanceof Error ? error.message : 'Pushbullet SMS lookup failed',
+      challengeCleared: false,
+    };
+  }
+
+  if (!code) {
+    return { status: 'no_code' };
+  }
+
+  const verified = await completeRememberMfa(env, code, {
+    fetchImpl: opts.fetchImpl,
+    clock,
+  });
+  if (verified.ok) {
+    return { status: 'completed', key: verified.key, length: verified.length };
+  }
+  const stillPending = await hasPendingRememberMfaChallenge(env);
+  if (
+    stillPending &&
+    typeof verified.upstreamStatus === 'number' &&
+    verified.upstreamStatus < 500
+  ) {
+    await updatePendingChallengeBaseline(env, inbox.snapshotSeen(), now);
+  }
+  return {
+    status: 'error',
+    code: verified.code,
+    error: verified.error,
+    challengeCleared: !stillPending,
+  };
 }

@@ -197,7 +197,13 @@ export function registerAdminRoutes(router, ctx) {
 function rememberRefreshStatus(result) {
   if (result.ok) return 200;
   if (result.mfaInitiated) return 202;
-  if (result.limitReached || result.code === 'REMEMBER_MFA_SEND_LIMIT') return 429;
+  if (
+    result.limitReached ||
+    result.code === 'REMEMBER_MFA_SEND_LIMIT' ||
+    result.code === 'REMEMBER_MFA_MAX_ATTEMPTS'
+  ) {
+    return 429;
+  }
   if (result.code === 'REMEMBER_MFA_NOT_CONFIGURED') return 503;
   return 502;
 }

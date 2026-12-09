@@ -119,7 +119,7 @@ export function registerWriteTools(server, api) {
     name: 'refresh_platform_session',
     title: 'Refresh platform session',
     description:
-      'Mint a fresh login session for a job platform and store it in KV. For remember, may initiate an encrypted SMS MFA challenge and return HTTP 202 when MFA verification is required.',
+      'Mint a fresh login session for a job platform and store it in KV. For remember, when PUSHBULLET_API_KEY is configured, automatically reads the SMS OTP via Pushbullet and returns HTTP 200; when unconfigured or Pushbullet falls back, starts an encrypted SMS MFA challenge and returns HTTP 202.',
     inputSchema: z.object({ platform: z.enum(SESSION_PLATFORMS) }),
     annotations: writeHints({ destructive: true, external: true }),
     run: ({ platform }) => api.call('POST', `/api/${platform}/refresh-session`),

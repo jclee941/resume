@@ -31,6 +31,7 @@ var allowedKeys = map[string]bool{
 	"REMEMBER_PASSWORD":          true,
 	"REMEMBER_DEVICE_ID":         true,
 	"REMEMBER_BROWSER_API_TOKEN": true,
+	"PUSHBULLET_API_KEY":         true,
 	"SKCAREERS_EMAIL":            true,
 	"SKCAREERS_PASSWORD":         true,
 	"ADMIN_TOKEN":                true,
