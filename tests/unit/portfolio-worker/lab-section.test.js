@@ -116,9 +116,9 @@ describe('lab tabs binding', () => {
     global.window = {
       location: { hash },
       history: {
-        pushState: (_state, _title, next) => {
+        pushState: jest.fn((_state, _title, next) => {
           global.window.location.hash = next;
-        },
+        }),
       },
       addEventListener: (type, handler) => type === 'hashchange' && hashListeners.push(handler),
     };
@@ -150,6 +150,7 @@ describe('lab tabs binding', () => {
     expect(tabStops(tabs)).toEqual(['-1', '-1', '0', '-1', '-1']);
     expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false', 'false']);
     expect(tabs[2].tab.getAttribute('data-selected')).toBe('true');
+    expect(global.window.history.pushState).not.toHaveBeenCalled();
   });
 
   test('arrow keys wrap and Home/End jump, moving selection and focus together', async () => {

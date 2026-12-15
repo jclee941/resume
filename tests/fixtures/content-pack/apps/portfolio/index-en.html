@@ -146,6 +146,7 @@
 
     <link rel="manifest" href="/manifest_en.json" />
     <meta name="theme-color" content="#0f1115" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="poser-lavezivodev" />
     <meta name="apple-mobile-web-app-title" content="KI Kub Ruvofe" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
@@ -222,6 +223,9 @@
         font-style: normal;
         font-weight: 400;
         font-display: swap;
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
+          U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
         src: url('/assets/fonts/inter-v13-latin-regular.woff2') format('woff2');
       }
       @font-face {
@@ -229,6 +233,9 @@
         font-style: normal;
         font-weight: 700;
         font-display: swap;
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
+          U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
         src: url('/assets/fonts/inter-v13-latin-700.woff2') format('woff2');
       }
     </style>
@@ -239,6 +246,9 @@
       .hero--clean {
         text-align: left;
       }
+    </style>
+
+    <style>
       /* Dark mode smooth transitions */
       body,
       .card,
@@ -269,6 +279,12 @@
       .no-transition,
       .no-transition * {
         transition: none !important;
+      }
+
+      .project-card {
+        transition:
+          opacity var(--transition-slow),
+          transform var(--transition-slow);
       }
       /* CSS_PLACEHOLDER */
     </style>
@@ -346,7 +362,7 @@
           >
             <h2 id="resume-heading" class="section-title">Experience</h2>
             <!-- RESUME_CARDS_PLACEHOLDER -->
-            <div class="resume-download card" role="group" aria-label="Tigovu domaneg laruson">
+            <div class="hero-download" role="group" aria-label="Tigovu domaneg laruson">
               <a
                 href="/resume-en.pdf"
                 download="Kakezovu-Kub-Ruvofe.nub"
@@ -561,9 +577,6 @@
       })();
     </script>
     <script src="/main.js?v=<!-- BUILD_CACHE_KEY_PLACEHOLDER -->" async></script>
-    <script>
-      // Scroll reveal is owned by src/scripts/modules/ui.js (initScrollReveal)
-    </script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {

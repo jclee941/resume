@@ -1,6 +1,6 @@
 export const DASHBOARD_SCRIPT_AUTOMATION = `
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeModal(); closeDeleteModal(); }
+  if (e.key === 'Escape') { closeModal(); closeDeleteModal(); closeAuthModal(); }
   if (e.key === 'n' && e.ctrlKey) { e.preventDefault(); openAddModal(); }
   if (e.key === '?' && !e.ctrlKey && !e.altKey) { toggleKbdHelp(); }
   if (e.key === 't' && e.ctrlKey) { e.preventDefault(); toggleTheme(); }

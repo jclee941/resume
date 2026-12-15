@@ -12,6 +12,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Job Dashboard - CF Native</title>
   <style>{{STYLES}}</style>
 </head>
@@ -23,8 +24,8 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
   </header>
   
   <section class="card" aria-labelledby="automation-heading">
-    <h2 id="automation-heading">
-      <span>자동화</span>
+    <div class="section-header">
+      <h2 id="automation-heading">자동화</h2>
       <div class="toolbar" role="toolbar" aria-label="자동화 도구">
         <button class="btn btn-primary" data-action="collect-public-jobs" id="collectBtn">🌐 전체 공고 수집</button>
         <button class="btn btn-primary" data-action="job-search" id="searchBtn" aria-describedby="automation-desc">🔍 원티드 검색</button>
@@ -32,7 +33,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
         <button class="btn btn-danger" data-action="auto-apply" data-dry-run="false" id="applyBtn" disabled>자동지원 상태 확인 중…</button>
         <button class="btn btn-secondary" data-action="daily-report">📊 일일 리포트 생성</button>
       </div>
-    </h2>
+    </div>
     <div id="automationStatus" class="automation-status" role="status" aria-live="polite">
       <div id="automationMessage"></div>
     </div>
@@ -40,15 +41,15 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
   </section>
 
   <section class="card" aria-labelledby="resume-sync-heading">
-    <h2 id="resume-sync-heading">
-      <span>이력서 동기화</span>
+    <div class="section-header">
+      <h2 id="resume-sync-heading">이력서 동기화</h2>
       <div class="toolbar" role="toolbar" aria-label="이력서 동기화 도구">
         <button class="btn btn-secondary" data-action="resume-refresh">새로고침</button>
         <button class="btn btn-primary" data-action="resume-save" id="saveResumeBtn">원본 이력서 저장</button>
         <button class="btn btn-secondary" data-action="profile-sync" data-dry-run="true" id="resumeDryRunBtn">🧪 원티드 동기화 점검</button>
         <button class="btn btn-danger" data-action="profile-sync" data-dry-run="false" id="resumeSyncBtn">⬆️ 원티드에 반영</button>
       </div>
-    </h2>
+    </div>
 
     <div class="form-group">
       <label for="masterResumeId">원본 이력서 키</label>
@@ -61,8 +62,8 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
     </div>
 
     <div class="form-group">
-      <label for="resumeSessionState">원티드 저장 세션</label>
-      <div id="resumeSessionState" class="stats"></div>
+      <p class="form-label" id="resumeSessionStateLabel">원티드 저장 세션</p>
+      <div id="resumeSessionState" class="stats" aria-labelledby="resumeSessionStateLabel"></div>
     </div>
 
     <div class="form-group">
@@ -81,8 +82,8 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
     </div>
 
     <div class="form-group">
-      <label for="resumeSyncHistory">최근 동기화 이력</label>
-      <div id="resumeSyncHistory" class="stats"></div>
+      <p class="form-label" id="resumeSyncHistoryLabel">최근 동기화 이력</p>
+      <div id="resumeSyncHistory" class="stats" aria-labelledby="resumeSyncHistoryLabel"></div>
     </div>
   </section>
 
@@ -94,8 +95,8 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
   </section>
   
   <section class="card" aria-labelledby="discovered-heading">
-    <h2 id="discovered-heading">
-      <span>발견된 채용공고</span>
+    <div class="section-header">
+      <h2 id="discovered-heading">발견된 채용공고</h2>
       <div class="toolbar" role="toolbar" aria-label="발견 공고 필터">
         <input type="text" class="search-box" id="discoveredSearchBox" placeholder="회사, 직무, 기술 검색..." aria-label="발견 공고 검색">
         <select id="discoveredSourceFilter" aria-label="수집 소스 필터">
@@ -121,7 +122,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
         </select>
         <button class="btn btn-secondary" data-action="refresh-discovered">새로고침</button>
       </div>
-    </h2>
+    </div>
     <div id="discoveredSummary" class="stats" role="region" aria-label="소스별 발견 현황"></div>
     <table role="grid" aria-describedby="discovered-heading">
       <thead>
@@ -139,8 +140,8 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
   </section>
 
   <section class="card" aria-labelledby="applications-heading">
-    <h2 id="applications-heading">
-      <span>지원 현황</span>
+    <div class="section-header">
+      <h2 id="applications-heading">지원 현황</h2>
       <div class="toolbar" role="toolbar" aria-label="검색 및 필터">
         <input type="text" class="search-box" id="searchBox" placeholder="최근 100건에서 회사명·포지션 검색" aria-label="최근 100건에서 지원 내역 검색">
         <select id="statusFilter" aria-label="상태 필터">
@@ -150,7 +151,7 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
         <button class="btn btn-primary" data-action="open-add" aria-keyshortcuts="Control+n">+ 추가</button>
         <span class="keyboard-hint hide-mobile" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>N</kbd></span>
       </div>
-    </h2>
+    </div>
     <table role="grid" aria-describedby="applications-heading">
       <thead>
         <tr>
@@ -247,6 +248,26 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- Admin Auth Modal -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-content modal-content-narrow">
+      <div class="modal-header">
+        <h3 id="authModalTitle">관리자 인증</h3>
+        <button type="button" class="close-btn" data-action="close-auth" aria-label="모달 닫기">&times;</button>
+      </div>
+      <form id="authForm">
+        <div class="form-group">
+          <label for="adminTokenInput">관리자 토큰</label>
+          <input type="password" id="adminTokenInput" autocomplete="current-password" placeholder="관리자 토큰을 입력하세요" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" data-action="close-auth">취소</button>
+          <button type="submit" class="btn btn-primary">로그인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
@@ -263,12 +284,13 @@ const DASHBOARD_HTML_TEMPLATE = `<!DOCTYPE html>
 function getSecurityHeaders(nonce, styleHash) {
   return {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'self' 'nonce-${nonce}' https://accounts.google.com; style-src 'self' '${styleHash}' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self';`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'self' 'nonce-${nonce}' https://accounts.google.com; style-src 'self' '${styleHash}'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self';`,
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
     'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'SAMEORIGIN',
+    'X-Frame-Options': 'DENY',
     'X-XSS-Protection': '0',
     'Referrer-Policy': 'same-origin',
+    'X-Robots-Tag': 'noindex, nofollow',
     'Permissions-Policy':
       'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
     'Cache-Control': 'public, max-age=300, must-revalidate',

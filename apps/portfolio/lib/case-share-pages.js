@@ -7,6 +7,7 @@ const { escapeHtml } = require('./template-sanitizer');
 const ORIGIN = 'https://resume.jclee.me';
 const LANGUAGES = { ko: '한국어', en: 'English', ja: '日本語' };
 const BACK = { ko: '포트폴리오에서 보기', en: 'View in portfolio', ja: 'ポートフォリオで見る' };
+const NAV_LABEL = { ko: '언어 선택', en: 'Language', ja: '言語選択' };
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP' };
 
 /** @param {SharedCase} item @param {SharedCase[]} translations */
@@ -16,12 +17,12 @@ function renderCasePage(item, translations) {
   const description = escapeHtml(item.description);
   const url = ORIGIN + casePath(slug, locale);
   const image = `${ORIGIN}/assets/social/og-image-case-${slug}.png`;
-  const alternate = translations
+  const alternate = `${translations
     .map(
       (variant) =>
         `<link rel="alternate" hreflang="${variant.locale}" href="${ORIGIN}${casePath(slug, variant.locale)}">`
     )
-    .join('');
+    .join('')}<link rel="alternate" hreflang="x-default" href="${ORIGIN}${casePath(slug, 'ko')}">`;
   const links = translations
     .map(
       (variant) =>
@@ -31,6 +32,9 @@ function renderCasePage(item, translations) {
   const home = locale === 'ko' ? '/' : `/${locale}/`;
   return `<!doctype html><html lang="${locale}" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <title>${title}</title><meta name="description" content="${description}">
 <link rel="canonical" href="${url}">${alternate}
 <meta property="og:type" content="article"><meta property="og:locale" content="${OG_LOCALE[locale]}">
@@ -40,9 +44,8 @@ function renderCasePage(item, translations) {
 <meta property="og:image:alt" content="${title}"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${title}"></head>
-<body><main class="shared-case page-shell" id="case-${escapeHtml(item.id)}">
-<header><a href="${home}#case-${escapeHtml(item.id)}">← ${BACK[locale]}</a><nav aria-label="Language">${links}</nav></header>
-<h1>${title}</h1><p class="case-study__period">${escapeHtml(item.period)}</p>${item.body}</main></body></html>`;
+<body><div class="shared-case page-shell"><header><a href="${home}#case-${escapeHtml(item.id)}">← ${BACK[locale]}</a><nav aria-label="${NAV_LABEL[locale]}">${links}</nav></header><main id="case-${escapeHtml(item.id)}">
+<h1>${title}</h1><p class="case-study__period">${escapeHtml(item.period)}</p>${item.body}</main></div></body></html>`;
 }
 
 /** @param {string} slug @param {string} baseDir */

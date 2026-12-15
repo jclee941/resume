@@ -64,6 +64,27 @@ kbd {
   border-radius: var(--radius-sm);
 }
 
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.section-header h2 {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 @media (max-width: 768px) {
   body {
     padding: 1rem;
@@ -73,6 +94,7 @@ kbd {
     font-size: 1.5rem;
   }
 
+  .section-header,
   h2 {
     flex-direction: column;
     align-items: flex-start;

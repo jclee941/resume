@@ -10,6 +10,7 @@ jest.mock('fs', () => ({
 
 jest.mock('../../../../apps/portfolio/lib/metrics', () => ({
   initHistogramBuckets: jest.fn(function initHistogramBuckets() {}),
+  observeHistogram: jest.fn(function observeHistogram() {}),
   generateHistogramLines: jest.fn(function generateHistogramLines() {}),
   generateMetrics: jest.fn(function generateMetrics() {}),
 }));

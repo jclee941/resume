@@ -1,6 +1,16 @@
 # Cloudflare static-assets headers.
 # The resume PDF is served directly by the assets binding (not the worker), so
 # its download-friendly headers are declared here instead of in the worker route.
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+/*.svg
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+
 /resume.pdf
   Content-Type: application/pdf
   Content-Disposition: inline; filename="resume_jclee.pdf"

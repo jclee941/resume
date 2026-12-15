@@ -16,17 +16,12 @@
  * @typedef {Event & { data?: { text(): string, json(): unknown } | null }} PushEvent
  */
 
-const CACHE_NAME = 'resume-pwa-v1';
-const RUNTIME_CACHE = 'resume-runtime-v1';
+const CACHE_NAME = 'resume-pwa-v2';
+const RUNTIME_CACHE = 'resume-runtime-v2';
 
 // Resources to cache on install (no HTML — HTML carries per-response CSP nonce).
 // Manifests are cached for offline PWA install support; HTML is fetched fresh.
-const PRECACHE_URLS = [
-  '/manifest.json',
-  '/manifest_en.json',
-  '/manifest_ja.json',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap',
-];
+const PRECACHE_URLS = ['/manifest.json', '/manifest_en.json', '/manifest_ja.json'];
 
 // Install event - cache core resources
 self.addEventListener('install', (event) => {
@@ -87,11 +82,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first strategy for assets (fonts, images)
+  // Cache-first strategy for same-origin static assets (fonts, images)
+  let requestUrl;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return;
+  }
   if (
-    request.url.includes('fonts.googleapis.com') ||
-    request.url.includes('fonts.gstatic.com') ||
-    request.url.match(/\.(png|jpg|jpeg|svg|gif|webp|woff|woff2|ttf|eot)$/i)
+    requestUrl.origin === self.location.origin &&
+    /\.(png|jpg|jpeg|svg|gif|webp|woff|woff2|ttf|eot)$/i.test(requestUrl.pathname)
   ) {
     /** @type {FetchEvent} */ (event).respondWith(
       caches.match(request).then((cached) => {
@@ -130,8 +130,8 @@ self.addEventListener('push', (event) => {
     body: /** @type {PushEvent} */ (event).data
       ? /** @type {NonNullable<PushEvent['data']>} */ (/** @type {PushEvent} */ (event).data).text()
       : 'New update available',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/assets/icon-192.png',
+    badge: '/assets/icon-192.png',
     vibrate: [200, 100, 200],
   };
 

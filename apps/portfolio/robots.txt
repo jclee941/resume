@@ -11,6 +11,10 @@ Allow: /en/
 Allow: /ja/
 Disallow: /api/
 Disallow: /dashboard
+Disallow: /job
+Disallow: /job/
+Disallow: /health
+Disallow: /metrics
 
 # Crawl-delay for all bots
 Crawl-delay: 0

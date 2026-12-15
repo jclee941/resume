@@ -53,8 +53,6 @@ export function initLabTabs() {
   /** @param {HTMLElement} tab */
   function activateTab(tab) {
     selectTab(tabs, tab);
-    const hash = `#${tab.getAttribute('aria-controls')}`;
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
   }
 
   tabs.forEach((tab, index) => {

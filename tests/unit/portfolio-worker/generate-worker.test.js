@@ -119,5 +119,14 @@ describe('Worker Generator', () => {
       const workerContent = fs.readFileSync(workerPath, 'utf-8');
       expect(workerContent).toContain('"X-Content-Type-Options": "nosniff"');
     });
+
+    test('should strip __CSP_NONCE__ via applyNonceToHeaders across routes and inject fonts into case pages', () => {
+      const workerContent = fs.readFileSync(workerPath, 'utf-8');
+      const swContent = fs.readFileSync(path.join(webDir, 'sw.js'), 'utf-8');
+      expect(workerContent).not.toContain('...SECURITY_HEADERS,');
+      expect(workerContent).toContain('PORTFOLIO_FONT_STYLE');
+      expect(workerContent).toContain("Object.hasOwn(CASE_PAGES, url.pathname + '/')");
+      expect(swContent).not.toContain('fonts.googleapis.com');
+    });
   });
 });

@@ -84,7 +84,7 @@ func main() {
 	if regexp.MustCompile(`<script type="application/ld\+json"`).MatchString(html) {
 		fmt.Printf("%s✓%s JSON-LD script tag found\n", Green, NoColor)
 		// Extract and validate JSON-LD
-		re := regexp.MustCompile(`<script type="application/ld\+json">(.*?)</script>`)
+		re := regexp.MustCompile(`(?s)<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>`)
 		if match := re.FindStringSubmatch(html); len(match) > 1 {
 			var jsonLD map[string]interface{}
 			if err := json.Unmarshal([]byte(match[1]), &jsonLD); err == nil {

@@ -250,6 +250,29 @@ describe('entry-router-utils', () => {
 
       const fallback = utils.applyResponseHeaders(base, '/projects');
       expect(fallback.headers.get('Cache-Control')).toBe('private, no-cache');
+
+      for (const swPath of ['/sw.js', '/en/sw.js']) {
+        const swRes = utils.applyResponseHeaders(base, swPath);
+        expect(swRes.headers.get('Cache-Control')).toBe('max-age=0, must-revalidate');
+      }
+
+      for (const mcpPath of ['/job/mcp', '/job/mcp/']) {
+        const mcpRes = utils.applyResponseHeaders(new Response('{}'), mcpPath);
+        expect(mcpRes.headers.get('Cache-Control')).toBe('no-store');
+      }
+
+      for (const metaPath of ['/robots.txt', '/manifest.json', '/sitemap.xml']) {
+        const metaRes = utils.applyResponseHeaders(base, metaPath);
+        expect(metaRes.headers.get('Cache-Control')).toBe('public, max-age=86400, must-revalidate');
+      }
+
+      const redirectRes = utils.applyResponseHeaders(
+        new Response(null, { status: 301, headers: { Location: '/' } }),
+        '/ko/'
+      );
+      expect(redirectRes.headers.get('Cache-Control')).toBe(
+        'public, max-age=86400, must-revalidate'
+      );
     });
   });
 
@@ -326,6 +349,12 @@ describe('entry-router-utils', () => {
       expect(utils.LOCALE_ROUTES.has('/en')).toBe(true);
       expect(utils.SITEMAP_XML).toContain('<urlset');
       expect(utils.SITEMAP_XML).toContain('<loc>https://resume.jclee.me/</loc>');
+      expect(utils.SITEMAP_XML).toContain(
+        '<loc>https://resume.jclee.me/cases/security-operations/</loc>'
+      );
+      expect(utils.SITEMAP_XML).toContain(
+        '<loc>https://resume.jclee.me/en/cases/finance-contract/</loc>'
+      );
     });
   });
 });

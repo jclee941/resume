@@ -63,6 +63,21 @@ async function fetchJobHandlerResponse(request, env, ctx, pathname) {
   });
 }
 
+const SITEMAP_SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
+/**
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+function isJobRoute(pathname) {
+  return pathname === JOB_ROUTE_PREFIX || pathname.startsWith(`${JOB_ROUTE_PREFIX}/`);
+}
+
 /**
  * @param {Request} request
  * @returns {boolean}
@@ -105,6 +120,7 @@ export default {
           response = new Response(null, {
             status: 304,
             headers: {
+              ...SITEMAP_SECURITY_HEADERS,
               ETag: SITEMAP_ETAG,
               'Last-Modified': LAST_MODIFIED,
               'Cache-Control': 'public, max-age=86400, must-revalidate',
@@ -114,6 +130,7 @@ export default {
         } else {
           response = new Response(SITEMAP_XML, {
             headers: {
+              ...SITEMAP_SECURITY_HEADERS,
               'Content-Type': 'application/xml; charset=UTF-8',
               ETag: SITEMAP_ETAG,
               'Last-Modified': LAST_MODIFIED,
@@ -131,7 +148,7 @@ export default {
           profileSyncStatusId
         );
         response = await fetchJobHandlerResponse(statusRequest, env, ctx, url.pathname);
-      } else if (url.pathname.startsWith(JOB_ROUTE_PREFIX)) {
+      } else if (isJobRoute(url.pathname)) {
         response = await fetchJobHandlerResponse(request, env, ctx, url.pathname);
       } else if (LOCALE_ROUTES.has(url.pathname)) {
         // Root '/' is always the Korean canonical page. Language is selected
@@ -182,7 +199,12 @@ export default {
       console.error('[entry] Unhandled error:', /** @type {ErrLike} */ (error)?.message || error);
       response = new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+          'X-Content-Type-Options': 'nosniff',
+        },
       });
     }
 

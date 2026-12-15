@@ -15,7 +15,7 @@ function generateAuthRoutes(opts) {
             return new Response(JSON.stringify({ error: 'Content-Type must be application/json' }), {
               status: 415,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -29,7 +29,7 @@ function generateAuthRoutes(opts) {
             return new Response(JSON.stringify({ error: 'Server misconfigured: GOOGLE_CLIENT_ID missing' }), {
               status: 503,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -50,7 +50,7 @@ function generateAuthRoutes(opts) {
               return new Response(JSON.stringify({ error: "Server misconfigured" }), {
                 status: 503,
                 headers: {
-                  ...SECURITY_HEADERS,
+                  ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                   ...rateLimitHeaders,
                   ...corsHeaders,
                   'Content-Type': 'application/json'
@@ -66,7 +66,7 @@ function generateAuthRoutes(opts) {
             metrics.requests_success++;
             return new Response(JSON.stringify({ success: true, email }), {
               headers: { 
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json',
@@ -77,7 +77,7 @@ function generateAuthRoutes(opts) {
             return new Response(JSON.stringify({ error: "Unauthorized email" }), {
               status: 403,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -88,7 +88,7 @@ function generateAuthRoutes(opts) {
           return new Response(JSON.stringify({ error: "Invalid token" }), {
             status: 401,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -105,7 +105,7 @@ function generateAuthRoutes(opts) {
           user: session ? session.email : null 
         }), {
           headers: {
-            ...SECURITY_HEADERS,
+            ...applyNonceToHeaders(SECURITY_HEADERS, ''),
             ...rateLimitHeaders,
             ...corsHeaders,
             'Content-Type': 'application/json'
@@ -128,7 +128,7 @@ function generateControlRoutes() {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -141,7 +141,7 @@ function generateControlRoutes() {
             return new Response(JSON.stringify({ error: 'Content-Type must be application/json' }), {
               status: 415,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -155,7 +155,7 @@ function generateControlRoutes() {
             return new Response(JSON.stringify({ error: 'Automation webhook is not configured' }), {
               status: 503,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -163,9 +163,14 @@ function generateControlRoutes() {
             });
           }
 
+          const webhookToken = (typeof env !== 'undefined' && env.AUTOMATION_WEBHOOK_TOKEN) || '';
+          const webhookHeaders = { 'Content-Type': 'application/json' };
+          if (webhookToken) {
+            webhookHeaders.Authorization = \`Bearer \${webhookToken}\`;
+          }
           const automationResponse = await fetch(\`\${webhookBase}/auto-apply-trigger\`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: webhookHeaders,
             body: JSON.stringify({
               ...body,
               user: session.email,
@@ -177,7 +182,7 @@ function generateControlRoutes() {
              metrics.requests_success++;
              return new Response(JSON.stringify({ success: true, message: "Automation triggered" }), {
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -187,10 +192,11 @@ function generateControlRoutes() {
             throw new Error(\`Automation webhook error: \${automationResponse.status}\`);
           }
         } catch (e) {
-          return new Response(JSON.stringify({ error: e.message }), {
+          console.error('[auth] run-system failed:', e instanceof Error ? e.message : String(e));
+          return new Response(JSON.stringify({ error: 'Internal server error' }), {
             status: 500,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'

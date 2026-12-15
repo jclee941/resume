@@ -100,6 +100,10 @@ describe('routes/observability', () => {
     it('returns status ok', () => {
       const result = generateVitalsRoute();
       expect(result).toContain('ok');
+      expect(result).toContain('INP');
+      expect(result).toContain('FCP');
+      expect(result).toContain('TTFB');
+      expect(result).toContain('vitals.inp');
     });
   });
 
@@ -228,6 +232,8 @@ describe('routes/observability', () => {
         'rateLimitHeaders',
         'corsHeaders',
         'hasJsonContentType',
+        'Response',
+        'applyNonceToHeaders',
         `return (async () => {${generateCspViolationRoute()}\n return null;})();`
       );
       const request = {
@@ -249,7 +255,8 @@ describe('routes/observability', () => {
           {},
           {},
           (req) => (req.headers.get('Content-Type') || '').includes('application/json'),
-          globalThis.Response
+          globalThis.Response,
+          (headers) => headers
         );
         logged = warnSpy.mock.calls.map(([msg, fields]) => ({ msg, fields }));
       } finally {
