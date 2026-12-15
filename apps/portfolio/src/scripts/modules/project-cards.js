@@ -98,8 +98,10 @@ export function initProjectCards() {
         revealCareerTarget(launcher);
       overlay.close();
       // Fragment handlers and native scroll restoration run after popstate.
+      const returnUrl = window.location.href;
       requestAnimationFrame(() => {
-        if (origin) return;
+        // A new fragment navigation owns the focus and scroll position now.
+        if (origin || window.location.href !== returnUrl) return;
         if (document.activeElement !== launcher) launcher.focus({ preventScroll: true });
         window.scrollTo({ top: scroll, behavior: 'instant' });
       });

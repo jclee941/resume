@@ -17,6 +17,7 @@ export const FIXTURE_SELECTION = [
   'packages/data/resumes/master/*.json',
   'packages/data/resumes/master/*.jpg',
   'packages/data/resumes/master/resume_master.md',
+  'packages/data/resumes/master/resume_full_public.pdf',
   'packages/data/resumes/master/resume_summary.md',
   'packages/data/resumes/master/resume_summary_en.md',
   'packages/data/resumes/master/resume_summary_ja.md',

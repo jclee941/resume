@@ -5,6 +5,7 @@
 
 const crypto = require('crypto');
 const { generateCaseStudies } = require('./cards/case-studies');
+const { buildProjectRolePaths } = require('./hero-content');
 
 const { TEMPLATE_CACHE } = require('./config');
 const { validatePortfolioData } = require('./validators');
@@ -90,6 +91,9 @@ function processProjectData({
   /** @type {import('./cards/case-studies').SharedCase[]} */
   const sharedCases = [];
   const templates = {
+    projectRolePathsHtml: buildProjectRolePaths('ko', projectData),
+    projectRolePathsEnHtml: buildProjectRolePaths('en', projectDataEn || projectData),
+    projectRolePathsJaHtml: buildProjectRolePaths('ja', projectDataJa || projectData),
     caseStudiesHtml: generateCaseStudies(projectData, 'ko', sharedCases),
     caseStudiesEnHtml: generateCaseStudies(projectDataEn || projectData, 'en', sharedCases),
     caseStudiesJaHtml: generateCaseStudies(projectDataJa || projectData, 'ja', sharedCases),

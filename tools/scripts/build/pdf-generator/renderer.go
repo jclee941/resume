@@ -102,6 +102,9 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 		"--lua-filter", "tools/scripts/build/strip-emoji.lua",
 	)
 	args = append(args, ownerMetadataArgs(layout.Language)...)
+	if layout.ContactSource != "" {
+		args = append(args, "--metadata", "public-contact-source="+layout.ContactSource)
+	}
 	if usesResumePhoto(source) {
 		args = append(args,
 			"--metadata", "photo="+resumePhotoPath,

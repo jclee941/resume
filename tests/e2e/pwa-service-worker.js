@@ -22,68 +22,30 @@ test.describe('Progressive Web App (PWA)', () => {
     expect(swCode).toContain('CACHE_NAME');
   });
 
-  test('should register Service Worker on page load', async ({ page }) => {
-    const skipSWTests = process.env.SKIP_SERVICE_WORKER_TESTS === 'true';
-
-    if (skipSWTests) {
-      test.skip(
-        true,
-        'SKIP_SERVICE_WORKER_TESTS=true: Service Worker tests skipped. ' +
-          'Set to false to enforce SW registration verification.'
-      );
-    }
-
-    const consoleMessages = [];
-    page.on('console', (msg) => {
-      consoleMessages.push({ type: msg.type(), text: msg.text() });
+  test('activates, controls the first visit and caches the locale manifests without reloading', async ({
+    page,
+  }) => {
+    test.skip(process.env.SKIP_SERVICE_WORKER_TESTS === 'true', 'SW tests explicitly disabled');
+    let navigations = 0;
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) navigations++;
     });
+    await page.goto('/');
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          return [registration?.active?.state, navigator.serviceWorker.controller?.state];
+        })
+      )
+      .toEqual(['activated', 'activated']);
+    expect(navigations).toBe(1);
 
-    let swRegistered = false;
-    const registrationErrors = [];
-
-    try {
-      await page.waitForFunction(
-        async () => {
-          if (!('serviceWorker' in navigator)) {
-            return false;
-          }
-
-          try {
-            if (navigator.serviceWorker.controller !== null) {
-              return true;
-            }
-
-            const regs = await navigator.serviceWorker.getRegistrations();
-            if (regs.length > 0) {
-              return regs.some((reg) => reg.active || reg.installing || reg.waiting);
-            }
-
-            return false;
-          } catch (error) {
-            registrationErrors.push(error.message);
-            return false;
-          }
-        },
-        { timeout: 5000 }
-      );
-
-      swRegistered = true;
-    } catch (_error) {
-      const relevantConsoleMsgs = consoleMessages.filter(
-        (m) =>
-          m.text.toLowerCase().includes('service') ||
-          m.text.toLowerCase().includes('worker') ||
-          m.type === 'error'
-      );
-
-      expect(
-        swRegistered,
-        'Service Worker not registered after 5000ms. ' +
-          `Errors: ${JSON.stringify(registrationErrors)}. ` +
-          `Console messages: ${JSON.stringify(relevantConsoleMsgs)}. ` +
-          'If this environment does not support Service Workers, set SKIP_SERVICE_WORKER_TESTS=true.'
-      ).toBeTruthy();
-    }
+    const cached = await page.evaluate(async () => {
+      const paths = ['/', '/manifest.json', '/manifest_en.json', '/manifest_ja.json'];
+      return Promise.all(paths.map(async (path) => (await caches.match(path))?.ok ?? false));
+    });
+    expect(cached).toEqual([false, true, true, true]);
   });
 
   test('Service Worker should have Service-Worker-Allowed header', async ({

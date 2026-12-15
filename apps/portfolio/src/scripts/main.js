@@ -20,7 +20,7 @@ function restoreHashScrollTarget() {
   const target = document.getElementById(targetId);
   if (!target) return;
 
-  target.scrollIntoView({ block: 'start' });
+  target.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 function registerServiceWorker() {
@@ -61,10 +61,13 @@ function registerServiceWorker() {
     window.addEventListener('load', register, { once: true });
   }
 
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    console.log('[ServiceWorker] updated - page will reload');
-    window.location.reload();
-  });
+  // clients.claim() also fires on first install. Only replace an already
+  // controlled document when an update takes over, never reset a first visit.
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
+      once: true,
+    });
+  }
 }
 
 /**

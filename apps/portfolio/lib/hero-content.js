@@ -1,4 +1,4 @@
-const { HERO_CONTENT } = require('./hero-content-data');
+const { HERO_CONTENT, CASE_STUDIES } = require('./hero-content-data');
 const { defaultOwnerIdentity } = require('./owner-identity');
 const { breakJapanesePhrases } = require('./cards/text-breaks');
 const { renderFeaturedCaseLinks } = require('./cards/case-studies');
@@ -95,10 +95,11 @@ function renderActions(content, contactEmail, locale) {
 
 /**
  * @param {HeroContent} content
- * @param {string} [locale]
+ * @param {HeroLocale} locale
+ * @param {string} evidence
  * @returns {string}
  */
-function renderRoleQuickPaths(content, locale) {
+function renderRoleQuickPaths(content, locale, evidence) {
   const sizer = PROOF_COUNT_SIZER[/** @type {HeroLocale} */ (locale)] || PROOF_COUNT_SIZER.ko;
   const roles = content.quickRoles
     .map(([id, label, proof]) => {
@@ -122,7 +123,7 @@ function renderRoleQuickPaths(content, locale) {
     `<p class="role-quick-paths__desc">${escapeHtml(content.quickDesc)}</p>` +
     '</div>' +
     `<div class="role-quick-paths__controls" role="group" aria-label="${title}">${roles}</div>` +
-    '</section>'
+    `${evidence}</section>`
   );
 }
 
@@ -178,11 +179,25 @@ function buildFeaturedCareer(locale) {
 }
 
 /**
- * @param {string} [locale]
+ * @param {HeroLocale} locale
+ * @param {{careers?: Array<{id?: string}>, projects?: Array<{id?: string}>}} data
  * @returns {string}
  */
-function buildProjectRolePaths(locale) {
-  return renderRoleQuickPaths(heroContentFor(locale), locale);
+function buildProjectRolePaths(locale = 'ko', data = {}) {
+  const links = CASE_STUDIES.flatMap((item) => {
+    const { evidence } = item;
+    const sources = item.career ? data.careers : data.projects;
+    if (!evidence || !sources?.some((entry) => entry.id === item.sourceId)) return [];
+    const id = escapeHtml(item.id);
+    const target = evidence.career
+      ? `href="#career-${escapeHtml(item.sourceId)}"`
+      : `href="#case-${id}" data-case-link="${id}"`;
+    return [
+      `<a ${target} data-evidence-for="${escapeHtml(evidence.topics.join(' '))}" hidden>${escapeHtml(evidence.labels[locale])}</a>`,
+    ];
+  });
+  const evidence = links.length ? `<div class="role-evidence">${links.join('')}</div>` : '';
+  return renderRoleQuickPaths(heroContentFor(locale), locale, evidence);
 }
 
 module.exports = { buildHeroContent, buildProjectRolePaths, buildFeaturedCareer };

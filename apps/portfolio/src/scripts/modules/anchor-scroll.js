@@ -66,12 +66,12 @@ export function initAnchorScroll() {
     if (!target || target.closest('details:not([open])')) return;
 
     event.preventDefault();
+    const hash = /** @type {string} */ (link.getAttribute('href'));
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
     if (target.getAttribute('role') === 'tabpanel') {
       const tab = document.getElementById(target.getAttribute('aria-labelledby') || '');
       if (tab?.getAttribute('aria-selected') === 'false') tab.click();
     }
-    const hash = /** @type {string} */ (link.getAttribute('href'));
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
     if (target.id?.startsWith('career-')) revealCareerTarget(target);
     if (target.id?.startsWith('project-') && revealProjectTarget(target)) return;
     const top = target.getBoundingClientRect().top + window.pageYOffset - ANCHOR_OFFSET;

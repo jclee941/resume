@@ -74,9 +74,9 @@ describe('withAboutFold()', () => {
     ['en', 'Show 4 more highlights', 'Show fewer'],
     ['ja', '他4件のハイライトを表示', '閉じる'],
   ])(
-    '%s folds highlights beyond the first five behind a server-rendered toggle',
+    '%s folds highlights beyond the first two behind a server-rendered toggle',
     (locale, more, less) => {
-      const html = withAboutFold(about(9), locale);
+      const html = withAboutFold(about(6), locale);
       expect(html).toContain('<ul class="about-list" id="about-highlights" data-fold>');
       expect(html).toContain(
         `aria-controls="about-highlights" data-label-closed="${more}" data-label-open="${less}">${more}</button>`
@@ -85,7 +85,8 @@ describe('withAboutFold()', () => {
   );
 
   test('leaves short highlight lists unfolded', () => {
-    expect(withAboutFold(about(5), 'ko')).toBe(about(5));
+    expect(withAboutFold(about(3), 'ko')).toBe(about(3));
+    expect(withAboutFold(about(4), 'ko')).toContain('하이라이트 2개 더 보기');
     expect(withAboutFold('', 'ko')).toBe('');
   });
 });

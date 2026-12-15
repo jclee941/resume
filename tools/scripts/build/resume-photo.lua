@@ -102,6 +102,22 @@ function Pandoc(doc)
   end
   local blocks = doc.blocks
   local contactSegments, contactIdx = extractContactSegments(blocks)
+  -- Only the public long CV uses the summary's approved contact list. Drop the
+  -- entire private section, including any additional paragraphs or fields.
+  if doc.meta['public-contact-source'] then
+    assert(contactIdx, 'Missing full CV contact section')
+    local path = pandoc.utils.stringify(doc.meta['public-contact-source'])
+    local source = assert(io.open(path, 'r'))
+    local summary = pandoc.read(source:read('*a'), 'markdown')
+    source:close()
+    contactSegments = extractContactSegments(summary.blocks)
+    assert(contactSegments and #contactSegments > 0, 'Missing public summary contacts')
+    while blocks[contactIdx + 2] do
+      local block = blocks[contactIdx + 2]
+      if block.t == 'Header' and block.level <= 2 then break end
+      table.remove(blocks, contactIdx + 2)
+    end
+  end
   if contactIdx then
     table.remove(blocks, contactIdx) -- Header: 연락처
     table.remove(blocks, contactIdx) -- BulletList

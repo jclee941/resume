@@ -21,6 +21,7 @@ function loadEntryRouterUtils() {
   const factory = new Function(
     'module',
     'exports',
+    'SITEMAP_XML',
     'Request',
     'Response',
     'Headers',
@@ -46,7 +47,8 @@ module.exports = {
 };`
   );
 
-  factory(module, module.exports, Request, Response, Headers, URL);
+  const sitemap = fs.readFileSync(path.resolve(moduleDir, '../../sitemap.xml'), 'utf8');
+  factory(module, module.exports, sitemap, Request, Response, Headers, URL);
   return module.exports;
 }
 

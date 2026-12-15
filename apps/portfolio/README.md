@@ -13,8 +13,11 @@ From `apps/portfolio/`, `node generate-worker.js` (delegating to
 Worker consumed by [`entry.js`](entry.js) alongside the in-process
 `apps/job-dashboard/src/index.js` runtime
 ([ADR 0009](../../docs/adr/0009-single-worker-consolidation.md)). It also
-copies the generated Korean summary and full CV, English résumé and Japanese work history to
+copies the generated Korean summary and public full CV, English résumé and Japanese work history to
 `assets/resume.pdf`, `assets/resume-full.pdf`, `assets/resume-en.pdf` and `assets/resume-ja.pdf`.
+The long public CV uses `resume_full_public.pdf`. Generate it with
+`go -C tools/scripts run ./build/pdf-generator public-full` before the Worker build.
+The application copy `resume_full.pdf` stays outside the public asset pipeline.
 Never edit `worker.js` or generated `data*.json` files directly.
 
 [`entry.js`](entry.js) exports the merged Worker handlers (`fetch`, `scheduled`,

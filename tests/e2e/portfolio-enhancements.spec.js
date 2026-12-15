@@ -56,10 +56,13 @@ test.describe('Portfolio recruiter enhancements', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const securityChip = page.locator('.role-chip[data-role-filter="security"]');
+    const projectToggle = page.locator('.project-more-btn');
     await expect(securityChip).toBeDisabled();
+    await expect(projectToggle).toBeDisabled();
 
     continueMainScript();
     await expect(securityChip).toBeEnabled();
+    await expect(projectToggle).toBeEnabled();
     await securityChip.click();
 
     await expect(securityChip).toHaveAttribute('aria-pressed', 'true');

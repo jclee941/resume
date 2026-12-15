@@ -965,7 +965,7 @@ describe('Cards Module', () => {
       const html = generateContactGrid({ github: 'https://github.com/test', linkedin });
 
       expect(html).toContain(`href="${linkedin}"`);
-      expect(html).toContain('aria-label="LinkedIn (새 탭에서 열림)"');
+      expect(html).toContain('aria-label="LinkedIn linkedin.com/in (새 탭에서 열림)"');
       expect(html).toContain('<span class="contact-item__value">linkedin.com/in</span>');
       expect(html).not.toContain('0a1b2c3d</span>');
     });

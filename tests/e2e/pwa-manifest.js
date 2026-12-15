@@ -16,8 +16,8 @@ test.describe('Progressive Web App (PWA)', () => {
     expect(manifest.short_name).toBeTruthy();
     expect(manifest.start_url).toBe('/');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#0c0c12');
-    expect(manifest.background_color).toBe('#0f0f23');
+    expect(manifest.theme_color).toBe('#0f1115');
+    expect(manifest.background_color).toBe('#0f1115');
 
     // Check icons
     expect(manifest.icons).toBeInstanceOf(Array);
@@ -40,11 +40,11 @@ test.describe('Progressive Web App (PWA)', () => {
       expect(shortcut.url).toMatch(/^\/|#/);
     });
 
-    // Should have Resume, Projects, Contact shortcuts
-    const shortcutNames = manifest.shortcuts.map((s) => s.name);
-    expect(shortcutNames).toContain('Resume');
-    expect(shortcutNames).toContain('Projects');
-    expect(shortcutNames).toContain('Contact');
+    expect(manifest.shortcuts.map(({ name, url }) => [name, url])).toEqual([
+      ['경력', '/#resume'],
+      ['프로젝트', '/#projects'],
+      ['연락처', '/#contact'],
+    ]);
   });
 
   test('manifest should have correct language settings', async ({ request }, testInfo) => {

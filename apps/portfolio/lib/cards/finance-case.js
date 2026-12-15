@@ -70,8 +70,12 @@ function financeTitle(locale) {
   return COPY[locale].title;
 }
 
-/** @param {{ period: string, description?: string }} career @param {keyof typeof COPY} locale */
-function financeCaseContent(career, locale) {
+/**
+ * @param {{ period: string, description?: string }} career
+ * @param {keyof typeof COPY} locale
+ * @param {'h2'|'h3'} [heading]
+ */
+function financeCaseContent(career, locale, heading = 'h3') {
   const copy = COPY[locale];
   const choices = [copy.normal, copy.changed]
     .map(
@@ -80,7 +84,7 @@ function financeCaseContent(career, locale) {
     )
     .join('');
   const results = FIXTURES.map((response, i) => renderExample(response, copy, locale, i)).join('');
-  const body = `<div class="case-study__body" id="finance-response" tabindex="-1"><p>${copy.contract}</p><fieldset class="lab-group finance-selector"><legend class="lab-group__label">${copy.choose}</legend><div class="lab-group__options">${choices}</div>${results}</fieldset><h3>${copy.role}</h3><p>${escapeHtml(career.description || '')}</p></div>`;
+  const body = `<div class="case-study__body" id="finance-response" tabindex="-1"><p>${copy.contract}</p><fieldset class="lab-group finance-selector"><legend class="lab-group__label">${copy.choose}</legend><div class="lab-group__options">${choices}</div>${results}</fieldset><${heading}>${copy.role}</${heading}><p>${escapeHtml(career.description || '')}</p></div>`;
   return { title: copy.title, description: copy.description, body };
 }
 

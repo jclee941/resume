@@ -20,7 +20,7 @@ function renderCasePage(item, translations) {
   const alternate = `${translations
     .map(
       (variant) =>
-        `<link rel="alternate" hreflang="${variant.locale}" href="${ORIGIN}${casePath(slug, variant.locale)}">`
+        `<link rel="alternate" hreflang="${OG_LOCALE[variant.locale].replace('_', '-')}" href="${ORIGIN}${casePath(slug, variant.locale)}">`
     )
     .join('')}<link rel="alternate" hreflang="x-default" href="${ORIGIN}${casePath(slug, 'ko')}">`;
   const links = translations

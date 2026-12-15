@@ -38,6 +38,16 @@ describe('file-reader', () => {
   });
 
   describe('getFilesToRead', () => {
+    it('requires the public full résumé and never reads the application copy', () => {
+      const files = getFilesToRead('/base');
+      expect(files.find((file) => file.name === 'resumeFullPdfBuffer')).toEqual({
+        path: '/packages/data/resumes/master/resume_full_public.pdf',
+        encoding: null,
+        name: 'resumeFullPdfBuffer',
+      });
+      expect(files.some((file) => file.path.endsWith('/resume_full.pdf'))).toBe(false);
+    });
+
     it('reads the profile photo and localized PDFs as optional binary inputs', () => {
       const files = getFilesToRead('/base');
       expect(Array.isArray(files)).toBe(true);

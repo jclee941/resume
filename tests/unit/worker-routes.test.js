@@ -36,7 +36,7 @@ function loadSeoHelpers() {
     .replace(/^export\s*\{[\s\S]*?\};\n?/gm, '');
   return new Function(
     `const CONTENT_LASTMOD = '2026-10-14'; ${source}
-     return { SITEMAP_XML, getPortfolioTargetPath, localizeHtmlDocument };`
+     return { getPortfolioTargetPath, localizeHtmlDocument };`
   )();
 }
 
@@ -189,12 +189,21 @@ describe('Worker Routes', () => {
 
   describe('canonical language discovery', () => {
     it('includes canonical locale and case study pages in both sitemap sources', () => {
-      const { SITEMAP_XML } = loadSeoHelpers();
+      const worker = fs.readFileSync(
+        path.resolve(__dirname, '../../apps/portfolio/worker.js'),
+        'utf8'
+      );
+      const sitemap = JSON.parse(worker.match(/^export const SITEMAP_XML = (.+);$/m)[1]);
+      const casePages = JSON.parse(worker.match(/^const CASE_PAGES = (.+);$/m)[1]);
+      const caseUrls = [
+        ...sitemap.matchAll(/<loc>https:\/\/resume\.jclee\.me([^<]*\/cases\/[^<]+)<\/loc>/g),
+      ].map(([, pathname]) => pathname);
+      expect(caseUrls.sort()).toEqual(Object.keys(casePages).sort());
       const staticSitemap = fs.readFileSync(
         path.resolve(__dirname, '../../apps/portfolio/sitemap.xml'),
         'utf8'
       );
-      for (const xml of [SITEMAP_XML, staticSitemap]) {
+      for (const xml of [sitemap, staticSitemap]) {
         expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])).toEqual([
           'https://resume.jclee.me/',
           'https://resume.jclee.me/en/',

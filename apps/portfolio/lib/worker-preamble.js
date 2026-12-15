@@ -75,7 +75,7 @@ const MAIN_JS = \`${opts.mainJs}\`;
 
 // SEO files
 const ROBOTS_TXT = \`${opts.robotsTxt}\`;
-const SITEMAP_XML = \`${opts.sitemapXml}\`;
+export const SITEMAP_XML = ${JSON.stringify(opts.sitemapXml)};
 const OG_IMAGE_BASE64 = '${opts.ogImageBase64}';
 const OG_IMAGE_EN_BASE64 = '${opts.ogImageEnBase64}';
 const OG_IMAGE_JA_BASE64 = '${opts.ogImageJaBase64}';

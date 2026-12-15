@@ -114,3 +114,15 @@
     font-size: var(--text-xl);
   }
 }
+
+@media (max-width: 480px) {
+  :root:is(:lang(en), :lang(ja)) .hero-title {
+    font-size: var(--text-5xl);
+  }
+}
+
+@media (max-width: 360px) {
+  .section-hero {
+    padding-block: var(--space-6);
+  }
+}

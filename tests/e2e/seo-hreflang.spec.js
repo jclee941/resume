@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
-const resumeData = require('../../packages/data/resumes/master/resume_data.json');
+const { loadPortfolioData } = require('../helpers/owner-data');
 
-const KOREAN_CANONICAL = 'https://resume.jclee.me/ko/';
+const KOREAN_CANONICAL = 'https://resume.jclee.me/';
 const PREVIOUS_SITEMAP_ETAG = 'W/"resume-sitemap-20260630"';
 
 async function currentSitemapValidators(request) {
@@ -10,7 +10,7 @@ async function currentSitemapValidators(request) {
 }
 
 test.describe('SEO hreflang canonical alignment', () => {
-  test('locale pages advertise /ko/ as the Korean alternate', async ({ page }) => {
+  test('locale pages advertise root as the Korean alternate', async ({ page }) => {
     for (const path of ['/', '/ko/', '/en/', '/ja/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const koreanAlternate = await page
@@ -22,7 +22,7 @@ test.describe('SEO hreflang canonical alignment', () => {
     }
   });
 
-  test('sitemap hreflang uses /ko/ for the Korean alternate', async ({ request }) => {
+  test('sitemap uses canonical locale and case alternates', async ({ request }) => {
     const response = await request.get('/sitemap.xml');
     expect(response.status()).toBe(200);
 
@@ -33,10 +33,28 @@ test.describe('SEO hreflang canonical alignment', () => {
     expect(new Date(response.headers()['last-modified']).toISOString().slice(0, 10)).toBe(lastmod);
     expect(xml).toContain(`<loc>${KOREAN_CANONICAL}</loc>`);
     expect(xml).toContain(`hreflang="ko-KR" href="${KOREAN_CANONICAL}"`);
-    expect(xml).not.toContain('hreflang="ko-KR" href="https://resume.jclee.me/"');
+    expect(xml).not.toContain('hreflang="ko-KR" href="https://resume.jclee.me/ko/"');
+    const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, body]) => body);
+    expect(entries).toHaveLength(9);
+    for (const entry of entries) {
+      const path = new URL(entry.match(/<loc>([^<]+)<\/loc>/)[1]).pathname;
+      const suffix = path.replace(/^\/(?:en|ja)\//, '/');
+      const alternates = Object.fromEntries(
+        [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(([, language, href]) => [
+          language,
+          href,
+        ])
+      );
+      expect(alternates).toEqual({
+        'ko-KR': new URL(suffix, KOREAN_CANONICAL).href,
+        'en-US': new URL(`/en${suffix}`, KOREAN_CANONICAL).href,
+        'ja-JP': new URL(`/ja${suffix}`, KOREAN_CANONICAL).href,
+        'x-default': new URL(suffix, KOREAN_CANONICAL).href,
+      });
+    }
   });
 
-  test('sitemap cache validators reject the pre-/ko/ ETag', async ({ request }) => {
+  test('sitemap cache validators reject an outdated ETag', async ({ request }) => {
     const { etag } = await currentSitemapValidators(request);
     const staleResponse = await request.get('/sitemap.xml', {
       headers: { 'If-None-Match': PREVIOUS_SITEMAP_ETAG },
@@ -72,7 +90,7 @@ test.describe('SEO hreflang canonical alignment', () => {
 
     const counts = await page.evaluate(() => {
       const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')];
-      let creativeWork = 0;
+      const workIds = [];
       const types = new Set();
       const parseJsonLd = (el) => {
         try {
@@ -84,14 +102,21 @@ test.describe('SEO hreflang canonical alignment', () => {
       for (const el of blocks) {
         const item = parseJsonLd(el);
         if (!item) continue;
-        if (item['@type'] === 'CreativeWork') creativeWork += 1;
+        if (item['@type'] === 'CreativeWork') workIds.push(item['@id']);
         else if (item['@type']) types.add(item['@type']);
       }
-      return { total: blocks.length, creativeWork, types: [...types] };
+      const cards = [...document.querySelectorAll('#project-list .project-item')].map(
+        (card) => card.id
+      );
+      return { total: blocks.length, workIds, cards, types: [...types] };
     });
 
-    expect(counts.total).toBe(resumeData.personalProjects.length + 4);
-    expect(counts.creativeWork).toBe(resumeData.personalProjects.length);
+    const published = loadPortfolioData('ko').projects;
+    expect(counts.total).toBe(published.length + 4);
+    expect(counts.workIds).toHaveLength(published.length);
+    expect(counts.workIds.sort()).toEqual(
+      counts.cards.map((id) => `${KOREAN_CANONICAL}#${id}`).sort()
+    );
     expect(counts.types).toEqual(
       expect.arrayContaining(['Person', 'ProfilePage', 'WebSite', 'BreadcrumbList'])
     );

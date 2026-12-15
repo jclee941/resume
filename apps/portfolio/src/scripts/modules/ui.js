@@ -1,6 +1,6 @@
 import { initContactCopy } from './contact-copy.js';
 import { initAnchorScroll } from './anchor-scroll.js';
-import { initLanguageLinks } from './language-links.js';
+import { initLanguageLinks, refreshLanguageLinks } from './language-links.js';
 import { onCoverLetterResize, overlapsCoverLetterText } from './cover-letter-overlap.js';
 import { animateGeometry } from './disclosure.js';
 import { preferredScrollBehavior } from './scroll-behavior.js';
@@ -76,6 +76,16 @@ function initBackToTop() {
   const readScrollTop = () => setScrollTop(window.scrollY);
 
   btn.addEventListener('click', () => {
+    if (window.location.hash) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        window.location.pathname + window.location.search
+      );
+      refreshLanguageLinks('');
+    }
+    const home = /** @type {HTMLAnchorElement | null} */ (document.querySelector('.nav-logo'));
+    home?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
   });
 
