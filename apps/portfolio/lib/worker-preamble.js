@@ -29,6 +29,7 @@ const { buildWorkerRuntimeHelpers } = require('./worker-runtime-helpers');
  * @property {string} securityHeadersJson - JSON.stringify'd security headers (pretty)
  * @property {string} metricsJson - JSON.stringify'd initial metrics (pretty)
  * @property {string} initHistogramBucketsStr - initHistogramBuckets function source
+ * @property {string} [observeHistogramStr] - observeHistogram function source
  * @property {string} generateHistogramLinesStr - generateHistogramLines function source
  * @property {string} generateMetricsStr - generateMetrics function source
  * @property {string} rateLimitConfigJson - JSON.stringify'd rate limit config
@@ -50,6 +51,7 @@ function generateWorkerPreamble(opts) {
   const sharedStyle = styles
     .filter((style, index) => styles.indexOf(style) < index)
     .sort((a, b) => b.length - a.length)[0];
+  const fontStyle = styles.find((style) => style.includes('@font-face')) || '';
   const [ko, en, ja] = sharedStyle
     ? pages.map((page) => page.replaceAll(sharedStyle, () => '${PORTFOLIO_STYLE}'))
     : pages;
@@ -57,7 +59,7 @@ function generateWorkerPreamble(opts) {
 // Generated: ${opts.deployedAt}
 // Features: Template caching, JSDoc types, link helper, constants, rate limiting
 
-${sharedStyle ? `const PORTFOLIO_STYLE = \`${sharedStyle}\`;\n` : ''}const INDEX_HTML = \`${ko}\`;
+${fontStyle ? `const PORTFOLIO_FONT_STYLE = \`${fontStyle}\`;\n` : ''}${sharedStyle ? `const PORTFOLIO_STYLE = \`${sharedStyle}\`;\n` : ''}const INDEX_HTML = \`${ko}\`;
 const INDEX_EN_HTML = \`${en}\`;
 const INDEX_JA_HTML = \`${ja}\`;
 const CASE_PAGES = ${JSON.stringify(opts.casePages || {})};
@@ -92,7 +94,13 @@ function generateCspNonce() {
 function applyNonceToHeaders(baseHeaders, nonce) {
   const headers = { ...baseHeaders };
   if (typeof headers['Content-Security-Policy'] === 'string') {
-    headers['Content-Security-Policy'] = headers['Content-Security-Policy'].split(CSP_NONCE_PLACEHOLDER).join(nonce);
+    headers['Content-Security-Policy'] = nonce
+      ? headers['Content-Security-Policy'].split(CSP_NONCE_PLACEHOLDER).join(nonce)
+      : headers['Content-Security-Policy']
+          .split(" 'nonce-" + CSP_NONCE_PLACEHOLDER + "'")
+          .join('')
+          .split("'nonce-" + CSP_NONCE_PLACEHOLDER + "'")
+          .join('');
   }
   return headers;
 }
@@ -114,6 +122,20 @@ const metrics = ${opts.metricsJson};
 const HISTOGRAM_BUCKETS = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 
 ${opts.initHistogramBucketsStr}
+
+${opts.observeHistogramStr || 'function observeHistogram() {}'}
+
+function recordDuration(ms) {
+  const duration = Math.max(0, Number(ms) || 0);
+  metrics.response_time_sum += duration;
+  if (Array.isArray(metrics.response_times)) {
+    metrics.response_times.push(duration);
+    if (metrics.response_times.length > 200) metrics.response_times.shift();
+  }
+  if (metrics.response_time_buckets) {
+    observeHistogram(metrics.response_time_buckets, duration / 1000);
+  }
+}
 
 ${opts.generateHistogramLinesStr}
 

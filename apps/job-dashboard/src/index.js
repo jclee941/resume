@@ -7,7 +7,7 @@ import { AutoApplyHandler } from './handlers/auto-apply/handler.js';
 import cronRouter from './handlers/scheduled/cron-router.js';
 import { DiagnosticsHandler } from './handlers/diagnostics.js';
 import { ResumeMasterHandler } from './handlers/resume-master-handler.js';
-import { jsonResponse, addCorsHeaders } from './middleware/cors.js';
+import { jsonResponse, addCorsHeaders, addSecurityHeaders } from './middleware/cors.js';
 import Logger, { RequestContext } from '@resume/shared/logger';
 import { HttpError, normalizeError } from '@resume/shared/errors';
 import {
@@ -60,7 +60,7 @@ export default /** @satisfies {import('./worker-env.js').DashboardWorker} */ ({
 
     // Strip /job prefix when served from resume.jclee.me/job/*
     let pathname = originalUrl.pathname;
-    if (pathname.startsWith('/job')) {
+    if (pathname === '/job' || pathname.startsWith('/job/')) {
       pathname = pathname.slice(4) || '/';
     }
 
@@ -158,7 +158,7 @@ export default /** @satisfies {import('./worker-env.js').DashboardWorker} */ ({
 
     if (isMcp) {
       const mcp = await handleMcpRequest(request, env, { router, log });
-      return respond(addRateLimitHeaders(mcp, rateResult.headers));
+      return respond(addRateLimitHeaders(addSecurityHeaders(mcp), rateResult.headers));
     }
 
     try {
@@ -172,7 +172,7 @@ export default /** @satisfies {import('./worker-env.js').DashboardWorker} */ ({
       if (!url.pathname.startsWith('/api/')) {
         const staticResponse = await serveStatic(url.pathname);
         const withCsrf = addCsrfCookie(staticResponse, request);
-        return respond(cors(withCsrf));
+        return respond(addRateLimitHeaders(cors(withCsrf), rateResult.headers));
       }
 
       // API route not found

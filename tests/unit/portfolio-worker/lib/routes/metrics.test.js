@@ -64,9 +64,15 @@ describe('routes/metrics', () => {
       expect(result).toContain('Cache-Control');
     });
 
-    it('sets max-age=60', () => {
+    it('sets max-age=60 with private Cache-Control and requires verifySession', () => {
       const result = generateMetricsGetRoute();
       expect(result).toContain('max-age=60');
+      expect(result).toContain('private, max-age=60');
+      expect(result).toContain('verifySession');
+      expect(result).toContain('applyNonceToHeaders');
+      expect(result).toContain('X-Robots-Tag');
+      expect(result).toContain('avg_inp_ms');
+      expect(result).not.toContain('job="portfolio-worker"');
     });
   });
 });

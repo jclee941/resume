@@ -14,6 +14,7 @@ const { resolveContentLastmod } = require('./content-lastmod');
 const { ownerIdentityFromPortfolioData } = require('./owner-identity');
 const { copySocialImages } = require('./build-static-assets');
 const { buildCasePages } = require('./case-share-pages');
+const { initHistogramBuckets } = require('./metrics');
 
 /**
  * @typedef {{ log: (message: string) => void, warn: (message: string) => void, error: (message: string) => void, debug: (message: string) => void }} BuildLogger
@@ -73,8 +74,10 @@ function buildInitialMetrics({ version, deployedAt }) {
     requests_error: 0,
     response_time_sum: 0,
     response_times: [],
+    response_time_buckets: initHistogramBuckets(),
     vitals_received: 0,
-    vitals_sum: { lcp: 0, fid: 0, cls: 0 },
+    vitals_sum: { lcp: 0, inp: 0, fid: 0, cls: 0, fcp: 0, ttfb: 0 },
+    web_vitals: { lcp: 0, inp: 0, cls: 0, fcp: 0, ttfb: 0, samples: 0 },
     cache_hits: 0,
     cache_misses: 0,
     geo_countries: {},

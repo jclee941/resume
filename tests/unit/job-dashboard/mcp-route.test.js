@@ -57,6 +57,10 @@ describe('job-dashboard /job/mcp route', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('access-control-allow-origin')).toBeNull();
+    expect(response.headers.get('strict-transport-security')).toContain('max-age=');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
     expect(response.headers.get('x-ratelimit-limit')).toBe('80');
     const { result } = await response.json();
     expect(result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('job-mcp-server');

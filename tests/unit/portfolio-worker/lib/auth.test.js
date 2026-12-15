@@ -218,4 +218,12 @@ describe('auth', () => {
       expect(() => new Function(code)).not.toThrow();
     });
   });
+
+  describe('security hardening', () => {
+    it('encodes Google ID tokens and verifies email_verified claim', () => {
+      const fnCode = verifyGoogleToken();
+      expect(fnCode).toContain('encodeURIComponent(token)');
+      expect(fnCode).toContain('email_verified');
+    });
+  });
 });

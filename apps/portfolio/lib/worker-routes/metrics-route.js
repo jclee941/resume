@@ -13,6 +13,7 @@ function generateMetricsRoute() {
             ...applyNonceToHeaders(SECURITY_HEADERS, ""),
             ...rateLimitHeaders,
             'Content-Type': 'text/plain; version=0.0.4; charset=utf-8',
+            'X-Robots-Tag': 'noindex, nofollow',
             ...CACHE_POLICIES.api
           }
         });

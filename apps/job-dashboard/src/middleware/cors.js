@@ -37,6 +37,32 @@ export function corsHeaders(request, env) {
 }
 
 /**
+ * @param {Headers} headers
+ */
+function applySecurityHeaderDefaults(headers) {
+  headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('X-XSS-Protection', '0');
+  headers.set('Referrer-Policy', 'same-origin');
+  headers.set(
+    'Permissions-Policy',
+    'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'
+  );
+  headers.set('Cache-Control', 'private, no-store');
+}
+
+/**
+ * @param {Response} response
+ * @returns {Response}
+ */
+export function addSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  applySecurityHeaderDefaults(headers);
+  return new Response(response.body, { status: response.status, headers });
+}
+
+/**
  * @param {Response} response
  * @param {Request | string} request
  * @param {{ CORS_ALLOWED_ORIGINS?: string } | null | undefined} env
@@ -47,18 +73,7 @@ export function addCorsHeaders(response, request, env) {
   Object.entries(corsHeaders(request, env)).forEach(([key, value]) => {
     headers.set(key, value);
   });
-  // Security headers
-  headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('X-Frame-Options', 'SAMEORIGIN');
-  headers.set('X-XSS-Protection', '0');
-  headers.set('Referrer-Policy', 'same-origin');
-  headers.set(
-    'Permissions-Policy',
-    'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'
-  );
-  // Cache control for API responses
-  headers.set('Cache-Control', 'private, no-store');
+  applySecurityHeaderDefaults(headers);
   return new Response(response.body, { status: response.status, headers });
 }
 

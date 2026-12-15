@@ -26,7 +26,9 @@ export default {
           limit: 999999,
           resetAt: Date.now() + 60 * 1000,
         }
-      : checkRateLimit(clientIp, url.pathname);
+      : url.pathname.startsWith('/api/') && env?.RATE_LIMIT_KV
+        ? await checkKvApiRateLimit(env, clientIp, url.pathname)
+        : checkRateLimit(clientIp, url.pathname);
     const rateLimitHeaders = getRateLimitHeaders(rateLimitStatus);
     const corsHeaders = getCorsHeaders(request, url.pathname);
 

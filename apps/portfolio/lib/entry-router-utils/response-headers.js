@@ -43,14 +43,22 @@ function getCacheControlForPath(pathname) {
   if (pathname === '/health' || pathname === '/healthz' || pathname === '/metrics') {
     return 'no-cache, no-store, must-revalidate';
   }
-  // /job/api/* is the merged dashboard's authenticated JSON (applications, sessions).
-  if (pathname.startsWith('/api/') || pathname.startsWith('/job/api/')) {
+  // /job/api/* and /job/mcp are the merged dashboard's authenticated endpoints.
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/job/api/') ||
+    pathname === '/job/mcp' ||
+    pathname === '/job/mcp/'
+  ) {
     return 'no-store';
   }
 
-  const isStaticAsset = /\.(?:css|js|mjs|png|jpe?g|webp|svg|gif|ico|woff2?|ttf|otf|map)$/i.test(
-    pathname
-  );
+  if (pathname === '/sw.js' || pathname === '/en/sw.js') {
+    return 'max-age=0, must-revalidate';
+  }
+
+  const isStaticAsset =
+    /\.(?:css|js|mjs|png|jpe?g|webp|svg|gif|ico|woff2?|ttf|otf|map|json|txt|xml)$/i.test(pathname);
   if (isStaticAsset) {
     const isHashed = /[.-][a-f0-9]{8,}\./i.test(pathname);
     return isHashed
@@ -225,7 +233,10 @@ function canCompressResponse(response, pathname, requestContext) {
  */
 function applyResponseHeaders(response, pathname, requestContext = {}) {
   const headers = new Headers(response.headers);
-  const cacheControl = getCacheControlForPath(pathname);
+  const cacheControl =
+    response.status === 301 || response.status === 308
+      ? 'public, max-age=86400, must-revalidate'
+      : getCacheControlForPath(pathname);
   headers.set('Cache-Control', cacheControl);
   const varyValues = ['Accept-Encoding'];
   if (requestContext.varyAcceptLanguage) {

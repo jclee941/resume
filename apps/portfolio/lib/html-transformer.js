@@ -115,7 +115,7 @@ async function minifyHtml(html) {
   return minify(html, {
     collapseWhitespace: true,
     removeComments: true,
-    minifyCSS: { level: 0 },
+    minifyCSS: { level: 1 },
     minifyJS: true,
   });
 }

@@ -59,6 +59,66 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
     <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/"/>
   </url>
+  <url>
+    <loc>https://resume.jclee.me/cases/security-operations/</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/cases/security-operations/"/>
+  </url>
+  <url>
+    <loc>https://resume.jclee.me/en/cases/security-operations/</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/cases/security-operations/"/>
+  </url>
+  <url>
+    <loc>https://resume.jclee.me/ja/cases/security-operations/</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/cases/security-operations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/cases/security-operations/"/>
+  </url>
+  <url>
+    <loc>https://resume.jclee.me/cases/finance-contract/</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/cases/finance-contract/"/>
+  </url>
+  <url>
+    <loc>https://resume.jclee.me/en/cases/finance-contract/</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/cases/finance-contract/"/>
+  </url>
+  <url>
+    <loc>https://resume.jclee.me/ja/cases/finance-contract/</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="ja-JP" href="https://resume.jclee.me/ja/cases/finance-contract/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://resume.jclee.me/cases/finance-contract/"/>
+  </url>
 </urlset>`;
 
 export {

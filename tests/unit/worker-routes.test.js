@@ -188,7 +188,7 @@ describe('Worker Routes', () => {
   });
 
   describe('canonical language discovery', () => {
-    it('uses only the three canonical pages in both sitemap sources', () => {
+    it('includes canonical locale and case study pages in both sitemap sources', () => {
       const { SITEMAP_XML } = loadSeoHelpers();
       const staticSitemap = fs.readFileSync(
         path.resolve(__dirname, '../../apps/portfolio/sitemap.xml'),
@@ -199,15 +199,23 @@ describe('Worker Routes', () => {
           'https://resume.jclee.me/',
           'https://resume.jclee.me/en/',
           'https://resume.jclee.me/ja/',
+          'https://resume.jclee.me/cases/security-operations/',
+          'https://resume.jclee.me/en/cases/security-operations/',
+          'https://resume.jclee.me/ja/cases/security-operations/',
+          'https://resume.jclee.me/cases/finance-contract/',
+          'https://resume.jclee.me/en/cases/finance-contract/',
+          'https://resume.jclee.me/ja/cases/finance-contract/',
         ]);
         for (const language of ['ko-KR', 'x-default']) {
           const alternates = [
             ...xml.matchAll(new RegExp(`hreflang="${language}" href="([^"]+)"`, 'g')),
           ];
-          expect(alternates).toHaveLength(3);
-          expect(alternates.map((match) => match[1])).toEqual(
-            Array(3).fill('https://resume.jclee.me/')
-          );
+          expect(alternates).toHaveLength(9);
+          expect(alternates.map((match) => match[1])).toEqual([
+            ...Array(3).fill('https://resume.jclee.me/'),
+            ...Array(3).fill('https://resume.jclee.me/cases/security-operations/'),
+            ...Array(3).fill('https://resume.jclee.me/cases/finance-contract/'),
+          ]);
         }
       }
     });
@@ -379,6 +387,7 @@ describe('Worker Routes', () => {
 
     it('exposes a sanitized public /api/status route', () => {
       expect(code).toContain('/api/status');
+      expect(code).toContain('X-Robots-Tag');
     });
 
     describe('/api/status execution (sanitized public payload)', () => {
@@ -468,8 +477,9 @@ describe('Worker Routes', () => {
       expect(code).toContain('generateMetrics');
     });
 
-    it('should return text/plain content type', () => {
+    it('should return text/plain content type with noindex header', () => {
       expect(code).toContain('text/plain');
+      expect(code).toContain('X-Robots-Tag');
     });
   });
 

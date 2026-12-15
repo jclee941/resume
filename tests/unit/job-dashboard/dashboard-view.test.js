@@ -46,13 +46,32 @@ describe('job dashboard view', () => {
     return { ...exported, calls, listeners, context };
   }
 
-  test('GET /job/ returns the rendered dashboard HTML', async () => {
+  test('GET /job/ returns the rendered dashboard HTML with hardened headers and HTML5 structure', async () => {
     const response = await fetchDashboard();
     const html = await response.text();
+    const csp = response.headers.get('content-security-policy');
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/html');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(response.headers.get('set-cookie')).toContain('Path=/job');
+    expect(csp).not.toContain('fonts.googleapis.com');
+    expect(csp).not.toContain('fonts.gstatic.com');
+    expect(csp).toContain('https://accounts.google.com');
     expect(html).toContain('<title>Job Dashboard');
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)];
+    expect(headings.length).toBeGreaterThan(0);
+    for (const [, inner] of headings) {
+      expect(inner).not.toContain('toolbar');
+    }
+    expect(html).toContain('<div class="section-header">');
+    expect(html).not.toContain('<label for="resumeSessionState">');
+    expect(html).not.toContain('<label for="resumeSyncHistory">');
+    expect(html).toContain('id="authModal"');
+    expect(html).toContain('type="password" id="adminTokenInput"');
+    expect(html).not.toContain("prompt('관리자 토큰을 입력하세요.')");
   });
 
   test('markup and generated rows avoid CSP-blocked inline attributes', async () => {

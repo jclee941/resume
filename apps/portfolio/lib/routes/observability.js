@@ -9,7 +9,7 @@ function generateCfStatsRoute() {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -25,7 +25,7 @@ function generateCfStatsRoute() {
           return new Response(JSON.stringify({ error: "Cloudflare API credentials not configured" }), {
             status: 503,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -38,7 +38,7 @@ function generateCfStatsRoute() {
           return new Response(JSON.stringify({ error: "Zone not found" }), {
             status: 404,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -50,7 +50,7 @@ function generateCfStatsRoute() {
         metrics.requests_success++;
         return new Response(JSON.stringify({ stats }), {
           headers: {
-            ...SECURITY_HEADERS,
+            ...applyNonceToHeaders(SECURITY_HEADERS, ''),
             ...rateLimitHeaders,
             ...corsHeaders,
             'Content-Type': 'application/json'
@@ -69,7 +69,7 @@ function generateVitalsRoute() {
             return new Response(JSON.stringify({ error: 'Content-Type must be application/json' }), {
               status: 415,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -93,13 +93,39 @@ function generateVitalsRoute() {
           if (vitals.cls !== undefined && (!isValidNumber(vitals.cls) || vitals.cls < 0 || vitals.cls > 1)) {
             throw new Error('Invalid CLS value (must be 0-1)');
           }
+          if (vitals.inp !== undefined && !isValidNumber(vitals.inp)) {
+            throw new Error('Invalid INP value (must be >= 0)');
+          }
+          if (vitals.fcp !== undefined && !isValidNumber(vitals.fcp)) {
+            throw new Error('Invalid FCP value (must be >= 0)');
+          }
+          if (vitals.ttfb !== undefined && !isValidNumber(vitals.ttfb)) {
+            throw new Error('Invalid TTFB value (must be >= 0)');
+          }
 
+          if (!metrics.vitals_sum) {
+            metrics.vitals_sum = { lcp: 0, inp: 0, fid: 0, cls: 0, fcp: 0, ttfb: 0 };
+          }
+          if (!metrics.web_vitals) {
+            metrics.web_vitals = { lcp: 0, inp: 0, cls: 0, fcp: 0, ttfb: 0, samples: 0 };
+          }
+          const sampleCount = (metrics.web_vitals.samples || 0) + 1;
+          for (const key of ['lcp', 'inp', 'fid', 'cls', 'fcp', 'ttfb']) {
+            if (vitals[key] !== undefined) {
+              metrics.vitals_sum[key] = (metrics.vitals_sum[key] || 0) + vitals[key];
+              if (key in metrics.web_vitals) {
+                const prev = metrics.web_vitals[key] || 0;
+                metrics.web_vitals[key] = prev + (vitals[key] - prev) / sampleCount;
+              }
+            }
+          }
+          metrics.web_vitals.samples = sampleCount;
           metrics.vitals_received++;
 
           metrics.requests_success++;
           return new Response(JSON.stringify({ status: 'ok' }), {
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json',
@@ -111,7 +137,7 @@ function generateVitalsRoute() {
           return new Response(JSON.stringify({ error: 'Invalid data' }), {
             status: 400,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json',
@@ -132,7 +158,7 @@ function generateTrackRoute() {
             return new Response(JSON.stringify({ error: 'Content-Type must be application/json' }), {
               status: 415,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -154,7 +180,7 @@ function generateTrackRoute() {
           return new Response('', {
             status: 204,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
             }
@@ -164,7 +190,7 @@ function generateTrackRoute() {
           return new Response('', {
             status: 204,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
             }
@@ -183,7 +209,7 @@ function generateAnalyticsRoute() {
             return new Response(JSON.stringify({ error: 'Content-Type must be application/json' }), {
               status: 415,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -201,7 +227,7 @@ function generateAnalyticsRoute() {
           metrics.requests_success++;
           return new Response(JSON.stringify({ status: 'ok' }), {
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json',
@@ -213,7 +239,7 @@ function generateAnalyticsRoute() {
           return new Response(JSON.stringify({ error: 'Invalid data' }), {
             status: 400,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -240,7 +266,7 @@ function generateCspViolationRoute() {
             return new Response(null, {
               status: 204,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
               }
@@ -290,7 +316,7 @@ function generateCspViolationRoute() {
           return new Response(null, {
             status: 204,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
             }
@@ -300,7 +326,7 @@ function generateCspViolationRoute() {
           return new Response(null, {
             status: 204,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
             }

@@ -41,9 +41,18 @@ describe('entry.js merged-worker contract', () => {
     expect(source).toMatch(/jobWorker\.email\s*\(\s*message\s*,\s*env\s*\)/);
   });
 
-  test('routes /job/* requests to in-process jobWorker.fetch', () => {
-    expect(source).toMatch(/url\.pathname\.startsWith\(JOB_ROUTE_PREFIX\)/);
+  test('routes /job and /job/* requests to in-process jobWorker.fetch without catching /jobs', () => {
+    expect(source).toMatch(/function\s+isJobRoute\s*\(/);
+    expect(source).toMatch(/isJobRoute\(url\.pathname\)/);
     expect(source).toMatch(/jobWorker\.fetch\s*\(\s*request\s*,\s*env\s*,\s*ctx\s*\)/);
+    const fnMatch = source.match(/function\s+isJobRoute\s*\([^)]*\)\s*\{[\s\S]*?\n\}/);
+    expect(fnMatch).not.toBeNull();
+    const isJobRoute = new Function('JOB_ROUTE_PREFIX', `return ${fnMatch[0]}`)('/job');
+    expect(isJobRoute('/job')).toBe(true);
+    expect(isJobRoute('/job/')).toBe(true);
+    expect(isJobRoute('/job/api/stats')).toBe(true);
+    expect(isJobRoute('/jobs')).toBe(false);
+    expect(isJobRoute('/jobs/')).toBe(false);
   });
 
   test('routes profile sync trigger through jobWorker.fetch', () => {
@@ -58,9 +67,10 @@ describe('entry.js merged-worker contract', () => {
     expect(source).toMatch(/createSingleWorkerProfileSyncStatusRequest\(/);
   });
 
-  test('handles /sitemap.xml directly without proxy', () => {
+  test('handles /sitemap.xml directly with security headers without proxy', () => {
     expect(source).toMatch(/if \(url\.pathname === '\/sitemap\.xml'\)/);
     expect(source).toMatch(/new Response\(SITEMAP_XML/);
+    expect(source).toContain('SITEMAP_SECURITY_HEADERS');
   });
 
   test('routes locale paths through portfolio worker', () => {

@@ -115,6 +115,68 @@ async function loadDashboard() {
 }
 
 let pendingLogin = null;
+let pendingAuthResolve = null;
+
+function resolveAuthModal(token) {
+  const modal = typeof document.getElementById === 'function' ? document.getElementById('authModal') : null;
+  if (modal) modal.classList.remove('active');
+  const input = typeof document.getElementById === 'function' ? document.getElementById('adminTokenInput') : null;
+  if (input) input.value = '';
+  if (pendingAuthResolve) {
+    const resolve = pendingAuthResolve;
+    pendingAuthResolve = null;
+    resolve(token || '');
+  }
+}
+
+function closeAuthModal() {
+  resolveAuthModal('');
+}
+
+function requestTokenFromModal() {
+  const modal = typeof document.getElementById === 'function' ? document.getElementById('authModal') : null;
+  const input = typeof document.getElementById === 'function' ? document.getElementById('adminTokenInput') : null;
+  if (!modal || !input) return Promise.resolve('');
+  if (pendingAuthResolve) {
+    input.focus();
+    return new Promise((resolve) => {
+      const prev = pendingAuthResolve;
+      pendingAuthResolve = (val) => {
+        prev(val);
+        resolve(val);
+      };
+    });
+  }
+  input.value = '';
+  modal.classList.add('active');
+  input.focus();
+  return new Promise((resolve) => {
+    pendingAuthResolve = resolve;
+  });
+}
+
+function renderAuthRequiredState() {
+  const stats = typeof document.getElementById === 'function' ? document.getElementById('stats') : null;
+  if (stats) {
+    stats.innerHTML = '';
+    const notice = document.createElement('div');
+    notice.className = 'stat-card';
+    notice.textContent = '관리자 인증이 필요합니다.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary';
+    btn.dataset.action = 'open-auth';
+    btn.textContent = '관리자 로그인';
+    notice.appendChild(document.createTextNode(' '));
+    notice.appendChild(btn);
+    stats.appendChild(notice);
+  }
+  const apps = typeof document.getElementById === 'function' ? document.getElementById('applications') : null;
+  if (apps) {
+    apps.innerHTML = '<tr><td colspan="6">관리자 인증 후 지원 현황을 확인할 수 있습니다.</td></tr>';
+  }
+  showError('관리자 인증이 필요합니다.', () => promptForToken());
+}
 
 function promptForToken() {
   if (!pendingLogin) {
@@ -125,8 +187,11 @@ function promptForToken() {
 
 async function loginWithToken() {
   invalidateLiveStartAvailability('로그인 필요');
-  const token = prompt('관리자 토큰을 입력하세요.');
-  if (!token) return 'cancelled';
+  const token = await requestTokenFromModal();
+  if (!token) {
+    renderAuthRequiredState();
+    return 'cancelled';
+  }
   try {
     const res = await apiFetch('/api/auth/login', {
       method: 'POST',
@@ -134,14 +199,17 @@ async function loginWithToken() {
     });
     if (!res.ok) {
       showToast('관리자 인증 실패 (HTTP ' + res.status + ')', true);
+      renderAuthRequiredState();
       return 'failed';
     }
+    clearError();
     loadAutoApplyAvailability();
     loadDashboard();
     loadResumeSyncState({ preserveDraft: true });
     return 'authenticated';
   } catch (e) {
     showToast('인증 오류: ' + e.message, true);
+    renderAuthRequiredState();
     return 'failed';
   }
 }
@@ -179,6 +247,8 @@ const DASHBOARD_ACTIONS = {
   'resume-save': () => saveResumeMaster(),
   'profile-sync': (el) => triggerProfileSyncFromDashboard(el.dataset.dryRun === 'true'),
   'open-add': () => openAddModal(),
+  'open-auth': () => promptForToken(),
+  'close-auth': () => closeAuthModal(),
   'close-modal': () => closeModal(),
   'close-delete': () => closeDeleteModal(),
   'filter-status': (el) => filterByStatus(el.dataset.status || ''),
@@ -188,9 +258,25 @@ const DASHBOARD_ACTIONS = {
 };
 
 document.addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'authModal') {
+    closeAuthModal();
+    return;
+  }
   const el = e.target.closest('[data-action]');
   const action = el && DASHBOARD_ACTIONS[el.dataset.action];
   if (action) action(el);
+});
+
+document.addEventListener('submit', (e) => {
+  if (!e.target || e.target.id !== 'authForm') return;
+  e.preventDefault();
+  const input = typeof document.getElementById === 'function' ? document.getElementById('adminTokenInput') : null;
+  const token = input ? input.value.trim() : '';
+  if (!token) {
+    if (input) input.focus();
+    return;
+  }
+  resolveAuthModal(token);
 });
 
 document.addEventListener('change', (e) => {

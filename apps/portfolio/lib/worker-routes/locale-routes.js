@@ -14,6 +14,13 @@ function generatePageRoutes() {
         const headers = new Headers(assetResponse.headers);
         Object.entries(CACHE_POLICIES.static).forEach(([name, value]) => headers.set(name, value));
         Object.entries(rateLimitHeaders).forEach(([name, value]) => headers.set(name, value));
+        headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+        if (url.pathname.toLowerCase().endsWith('.svg')) {
+          headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+        }
         return new Response(assetResponse.body, {
           status: assetResponse.status,
           statusText: assetResponse.statusText,
@@ -22,12 +29,33 @@ function generatePageRoutes() {
       }
 
        // Routing
+      if (
+        (request.method === 'GET' || request.method === 'HEAD') &&
+        typeof CASE_PAGES !== 'undefined' &&
+        !url.pathname.endsWith('/') &&
+        Object.hasOwn(CASE_PAGES, url.pathname + '/')
+      ) {
+        const redirectHeaders = { ...applyNonceToHeaders(SECURITY_HEADERS, '') };
+        delete redirectHeaders['Content-Type'];
+        return new Response(null, {
+          status: 301,
+          headers: {
+            ...redirectHeaders,
+            ...rateLimitHeaders,
+            'Cache-Control': 'public, max-age=86400, must-revalidate',
+            Location: url.pathname + '/' + url.search,
+          },
+        });
+      }
+
       if ((request.method === 'GET' || request.method === 'HEAD') &&
           typeof CASE_PAGES !== 'undefined' && Object.hasOwn(CASE_PAGES, url.pathname)) {
         const nonce = generateCspNonce();
         const locale = url.pathname.startsWith('/cases/') ? 'ko' : url.pathname.split('/')[1];
+        const fontStyle = typeof PORTFOLIO_FONT_STYLE === 'undefined' ? '' : PORTFOLIO_FONT_STYLE;
         const style = typeof PORTFOLIO_STYLE === 'undefined' ? '' : PORTFOLIO_STYLE;
-        const page = CASE_PAGES[url.pathname].replace('</head>', () => style + '</head>');
+        const page = CASE_PAGES[url.pathname].replace('</head>', () => fontStyle + style + '</head>');
+        if (typeof recordDuration === 'function') recordDuration(Date.now() - startTime);
         return new Response(request.method === 'HEAD' ? null : page, {
           headers: {
             ...applyNonceToHeaders(SECURITY_HEADERS, nonce),
@@ -43,11 +71,14 @@ function generatePageRoutes() {
         (request.method === 'GET' || request.method === 'HEAD') &&
         (url.pathname === '/ko' || url.pathname === '/ko/')
       ) {
+        const redirectHeaders = { ...applyNonceToHeaders(SECURITY_HEADERS, '') };
+        delete redirectHeaders['Content-Type'];
         return new Response(null, {
           status: 301,
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ''),
+            ...redirectHeaders,
             ...rateLimitHeaders,
+            'Cache-Control': 'public, max-age=86400, must-revalidate',
             Location: '/' + url.search,
           },
         });
@@ -64,7 +95,11 @@ function generatePageRoutes() {
           }
         });
         metrics.requests_success++;
-        metrics.response_time_sum += (Date.now() - startTime);
+        if (typeof recordDuration === 'function') {
+          recordDuration(Date.now() - startTime);
+        } else {
+          metrics.response_time_sum += (Date.now() - startTime);
+        }
 
         return response;
       }
@@ -81,7 +116,11 @@ function generatePageRoutes() {
           }
         });
         metrics.requests_success++;
-        metrics.response_time_sum += (Date.now() - startTime);
+        if (typeof recordDuration === 'function') {
+          recordDuration(Date.now() - startTime);
+        } else {
+          metrics.response_time_sum += (Date.now() - startTime);
+        }
 
         return response;
       }
@@ -98,7 +137,11 @@ function generatePageRoutes() {
           }
         });
         metrics.requests_success++;
-        metrics.response_time_sum += (Date.now() - startTime);
+        if (typeof recordDuration === 'function') {
+          recordDuration(Date.now() - startTime);
+        } else {
+          metrics.response_time_sum += (Date.now() - startTime);
+        }
 
         return response;
       }`;

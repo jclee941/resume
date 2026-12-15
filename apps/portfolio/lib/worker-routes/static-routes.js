@@ -54,7 +54,7 @@ function generateStaticRoutes() {
         return new Response(SERVICE_WORKER, {
           headers: {
             ...applyNonceToHeaders(SECURITY_HEADERS, ""),
-            ...CACHE_POLICIES.static,
+            'Cache-Control': 'max-age=0, must-revalidate',
             ...rateLimitHeaders,
             'Content-Type': 'application/javascript',
             'Service-Worker-Allowed': '/'

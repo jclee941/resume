@@ -14,21 +14,27 @@ function generateHealthRoute(opts) {
   return `
       if (url.pathname === '/health') {
         const uptime = Math.floor((Date.now() - metrics.worker_start_time) / 1000);
+        const session =
+          typeof verifySession === 'function' ? await verifySession(request, env) : null;
 
         const bindings = { d1: { healthy: false }, kv: { healthy: false } };
         try {
           const d1Start = Date.now();
           await env.JOB_DB.prepare('SELECT 1 AS ok').first();
-          bindings.d1 = { healthy: true, latency_ms: Date.now() - d1Start };
-        } catch (e) {
-          bindings.d1 = { healthy: false, error: e.message };
+          bindings.d1 = session
+            ? { healthy: true, latency_ms: Date.now() - d1Start }
+            : { healthy: true };
+        } catch {
+          bindings.d1 = { healthy: false };
         }
         try {
           const kvStart = Date.now();
           await env.SESSIONS.get('pf:health:check');
-          bindings.kv = { healthy: true, latency_ms: Date.now() - kvStart };
-        } catch (e) {
-          bindings.kv = { healthy: false, error: e.message };
+          bindings.kv = session
+            ? { healthy: true, latency_ms: Date.now() - kvStart }
+            : { healthy: true };
+        } catch {
+          bindings.kv = { healthy: false };
         }
 
         const allHealthy = bindings.d1.healthy && bindings.kv.healthy;
@@ -37,14 +43,18 @@ function generateHealthRoute(opts) {
           version: '${opts.version}',
           deployed_at: '${opts.deployedAt}',
           git_sha: '${gitSha}',
-          uptime_seconds: uptime,
           bindings,
-          metrics: {
-            requests_total: metrics.requests_total,
-            requests_success: metrics.requests_success,
-            requests_error: metrics.requests_error,
-            vitals_received: metrics.vitals_received
-          }
+          ...(session
+            ? {
+                uptime_seconds: uptime,
+                metrics: {
+                  requests_total: metrics.requests_total,
+                  requests_success: metrics.requests_success,
+                  requests_error: metrics.requests_error,
+                  vitals_received: metrics.vitals_received,
+                },
+              }
+            : {}),
         };
 
         metrics.requests_success++;
@@ -53,6 +63,7 @@ function generateHealthRoute(opts) {
             ...applyNonceToHeaders(SECURITY_HEADERS, ""),
             ...rateLimitHeaders,
             'Content-Type': 'application/json',
+            'X-Robots-Tag': 'noindex, nofollow',
             ...CACHE_POLICIES.api
           }
         });
@@ -89,6 +100,7 @@ function generateHealthRoute(opts) {
             ...applyNonceToHeaders(SECURITY_HEADERS, ""),
             ...rateLimitHeaders,
             'Content-Type': 'application/json',
+            'X-Robots-Tag': 'noindex, nofollow',
             ...CACHE_POLICIES.api
           }
         });

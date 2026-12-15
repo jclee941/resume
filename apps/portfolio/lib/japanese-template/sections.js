@@ -61,7 +61,8 @@ function applyJapaneseSections(html, identity = defaultOwnerIdentity()) {
     .replace(/aria-label="기술 역량 매트릭스"/g, 'aria-label="スキルマトリクス"')
     .replace(/>읽어주셔서 감사합니다\.</g, '>お読みいただきありがとうございます。<')
     .replace(/aria-label="연락처 및 소셜 링크"/g, 'aria-label="連絡先・ソーシャルリンク"')
-    .replace(/"name": "홈"/g, '"name": "ホーム"');
+    .replace(/"name": "홈"/g, '"name": "ホーム"')
+    .replace(/language:\s*'ko'/g, "language: 'ja'");
 }
 
 module.exports = { applyJapaneseSections };

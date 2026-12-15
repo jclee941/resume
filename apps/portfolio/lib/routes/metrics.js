@@ -8,7 +8,7 @@ function generateMetricsPostRoute() {
             return new Response(JSON.stringify({ error: 'Content-Type must be application/json' }), {
               status: 415,
               headers: {
-                ...SECURITY_HEADERS,
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
                 ...rateLimitHeaders,
                 ...corsHeaders,
                 'Content-Type': 'application/json'
@@ -26,7 +26,7 @@ function generateMetricsPostRoute() {
           metrics.requests_success++;
           return new Response(JSON.stringify({ status: 'ok' }), {
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json',
@@ -38,7 +38,7 @@ function generateMetricsPostRoute() {
           return new Response(JSON.stringify({ error: 'Invalid data' }), {
             status: 400,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json'
@@ -54,6 +54,22 @@ function generateMetricsGetRoute() {
       // ============================================================
       if (url.pathname === '/api/metrics' && request.method === 'GET') {
         try {
+          const session =
+            typeof verifySession === 'function' ? await verifySession(request, env) : null;
+          if (!session) {
+            return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+              status: 401,
+              headers: {
+                ...applyNonceToHeaders(SECURITY_HEADERS, ''),
+                ...rateLimitHeaders,
+                ...corsHeaders,
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-store',
+                'X-Robots-Tag': 'noindex, nofollow',
+              },
+            });
+          }
+
           const metricsResponse = {
             status: 'healthy',
             timestamp: new Date().toISOString(),
@@ -75,23 +91,24 @@ function generateMetricsGetRoute() {
             vitals: metrics.vitals_received > 0 ? {
               count: metrics.vitals_received,
               avg_lcp_ms: Math.round((metrics.vitals_sum?.lcp || 0) / metrics.vitals_received),
+              avg_inp_ms: Math.round((metrics.vitals_sum?.inp || 0) / metrics.vitals_received),
               avg_fid_ms: Math.round((metrics.vitals_sum?.fid || 0) / metrics.vitals_received),
               avg_cls: ((metrics.vitals_sum?.cls || 0) / metrics.vitals_received).toFixed(3)
             } : null,
             
-            // Tracking Events Summary
             tracking: {
-              note: 'For detailed tracking data, query Loki logs with filter path=/api/track'
+              enabled: true
             }
           };
           
           return new Response(JSON.stringify(metricsResponse), {
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
               'Content-Type': 'application/json',
-              'Cache-Control': 'public, max-age=60'
+              'Cache-Control': 'private, max-age=60',
+              'X-Robots-Tag': 'noindex, nofollow'
             }
           });
         } catch (err) {
@@ -99,10 +116,12 @@ function generateMetricsGetRoute() {
           return new Response(JSON.stringify({ error: 'Failed to retrieve metrics', status: 'error' }), {
             status: 500,
             headers: {
-              ...SECURITY_HEADERS,
+              ...applyNonceToHeaders(SECURITY_HEADERS, ''),
               ...rateLimitHeaders,
               ...corsHeaders,
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store',
+              'X-Robots-Tag': 'noindex, nofollow'
             }
           });
         }

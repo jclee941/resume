@@ -21,6 +21,7 @@ const COPY = {
     tools: '사용 도구',
     all: '전체 사례 보기',
     audit: '감사 증빙 검토 데모',
+    featuredTitle: '주요 사례 심층 검토',
   },
   en: {
     title: 'Operational case studies',
@@ -31,6 +32,7 @@ const COPY = {
     tools: 'Tools used',
     all: 'Browse all case studies',
     audit: 'Review audit evidence',
+    featuredTitle: 'Featured case studies',
   },
   ja: {
     title: '運用事例の詳細',
@@ -41,10 +43,11 @@ const COPY = {
     tools: '使用ツール',
     all: 'すべての事例を見る',
     audit: '監査証跡レビュー',
+    featuredTitle: '主要事例の詳細',
   },
 };
 
-/** @param {{ id?: string }} career @param {'ko' | 'en' | 'ja'} locale */
+/** @param {{ id?: string, company?: string }} career @param {'ko' | 'en' | 'ja'} locale */
 function renderCareerCaseLinks(career, locale) {
   const labels = COPY[locale];
   const related = CASE_STUDIES.filter((item) => item.career && item.sourceId === career.id);
@@ -60,7 +63,8 @@ function renderCareerCaseLinks(career, locale) {
   }
   if (!links.length) return '';
   links.push(`<a href="#case-studies">${labels.all}</a>`);
-  return `<nav class="career-case-links" aria-label="${labels.title}">${links.join('')}</nav>`;
+  const company = career.company ? `${escapeHtml(career.company)} — ` : '';
+  return `<nav class="career-case-links" aria-label="${company}${labels.title}">${links.join('')}</nav>`;
 }
 
 /**
@@ -124,7 +128,7 @@ function renderFeaturedCaseLinks(locale) {
         `<a href="#case-${escapeHtml(item.id)}" data-case-link="${escapeHtml(item.id)}">${escapeHtml(item.featuredLabels?.[lang] || '')}</a>`
     )
     .join('');
-  return `<nav class="career-case-links" aria-label="${COPY[lang].title}">${links}</nav>`;
+  return `<nav class="career-case-links" aria-label="${COPY[lang].featuredTitle}">${links}</nav>`;
 }
 
 module.exports = { generateCaseStudies, renderCareerCaseLinks, renderFeaturedCaseLinks };

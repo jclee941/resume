@@ -11,6 +11,7 @@ const RATE_LIMIT_POLICIES = {
   static: { limit: 200, windowMs: 60 * 1000 },
 };
 const RATE_LIMIT_CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
+const MAX_IP_CACHE_ENTRIES = 5000;
 let lastRateLimitCleanupAt = 0;
 
 function getRateLimitPolicy(pathname) {
@@ -69,6 +70,24 @@ function cleanupStaleRateLimitEntries(now) {
   lastRateLimitCleanupAt = now;
 }
 
+function enforceIpCacheLimit(now) {
+  if (ipCache.size < MAX_IP_CACHE_ENTRIES) {
+    return;
+  }
+
+  for (const [key, entry] of ipCache.entries()) {
+    if (!entry || entry.resetAt <= now) {
+      ipCache.delete(key);
+    }
+  }
+
+  while (ipCache.size >= MAX_IP_CACHE_ENTRIES) {
+    const oldestKey = ipCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    ipCache.delete(oldestKey);
+  }
+}
+
 function checkRateLimit(ip, pathname) {
   const now = Date.now();
   cleanupStaleRateLimitEntries(now);
@@ -85,6 +104,7 @@ function checkRateLimit(ip, pathname) {
 
   let entry = ipCache.get(key);
   if (!entry || entry.resetAt <= now) {
+    enforceIpCacheLimit(now);
     entry = { count: 0, resetAt: now + policy.windowMs };
   }
 
@@ -100,6 +120,35 @@ function checkRateLimit(ip, pathname) {
     limit: policy.limit,
     resetAt: entry.resetAt,
   };
+}
+
+async function checkKvApiRateLimit(env, ip, pathname) {
+  const now = Date.now();
+  const policy = getRateLimitPolicy(pathname);
+  const windowBucket = Math.floor(now / policy.windowMs);
+  const resetAt = (windowBucket + 1) * policy.windowMs;
+  const kvKey = 'pf:ratelimit:' + ip + ':' + windowBucket;
+
+  try {
+    const current = await env.RATE_LIMIT_KV.get(kvKey, { type: 'json' });
+    const count = (current?.count || 0) + 1;
+    await env.RATE_LIMIT_KV.put(kvKey, JSON.stringify({ count }), {
+      expirationTtl: Math.ceil(policy.windowMs / 1000) + 5,
+    });
+    return {
+      allowed: count <= policy.limit,
+      remaining: Math.max(0, policy.limit - count),
+      limit: policy.limit,
+      resetAt,
+    };
+  } catch {
+    return {
+      allowed: false,
+      remaining: 0,
+      limit: policy.limit,
+      resetAt,
+    };
+  }
 }
 
 function getRateLimitHeaders(rateLimit) {
@@ -152,7 +201,7 @@ function createPreflightResponse(request, pathname) {
     return new Response(JSON.stringify({ error: 'CORS origin not allowed' }), {
       status: 403,
       headers: {
-        ...SECURITY_HEADERS,
+        ...applyNonceToHeaders(SECURITY_HEADERS, ''),
         'Content-Type': 'application/json',
         Vary: 'Origin',
       },
@@ -162,7 +211,7 @@ function createPreflightResponse(request, pathname) {
   return new Response(null, {
     status: 204,
     headers: {
-      ...SECURITY_HEADERS,
+      ...applyNonceToHeaders(SECURITY_HEADERS, ''),
       ...getCorsHeaders(request, pathname),
     },
   });

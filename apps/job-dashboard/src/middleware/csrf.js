@@ -12,8 +12,8 @@ export function generateCsrfToken() {
  * @param {boolean} [isSecure=true]
  * @returns {string}
  */
-function csrfCookie(token, isSecure = true) {
-  const flags = [`${CSRF_COOKIE}=${token}`, 'Path=/', 'SameSite=Strict', 'Max-Age=3600'];
+function csrfCookie(token, isSecure = true, path = '/') {
+  const flags = [`${CSRF_COOKIE}=${token}`, `Path=${path}`, 'SameSite=Strict', 'Max-Age=3600'];
   if (isSecure) flags.push('Secure');
   return flags.join('; ');
 }
@@ -77,9 +77,12 @@ export function addCsrfCookie(response, request) {
 
   if (!hasToken) {
     const token = generateCsrfToken();
-    const isSecure = new URL(request.url).protocol === 'https:';
+    const requestUrl = new URL(request.url);
+    const isSecure = requestUrl.protocol === 'https:';
+    const cookiePath =
+      requestUrl.pathname === '/job' || requestUrl.pathname.startsWith('/job/') ? '/job' : '/';
     const headers = new Headers(response.headers);
-    headers.append('Set-Cookie', csrfCookie(token, isSecure));
+    headers.append('Set-Cookie', csrfCookie(token, isSecure, cookiePath));
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

@@ -89,6 +89,7 @@ function buildWorkerCode(options) {
     securityHeadersJson: JSON.stringify(options.securityHeaders, null, 2),
     metricsJson: JSON.stringify(options.metrics, null, 2),
     initHistogramBucketsStr: metricsModule.initHistogramBuckets.toString(),
+    observeHistogramStr: metricsModule.observeHistogram.toString(),
     generateHistogramLinesStr: metricsModule.generateHistogramLines.toString(),
     generateMetricsStr: metricsModule.generateMetrics.toString(),
     rateLimitConfigJson: JSON.stringify(options.rateLimitConfig),
