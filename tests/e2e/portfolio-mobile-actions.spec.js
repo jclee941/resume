@@ -74,6 +74,9 @@ test.describe('Mobile recruiter actions', () => {
     expect(layout.pdf?.y).toBeLessThan(844);
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
 
+    // The server-rendered chips are disabled until the deferred script binds
+    // them. Start the keyboard walk only when they are in the tab sequence.
+    await expect(page.locator('.role-chip').first()).toBeEnabled();
     await page.evaluate(() => document.body.focus());
     const firstTabStops = [];
     const focusableCount = await page

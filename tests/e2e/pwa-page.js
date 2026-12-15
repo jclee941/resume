@@ -14,7 +14,7 @@ test.describe('Progressive Web App (PWA)', () => {
   test('should have PWA meta tags', async ({ page }) => {
     // Theme color
     const themeColor = page.locator('meta[name="theme-color"]');
-    await expect(themeColor).toHaveAttribute('content', '#0c0c12');
+    await expect(themeColor).toHaveAttribute('content', '#0f1115');
 
     // Apple mobile web app
     const appleCapable = page.locator('meta[name="apple-mobile-web-app-capable"]');

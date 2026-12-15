@@ -24,6 +24,7 @@ var resumeVariants = map[string]Variant{
 	"en":             {"packages/data/resumes/master/resume_summary_en.md", "packages/data/resumes/master/resume_en.pdf", fontNotoSans, englishPDFLayoutProfile},
 	"ja":             {"packages/data/resumes/master/resume_summary_ja.md", "packages/data/resumes/master/resume_ja.pdf", "Noto Sans CJK JP", japanesePDFLayoutProfile},
 	"full":           {"packages/data/resumes/master/resume_master.md", "packages/data/resumes/master/resume_full.pdf", fontNotoSans, defaultPDFLayoutProfile},
+	"public-full":    {"packages/data/resumes/master/resume_master.md", "packages/data/resumes/master/resume_full_public.pdf", fontNotoSans, publicFullPDFLayoutProfile},
 	"toss":           {"packages/data/resumes/applications/toss/toss_devops_engineer_resume.md", "packages/data/resumes/applications/toss/toss_devops_engineer_resume.pdf", fontNoto, defaultPDFLayoutProfile},
 	"general":        {"packages/data/resumes/generated/resume_general.md", "packages/data/resumes/generated/resume_general.pdf", fontNanum, defaultPDFLayoutProfile},
 	"technical":      {"packages/data/resumes/generated/resume_technical.md", "packages/data/resumes/generated/resume_technical.pdf", fontNanum, defaultPDFLayoutProfile},

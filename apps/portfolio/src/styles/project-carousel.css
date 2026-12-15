@@ -1,6 +1,8 @@
 @media screen and (max-width: 640px) {
   /* Cards keep their own height; stretching to the tallest diagram card left empty slabs. */
   .project-list {
+    --project-card-height: auto;
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: var(--space-3);
@@ -9,6 +11,9 @@
     scroll-snap-type: x mandatory;
     padding-right: var(--space-8);
     padding-bottom: var(--space-3);
+    height: var(--project-card-height);
+    box-sizing: content-box;
+    overflow-y: hidden;
     -webkit-mask-image: var(--mask-carousel-edge);
     mask-image: var(--mask-carousel-edge);
     scrollbar-width: none;

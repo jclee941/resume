@@ -7,6 +7,7 @@
  */
 
 export declare const CONTENT_LASTMOD: string;
+export declare const SITEMAP_XML: string;
 
 declare const portfolioWorker: {
   fetch(request: Request, env: unknown, ctx: unknown): Promise<Response>;

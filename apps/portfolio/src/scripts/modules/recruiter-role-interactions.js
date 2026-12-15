@@ -102,7 +102,7 @@ function setRoleHistoryState(role) {
     delete state.selectedRoleLabel;
   }
   window.history.pushState(state, '', url);
-  refreshLanguageLinks();
+  refreshLanguageLinks(url.hash);
 }
 
 /**
@@ -143,6 +143,9 @@ export function bindRoleControls(cards, proofCounts) {
   );
   const roleProfiles = getRoleProfiles();
   const status = document.querySelector('[data-role-status]');
+  const evidence = /** @type {NodeListOf<HTMLAnchorElement>} */ (
+    document.querySelectorAll('[data-evidence-for]')
+  );
   if (!buttons.length || buttons[0].dataset.roleFilterBound === 'true') return;
 
   /** @param {HTMLButtonElement | undefined} button @param {boolean} interactive */
@@ -157,6 +160,9 @@ export function bindRoleControls(cards, proofCounts) {
       candidate.setAttribute('aria-pressed', String(candidate === button && Boolean(selected)))
     );
     const render = () => {
+      evidence.forEach((link) => {
+        link.hidden = !selected || !link.dataset.evidenceFor?.split(' ').includes(role);
+      });
       clearRoleFocus(cards);
       if (selected) {
         cards.forEach((card) =>

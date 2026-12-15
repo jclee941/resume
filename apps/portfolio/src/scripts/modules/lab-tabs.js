@@ -49,10 +49,21 @@ export function initLabTabs() {
   if (!tablist) return;
   const tabs = /** @type {HTMLElement[]} */ (Array.from(tablist.querySelectorAll('.lab-tab')));
   if (tabs.length === 0) return;
+  let preserveLanding = Boolean(tabFromHash(tabs));
 
   /** @param {HTMLElement} tab */
   function activateTab(tab) {
     selectTab(tabs, tab);
+    const hash = `#${tab.getAttribute('aria-controls')}`;
+    if (window.location.hash === hash) return;
+    // Keep the entry point for Back, then reuse the same history slot while
+    // exploring the tab row. Reload and language links still name the panel.
+    if (preserveLanding || window.location.hash === '#lab') {
+      window.history.pushState(null, '', hash);
+    } else {
+      window.history.replaceState(window.history.state, '', hash);
+    }
+    preserveLanding = false;
   }
 
   tabs.forEach((tab, index) => {
@@ -77,6 +88,7 @@ export function initLabTabs() {
     if (!id || id === '#lab') return;
     document.getElementById(tab.getAttribute('aria-controls') || '')?.scrollIntoView({
       block: 'start',
+      behavior: 'instant',
     });
   }
   revealHashPanel();

@@ -8,7 +8,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Scripted clicks opt into smooth scrolling. Native fragments and history
+     restoration must settle before another reading target is selected. */
   scroll-padding-top: var(--space-20);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

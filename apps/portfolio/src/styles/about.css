@@ -64,7 +64,7 @@
 }
 
 @media screen {
-  html.js .about-list[data-fold]:not(.is-expanded) > li:nth-child(n + 6) {
+  html.js .about-list[data-fold]:not(.is-expanded) > li:nth-child(n + 3) {
     display: none;
   }
 }

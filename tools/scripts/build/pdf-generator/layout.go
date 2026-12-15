@@ -3,6 +3,7 @@ package main
 import "fmt"
 
 const defaultPDFLayoutProfile = "a4-pandoc"
+const publicFullPDFLayoutProfile = "a4-pandoc-public-full"
 const englishPDFLayoutProfile = "a4-pandoc-en"
 const japanesePDFLayoutProfile = "a4-pandoc-ja"
 
@@ -15,6 +16,7 @@ type PDFLayoutProfile struct {
 	FontSize      string
 	LineStretch   string
 	FontVariables []string
+	ContactSource string
 }
 
 var defaultPDFLayout = PDFLayoutProfile{
@@ -33,6 +35,9 @@ var defaultPDFLayout = PDFLayoutProfile{
 }
 
 var pdfLayoutProfiles = func() map[string]PDFLayoutProfile {
+	publicFull := defaultPDFLayout
+	publicFull.Name = publicFullPDFLayoutProfile
+	publicFull.ContactSource = resumeVariants["master"].Source
 	english := defaultPDFLayout
 	english.Name = englishPDFLayoutProfile
 	english.Language = "en-US"
@@ -45,16 +50,17 @@ var pdfLayoutProfiles = func() map[string]PDFLayoutProfile {
 	japanese.Margin = "1.8cm"
 	japanese.LineStretch = "1.22"
 	return map[string]PDFLayoutProfile{
-		japanesePDFLayoutProfile: japanese,
-		defaultPDFLayoutProfile:  defaultPDFLayout,
-		englishPDFLayoutProfile:  english,
+		publicFullPDFLayoutProfile: publicFull,
+		japanesePDFLayoutProfile:   japanese,
+		defaultPDFLayoutProfile:    defaultPDFLayout,
+		englishPDFLayoutProfile:    english,
 	}
 }()
 
 func layoutProfileByName(name string) (PDFLayoutProfile, error) {
 	profile, ok := pdfLayoutProfiles[name]
 	if !ok {
-		return PDFLayoutProfile{}, fmt.Errorf("unknown layout profile: %s (available: %s)", name, defaultPDFLayoutProfile+", "+englishPDFLayoutProfile+", "+japanesePDFLayoutProfile)
+		return PDFLayoutProfile{}, fmt.Errorf("unknown layout profile: %s (available: %s)", name, defaultPDFLayoutProfile+", "+publicFullPDFLayoutProfile+", "+englishPDFLayoutProfile+", "+japanesePDFLayoutProfile)
 	}
 	return profile, nil
 }

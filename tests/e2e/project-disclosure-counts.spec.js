@@ -56,11 +56,12 @@ for (const locale of locales) {
     await expect(chip('infra')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator(`#${target} h3`)).toBeFocused();
     const next = locale.lang === 'en' ? 'ja' : 'en';
-    await page.locator(`.lang-link[hreflang="${next}"]:visible`).click();
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname === `/${next}/` && url.search === '?topic=infra' && url.hash === `#${target}`
-    );
+    const destination = `/${next}/?topic=infra#${target}`;
+    const language = page.locator(`.lang-link[hreflang="${next}"]:visible`);
+    await expect(language).toHaveAttribute('href', destination);
+    await language.click();
+    await expect(page).toHaveURL(destination);
+    await expect(page.locator(`#${target} h3`)).toBeFocused();
     await expect(chip('infra')).toHaveAttribute('aria-pressed', 'true');
     await page.goto(`${locale.path}?topic=unknown#projects`);
     await expect(page.locator('html')).toHaveAttribute('data-js-ready', '');

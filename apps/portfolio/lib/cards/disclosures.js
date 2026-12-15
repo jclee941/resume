@@ -6,7 +6,7 @@ const { escapeHtml } = require('../template-sanitizer');
  */
 
 const COVER_FOLD_MIN_HIDDEN = 2;
-const ABOUT_FOLD_VISIBLE = 5;
+const ABOUT_FOLD_VISIBLE = 2;
 const ABOUT_FOLD_MIN_HIDDEN = 2;
 
 /**
@@ -20,7 +20,7 @@ function renderDisclosureButton({ className, controls, labels, inner, names, clo
     ? ` aria-label="${escapeHtml(names.more)}" data-name-closed="${escapeHtml(names.more)}" data-name-open="${escapeHtml(names.less)}"`
     : '';
   return (
-    `<button type="button" class="${className}" aria-expanded="false" aria-controls="${controls}"${name}${closedTemplate ? ` data-label-closed-template="${escapeHtml(closedTemplate)}"` : ''} ` +
+    `<button type="button" class="${className}" disabled aria-expanded="false" aria-controls="${controls}"${name}${closedTemplate ? ` data-label-closed-template="${escapeHtml(closedTemplate)}"` : ''} ` +
     `data-label-closed="${escapeHtml(labels.more)}" data-label-open="${escapeHtml(labels.less)}">${label}</button>`
   );
 }
@@ -117,7 +117,7 @@ function aboutFoldLabels(count, locale) {
 }
 
 /**
- * Folds career-highlight items after the first five behind a server-rendered toggle.
+ * Keep the first two highlights visible before expanding the full narrative.
  * @param {string} aboutContentHtml
  * @param {Locale} locale
  * @returns {string}

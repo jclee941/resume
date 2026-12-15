@@ -116,6 +116,9 @@ describe('lab tabs binding', () => {
     global.window = {
       location: { hash },
       history: {
+        replaceState: jest.fn((_state, _title, next) => {
+          global.window.location.hash = next;
+        }),
         pushState: jest.fn((_state, _title, next) => {
           global.window.location.hash = next;
         }),
@@ -151,6 +154,18 @@ describe('lab tabs binding', () => {
     expect(panels(tabs)).toEqual(['false', 'false', 'true', 'false', 'false']);
     expect(tabs[2].tab.getAttribute('data-selected')).toBe('true');
     expect(global.window.history.pushState).not.toHaveBeenCalled();
+    expect(global.window.location.hash).toBe('#lab-headers');
+  });
+
+  test('keeps an incoming panel in history once and shares the latest selection', async () => {
+    const tabs = mount('#lab-detection');
+    const { initLabTabs } = await import(`${MODULES}/lab-tabs.js`);
+    initLabTabs();
+    press(tabs[1].tab, 'ArrowRight');
+    press(tabs[2].tab, 'ArrowRight');
+    expect(global.window.history.pushState).toHaveBeenCalledTimes(1);
+    expect(global.window.history.replaceState).toHaveBeenCalledTimes(1);
+    expect(global.window.location.hash).toBe('#lab-vpn');
   });
 
   test('arrow keys wrap and Home/End jump, moving selection and focus together', async () => {

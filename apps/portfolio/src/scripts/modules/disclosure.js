@@ -92,5 +92,6 @@ export function bindDisclosure(button, { owner, openClass, animate = [owner], on
     const open = button.getAttribute('aria-expanded') !== 'true';
     animateGeometry(animate, () => setOpen(open));
   });
+  button.removeAttribute('disabled');
   return setOpen;
 }

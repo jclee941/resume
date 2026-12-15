@@ -42,7 +42,7 @@
   overflow-wrap: anywhere;
 }
 
-.case-study__body h3 {
+.case-study__body :is(h2, h3) {
   margin-top: var(--space-6);
   margin-bottom: var(--space-3);
 }

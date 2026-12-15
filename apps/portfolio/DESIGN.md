@@ -266,8 +266,8 @@ tests depend on them.
   (the profile photo card `.hero-portrait` plus one `.hero-availability` status).
 - **Hierarchy**: the name uses `--text-7xl` (`--leading-none`, `--tracking-display`); the
   value sentence uses `--text-2xl` in `--text-primary`; proof bullets stay `--text-base`.
-- **Actions**: exactly three — the primary interview contact, the resume PDF, and a quiet
-  link to projects. On phones the primary action spans the row above the other two.
+- The interview and PDF links share the first row on phones. The featured career link
+  spans a second row. All three actions fit a 375 × 667 viewport in every language.
 - **Trust chips**: built from data — up to four active certifications, verbatim
   official names, outlined pills under a hairline (awards stay in the About profile bento).
 - **Layout**: two columns from 1024px (identity, then the aside, vertically centered against
@@ -284,6 +284,8 @@ tests depend on them.
 
 ### Role chips
 
+- Matching projects determine the count. Selected topics also show localized
+  `.role-evidence` links to the matching career entries and cases available in that locale.
 - **Placement**: `section.role-quick-paths` sits at the top of the projects section, above
   `#project-list`, and filters that list.
 - **Structure**: `button.role-chip > label + separator + proof` plus a count slot the server
@@ -309,6 +311,8 @@ tests depend on them.
 
 ### About
 
+- The first two career highlights stay visible when two or more remain. The rest
+  expand in place and stay available in print and without JavaScript.
 - **Structure**: `.about-grid` holds the narrative (`.about-content`) and the expertise
   card (`.expertise-block`, top-aligned so it never stretches into an empty card). The
   profile bento follows full width below 1024px; from 1024px the section is one grid where
@@ -411,7 +415,10 @@ tests depend on them.
   1024px every featured card uses the same diagram column (`--featured-diagram-width`, the
   widest narrow diagram plus its panel), so case notes and diagram panels line up from card
   to card.
-- **Phones**: at 640px and below the list is a horizontal snap carousel; cards take 90% of
+- At 640px and below, the horizontal carousel fits the height of the current card.
+  Expanding the list focuses the first newly revealed title, skipping visible topic
+  matches. Tablet cards give technology names and action links separate rows.
+  Cards in the phone carousel take 90% of
   the width so the next one peeks in as a card edge, not as cut text, and the scroll
   container fades out at its right edge (`--mask-carousel-edge`) until the list is scrolled
   to its end. The role filter scrolls the carousel to its first match.
@@ -511,9 +518,9 @@ tests depend on them.
 - **Without JavaScript**: the tab row is hidden, all panels show in order. VPN and audit evidence disclosures support native
   keyboard and touch input. The other panels show their explanatory note and disabled controls. Panels
   collapse to the selected one only under `html.js`.
-- **Session state**: nothing in the lab is stored. A reload returns every demo to its default and
-  the header check to idle. Choosing a tab does not change the URL; a panel id in the URL hash is
-  the one way to open the page on a given tab.
+- The URL fragment records the selected demo for sharing, reload and language changes.
+  Tab exploration reuses one history entry and preserves an explicit lab landing point
+  for Back. Reloading resets demo inputs and returns the header check to idle.
 - **Shared primitives** (`lab.css`, `lab-controls.css`, `lab-output.css`): `.lab-panel` (surface
   card), `.lab-option` (selectable option button: interactive-surface recipe, `aria-pressed`,
   check glyph when selected), `.lab-field` (visible label above an input, select or range;

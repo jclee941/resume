@@ -49,7 +49,7 @@ directly via `go -C tools/scripts run ./build/pdf-generator <variant>`.
 ### Generate the PDFs used by the portfolio
 
 ```bash
-# Regenerates resume_final.pdf and resume_full.pdf (what the portfolio links to)
+# Regenerate all four public documents and the separate application CV
 npm run sync:pdf
 ```
 
@@ -58,7 +58,18 @@ This runs:
 ```bash
 go -C tools/scripts run ./build/pdf-generator master
 go -C tools/scripts run ./build/pdf-generator full
+go -C tools/scripts run ./build/pdf-generator public-full
+go -C tools/scripts run ./build/pdf-generator en
+go -C tools/scripts run ./build/pdf-generator ja
+npm run verify:pdf-search
 ```
+
+Both long versions use the body of `resume_master.md`. The `full` variant keeps the
+application contact section. The `public-full` variant uses the approved contact list
+from `resume_summary.md` and stops if either document lacks its contact section.
+Only `resume_full_public.pdf` feeds the public `/resume-full.pdf` route. Regenerate it
+after changing either Markdown file, then build and verify the public copy before
+synchronizing the content pack.
 
 ### Generate All Variants
 
@@ -151,6 +162,7 @@ Markdown Source Files (packages/data/resumes/)
   Generated PDFs (static filenames, no version suffix)
   ├── packages/data/resumes/master/resume_final.pdf
   ├── packages/data/resumes/master/resume_full.pdf
+  ├── packages/data/resumes/master/resume_full_public.pdf
   ├── packages/data/resumes/applications/toss/toss_devops_engineer_resume.pdf
   └── packages/data/resumes/technical/nextrade/exports/*.pdf
 ```
@@ -165,6 +177,7 @@ var resumeVariants = map[string]Variant{
     "master":         {"packages/data/resumes/master/resume_summary.md", "packages/data/resumes/master/resume_final.pdf", fontNanum},
     "final":          {"packages/data/resumes/master/resume_summary.md", "packages/data/resumes/master/resume_final.pdf", fontNanum},
     "full":           {"packages/data/resumes/master/resume_master.md", "packages/data/resumes/master/resume_full.pdf", fontNanum},
+    "public-full":    {"packages/data/resumes/master/resume_master.md", "packages/data/resumes/master/resume_full_public.pdf", fontNotoSans, publicFullPDFLayoutProfile},
     "toss":           {"packages/data/resumes/applications/toss/toss_devops_engineer_resume.md", "...", fontNoto},
     "general":        {"packages/data/resumes/generated/resume_general.md", "...", fontNanum},
     "technical":      {"packages/data/resumes/generated/resume_technical.md", "...", fontNanum},

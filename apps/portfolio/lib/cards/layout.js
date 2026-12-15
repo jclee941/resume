@@ -156,7 +156,7 @@ function generateContactGrid(contactData, locale = 'ko') {
     const handle = escapeHtml(rawHandle);
     const displayText = handle || (/linkedin\.com/i.test(href) ? 'linkedin.com/in' : '');
     const value = displayText ? `<span class="contact-item__value">${displayText}</span>` : '';
-    const accessibleName = handle ? `${name} ${handle}` : name;
+    const accessibleName = displayText ? `${name} ${displayText}` : name;
     return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-item" aria-label="${accessibleName}${labels.newTab}"><span class="contact-item__label">${name}</span> ${value}</a>`;
   };
   return `

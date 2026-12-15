@@ -29,6 +29,12 @@ for (const [slug, id] of cases) {
         expect(head.headers()['content-language']).toBe(locale);
         const title = await page.getByRole('heading', { level: 1 }).innerText();
         await expect(page).toHaveTitle(title);
+        await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+        await expect(page.getByRole('heading', { level: 3 })).toHaveCount(0);
+        await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+          'href',
+          `https://resume.jclee.me/cases/${slug}/`
+        );
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('main')).toHaveAttribute('id', `case-${id}`);
         const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');

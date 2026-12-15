@@ -86,7 +86,24 @@ function generateCaseStudies(data, locale, sharedCases = []) {
         ? [source.businessImpact]
         : source.achievements || [];
     const stack = item.stack;
-    const body = `<div class="case-study__body"><p class="case-study__description">${escapeHtml(description)}</p><h3>${labels.decisions}</h3><p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>${outcomes.length ? `<h3>${labels.outcomes}</h3><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}<h3>${labels.flow}</h3>${renderCaseArchitecture(item.architecture, locale)}<h3>${labels.tools}</h3><ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul></div>`;
+    // The same evidence sits below the portfolio's h2 or a standalone page's h1.
+    const architecture = renderCaseArchitecture(item.architecture, locale);
+    /** @param {'h2'|'h3'} heading */
+    const renderBody = (heading) =>
+      [
+        '<div class="case-study__body">',
+        `<p class="case-study__description">${escapeHtml(description)}</p>`,
+        `<${heading}>${labels.decisions}</${heading}>`,
+        `<p class="case-study__decisions">${escapeHtml(item.decisions[locale])}</p>`,
+        outcomes.length
+          ? `<${heading}>${labels.outcomes}</${heading}><ul class="case-study__outcomes">${outcomes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>`
+          : '',
+        `<${heading}>${labels.flow}</${heading}>${architecture}`,
+        `<${heading}>${labels.tools}</${heading}>`,
+        `<ul class="case-study__tools">${stack.map((tool) => `<li>${escapeHtml(tool)}</li>`).join('')}</ul>`,
+        '</div>',
+      ].join('');
+    const body = renderBody('h3');
     const slug = item.id === SHARE_CASE_IDS?.securityOperations ? 'security-operations' : '';
     if (slug) {
       const [lead] = new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(
@@ -98,7 +115,7 @@ function generateCaseStudies(data, locale, sharedCases = []) {
         locale,
         title,
         description: lead?.segment.trim() || description,
-        body,
+        body: renderBody('h2'),
         period: source.period || '',
       });
     }
@@ -111,7 +128,13 @@ function generateCaseStudies(data, locale, sharedCases = []) {
   if (financeCareer) {
     const slug = 'finance-contract';
     const content = financeCaseContent(financeCareer, locale);
-    sharedCases.push({ slug, id: slug, locale, ...content, period: financeCareer.period });
+    sharedCases.push({
+      slug,
+      id: slug,
+      locale,
+      ...financeCaseContent(financeCareer, locale, 'h2'),
+      period: financeCareer.period,
+    });
     financeCase = `<details class="case-study" id="case-finance-contract" data-case-id="finance-contract"><summary><span class="case-study__title">${escapeHtml(content.title)}</span><span class="case-study__period">${escapeHtml(financeCareer.period)}</span></summary>${content.body}${casePermalink(slug, locale)}</details>`;
   }
   if (!cases && !financeCase) return '';

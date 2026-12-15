@@ -1,7 +1,9 @@
 const { defaultOwnerIdentity } = require('../owner-identity');
+const { projectAnchor } = require('./project-review');
 
 /**
  * @typedef {Object} ProjectSchemaData
+ * @property {string} [id]
  * @property {string} [title]
  * @property {string} [name]
  * @property {string} [description]
@@ -38,7 +40,7 @@ function buildProjectSchema(project, index, identity) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
-    '@id': `https://resume.jclee.me/#project-${index + 1}`,
+    '@id': `https://resume.jclee.me/#${projectAnchor(project, index)}`,
     name: project.title || project.name || '',
     description: project.description || '',
     keywords:

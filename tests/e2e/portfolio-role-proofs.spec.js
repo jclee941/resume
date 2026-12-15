@@ -25,6 +25,7 @@ test.describe('Portfolio role evidence routing', () => {
 
     for (const { id, label } of ROLES) {
       const roleChip = page.locator(`.role-chip[data-role-filter="${id}"]`);
+      await expect(roleChip).toBeEnabled();
       await expect(roleChip).toContainText(label);
       await expect(roleChip).toContainText(COUNT_LABELS.ko(await roleProjects(page, id).count()));
     }
@@ -126,7 +127,9 @@ test.describe('Portfolio role evidence routing', () => {
     for (const locale of ['en', 'ja']) {
       await page.goto(`/${locale}/`, { waitUntil: 'domcontentloaded' });
       for (const { id } of ROLES) {
-        await expect(page.locator(`.role-chip[data-role-filter="${id}"]`)).toContainText(
+        const roleChip = page.locator(`.role-chip[data-role-filter="${id}"]`);
+        await expect(roleChip).toBeEnabled();
+        await expect(roleChip).toContainText(
           COUNT_LABELS[locale](await roleProjects(page, id).count())
         );
       }

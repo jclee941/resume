@@ -12,20 +12,35 @@ function fragmentTarget() {
 /** Only carry fragments that identify content a visitor can read in another language. */
 function readingFragment() {
   const hash = window.location.hash;
-  if (hash) return fragmentTarget()?.matches(READING_TARGETS) ? hash : '';
+  const target = hash ? fragmentTarget() : null;
+  const readable = target?.matches(READING_TARGETS);
+  // The phone switcher scrolls away with the header. A visitor has to return
+  // to it to translate an explicitly selected project or demo.
+  if (readable && window.matchMedia('(max-width: 768px)').matches) return hash;
   if (!window.scrollY) return '';
+  if (readable && target) {
+    const box = target.getBoundingClientRect();
+    if (
+      box.top < window.innerHeight &&
+      box.bottom > 0 &&
+      box.right > 0 &&
+      box.left < window.innerWidth
+    )
+      return hash;
+  }
   const section = document
     .elementFromPoint(window.innerWidth / 2, window.innerHeight / 3)
     ?.closest('main section[id]');
   return section && section.id !== 'hero' ? `#${section.id}` : '';
 }
 
-export function refreshLanguageLinks() {
+/** @param {string} [fragment] */
+export function refreshLanguageLinks(fragment) {
   const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (
     document.querySelectorAll('a.lang-link[hreflang]')
   );
   if (!links.length) return;
-  const hash = readingFragment();
+  const hash = fragment ?? readingFragment();
   const topic = new URLSearchParams(window.location.search).get('topic');
   links.forEach((link) => {
     const url = new URL(link.href);
@@ -58,13 +73,18 @@ export function initLanguageLinks() {
     }
   }
 
-  if (window.location.hash || window.location.search) refreshLanguageLinks();
-  window.addEventListener('hashchange', refreshLanguageLinks);
-  window.addEventListener('popstate', refreshLanguageLinks);
+  // Location changes precede native scroll restoration. Keep the explicit
+  // target until activation, when the viewport reflects the reader's position.
+  const syncLocation = () =>
+    refreshLanguageLinks(fragmentTarget()?.matches(READING_TARGETS) ? window.location.hash : '');
+  if (window.location.hash || window.location.search) syncLocation();
+  const refresh = () => refreshLanguageLinks();
+  window.addEventListener('hashchange', syncLocation);
+  window.addEventListener('popstate', syncLocation);
   links.forEach((link) => {
     // Preserve native activation, including opening the link in another tab.
     for (const event of ['focus', 'pointerenter', 'pointerdown', 'click', 'contextmenu']) {
-      link.addEventListener(event, refreshLanguageLinks);
+      link.addEventListener(event, refresh);
     }
   });
 }

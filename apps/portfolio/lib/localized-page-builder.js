@@ -3,7 +3,7 @@ const {
   buildLocalizedHtml,
   escapeForTemplateLiteral,
 } = require('./html-transformer');
-const { buildHeroContent, buildProjectRolePaths, buildFeaturedCareer } = require('./hero-content');
+const { buildHeroContent, buildFeaturedCareer } = require('./hero-content');
 const { defaultOwnerIdentity, escapeRegExp } = require('./owner-identity');
 const { generateProjectMore, withCoverLetterFold, withAboutFold } = require('./cards/disclosures');
 
@@ -64,7 +64,7 @@ function contentOptions(templates, locale, identity) {
     achievementsHtml: templates[`achievements${suffix}Html`],
     expertiseHtml: templates[`expertise${suffix}Html`],
     coverLetterHtml: withCoverLetterFold(templates[`coverLetter${suffix}Html`], locale),
-    projectRolePathsHtml: buildProjectRolePaths(locale),
+    projectRolePathsHtml: templates[`projectRolePaths${suffix}Html`],
     heroContentHtml: buildHeroContent(locale, identity, {
       printPdfUrl: templates[`printPdf${suffix}Url`],
       portraitHtml: templates[`heroPortrait${suffix}Html`],

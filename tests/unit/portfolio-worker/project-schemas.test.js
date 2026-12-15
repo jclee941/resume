@@ -15,6 +15,13 @@ describe('project CreativeWork JSON-LD schemas', () => {
     expect(html).toContain('"name":"Beta"');
   });
 
+  test('uses the stable project permalink regardless of list position or translation', () => {
+    const project = { id: 'Example-Stack', title: 'Example' };
+    const id = '"@id":"https://resume.jclee.me/#project-example-stack"';
+    expect(generateProjectSchemasHtml([project, ...projects])).toContain(id);
+    expect(generateProjectSchemasHtml([...projects, { ...project, title: '예시' }])).toContain(id);
+  });
+
   test('escapes </script> in content to avoid breaking out of the script tag', () => {
     const html = generateProjectSchemasHtml([
       { title: 'X', description: 'evil </script> payload', related_skills: [] },
