@@ -77,18 +77,21 @@ test.beforeEach(() => {
 });
 
 test.describe('@deploy-verify Service Health', () => {
-  test('portfolio health endpoint returns healthy JSON', async ({ request }, testInfo) => {
+  test('anonymous portfolio health reports healthy bindings without telemetry', async ({
+    request,
+  }, testInfo) => {
     const response = await request.get('/health', {
       failOnStatusCode: false,
       headers: withProbeHeaders(),
     });
     expect200OrSkipLocalRateLimit(response, '/health', testInfo);
+    expect(response.headers()['content-type']).toContain('application/json');
 
     const payload = await response.json();
-    expect(payload).toBeTruthy();
-    expect(['healthy', 'degraded']).toContain(payload.status);
-    expect(payload.bindings).toBeTruthy();
-    expect(payload.metrics).toBeTruthy();
+    expect(payload.status).toBe('healthy');
+    expect(payload.bindings).toEqual({ d1: { healthy: true }, kv: { healthy: true } });
+    expect(payload).not.toHaveProperty('metrics');
+    expect(payload).not.toHaveProperty('uptime_seconds');
   });
 
   test('job dashboard health endpoint is accessible when available', async ({ request }) => {

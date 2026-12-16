@@ -399,72 +399,98 @@ describe('Worker Routes', () => {
       expect(code).toContain('X-Robots-Tag');
     });
 
-    describe('/api/status execution (sanitized public payload)', () => {
-      async function runStatus(dbThrows, kvThrows) {
+    describe('health and status responses', () => {
+      async function runStatus(pathname, { failedBinding, session = null } = {}) {
         const fn = new Function(
-          'url',
+          'request',
+          'verifySession',
           'env',
           'metrics',
           'applyNonceToHeaders',
           'SECURITY_HEADERS',
           'rateLimitHeaders',
           'CACHE_POLICIES',
-          'Response',
-          `return (async () => {${code}\n return null;})();`
+          `const url = new URL(request.url); return (async () => {${code}\n return null;})();`
         );
         const env = {
           JOB_DB: {
             prepare: () => ({
               first: async () => {
-                if (dbThrows) throw new Error('db boom');
+                if (failedBinding === 'd1') throw new Error('db boom');
                 return { ok: 1 };
               },
             }),
           },
           SESSIONS: {
             get: async () => {
-              if (kvThrows) throw new Error('kv boom');
+              if (failedBinding === 'kv') throw new Error('kv boom');
               return '1';
             },
           },
         };
-        let captured = null;
-        const ResponseShim = function (body) {
-          captured = body;
-        };
-        await fn(
-          { pathname: '/api/status' },
+        const response = await fn(
+          new Request(new URL(pathname, 'https://portfolio.example')),
+          async () => session,
           env,
-          { worker_start_time: Date.now(), requests_success: 0 },
+          {
+            worker_start_time: Date.now(),
+            requests_total: 5,
+            requests_success: 4,
+            requests_error: 1,
+            vitals_received: 2,
+          },
           (h) => h,
           {},
           {},
-          { api: {} },
-          ResponseShim
+          { api: {} }
         );
-        return captured ? JSON.parse(captured) : null;
+        return response.json();
       }
 
-      it('returns only sanitized fields, never raw telemetry', async () => {
-        const body = await runStatus(false, false);
-        expect(body).not.toBeNull();
-        expect(body.status).toBe('healthy');
-        expect(body.bindings.d1.healthy).toBe(true);
-        expect(body.bindings.kv.healthy).toBe(true);
-        expect(typeof body.version).toBe('string');
-        // Raw telemetry must NOT be in the public payload.
-        expect(body).not.toHaveProperty('uptime_seconds');
-        expect(body).not.toHaveProperty('metrics');
-        expect(body.bindings.d1).not.toHaveProperty('latency_ms');
-        expect(body.bindings.d1).not.toHaveProperty('error');
+      it.each(['/api/status', '/health'])(
+        '%s omits telemetry for anonymous requests',
+        async (path) => {
+          const body = await runStatus(path);
+          expect(body.status).toBe('healthy');
+          expect(body.bindings).toEqual({ d1: { healthy: true }, kv: { healthy: true } });
+          expect(typeof body.version).toBe('string');
+          expect(body).not.toHaveProperty('uptime_seconds');
+          expect(body).not.toHaveProperty('metrics');
+        }
+      );
+
+      it('includes operational telemetry for an authenticated /health request', async () => {
+        const body = await runStatus('/health', { session: { id: 'test' } });
+        expect(body.metrics).toEqual({
+          requests_total: 5,
+          requests_success: 4,
+          requests_error: 1,
+          vitals_received: 2,
+        });
+        expect(body.uptime_seconds).toEqual(expect.any(Number));
+        expect(body.bindings.d1.latency_ms).toEqual(expect.any(Number));
+        expect(body.bindings.kv.latency_ms).toEqual(expect.any(Number));
       });
 
-      it('reports degraded without leaking error messages on binding failure', async () => {
-        const body = await runStatus(true, false);
-        expect(body.status).toBe('degraded');
-        expect(body.bindings.d1.healthy).toBe(false);
-        expect(JSON.stringify(body)).not.toContain('boom');
-      });
+      it.each([
+        ['/api/status', 'd1'],
+        ['/api/status', 'kv'],
+        ['/health', 'd1'],
+        ['/health', 'kv'],
+      ])(
+        '%s reports degraded on %s failure without leaking diagnostics',
+        async (path, failedBinding) => {
+          const body = await runStatus(path, { failedBinding });
+          expect(body.status).toBe('degraded');
+          expect(body.bindings).toEqual({
+            d1: { healthy: failedBinding !== 'd1' },
+            kv: { healthy: failedBinding !== 'kv' },
+          });
+          expect(body).not.toHaveProperty('metrics');
+          expect(body).not.toHaveProperty('uptime_seconds');
+          expect(JSON.stringify(body)).not.toContain('boom');
+        }
+      );
     });
   });
 
