@@ -9,6 +9,7 @@ import {
 } from '../../../../containers/ats-runner/proxy-config.mjs';
 import { prepareLeverPage } from '../../../../containers/ats-runner/adapters/lever.mjs';
 import { prepareAshbyPage } from '../../../../containers/ats-runner/adapters/ashby.mjs';
+import { prepareGreetingPage } from '../../../../containers/ats-runner/adapters/greeting.mjs';
 import { registerAdminRoutes } from '../../../routes/admin.js';
 import { requiresAuth } from '../../../services/auth.js';
 import {
@@ -692,6 +693,45 @@ describe('slack-immediate discovery and immediate approval execution', () => {
     await prepareAshbyPage(page, 'https://jobs.ashbyhq.com/acme/5678?utm_source=gh#top');
     assert.equal(visited[0], 'https://jobs.lever.co/acme/1234/apply?lever-source=LinkedIn');
     assert.equal(visited[1], 'https://jobs.ashbyhq.com/acme/5678/application?utm_source=gh#top');
+  });
+
+  it('appends /apply on GreetingHR posting URLs while preserving query/hash and avoiding double-append or submit clicks', async () => {
+    const visited = [];
+    let clicked = 0;
+    const page = {
+      async goto(url) {
+        visited.push(url);
+      },
+      url: () => visited[visited.length - 1] || '',
+      async waitForSelector() {},
+      async waitForTimeout() {},
+      locator: () => ({
+        count: async () => 1,
+        first: () => ({
+          count: async () => 1,
+          click: async () => {
+            clicked += 1;
+          },
+        }),
+      }),
+    };
+    await prepareGreetingPage(
+      page,
+      'https://kurly.career.greetinghr.com/ko/o/249129?utm_source=test#top'
+    );
+    await prepareGreetingPage(
+      page,
+      'https://kurly.career.greetinghr.com/ko/o/249129/apply?utm_source=test'
+    );
+    assert.equal(
+      visited[0],
+      'https://kurly.career.greetinghr.com/ko/o/249129/apply?utm_source=test#top'
+    );
+    assert.equal(
+      visited[1],
+      'https://kurly.career.greetinghr.com/ko/o/249129/apply?utm_source=test'
+    );
+    assert.equal(clicked, 0);
   });
 
   it('returns handoff draft for unsupported public/bigtech portals instead of failing hard', async () => {

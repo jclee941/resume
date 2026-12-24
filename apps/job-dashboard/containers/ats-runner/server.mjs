@@ -234,16 +234,33 @@ function sendJson(res, status, payload) {
 
 /**
  * @param {string} platform
+ * @param {import('playwright').Page} page
+ * @param {{ getBlockedOffAllowlistUrl(): string | null; proxyUsed: boolean }} navState
+ * @param {{ ignoreNonHttp?: boolean }} [options]
+ * @returns {string | null}
+ */
+function getOffAllowlistUrl(platform, page, navState, { ignoreNonHttp = false } = {}) {
+  const blockedUrl = navState.getBlockedOffAllowlistUrl();
+  if (blockedUrl) return blockedUrl;
+  const current = page.url();
+  if (ignoreNonHttp && !/^https?:\/\//i.test(current)) return null;
+  return validatePlatformUrl(platform, current) ? null : current;
+}
+
+/**
+ * @param {string} platform
  * @param {string} sessionId
  * @param {unknown} cookies
- * @param {(page: import('playwright').Page) => Promise<Record<string, unknown>>} fn
+ * @param {(page: import('playwright').Page, navState: { getBlockedOffAllowlistUrl(): string | null; proxyUsed: boolean }) => Promise<Record<string, unknown>>} fn
  * @returns {Promise<Record<string, unknown>>}
  */
 async function withBrowserPage(platform, sessionId, cookies, fn) {
   return withContainerSlot(async () => {
     const proxy = buildIproyalProxy(process.env, sessionId);
+    const proxyUsed = Boolean(proxy);
     const browser = await chromium.launch({
       headless: true,
+      args: ['--disable-dev-shm-usage'],
       ...(proxy ? { proxy } : {}),
     });
     try {
@@ -258,10 +275,15 @@ async function withBrowserPage(platform, sessionId, cookies, fn) {
         await context.addCookies(/** @type {any} */ (safeCookies));
       }
       const page = await context.newPage();
+      context.on('page', (popup) => {
+        popup.close().catch(() => {});
+      });
+      /** @type {string | null} */
+      let blockedOffAllowlistUrl = null;
       page.on('dialog', (dialog) => {
         dialog.dismiss().catch(() => {});
       });
-      await page.route('**/*', (route) => {
+      await context.route('**/*', (route) => {
         const request = route.request();
         const type = request.resourceType();
         if (type === 'media' || type === 'font') {
@@ -277,20 +299,25 @@ async function withBrowserPage(platform, sessionId, cookies, fn) {
         if (parsed.protocol === 'data:' || parsed.protocol === 'blob:') {
           return request.isNavigationRequest() ? route.abort() : route.continue();
         }
-        if (parsed.protocol !== 'https:' || isBlockedHost(parsed.hostname)) {
-          return route.abort();
-        }
-        if (parsed.port && parsed.port !== '443') {
-          return route.abort();
-        }
-        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
-          if (!isHostAllowedForPlatform(platform, parsed.hostname)) {
-            return route.abort();
+        const isMainFrameNav =
+          request.isNavigationRequest() && request.frame() === page.mainFrame();
+        if (
+          parsed.protocol !== 'https:' ||
+          (parsed.port && parsed.port !== '443') ||
+          isBlockedHost(parsed.hostname) ||
+          (isMainFrameNav && !isHostAllowedForPlatform(platform, parsed.hostname))
+        ) {
+          if (isMainFrameNav) {
+            blockedOffAllowlistUrl = rawUrl;
           }
+          return route.abort();
         }
         return route.continue();
       });
-      return await fn(page);
+      return await fn(page, {
+        getBlockedOffAllowlistUrl: () => blockedOffAllowlistUrl,
+        proxyUsed,
+      });
     } finally {
       await browser.close().catch(() => {});
     }
@@ -318,41 +345,68 @@ async function handleInspectForm(body) {
   }
 
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId : 'inspect0';
-  const result = await withBrowserPage(platform, sessionId, body.cookies, async (page) => {
-    await adapter.preparePage(page, targetUrl);
-    if (!validatePlatformUrl(platform, page.url())) {
+  const result = await withBrowserPage(
+    platform,
+    sessionId,
+    body.cookies,
+    async (page, navState) => {
+      try {
+        await adapter.preparePage(page, targetUrl);
+      } catch (error) {
+        const offUrl = getOffAllowlistUrl(platform, page, navState, { ignoreNonHttp: true });
+        if (offUrl) {
+          return {
+            ok: true,
+            captchaDetected: false,
+            alreadyApplied: false,
+            closed: false,
+            loginRequired: false,
+            requiresBrowserAutomation: true,
+            redirectedOffAllowlist: true,
+            finalUrl: offUrl,
+            proxyUsed: navState.proxyUsed,
+            error: 'Redirected outside allowlisted ATS host — manual review required',
+          };
+        }
+        throw error;
+      }
+      const offUrl = getOffAllowlistUrl(platform, page, navState);
+      if (offUrl) {
+        return {
+          ok: true,
+          captchaDetected: false,
+          alreadyApplied: false,
+          closed: false,
+          loginRequired: false,
+          requiresBrowserAutomation: true,
+          redirectedOffAllowlist: true,
+          finalUrl: offUrl,
+          proxyUsed: navState.proxyUsed,
+          error: 'Redirected outside allowlisted ATS host — manual review required',
+        };
+      }
+      const gate = await detectAntiBotGate(page);
+      if (gate.captchaDetected) {
+        return {
+          ok: true,
+          captchaDetected: true,
+          captchaType: gate.captchaType,
+          finalUrl: page.url(),
+          proxyUsed: navState.proxyUsed,
+        };
+      }
+      const formSchema = await adapter.inspect(page);
       return {
         ok: true,
         captchaDetected: false,
-        alreadyApplied: false,
-        closed: false,
-        loginRequired: false,
-        requiresBrowserAutomation: true,
-        redirectedOffAllowlist: true,
-        finalUrl: page.url(),
-        error: 'Redirected outside allowlisted ATS host — manual review required',
+        alreadyApplied: formSchema.alreadyApplied,
+        closed: formSchema.closed,
+        loginRequired: formSchema.loginRequired,
+        formSchema,
+        proxyUsed: navState.proxyUsed,
       };
     }
-    const gate = await detectAntiBotGate(page);
-    if (gate.captchaDetected) {
-      return {
-        ok: true,
-        captchaDetected: true,
-        captchaType: gate.captchaType,
-        finalUrl: page.url(),
-      };
-    }
-    const formSchema = await adapter.inspect(page);
-    return {
-      ok: true,
-      captchaDetected: false,
-      alreadyApplied: formSchema.alreadyApplied,
-      closed: formSchema.closed,
-      loginRequired: formSchema.loginRequired,
-      formSchema,
-      proxyUsed: isProxyConfigured(process.env),
-    };
-  });
+  );
 
   return { status: 200, payload: result };
 }
@@ -402,173 +456,205 @@ async function handleSubmit(body) {
       await writeFile(resumeFilePath, Buffer.from(resumeFile.base64, 'base64'));
     }
 
-    const result = await withBrowserPage(platform, sessionId, body.cookies, async (page) => {
-      await adapter.preparePage(page, targetUrl);
-      if (!validatePlatformUrl(platform, page.url())) {
-        return {
-          success: false,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          finalUrl: page.url(),
-          error: 'Redirected outside allowlisted ATS host — manual review required',
-        };
-      }
-      const initialGate = await detectAntiBotGate(page);
-      if (initialGate.captchaDetected) {
-        return {
-          success: false,
-          captchaDetected: true,
-          captchaType: initialGate.captchaType,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          finalUrl: page.url(),
-          error: `Anti-bot challenge detected (${initialGate.captchaType})`,
-        };
-      }
+    const result = await withBrowserPage(
+      platform,
+      sessionId,
+      body.cookies,
+      async (page, navState) => {
+        try {
+          await adapter.preparePage(page, targetUrl);
+        } catch (error) {
+          const offUrl = getOffAllowlistUrl(platform, page, navState, { ignoreNonHttp: true });
+          if (offUrl) {
+            return {
+              success: false,
+              requiresBrowserAutomation: true,
+              redirectedOffAllowlist: true,
+              networkWrite: false,
+              finalUrl: offUrl,
+              error: 'Redirected outside allowlisted ATS host — manual review required',
+            };
+          }
+          throw error;
+        }
+        const offUrl = getOffAllowlistUrl(platform, page, navState);
+        if (offUrl) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            redirectedOffAllowlist: true,
+            networkWrite: false,
+            finalUrl: offUrl,
+            error: 'Redirected outside allowlisted ATS host — manual review required',
+          };
+        }
+        const initialGate = await detectAntiBotGate(page);
+        if (initialGate.captchaDetected) {
+          return {
+            success: false,
+            captchaDetected: true,
+            captchaType: initialGate.captchaType,
+            requiresBrowserAutomation: true,
+            networkWrite: false,
+            finalUrl: page.url(),
+            error: `Anti-bot challenge detected (${initialGate.captchaType})`,
+          };
+        }
 
-      const formSchema = await adapter.inspect(page);
-      if (formSchema.alreadyApplied) {
-        return {
-          success: false,
-          alreadyApplied: true,
-          status: 'already_applied',
-          networkWrite: false,
-          finalUrl: formSchema.finalUrl,
-        };
-      }
-      if (formSchema.closed) {
-        return {
-          success: false,
-          skipped: true,
-          status: 'skipped',
-          networkWrite: false,
-          finalUrl: formSchema.finalUrl,
-          error: 'Posting is closed',
-        };
-      }
-      if (formSchema.loginRequired) {
-        return {
-          success: false,
-          loginRequired: true,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          finalUrl: formSchema.finalUrl,
-          error: 'Login is required before filling the application form',
-        };
-      }
+        const formSchema = await adapter.inspect(page);
+        if (formSchema.alreadyApplied) {
+          return {
+            success: false,
+            alreadyApplied: true,
+            status: 'already_applied',
+            networkWrite: false,
+            finalUrl: formSchema.finalUrl,
+          };
+        }
+        if (formSchema.closed) {
+          return {
+            success: false,
+            skipped: true,
+            status: 'skipped',
+            networkWrite: false,
+            finalUrl: formSchema.finalUrl,
+            error: 'Posting is closed',
+          };
+        }
+        if (formSchema.loginRequired) {
+          return {
+            success: false,
+            loginRequired: true,
+            requiresBrowserAutomation: true,
+            networkWrite: false,
+            finalUrl: formSchema.finalUrl,
+            error: 'Login is required before filling the application form',
+          };
+        }
 
-      if (!validatePlatformUrl(platform, page.url())) {
-        return {
-          success: false,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          finalUrl: page.url(),
-          error: 'Redirected outside allowlisted ATS host before form fill',
-        };
-      }
+        const preFillOffUrl = getOffAllowlistUrl(platform, page, navState);
+        if (preFillOffUrl) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            redirectedOffAllowlist: true,
+            networkWrite: false,
+            finalUrl: preFillOffUrl,
+            error: 'Redirected outside allowlisted ATS host before form fill',
+          };
+        }
 
-      const fillOutcome = await adapter.fill(
-        page,
-        fillPlan.answers || [],
-        resumeFilePath,
-        formSchema
-      );
-      const postFillGate = await detectAntiBotGate(page);
-      if (postFillGate.captchaDetected) {
-        return {
-          success: false,
-          captchaDetected: true,
-          captchaType: postFillGate.captchaType,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          filledFieldsCount: fillOutcome.filledFieldsCount,
-          finalUrl: page.url(),
-          error: `Anti-bot challenge detected after filling form (${postFillGate.captchaType})`,
-        };
-      }
+        const fillOutcome = await adapter.fill(
+          page,
+          fillPlan.answers || [],
+          resumeFilePath,
+          formSchema
+        );
+        const postFillGate = await detectAntiBotGate(page);
+        if (postFillGate.captchaDetected) {
+          return {
+            success: false,
+            captchaDetected: true,
+            captchaType: postFillGate.captchaType,
+            requiresBrowserAutomation: true,
+            networkWrite: false,
+            filledFieldsCount: fillOutcome.filledFieldsCount,
+            finalUrl: page.url(),
+            error: `Anti-bot challenge detected after filling form (${postFillGate.captchaType})`,
+          };
+        }
 
-      const missingRequired = await adapter.findMissingRequiredInputs(page);
-      if (dryRun) {
+        let submitSelector = formSchema.submitSelector;
+        if (!submitSelector && !dryRun) {
+          const refreshed = await adapter.inspect(page);
+          submitSelector = refreshed.submitSelector;
+        }
+
+        const missingRequired = await adapter.findMissingRequiredInputs(page);
+        if (dryRun) {
+          return {
+            success: true,
+            dryRun: true,
+            networkWrite: false,
+            filledFieldsCount: fillOutcome.filledFieldsCount,
+            fileUploaded: fillOutcome.fileUploaded,
+            missingRequired,
+            submitButtonFound: Boolean(submitSelector),
+            fillErrors: fillOutcome.errors,
+            finalUrl: page.url(),
+          };
+        }
+
+        if (missingRequired.length > 0) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            networkWrite: false,
+            missingRequired,
+            filledFieldsCount: fillOutcome.filledFieldsCount,
+            finalUrl: page.url(),
+            error: `Required fields remain empty: ${missingRequired.join(', ')}`,
+          };
+        }
+        if (!submitSelector) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            networkWrite: false,
+            filledFieldsCount: fillOutcome.filledFieldsCount,
+            finalUrl: page.url(),
+            error: 'Submit button not found on ATS form',
+          };
+        }
+        const preSubmitOffUrl = getOffAllowlistUrl(platform, page, navState);
+        if (preSubmitOffUrl) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            redirectedOffAllowlist: true,
+            networkWrite: false,
+            finalUrl: preSubmitOffUrl,
+            error: 'Redirected outside allowlisted ATS host before submit click',
+          };
+        }
+
+        await page.locator(submitSelector).first().click({ timeout: 10_000 });
+        await page.waitForTimeout(3_000);
+        const postSubmitGate = await detectAntiBotGate(page);
+        if (postSubmitGate.captchaDetected) {
+          return {
+            success: false,
+            captchaDetected: true,
+            captchaType: postSubmitGate.captchaType,
+            requiresBrowserAutomation: true,
+            networkWrite: true,
+            finalUrl: page.url(),
+            error: `Challenge appeared after clicking submit (${postSubmitGate.captchaType})`,
+          };
+        }
+
+        const confirmation = await adapter.detectConfirmation(page);
+        if (!confirmation.confirmed) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            networkWrite: true,
+            finalUrl: page.url(),
+            error: 'Submission confirmation was not detected after clicking submit',
+          };
+        }
+
         return {
           success: true,
-          dryRun: true,
-          networkWrite: false,
+          confirmed: true,
+          networkWrite: true,
+          finalUrl: page.url(),
+          confirmationText: confirmation.confirmationText,
           filledFieldsCount: fillOutcome.filledFieldsCount,
           fileUploaded: fillOutcome.fileUploaded,
-          missingRequired,
-          submitButtonFound: Boolean(formSchema.submitSelector),
-          fillErrors: fillOutcome.errors,
-          finalUrl: page.url(),
         };
       }
-
-      if (missingRequired.length > 0) {
-        return {
-          success: false,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          missingRequired,
-          filledFieldsCount: fillOutcome.filledFieldsCount,
-          finalUrl: page.url(),
-          error: `Required fields remain empty: ${missingRequired.join(', ')}`,
-        };
-      }
-      if (!formSchema.submitSelector) {
-        return {
-          success: false,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          filledFieldsCount: fillOutcome.filledFieldsCount,
-          finalUrl: page.url(),
-          error: 'Submit button not found on ATS form',
-        };
-      }
-      if (!validatePlatformUrl(platform, page.url())) {
-        return {
-          success: false,
-          requiresBrowserAutomation: true,
-          networkWrite: false,
-          finalUrl: page.url(),
-          error: 'Redirected outside allowlisted ATS host before submit click',
-        };
-      }
-
-      await page.locator(formSchema.submitSelector).first().click({ timeout: 10_000 });
-      await page.waitForTimeout(3_000);
-      const postSubmitGate = await detectAntiBotGate(page);
-      if (postSubmitGate.captchaDetected) {
-        return {
-          success: false,
-          captchaDetected: true,
-          captchaType: postSubmitGate.captchaType,
-          requiresBrowserAutomation: true,
-          networkWrite: true,
-          finalUrl: page.url(),
-          error: `Challenge appeared after clicking submit (${postSubmitGate.captchaType})`,
-        };
-      }
-
-      const confirmation = await adapter.detectConfirmation(page);
-      if (!confirmation.confirmed) {
-        return {
-          success: false,
-          requiresBrowserAutomation: true,
-          networkWrite: true,
-          finalUrl: page.url(),
-          error: 'Submission confirmation was not detected after clicking submit',
-        };
-      }
-
-      return {
-        success: true,
-        confirmed: true,
-        networkWrite: true,
-        finalUrl: page.url(),
-        confirmationText: confirmation.confirmationText,
-        filledFieldsCount: fillOutcome.filledFieldsCount,
-        fileUploaded: fillOutcome.fileUploaded,
-      };
-    });
+    );
 
     return { status: 200, payload: result };
   } finally {

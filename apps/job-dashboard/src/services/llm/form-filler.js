@@ -92,7 +92,9 @@ async function rewriteWithoutMetrics(client, text, language, maxChars) {
   const { text: rewritten } = await client.chatText({
     model: client.formModel,
     temperature: 0.1,
-    maxTokens: 900,
+    maxTokens: 2_048,
+    timeoutMs: 35_000,
+    reasoningEffort: 'low',
     messages: [
       {
         role: 'system',
@@ -149,7 +151,9 @@ export async function generateGroundedCoverLetter(env, options) {
   const initial = await client.chatText({
     model: client.formModel,
     temperature: 0.25,
-    maxTokens: 900,
+    maxTokens: 2_048,
+    timeoutMs: 35_000,
+    reasoningEffort: 'low',
     messages: [
       {
         role: 'system',
@@ -236,7 +240,9 @@ export async function planAtsFormFill(env, options) {
   const response = await client.chatJson({
     model: client.formModel,
     temperature: 0.1,
-    maxTokens: 1_800,
+    maxTokens: 4_096,
+    timeoutMs: 45_000,
+    reasoningEffort: 'low',
     messages: [
       {
         role: 'system',
