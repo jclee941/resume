@@ -23,11 +23,25 @@ function validConfiguration() {
     vars: { ENVIRONMENT: 'production' },
     routes: [{ pattern: 'resume.jclee.me', custom_domain: true }],
     triggers: { crons: ['0 21 * * *', '0 * * * *'] },
-    migrations: [{ tag: 'v1', new_classes: ['BrowserSessionDO'] }],
+    migrations: [
+      { tag: 'v1', new_classes: ['BrowserSessionDO'] },
+      { tag: 'v2', new_sqlite_classes: ['AtsRunnerContainer'] },
+    ],
     ai: { binding: 'AI' },
     browser: { binding: 'MYBROWSER' },
+    containers: [
+      {
+        class_name: 'AtsRunnerContainer',
+        image: './apps/job-dashboard/containers/ats-runner/Dockerfile',
+        instance_type: 'standard-1',
+        max_instances: 2,
+      },
+    ],
     durable_objects: {
-      bindings: [{ name: 'BROWSER_SESSION', class_name: 'BrowserSessionDO' }],
+      bindings: [
+        { name: 'BROWSER_SESSION', class_name: 'BrowserSessionDO' },
+        { name: 'ATS_RUNNER', class_name: 'AtsRunnerContainer' },
+      ],
     },
     d1_databases: [
       { binding: 'JOB_DB', database_name: 'job-dashboard-db', database_id: 'job-db-id' },
@@ -109,7 +123,7 @@ describe('Worker configuration characterization', () => {
       // Then: the resolved preview inventory is visible and production-only
       // capabilities are absent from Wrangler's deploy surface.
       assert.match(output, /ENVIRONMENT\s+\("preview"\)/u);
-      for (const binding of ['DB', 'JOB_DB', 'AI', 'MYBROWSER', 'BROWSER_SESSION']) {
+      for (const binding of ['DB', 'JOB_DB', 'AI', 'MYBROWSER', 'BROWSER_SESSION', 'ATS_RUNNER']) {
         assert.doesNotMatch(output, new RegExp(`\\b${binding}\\b`, 'u'));
       }
     } finally {

@@ -74,6 +74,7 @@ describe('startAutoApply', () => {
         minMatchScore: 65,
         maxDailyApplications: 7,
         dryRun: true,
+        approvalMode: 'legacy',
         autoApprove: true,
         autoApproveThreshold: 65,
       },
@@ -120,11 +121,24 @@ describe('startAutoApply', () => {
     });
     assert.equal(creates.length, 1);
     assert.equal(creates[0].dryRun, false);
-    assert.equal(creates[0].autoApprove, true);
+    assert.equal(creates[0].approvalMode, 'slack-immediate');
+    assert.equal(creates[0].autoApprove, false);
     assert.equal(creates[0].autoApproveThreshold, 65);
     assert.equal(creates[0].autoApproveThreshold, creates[0].minMatchScore);
     assert.equal(creates[0].triggerType, 'dashboard-auto-apply');
     assert.equal(creates[0].source, 'dashboard');
+  });
+
+  it('opts into auto-approval when AUTO_APPLY_APPROVAL_MODE is set to auto', async () => {
+    const { creates, env } = createHarness(ENABLED, {
+      extraEnv: { AUTO_APPLY_APPROVAL_MODE: 'auto' },
+    });
+    const response = await startAutoApply({ request: post({ dryRun: false }), env });
+
+    assert.equal(response.status, 202);
+    assert.equal(creates.length, 1);
+    assert.equal(creates[0].approvalMode, 'auto');
+    assert.equal(creates[0].autoApprove, true);
   });
 
   it('answers 503 and creates nothing when the D1 config cannot be read', async () => {

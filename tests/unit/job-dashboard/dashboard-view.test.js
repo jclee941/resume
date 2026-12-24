@@ -9,7 +9,7 @@ describe('job dashboard view', () => {
   beforeAll(async () => {
     jest.unstable_mockModule(
       'cloudflare:workers',
-      () => ({ DurableObject: class {}, WorkflowEntrypoint: class {} }),
+      () => ({ DurableObject: class {}, WorkerEntrypoint: class {}, WorkflowEntrypoint: class {} }),
       { virtual: true }
     );
     ({ default: jobWorker } = await import('../../../apps/job-dashboard/src/index.js'));

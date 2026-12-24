@@ -44,8 +44,9 @@ import { parse, printParseErrorCode } from 'jsonc-parser';
  *   browser: { binding: string };
  *   d1_databases: BindingItem[];
  *   kv_namespaces: BindingItem[];
+ *   containers?: Array<{ class_name: string; image: string; instance_type?: string; max_instances?: number }>;
  *   durable_objects: { bindings: Array<{ name: string; class_name: string }> };
- *   migrations: Array<{ tag: string; new_classes: string[] }>;
+ *   migrations: Array<{ tag: string; new_classes?: string[]; new_sqlite_classes?: string[] }>;
  *   workflows: WorkflowItem[];
  *   queues: QueuesConfig;
  *   env?: {
@@ -79,6 +80,7 @@ const REQUIRED_QUEUE_CONSUMERS = [
 const PREVIEW_FORBIDDEN_KEYS = [
   'ai',
   'browser',
+  'containers',
   'd1_databases',
   'durable_objects',
   'kv_namespaces',
@@ -157,14 +159,30 @@ export function validateWorkerConfiguration(input) {
   requireBindings(config, 'd1_databases', ['JOB_DB']);
   requireBindings(config, 'kv_namespaces', ['NONCE_KV', 'RATE_LIMIT_KV', 'SESSIONS']);
   assert.deepEqual(
+    config.containers?.map(({ class_name, image }) => ({ class_name, image })),
+    [
+      {
+        class_name: 'AtsRunnerContainer',
+        image: './apps/job-dashboard/containers/ats-runner/Dockerfile',
+      },
+    ],
+    'containers binding mismatch'
+  );
+  assert.deepEqual(
     config.durable_objects?.bindings,
-    [{ name: 'BROWSER_SESSION', class_name: 'BrowserSessionDO' }],
+    [
+      { name: 'BROWSER_SESSION', class_name: 'BrowserSessionDO' },
+      { name: 'ATS_RUNNER', class_name: 'AtsRunnerContainer' },
+    ],
     'Durable Object binding mismatch'
   );
   assert.deepEqual(
     config.migrations,
-    [{ tag: 'v1', new_classes: ['BrowserSessionDO'] }],
-    'global v1 migration mismatch'
+    [
+      { tag: 'v1', new_classes: ['BrowserSessionDO'] },
+      { tag: 'v2', new_sqlite_classes: ['AtsRunnerContainer'] },
+    ],
+    'global migration mismatch'
   );
   const workflows = config.workflows
     ?.map(({ binding, name, class_name }) => [binding, name, class_name])

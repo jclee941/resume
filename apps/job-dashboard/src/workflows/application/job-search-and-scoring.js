@@ -1,4 +1,6 @@
 import { calculateMatchScore, isJobEligible } from '../../handlers/auto-apply/match-scoring.js';
+import { isCliproxyConfigured } from '../../services/llm/cliproxy-gemini.js';
+import { screenJobsBatch } from '../../services/llm/job-screener.js';
 import { isAtsDryRunPlatform } from './platforms.js';
 import { averageScore } from './workflow-records.js';
 
@@ -192,6 +194,65 @@ export async function scoreWorkflowJobs(ctx, step, workflow, jobsFound, minMatch
   });
 
   return scoredJobs;
+}
+
+/**
+ * Runs Cliproxy Gemini Flash screening in a durable step when configured.
+ * Drops postings recommended as `skip`, keeps the rest sorted by Gemini fitScore.
+ * @param {ApplicationWorkflowContext & { env?: Record<string, unknown> }} ctx
+ * @param {WorkflowStepContext} step
+ * @param {import('./workflow-records.js').WorkflowRecord} workflow
+ * @param {ScoredWorkflowJob[]} scoredJobs
+ * @param {{ maxJobs?: number }} [options]
+ * @returns {Promise<ScoredWorkflowJob[]>}
+ */
+export async function screenWorkflowJobsWithLlm(ctx, step, workflow, scoredJobs, options = {}) {
+  if (scoredJobs.length === 0 || !isCliproxyConfigured(ctx.env)) {
+    return scoredJobs;
+  }
+
+  const screened = await step.do(
+    'llm-screen-jobs',
+    {
+      retries: { limit: 1, delay: '10 seconds' },
+      timeout: '3 minutes',
+    },
+    async () => {
+      const outcome = await screenJobsBatch(ctx.env || {}, scoredJobs, {
+        maxJobs: options.maxJobs ?? 15,
+      });
+      const kept = outcome.jobs
+        .filter((job) => job.llmScreening?.recommendation !== 'skip')
+        .sort((a, b) => {
+          const scoreA =
+            typeof a.llmFitScore === 'number' ? a.llmFitScore : Number(a.matchScore ?? 0);
+          const scoreB =
+            typeof b.llmFitScore === 'number' ? b.llmFitScore : Number(b.matchScore ?? 0);
+          return scoreB - scoreA;
+        });
+      return {
+        screenedCount: outcome.screenedCount,
+        failedCount: outcome.failedCount,
+        droppedCount: outcome.jobs.length - kept.length,
+        kept: /** @type {ScoredWorkflowJob[]} */ (kept),
+      };
+    }
+  );
+
+  workflow.steps.push({
+    step: 'llm-screen-jobs',
+    status: 'completed',
+    screenedCount: screened.screenedCount,
+    failedCount: screened.failedCount,
+    droppedCount: screened.droppedCount,
+  });
+  await ctx.logWorkflowStep(workflow.id, 'llm-screen-jobs', 'completed', {
+    screenedCount: screened.screenedCount,
+    failedCount: screened.failedCount,
+    droppedCount: screened.droppedCount,
+  });
+
+  return screened.kept;
 }
 
 /**

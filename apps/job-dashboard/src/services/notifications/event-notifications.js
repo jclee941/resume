@@ -1,6 +1,6 @@
 import { NotificationChannel, NotificationEvent } from './constants.js';
 import { sendSlackNotification, triggerAutomationWebhook } from './delivery.js';
-import { determineStatus, escapeSlackMrkdwn, sanitizeData } from './formatters.js';
+import { determineStatus, escapeSlackMrkdwn, formatSlackLink, sanitizeData } from './formatters.js';
 import { saveNotificationHistory } from './history-preferences.js';
 
 /** @type {Record<string, string>} */
@@ -9,7 +9,59 @@ const PLATFORM_NAMES = {
   jobkorea: '잡코리아',
   saramin: '사람인',
   remember: '리멤버',
+  greenhouse: 'Greenhouse',
+  lever: 'Lever',
+  ashby: 'Ashby',
+  greeting: 'GreetingHR',
+  coupang: 'Coupang (Greenhouse)',
+  krafton: 'Krafton (Greenhouse)',
+  alio: '알리오',
+  gojobs: '나라일터',
+  cleaneye: '클린아이',
+  amazon: 'Amazon',
+  line: 'LINE',
+  naver: 'NAVER',
+  kakao: 'Kakao',
+  toss: 'Toss',
+  daangn: '당근',
+  woowahan: '우아한형제들',
+  jumpit: '점핏',
 };
+
+const AUTO_SUBMIT_PLATFORMS = new Set([
+  'wanted',
+  'remember',
+  'jobkorea',
+  'greenhouse',
+  'lever',
+  'ashby',
+  'greeting',
+]);
+
+/**
+ * @param {string} raw
+ * @returns {string}
+ */
+function formatRecommendationBadge(raw) {
+  if (raw === 'apply') return '추천';
+  if (raw === 'review') return '검토';
+  if (raw === 'skip') return '비추천';
+  return raw;
+}
+
+/**
+ * @param {unknown} rawUrl
+ * @returns {string | null}
+ */
+function safeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * @typedef {Record<string, unknown> & {
@@ -92,17 +144,43 @@ export async function notify(service, eventType, data, options = {}) {
 export async function sendApprovalRequest(service, job, matchScore, applicationId, options = {}) {
   const position = escapeSlackMrkdwn(job.position || job.title);
   const company = escapeSlackMrkdwn(job.company);
-  const platform = escapeSlackMrkdwn(job.platform || job.source);
+  const rawPlatform = String(job.platform || job.source || '').toLowerCase();
+  const platformLabel = escapeSlackMrkdwn(PLATFORM_NAMES[rawPlatform] || rawPlatform || 'unknown');
+  const safeUrl = safeHttpUrl(job.sourceUrl || job.url || job.applicationUrl);
+  const screening =
+    job.llmScreening && typeof job.llmScreening === 'object'
+      ? /** @type {{ fitScore?: number; recommendation?: string; summary?: string; reasons?: string[]; concerns?: string[]; tailoredAngle?: string }} */ (
+          job.llmScreening
+        )
+      : null;
+  const submitModeText = AUTO_SUBMIT_PLATFORMS.has(rawPlatform)
+    ? '자동제출 가능 (CAPTCHA·미확인 질문 발견 시 초안 핸드오프)'
+    : '승인 시 Gemini 맞춤 초안 생성·수동 제출 링크 핸드오프';
 
-  const summaryText =
-    '🔔 *Job Application Approval Request*\n\n' +
-    `*Position:* ${position}\n` +
-    `*Company:* ${company}\n` +
-    `*Platform:* ${platform}\n` +
-    `*Match Score:* ${matchScore}/100`;
+  const lines = [
+    '🔔 *채용 공고 지원 승인 요청*',
+    '',
+    `*회사:* ${company}`,
+    `*포지션:* ${safeUrl ? formatSlackLink(safeUrl, String(job.position || job.title || '공고 확인')) : position}`,
+    `*플랫폼:* ${platformLabel}`,
+    `*키워드 점수:* ${matchScore}/100${screening?.fitScore != null ? `  |  *Gemini 심사:* ${screening.fitScore}/100 (${escapeSlackMrkdwn(formatRecommendationBadge(String(screening.recommendation || '')))})` : ''}`,
+    `*지원 방식:* ${submitModeText}`,
+  ];
+
+  if (screening?.summary) {
+    lines.push('', `*요약:* ${escapeSlackMrkdwn(screening.summary)}`);
+  }
+  if (Array.isArray(screening?.reasons) && screening.reasons.length > 0) {
+    lines.push(`*강점:* ${screening.reasons.map((r) => escapeSlackMrkdwn(r)).join(' · ')}`);
+  }
+  if (Array.isArray(screening?.concerns) && screening.concerns.length > 0) {
+    lines.push(`*주의:* ${screening.concerns.map((c) => escapeSlackMrkdwn(c)).join(' · ')}`);
+  }
+
+  const summaryText = lines.join('\n');
 
   const message = {
-    text: `${summaryText}\n\n*Actions:* Click buttons below to approve or reject`,
+    text: `${summaryText}\n\n*Actions:* 아래 버튼으로 승인 또는 거절하세요.`,
     blocks: [
       {
         type: 'section',
@@ -116,21 +194,21 @@ export async function sendApprovalRequest(service, job, matchScore, applicationI
         elements: [
           {
             type: 'button',
-            text: { type: 'plain_text', text: '✅ Approve', emoji: true },
+            text: { type: 'plain_text', text: '✅ 승인 & 자동지원', emoji: true },
             style: 'primary',
             action_id: 'approve_application',
             value: String(applicationId),
           },
           {
             type: 'button',
-            text: { type: 'plain_text', text: '❌ Reject', emoji: true },
+            text: { type: 'plain_text', text: '❌ 거절', emoji: true },
             style: 'danger',
             action_id: 'reject_application',
             value: String(applicationId),
           },
           {
             type: 'button',
-            text: { type: 'plain_text', text: '📋 View Details', emoji: true },
+            text: { type: 'plain_text', text: '📋 상세 & 초안', emoji: true },
             action_id: 'view_application',
             value: String(applicationId),
           },

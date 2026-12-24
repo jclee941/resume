@@ -1,11 +1,16 @@
+import { DISABLED_PLATFORMS } from '../../handlers/auto-apply/constants.js';
+import { isCompanyAlreadyApplied } from '../../handlers/auto-apply/duplicate-company.js';
+import { escapeSlackMrkdwn, formatSlackLink } from '../../services/notifications.js';
 import { processApprovalGates } from './approval-gates.js';
+import { attachWorkflowApproval } from './application-submission-gates.js';
 import { submitApprovedApplications } from './application-submissions.js';
 import { normalizeApplicationPlatform } from './application-platform-catalog.js';
-import { normalizeApplicationPlatforms } from './platforms.js';
+import { isExternalAtsPlatform, normalizeApplicationPlatforms } from './platforms.js';
 import {
   checkDailyLimits,
   initializeWorkflow,
   scoreWorkflowJobs,
+  screenWorkflowJobsWithLlm,
   searchWorkflowJobs,
 } from './job-search-and-scoring.js';
 import { createWorkflowRecord, completeWorkflow } from './workflow-records.js';
@@ -40,9 +45,33 @@ export async function runApplicationWorkflow(ctx, event, step) {
     atsStub = false,
     explicitSubmit = false,
     submitOptIn = false,
+    approvalId,
+    approvalMode: requestedApprovalMode,
+    slackThreadTs,
+    slackChannelId,
     candidates = [],
     _eventData = {},
   } = event.payload;
+
+  const isSlackApproval =
+    triggerType === 'slack-approval' && typeof approvalId === 'string' && approvalId.trim() !== '';
+  const workflow = createWorkflowRecord(event, triggerType);
+  const notificationService = createNotificationService(ctx);
+
+  if (isSlackApproval) {
+    return runSlackApprovedSubmission(ctx, step, workflow, notificationService, {
+      approvalId: approvalId.trim(),
+      resumeId,
+      dryRun,
+      slackThreadTs: typeof slackThreadTs === 'string' ? slackThreadTs : undefined,
+      slackChannelId: typeof slackChannelId === 'string' ? slackChannelId : undefined,
+    });
+  }
+
+  const approvalMode = resolveApprovalMode(requestedApprovalMode, ctx.env, {
+    dryRun,
+    triggerType,
+  });
   const explicitCandidates = normalizeWorkflowCandidates(candidates);
   const platformInput = explicitCandidates.length
     ? Array.isArray(requestedPlatforms) && requestedPlatforms.length
@@ -52,9 +81,6 @@ export async function runApplicationWorkflow(ctx, event, step) {
   /** @type {string[] & { payload?: typeof _eventData }} */
   const platforms = normalizeApplicationPlatforms(platformInput, { atsStub, dryRun });
   const criteria = atsStub ? { ...searchCriteria, atsStub } : searchCriteria;
-
-  const workflow = createWorkflowRecord(event, triggerType);
-  const notificationService = createNotificationService(ctx);
 
   await initializeWorkflow(ctx, step, workflow, triggerType, platforms);
   try {
@@ -76,15 +102,40 @@ export async function runApplicationWorkflow(ctx, event, step) {
     }
 
     const scoredJobs = await scoreWorkflowJobs(ctx, step, workflow, jobsFound, minMatchScore);
-    const { approvedJobs } = await processApprovalGates(
+    const screenedJobs = await screenWorkflowJobsWithLlm(ctx, step, workflow, scoredJobs);
+    const { approvedJobs, approvalResults } = await processApprovalGates(
       ctx,
       step,
       workflow,
-      scoredJobs,
+      screenedJobs,
       autoApprove,
       autoApproveThreshold,
-      dailyCheck.remaining
+      dailyCheck.remaining,
+      { approvalMode }
     );
+
+    if (approvalMode === 'slack-immediate') {
+      const pendingCount = approvalResults.filter((result) => result.status === 'pending').length;
+      completeWorkflow(workflow);
+      workflow.steps.push({ step: 'await-slack-approval', status: 'dispatched', pendingCount });
+      await step.do(
+        'persist-completed-workflow',
+        { retries: { limit: 3, delay: '5 seconds' }, timeout: '30 seconds' },
+        async () => {
+          await ctx.saveWorkflowState(workflow);
+          return { saved: true };
+        }
+      );
+      return {
+        success: true,
+        workflow,
+        applications: [],
+        pendingApprovalsSent: pendingCount,
+        dryRun,
+        approvalMode,
+      };
+    }
+
     const applicationResults = await submitApprovedApplications(
       ctx,
       step,
@@ -126,6 +177,307 @@ export async function runApplicationWorkflow(ctx, event, step) {
     await persistFailedWorkflow(ctx, step, workflow, error);
     throw error;
   }
+}
+
+/**
+ * Resolves the approval workflow mode from payload or environment without changing legacy callers.
+ * Dry runs always use legacy mode to prevent live D1/Slack approval side effects.
+ * @param {unknown} requested
+ * @param {Record<string, unknown> | undefined} env
+ * @param {{ dryRun?: boolean; triggerType?: string }} [context]
+ * @returns {'legacy' | 'slack-immediate' | 'auto'}
+ */
+function resolveApprovalMode(requested, env, context = {}) {
+  if (context.dryRun === true) return 'legacy';
+  const fromPayload = typeof requested === 'string' ? requested.trim().toLowerCase() : '';
+  if (fromPayload === 'slack-immediate' || fromPayload === 'auto' || fromPayload === 'legacy') {
+    return fromPayload;
+  }
+  const triggerType = context.triggerType || '';
+  if (triggerType !== 'cron-auto-apply' && triggerType !== 'dashboard-auto-apply') {
+    return 'legacy';
+  }
+  const fromEnv =
+    typeof env?.AUTO_APPLY_APPROVAL_MODE === 'string'
+      ? env.AUTO_APPLY_APPROVAL_MODE.trim().toLowerCase()
+      : '';
+  if (fromEnv === 'slack-immediate' || fromEnv === 'auto') return fromEnv;
+  return 'legacy';
+}
+
+/**
+ * Handles a single Slack-approved submission immediately with server-verified D1 approval gating.
+ * @param {import('../application.js').ApplicationWorkflow} ctx
+ * @param {import('cloudflare:workers').WorkflowStep} step
+ * @param {import('./workflow-records.js').WorkflowRecord} workflow
+ * @param {import('../../services/notifications.js').NotificationService} notificationService
+ * @param {{ approvalId: string; resumeId: string; dryRun: boolean; slackThreadTs?: string; slackChannelId?: string }} params
+ * @returns {Promise<Record<string, unknown>>}
+ */
+async function runSlackApprovedSubmission(ctx, step, workflow, notificationService, params) {
+  await initializeWorkflow(ctx, step, workflow, 'slack-approval', []);
+  try {
+    const verification = await step.do(
+      'verify-slack-approval',
+      { retries: { limit: 2, delay: '5 seconds' }, timeout: '1 minute' },
+      async () => {
+        const row = await ctx.env.JOB_DB.prepare(
+          'SELECT id, job_id, job_title, company, platform, match_score, status, reviewed_by, notes, approval_metadata FROM approval_requests WHERE id = ?'
+        )
+          .bind(params.approvalId)
+          .first();
+        if (!row) {
+          return { ok: false, reason: `Approval request not found: ${params.approvalId}` };
+        }
+        const isReplayClaim = row.status === 'executing' && row.notes === workflow.id;
+        if (row.status !== 'approved' && !isReplayClaim) {
+          return { ok: false, reason: `Approval request status is ${String(row.status)}` };
+        }
+        const reviewer =
+          typeof row.reviewed_by === 'string' ? row.reviewed_by.trim().toLowerCase() : '';
+        if (!['slack', 'api', 'mcp', 'owner', 'admin'].includes(reviewer)) {
+          return {
+            ok: false,
+            reason: `Approval request lacks verified human reviewer (${reviewer || 'none'})`,
+          };
+        }
+        const platform = normalizeApplicationPlatform(row.platform);
+        if (DISABLED_PLATFORMS.includes(platform)) {
+          return { ok: false, reason: `Platform is disabled: ${platform}` };
+        }
+        const jobId = String(row.job_id || params.approvalId);
+        const existingApplication = await ctx.env.JOB_DB.prepare(
+          'SELECT id FROM applications WHERE job_id = ? AND source = ?'
+        )
+          .bind(jobId, platform)
+          .first();
+        if (existingApplication) {
+          return { ok: false, reason: `Already applied to job: ${platform}:${jobId}` };
+        }
+        const company = String(row.company || '');
+        if (company && (await isCompanyAlreadyApplied(ctx.env, company))) {
+          return { ok: false, reason: `Already applied to company: ${company}` };
+        }
+        const claimStmt = ctx.env.JOB_DB.prepare(
+          `UPDATE approval_requests
+           SET status = 'executing', notes = ?, updated_at = datetime('now')
+           WHERE id = ? AND (status = 'approved' OR (status = 'executing' AND notes = ?))`
+        ).bind(workflow.id, params.approvalId, workflow.id);
+        if (typeof claimStmt.run === 'function') {
+          const claim = await claimStmt.run();
+          if (
+            claim &&
+            claim.meta &&
+            typeof claim.meta.changes === 'number' &&
+            claim.meta.changes === 0
+          ) {
+            return {
+              ok: false,
+              reason: `Approval request already claimed by another workflow: ${params.approvalId}`,
+            };
+          }
+        }
+        let meta = /** @type {Record<string, unknown>} */ ({});
+        if (typeof row.approval_metadata === 'string' && row.approval_metadata.trim()) {
+          try {
+            const parsed = JSON.parse(row.approval_metadata);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              meta = /** @type {Record<string, unknown>} */ (parsed);
+            }
+          } catch {
+            meta = {};
+          }
+        }
+        return {
+          ok: true,
+          job: {
+            id: jobId,
+            sourceId: jobId,
+            source: platform,
+            company,
+            position: String(row.job_title || ''),
+            matchScore: Number(row.match_score ?? 0),
+            sourceUrl: typeof meta.sourceUrl === 'string' ? meta.sourceUrl : '',
+            applicationUrl:
+              typeof meta.applicationUrl === 'string'
+                ? meta.applicationUrl
+                : typeof meta.sourceUrl === 'string'
+                  ? meta.sourceUrl
+                  : '',
+            location: typeof meta.location === 'string' ? meta.location : '',
+            description: typeof meta.description === 'string' ? meta.description : '',
+            ...(meta.llmScreening ? { llmScreening: meta.llmScreening } : {}),
+            ...(typeof meta.sourceRecordId === 'string'
+              ? { sourceRecordId: meta.sourceRecordId }
+              : {}),
+          },
+          platform,
+        };
+      }
+    );
+
+    if (!verification.ok || !verification.job) {
+      workflow.status = 'completed';
+      workflow.completedAt = new Date().toISOString();
+      await step.do(
+        'notify-slack-approval-skipped',
+        { retries: { limit: 2, delay: '5 seconds' }, timeout: '30 seconds' },
+        async () => {
+          const sent = await notificationService.sendSlackNotification(
+            {
+              text: `⚠️ 자동지원 중단: ${escapeSlackMrkdwn(verification.reason || 'verification failed')}`,
+            },
+            {
+              ...(params.slackChannelId ? { channel: params.slackChannelId } : {}),
+              ...(params.slackThreadTs ? { threadTs: params.slackThreadTs } : {}),
+            }
+          );
+          if (
+            sent &&
+            sent.sent === false &&
+            sent.reason !== 'not_configured' &&
+            sent.reason !== 'disabled'
+          ) {
+            throw new Error(
+              `Slack thread notification failed (${sent.reason || 'unknown'}): ${sent.error || 'unknown error'}`
+            );
+          }
+          return { notified: sent?.sent !== false };
+        }
+      );
+      await step.do(
+        'persist-completed-workflow',
+        { retries: { limit: 3, delay: '5 seconds' }, timeout: '30 seconds' },
+        async () => {
+          await ctx.saveWorkflowState(workflow);
+          return { saved: true };
+        }
+      );
+      return { success: false, workflow, applications: [], reason: verification.reason };
+    }
+
+    const platform = String(verification.platform || verification.job.source);
+    const hasContainer = Boolean(ctx.env?.ATS_RUNNER);
+    const verifiedJob = /** @type {import('./application-submission-gates.js').GateJob} */ (
+      attachWorkflowApproval(verification.job, {
+        id: params.approvalId,
+        status: 'human-approved',
+        metadata: {
+          humanApproval: { status: 'approved', destination: platform },
+          ...(isExternalAtsPlatform(platform)
+            ? {
+                adapterCapability: {
+                  platform,
+                  mode: hasContainer ? 'container-ats' : 'manual-review',
+                  canSubmit: hasContainer,
+                },
+              }
+            : {}),
+        },
+      })
+    );
+
+    workflow.stats.jobsApproved = 1;
+    const applicationResults = await submitApprovedApplications(
+      ctx,
+      step,
+      workflow,
+      [verifiedJob],
+      params.resumeId,
+      params.dryRun,
+      { explicitSubmit: true, submitOptIn: true }
+    );
+
+    const outcome = /** @type {Record<string, unknown>} */ (applicationResults[0] || {});
+    completeWorkflow(workflow);
+    await step.do(
+      'notify-slack-approval-outcome',
+      { retries: { limit: 2, delay: '5 seconds' }, timeout: '30 seconds' },
+      async () => {
+        const sent = await notificationService.sendSlackNotification(
+          { text: formatSlackSubmissionOutcome(verification.job, outcome) },
+          {
+            ...(params.slackChannelId ? { channel: params.slackChannelId } : {}),
+            ...(params.slackThreadTs ? { threadTs: params.slackThreadTs } : {}),
+          }
+        );
+        if (
+          sent &&
+          sent.sent === false &&
+          sent.reason !== 'not_configured' &&
+          sent.reason !== 'disabled'
+        ) {
+          throw new Error(
+            `Slack thread notification failed (${sent.reason || 'unknown'}): ${sent.error || 'unknown error'}`
+          );
+        }
+        return { notified: sent?.sent !== false };
+      }
+    );
+
+    await step.do(
+      'persist-completed-workflow',
+      { retries: { limit: 3, delay: '5 seconds' }, timeout: '30 seconds' },
+      async () => {
+        const isHandoff =
+          outcome.action === 'handoff_required' ||
+          outcome.action === 'browser_rendered_review_required';
+        const finalApprovalStatus = isHandoff
+          ? 'handoff'
+          : outcome.success === true
+            ? 'completed'
+            : 'failed';
+        const updateStmt = ctx.env.JOB_DB.prepare(
+          "UPDATE approval_requests SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = 'executing' AND notes = ?"
+        ).bind(finalApprovalStatus, params.approvalId, workflow.id);
+        if (typeof updateStmt.run === 'function') {
+          await updateStmt.run();
+        }
+        await ctx.saveWorkflowState(workflow);
+        return { saved: true, finalApprovalStatus };
+      }
+    );
+
+    return {
+      success: workflow.status === 'completed',
+      workflow,
+      applications: applicationResults,
+      dryRun: params.dryRun,
+    };
+  } catch (error) {
+    await persistFailedWorkflow(ctx, step, workflow, error);
+    throw error;
+  }
+}
+
+/**
+ * @param {Record<string, unknown>} job
+ * @param {Record<string, unknown>} outcome
+ * @returns {string}
+ */
+function formatSlackSubmissionOutcome(job, outcome) {
+  const title = `${escapeSlackMrkdwn(String(job.company || ''))} / ${escapeSlackMrkdwn(String(job.position || ''))}`;
+  const targetUrl = String(outcome.finalUrl || outcome.targetUrl || job.sourceUrl || '').trim();
+  const link = targetUrl ? `\n${formatSlackLink(targetUrl, '공고·지원 화면 보기')}` : '';
+
+  if (outcome.action === 'already_applied') {
+    return `ℹ️ *이미 지원 완료된 공고입니다*\n${title}${link}`;
+  }
+  if (
+    outcome.action === 'handoff_required' ||
+    outcome.action === 'browser_rendered_review_required'
+  ) {
+    const reason = escapeSlackMrkdwn(String(outcome.reason || '수동 확인 필요'));
+    const draft =
+      typeof outcome.coverLetter === 'string' && outcome.coverLetter.trim()
+        ? `\n\n*Gemini 맞춤 초안:*\n\`\`\`${escapeSlackMrkdwn(outcome.coverLetter.trim().slice(0, 1_500))}\`\`\``
+        : '';
+    return `⚠️ *수동 확인 필요*\n${title}\n사유: ${reason}${link}${draft}`;
+  }
+  if (outcome.success === true) {
+    return `✅ *자동지원 완료*\n${title}${link}`;
+  }
+  return `❌ *자동지원 실패*\n${title}\n오류: ${escapeSlackMrkdwn(String(outcome.error || outcome.reason || 'unknown error'))}${link}`;
 }
 
 /**

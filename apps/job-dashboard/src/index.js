@@ -40,6 +40,7 @@ import {
   CleanupWorkflow,
 } from './workflows/index.js';
 import { BrowserSessionDO } from './durable-objects/browser-session-do.js';
+import { AtsRunnerContainer } from './durable-objects/ats-runner-container.js';
 import { routeQueueBatch } from './queues/queue-consumer.js';
 import { handleMcpRequest } from './mcp/handler.js';
 import { handleInboundEmail } from './handlers/email/inbound-mail.js';
@@ -52,6 +53,7 @@ export {
   HealthCheckWorkflow,
   CleanupWorkflow,
   BrowserSessionDO,
+  AtsRunnerContainer,
 };
 
 export default /** @satisfies {import('./worker-env.js').DashboardWorker} */ ({

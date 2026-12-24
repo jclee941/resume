@@ -1,24 +1,52 @@
+import { companyKey, loadAppliedCompanyKeys } from '../../handlers/auto-apply/duplicate-company.js';
+import { isCliproxyConfigured } from '../llm/cliproxy-gemini.js';
+import { screenJobsBatch } from '../llm/job-screener.js';
 import { escapeSlackMrkdwn, formatSlackLink } from '../notifications.js';
 
 /**
  * @typedef {{
  *   JOB_DB: {
  *     prepare(sql: string): {
- *       bind(...values: unknown[]): { first(): Promise<{ id: string } | null> };
+ *       bind(...values: unknown[]): {
+ *         first(): Promise<{ id?: string; status?: string } | null>;
+ *         run?(): Promise<unknown>;
+ *       };
+ *       all?(): Promise<{ results?: Array<{ company?: unknown }> }>;
  *     };
  *   };
  *   NOTIFICATION_QUEUE?: { send(message: {
  *     id: string;
- *     type: 'slack';
+ *     type: 'slack' | 'approval';
  *     priority: 'normal';
- *     payload: { text: string; postingId: string };
+ *     payload: {
+ *       text: string;
+ *       postingId: string;
+ *       requestId?: string;
+ *       job?: Record<string, unknown>;
+ *       matchScore?: number;
+ *     };
  *     createdAt: number;
  *   }): Promise<void> };
+ *   CLIPROXY_API_KEY?: string;
+ *   [key: string]: unknown;
  * }} PublicJobNotificationEnv
  * @typedef {{ queued: number; failed: number; error?: string }} PublicJobNotificationSummary
  */
 
 export const MAX_NOTIFICATIONS_PER_RUN = 15;
+
+/**
+ * Maps public-jobs/bigtech source ids onto execution platforms used by ApplicationWorkflow.
+ * @param {string} source
+ * @returns {string}
+ */
+export function mapPublicSourceToPlatform(source) {
+  const normalized = String(source || '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'coupang' || normalized === 'krafton') return 'greenhouse';
+  return normalized;
+}
 
 /**
  * @param {string | null | undefined} deadline
@@ -48,9 +76,10 @@ function safeHttpUrl(rawUrl) {
 
 /**
  * @param {import('./repository.js').PublicPosting} posting
+ * @param {{ summary?: string; fitScore?: number } | null} [screening]
  * @returns {string}
  */
-function postingCard(posting) {
+function postingCard(posting, screening = null) {
   const safeUrl = safeHttpUrl(posting.url);
   return [
     `*${escapeSlackMrkdwn(posting.company.slice(0, 100))}*`,
@@ -59,14 +88,83 @@ function postingCard(posting) {
     `연봉·급여: ${escapeSlackMrkdwn(posting.salary ?? '미공개 (공고 확인)')}`,
     `관련 분야: ${escapeSlackMrkdwn(posting.terms.join(', '))}`,
     `마감: ${escapeSlackMrkdwn(formatDeadlineKst(posting.deadline))}`,
+    ...(screening?.summary
+      ? [`Gemini 심사 (${screening.fitScore}/100): ${escapeSlackMrkdwn(screening.summary)}`]
+      : []),
     ...(safeUrl ? [formatSlackLink(safeUrl, '공고 확인')] : []),
   ].join('\n');
 }
 
 /**
+ * Ensures the daily parent row exists in `application_workflows` (FK for `approval_requests`)
+ * and inserts a `pending` approval request without overwriting an existing decision.
+ * @param {PublicJobNotificationEnv} env
+ * @param {import('./repository.js').PublicPosting} posting
+ * @param {Record<string, unknown>} job
+ * @param {number} matchScore
+ * @param {Date} now
+ * @returns {Promise<{ created: true; requestId: string; status: string } | { created: false }>}
+ */
+async function ensureDiscoveryApprovalRequest(env, posting, job, matchScore, now) {
+  const day = now.toISOString().slice(0, 10);
+  const workflowId = `discovery-${day}`;
+  const requestId = `approval-discovery-${posting.id}`;
+  const platform = mapPublicSourceToPlatform(posting.source);
+  const metadata = JSON.stringify({
+    sourceUrl: safeHttpUrl(posting.url) || '',
+    applicationUrl: safeHttpUrl(posting.url) || '',
+    location: posting.location ?? '',
+    description: String(posting.description || '').slice(0, 4_000),
+    sourceRecordId: posting.id,
+    originSource: posting.source,
+    approvalMode: 'slack-immediate',
+    ...(job.llmScreening ? { llmScreening: job.llmScreening } : {}),
+  });
+
+  const wfStmt = env.JOB_DB.prepare(
+    `INSERT OR IGNORE INTO application_workflows (
+      id, status, trigger_type, jobs_found, jobs_approved, jobs_applied, jobs_failed, started_at, data
+    ) VALUES (?, 'completed', 'public-jobs-discovery', 0, 0, 0, 0, ?, '{}')`
+  ).bind(workflowId, now.toISOString());
+  if (typeof wfStmt.run !== 'function') return { created: false };
+  await wfStmt.run();
+
+  const existing = await env.JOB_DB.prepare(
+    "SELECT id, status FROM approval_requests WHERE job_id = ? ORDER BY status = 'rejected' DESC LIMIT 1"
+  )
+    .bind(posting.id)
+    .first();
+  if (existing) {
+    return existing.status === 'pending' && existing.id
+      ? { created: true, requestId: String(existing.id), status: 'pending' }
+      : { created: false };
+  }
+
+  const insertStmt = env.JOB_DB.prepare(
+    `INSERT OR IGNORE INTO approval_requests (
+      id, workflow_id, job_id, job_title, company, platform,
+      match_score, status, approval_metadata, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, datetime('now'))`
+  ).bind(
+    requestId,
+    workflowId,
+    posting.id,
+    posting.title,
+    posting.company,
+    platform,
+    matchScore,
+    metadata
+  );
+  if (typeof insertStmt.run === 'function') {
+    await insertStmt.run();
+  }
+  return { created: true, requestId, status: 'pending' };
+}
+
+/**
  * Queue open, unreviewed/recommended postings that have no successful delivery receipt.
- * The consumer also checks the stable id before delivery so queue redelivery is harmless.
- * Capped per run below Slack's per-minute rate limit so large harvests do not spill to DLQ.
+ * Creates approval requests in D1 so Slack cards carry interactive approve/reject buttons,
+ * falling back cleanly to plain Slack alerts if `approval_requests` is unavailable.
  * @param {PublicJobNotificationEnv} env
  * @param {import('./repository.js').PublicPosting[]} postings
  * @param {Date} now
@@ -79,9 +177,22 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
   const queue = env.NOTIFICATION_QUEUE;
   if (!queue) return summary;
   const cap = Math.max(0, options.maxNotifications ?? MAX_NOTIFICATIONS_PER_RUN);
+  if (cap === 0) return summary;
   const prioritized = [...postings].sort((a, b) => (b.score || 0) - (a.score || 0));
+  const useCliproxy = isCliproxyConfigured(env);
+
+  /** @type {Set<string>} */
+  const appliedCompanyKeys = await loadAppliedCompanyKeys(
+    /** @type {Parameters<typeof loadAppliedCompanyKeys>[0]} */ (env)
+  );
+  /** @type {Set<string>} */
+  const seenCompaniesInRun = new Set();
+
+  /** @type {Array<{ id: string; posting: import('./repository.js').PublicPosting; rawScore: number; job: Record<string, unknown> }>} */
+  const shortlist = [];
+
   for (const posting of prioritized) {
-    if (summary.queued >= cap) break;
+    if (shortlist.length >= cap) break;
     const id = `public-job:${posting.id}`;
     try {
       const pending = await env.JOB_DB.prepare(
@@ -94,11 +205,114 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
         .bind(id, posting.id, now.toISOString())
         .first();
       if (!pending) continue;
+
+      const cKey = companyKey(posting.company);
+      if (cKey && (appliedCompanyKeys.has(cKey) || seenCompaniesInRun.has(cKey))) {
+        continue;
+      }
+
+      const existingApproval = await env.JOB_DB.prepare(
+        "SELECT id, status FROM approval_requests WHERE job_id = ? ORDER BY status = 'rejected' DESC LIMIT 1"
+      )
+        .bind(posting.id)
+        .first();
+      if (existingApproval && existingApproval.status !== 'pending') {
+        continue;
+      }
+
+      if (cKey) seenCompaniesInRun.add(cKey);
+      const platform = mapPublicSourceToPlatform(posting.source);
+      const rawScore = Number.isFinite(Number(posting.score))
+        ? Math.max(0, Math.min(100, Math.round(Number(posting.score))))
+        : 60;
+      shortlist.push({
+        id,
+        posting,
+        rawScore,
+        job: {
+          id: posting.id,
+          sourceId: posting.id,
+          source: platform,
+          platform,
+          company: posting.company,
+          position: posting.title,
+          location: posting.location ?? '',
+          sourceUrl: safeHttpUrl(posting.url) || '',
+          applicationUrl: safeHttpUrl(posting.url) || '',
+          description: posting.description,
+          salary: posting.salary ?? null,
+          matchScore: rawScore,
+          sourceRecordId: posting.id,
+        },
+      });
+    } catch (error) {
+      summary.failed += 1;
+      summary.error ??= error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  /** @type {Array<{ llmScreening?: import('../llm/job-screener.js').LlmScreeningResult }>} */
+  let screenedJobs = shortlist.map((item) => item.job);
+  if (useCliproxy && shortlist.length > 0) {
+    try {
+      const batch = await screenJobsBatch(
+        env,
+        shortlist.map((item) => item.job),
+        { maxJobs: cap, concurrency: 2 }
+      );
+      screenedJobs = batch.jobs;
+    } catch (screenError) {
+      console.warn(
+        '[public-jobs/notifications] batch Gemini screening failed:',
+        screenError instanceof Error ? screenError.message : String(screenError)
+      );
+    }
+  }
+
+  for (let i = 0; i < shortlist.length; i += 1) {
+    const { id, posting, rawScore, job } = shortlist[i];
+    try {
+      const screened = screenedJobs[i]?.llmScreening;
+      /** @type {{ summary?: string; fitScore?: number } | null} */
+      let screeningSummary = null;
+      if (screened?.screened) {
+        if (screened.recommendation === 'skip') {
+          const dismissStmt = env.JOB_DB.prepare(
+            "UPDATE job_search_results SET status = 'dismissed', updated_at = datetime('now') WHERE id = ?"
+          ).bind(posting.id);
+          if (typeof dismissStmt.run === 'function') {
+            await dismissStmt.run();
+          }
+          continue;
+        }
+        job.llmScreening = screened;
+        screeningSummary = screened;
+      }
+
+      /** @type {{ created: true; requestId: string; status: string } | { created: false } | null} */
+      let approval = null;
+      try {
+        approval = await ensureDiscoveryApprovalRequest(env, posting, job, rawScore, now);
+      } catch (approvalError) {
+        console.warn(
+          '[public-jobs/notifications] approval_requests unavailable, falling back to plain alert:',
+          approvalError instanceof Error ? approvalError.message : String(approvalError)
+        );
+      }
+
+      if (approval && !approval.created) continue;
+
       await queue.send({
         id,
-        type: 'slack',
+        type: approval?.created ? 'approval' : 'slack',
         priority: 'normal',
-        payload: { text: postingCard(posting), postingId: posting.id },
+        payload: {
+          text: postingCard(posting, screeningSummary),
+          postingId: posting.id,
+          ...(approval?.created
+            ? { requestId: approval.requestId, job, matchScore: rawScore }
+            : {}),
+        },
         createdAt: now.getTime(),
       });
       summary.queued += 1;

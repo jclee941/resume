@@ -175,6 +175,12 @@ async function processNotification(job, service) {
       return delivery;
     }
     case 'approval': {
+      const isPublicPosting =
+        typeof job.payload.postingId === 'string' &&
+        job.id === `public-job:${job.payload.postingId}`;
+      if (isPublicPosting && (await hasSuccessfulReceipt(service.env.JOB_DB, job.id))) {
+        return { sent: true };
+      }
       await service.ensurePreferencesLoaded();
       if (!service.isEnabled(NotificationEvent.APPROVAL_REQUIRED)) {
         return { sent: false, reason: 'disabled' };
@@ -197,6 +203,16 @@ async function processNotification(job, service) {
           pendingChannels.push(ch);
         }
         if (pendingChannels.length === 0) {
+          if (isPublicPosting && service.env?.JOB_DB) {
+            await saveDeliveryReceipt(service.env.JOB_DB, {
+              id: job.id,
+              eventType: 'public_job',
+              data: { postingId: job.payload.postingId },
+              channels: candidateChannels,
+              status: 'success',
+              results: {},
+            });
+          }
           return { sent: true };
         }
       }
@@ -217,6 +233,19 @@ async function processNotification(job, service) {
             results: { [ch]: chResult },
           });
         }
+      }
+      if (isPublicPosting && service.env?.JOB_DB) {
+        const anyChannelFailed = Object.values(delivery.results || {}).some(
+          (result) => result?.sent === false && result?.reason !== 'not_configured'
+        );
+        await saveDeliveryReceipt(service.env.JOB_DB, {
+          id: job.id,
+          eventType: 'public_job',
+          data: { postingId: job.payload.postingId },
+          channels: pendingChannels,
+          status: delivery.sent && !anyChannelFailed ? 'success' : 'failed',
+          results: delivery.results || {},
+        });
       }
       return delivery;
     }

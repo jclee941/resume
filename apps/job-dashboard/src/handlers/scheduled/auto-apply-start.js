@@ -4,6 +4,7 @@ import { getConfig } from '../auto-apply/db-helpers.js';
 /**
  * @typedef {import('../auto-apply/db-helpers.js').DbEnv & {
  *   AUTO_APPLY_CRON_ENABLED?: string;
+ *   AUTO_APPLY_APPROVAL_MODE?: string;
  * }} AutoApplyStartEnv
  * @typedef {import('../auto-apply/db-helpers.js').AutoApplyConfig} AutoApplyConfig
  * @typedef {{ binding: 'APPLICATION_WORKFLOW'; params: Record<string, unknown> }} AutoApplyStart
@@ -30,9 +31,17 @@ export function isCronSwitchOff(env) {
  * ApplicationWorkflow params of a live auto-apply run for the given D1 config.
  * @param {AutoApplyConfig} config
  * @param {Record<string, unknown>} [overrides]
+ * @param {AutoApplyStartEnv} [env]
  * @returns {Record<string, unknown>}
  */
-export function buildAutoApplyParams(config, overrides = {}) {
+export function buildAutoApplyParams(config, overrides = {}, env = {}) {
+  const isDryRun = overrides?.dryRun === true;
+  const mode =
+    String(env?.AUTO_APPLY_APPROVAL_MODE ?? '')
+      .trim()
+      .toLowerCase() === 'auto'
+      ? 'auto'
+      : 'slack-immediate';
   return {
     triggerType: 'cron-auto-apply',
     source: 'cron',
@@ -45,7 +54,8 @@ export function buildAutoApplyParams(config, overrides = {}) {
     minMatchScore: config.minMatchScore,
     maxDailyApplications: config.maxDailyApplications,
     dryRun: false,
-    autoApprove: true,
+    approvalMode: isDryRun ? 'legacy' : mode,
+    autoApprove: isDryRun ? true : mode === 'auto',
     autoApproveThreshold: config.minMatchScore,
     ...overrides,
   };
@@ -81,7 +91,7 @@ export async function planAutoApplyStart(env) {
       logSkipped('D1 config auto_apply_enabled is false');
       return [];
     }
-    return [{ binding: 'APPLICATION_WORKFLOW', params: buildAutoApplyParams(config) }];
+    return [{ binding: 'APPLICATION_WORKFLOW', params: buildAutoApplyParams(config, {}, env) }];
   } catch (error) {
     logSkipped('D1 config read failed', {
       error: error instanceof Error ? error.message : String(error),

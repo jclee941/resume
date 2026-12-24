@@ -15,7 +15,9 @@ export const SLACK_MFA_PUSHBULLET_TIMEOUT_MS = 15_000;
  *     bind(...values: unknown[]): {
  *       run(): Promise<{ meta?: { changes?: number } }>;
  *       first(): Promise<Record<string, unknown> | null>;
+ *       all?(): Promise<{ results?: unknown[] }>;
  *     };
+ *     all?(): Promise<{ results?: unknown[] }>;
  *   };
  * }} D1DatabaseLike
  */
@@ -57,6 +59,7 @@ export const SLACK_MFA_PUSHBULLET_TIMEOUT_MS = 15_000;
  *   response_url?: string;
  *   channel?: { id?: string };
  *   user?: { id?: string };
+ *   message?: { ts?: string };
  *   [key: string]: unknown;
  * }} SlackInteractionPayload
  */
@@ -104,6 +107,8 @@ export async function handleSlackCommand(service, command, args, payload = {}) {
   switch (normalized) {
     case 'status':
       return handleStatusCommand(service, payload);
+    case 'pending':
+      return handlePendingCommand(service, payload);
     case 'approve':
       return handleApproveCommand(service, payload, args);
     case 'reject':
@@ -176,12 +181,13 @@ export async function handleSlackInteraction(service, payload) {
 
   const { action, applicationId } = parsed;
   const channelId = payload?.channel?.id;
+  const messageTs = typeof payload?.message?.ts === 'string' ? payload.message.ts : undefined;
 
-  /** @type {{ success: boolean; message: string }} */
+  /** @type {{ success: boolean; message: string; dispatched?: boolean; workflowInstanceId?: string }} */
   let result;
   switch (action) {
     case 'approve':
-      result = await approveApplication(service, applicationId);
+      result = await approveApplication(service, applicationId, { messageTs, channelId });
       break;
     case 'reject':
       result = await rejectApplication(service, applicationId);
@@ -197,17 +203,31 @@ export async function handleSlackInteraction(service, payload) {
       return { handled: false, reason: 'unknown_action' };
   }
 
+  const shouldLockOriginal = result.success && (action === 'approve' || action === 'reject');
   if (payload?.response_url) {
     await respondToSlackResponseUrl(payload.response_url, {
-      response_type: 'ephemeral',
-      replace_original: false,
+      response_type: shouldLockOriginal ? 'in_channel' : 'ephemeral',
+      replace_original: shouldLockOriginal,
       text: result.message,
+      ...(shouldLockOriginal
+        ? {
+            blocks: [
+              {
+                type: 'section',
+                text: { type: 'mrkdwn', text: result.message },
+              },
+            ],
+          }
+        : {}),
     });
   } else {
     await sendSlackNotification(
       service,
       { text: result.message },
-      channelId ? { channel: channelId } : undefined
+      {
+        ...(channelId ? { channel: channelId } : {}),
+        ...(messageTs ? { threadTs: messageTs } : {}),
+      }
     );
   }
 
@@ -264,7 +284,11 @@ export async function handleApproveCommand(service, payload, args) {
     return replyToCommand(service, payload, '⚠️ Usage: /approve <application_id>');
   }
 
-  const result = await approveApplication(service, applicationId);
+  const result = await approveApplication(
+    service,
+    applicationId,
+    payload?.channel_id ? { channelId: payload.channel_id } : undefined
+  );
   return replyToCommand(service, payload, result.message);
 }
 
@@ -383,11 +407,48 @@ export async function handleRememberMfaCommand(service, payload, args) {
  * @param {SlackCommandPayload} [payload]
  * @returns {Promise<unknown>}
  */
+export async function handlePendingCommand(service, payload = {}) {
+  try {
+    const stmt = service.env.JOB_DB.prepare(
+      `SELECT id, company, job_title, platform, match_score
+       FROM approval_requests
+       WHERE status = 'pending'
+       ORDER BY created_at DESC
+       LIMIT 10`
+    );
+    const response = typeof stmt.all === 'function' ? await stmt.all() : { results: [] };
+    const rows = Array.isArray(response?.results)
+      ? /** @type {Array<Record<string, unknown>>} */ (response.results)
+      : [];
+    if (rows.length === 0) {
+      return replyToCommand(service, payload, '✅ 대기 중인 승인 요청이 없습니다.');
+    }
+    const lines = rows.map(
+      (row) =>
+        `• \`${row.id}\` — ${row.company} / ${row.job_title} (${row.platform}, ${row.match_score}점)`
+    );
+    return replyToCommand(
+      service,
+      payload,
+      `⏳ *승인 대기 목록 (${rows.length}건)*\n\n${lines.join('\n')}`
+    );
+  } catch (error) {
+    console.error('[NotificationService] Pending command error:', error);
+    return replyToCommand(service, payload, '❌ 승인 대기 목록 조회에 실패했습니다.');
+  }
+}
+
+/**
+ * @param {NotificationCommandService} service
+ * @param {SlackCommandPayload} [payload]
+ * @returns {Promise<unknown>}
+ */
 export async function handleHelpCommand(service, payload = {}) {
   const text =
     '🤖 *Job Automation Bot Commands*\n\n' +
     "*/status* - Show today's applications\n" +
-    '*/approve <id>* - Approve pending application\n' +
+    '*/pending* - List pending approval requests\n' +
+    '*/approve <id>* - Approve pending application & start auto-apply\n' +
     '*/reject <id>* - Reject pending application\n' +
     '*/mfa start | <code> [--no-sync]* - Request Remember SMS OTP or verify and trigger live sync\n' +
     '*/help* - Show this help message';

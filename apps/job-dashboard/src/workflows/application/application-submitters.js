@@ -1,4 +1,5 @@
 import { submitToAtsDryRunOnly } from './application-platform-catalog.js';
+import { submitViaAtsContainer } from './ats-container-submit.js';
 import { submitWithBrowserRendering } from './browser-rendering-submit.js';
 import { submitJobKoreaApplication } from './jobkorea-submit.js';
 import { submitRememberApplication } from './remember-submit.js';
@@ -13,6 +14,7 @@ import { submitWantedApplication } from './wanted-submit.js';
  * @typedef {{
  *   env: Record<string, unknown> & {
  *     MYBROWSER?: import('@cloudflare/puppeteer').BrowserWorker;
+ *     ATS_RUNNER?: import('./ats-container-submit.js').AtsRunnerNamespace;
  *     SESSIONS: { get: Function; put: Function };
  *     ENCRYPTION_KEY?: string;
  *   } & import('./jobkorea-submit.js').JobKoreaSubmitEnv;
@@ -31,6 +33,7 @@ import { submitWantedApplication } from './wanted-submit.js';
  *   sourceUrl?: string;
  *   job?: Record<string, unknown>;
  *   preview?: boolean;
+ *   dryRun?: boolean;
  * }} SubmitterOptions
  *
  * @typedef {{
@@ -41,6 +44,7 @@ import { submitWantedApplication } from './wanted-submit.js';
  *   coverLetter?: string;
  *   job?: Record<string, unknown>;
  *   preview?: boolean;
+ *   dryRun?: boolean;
  * }} SubmitApplicationParams
  */
 
@@ -51,22 +55,52 @@ import { submitWantedApplication } from './wanted-submit.js';
  */
 export async function submitApplication(
   ctx,
-  { platform, jobId, sourceUrl, resume, coverLetter, job, preview }
+  { platform, jobId, sourceUrl, resume, coverLetter, job, preview, dryRun }
 ) {
+  const normalizedJob = {
+    ...(job || {}),
+    id: job?.id || jobId,
+    sourceUrl: job?.sourceUrl || sourceUrl || '',
+  };
+  /** @type {() => Promise<SubmitResult>} */
+  const externalAtsSubmit = async () => {
+    if (ctx.env?.ATS_RUNNER && !preview) {
+      return submitViaAtsContainer(ctx, {
+        platform,
+        job: normalizedJob,
+        resume,
+        coverLetter,
+        dryRun: dryRun === true,
+      });
+    }
+    return submitToAtsDryRunOnly(platform);
+  };
+
   /** @type {Record<string, () => Promise<SubmitResult> | SubmitResult>} */
   const submitters = {
     wanted: () => submitToWanted(ctx, jobId, resume, coverLetter),
     linkedin: () => submitToLinkedIn(ctx, jobId, resume, coverLetter),
     remember: () => submitToRemember(ctx, jobId, resume, coverLetter),
-    jobkorea: () => submitToJobKorea(ctx, jobId, resume, coverLetter, { preview }),
-    saramin: () => submitToSaramin(ctx, jobId, resume, coverLetter, { sourceUrl, job }),
-    greenhouse: () => submitToAtsDryRunOnly('greenhouse'),
-    lever: () => submitToAtsDryRunOnly('lever'),
-    ashby: () => submitToAtsDryRunOnly('ashby'),
+    jobkorea: () =>
+      submitToJobKorea(ctx, jobId, resume, coverLetter, { preview, job: normalizedJob, dryRun }),
+    saramin: () =>
+      submitToSaramin(ctx, jobId, resume, coverLetter, { sourceUrl, job: normalizedJob }),
+    greenhouse: externalAtsSubmit,
+    lever: externalAtsSubmit,
+    ashby: externalAtsSubmit,
+    greeting: externalAtsSubmit,
   };
   const submitter = submitters[platform];
   if (!submitter) {
-    return { success: false, error: `Unknown platform: ${platform}` };
+    return {
+      success: false,
+      platform,
+      requiresBrowserAutomation: true,
+      networkWrite: false,
+      targetUrl: normalizedJob.sourceUrl,
+      coverLetter,
+      error: `Unsupported automated portal (${platform}) — Gemini draft attached for manual submission.`,
+    };
   }
   try {
     return await submitter();
@@ -114,17 +148,36 @@ export async function submitToRemember(ctx, jobId, _resume, _coverLetter) {
 }
 
 /**
- * JobKorea 즉시지원 sends the account's stored resume, so the resume and cover letter are not sent.
+ * JobKorea 즉시지원 sends the account's stored resume. If a posting asks for a company form or
+ * screening questions and `ATS_RUNNER` is bound, falls through to the Playwright container.
  * `preview` stops at the OnPass popup without applying.
  * @param {SubmitContext} ctx
  * @param {string} jobId
  * @param {SubmitResume | null | undefined} _resume
- * @param {string} [_coverLetter]
+ * @param {string} [coverLetter]
  * @param {SubmitterOptions} [options]
  * @returns {Promise<SubmitResult>}
  */
-export async function submitToJobKorea(ctx, jobId, _resume, _coverLetter, options = {}) {
-  return submitJobKoreaApplication(ctx.env, jobId, { preview: options.preview === true });
+export async function submitToJobKorea(ctx, jobId, _resume, coverLetter, options = {}) {
+  const result = await submitJobKoreaApplication(ctx.env, jobId, {
+    preview: options.preview === true,
+  });
+  if (
+    !options.preview &&
+    result.skipped &&
+    /company form|screening questions/i.test(String(result.error || ''))
+  ) {
+    return {
+      success: false,
+      platform: 'jobkorea',
+      requiresBrowserAutomation: true,
+      networkWrite: false,
+      targetUrl: String(options.job?.sourceUrl || ''),
+      coverLetter,
+      error: result.error,
+    };
+  }
+  return result;
 }
 
 /**

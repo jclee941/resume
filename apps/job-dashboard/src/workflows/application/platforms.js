@@ -1,9 +1,11 @@
 import { DEFAULT_USER_AGENT } from '@resume/shared/ua';
 import {
   ATS_DRY_RUN_PLATFORMS,
+  EXTERNAL_ATS_PLATFORMS,
   DEFAULT_APPLICATION_PLATFORMS,
   createAtsDryRunClient,
   isAtsDryRunPlatform,
+  isExternalAtsPlatform,
   normalizeApplicationPlatforms,
   supportedApplicationPlatforms,
 } from './application-platform-catalog.js';
@@ -14,9 +16,11 @@ import { searchWanted } from './wanted-search.js';
 export { searchJobKorea, searchRemember, searchWanted };
 export {
   ATS_DRY_RUN_PLATFORMS,
+  EXTERNAL_ATS_PLATFORMS,
   DEFAULT_APPLICATION_PLATFORMS,
   createAtsDryRunClient,
   isAtsDryRunPlatform,
+  isExternalAtsPlatform,
   normalizeApplicationPlatforms,
   supportedApplicationPlatforms,
 };

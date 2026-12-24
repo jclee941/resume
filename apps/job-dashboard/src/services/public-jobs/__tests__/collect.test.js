@@ -83,7 +83,8 @@ describe('collectPublicJobs', () => {
       assert.deepEqual(summary.notifications, { queued: 1, failed: 0 });
       assert.equal(messages.length, 1);
       assert.equal(messages[0].id, 'public-job:alio-305702');
-      assert.equal(messages[0].type, 'slack');
+      assert.equal(messages[0].type, 'approval');
+      assert.equal(messages[0].payload.requestId, 'approval-discovery-alio-305702');
       assert.equal(messages[0].payload.postingId, 'alio-305702');
       assert.match(messages[0].payload.text, /\*한국수출입은행\*/);
       assert.ok(messages[0].payload.text.includes(`연봉·급여: ${expected}`));
@@ -249,7 +250,7 @@ describe('collectPublicJobs', () => {
       source: 'toss',
       url: index === 0 ? 'javascript:alert(1)' : `https://toss.im/career/${index + 1}?q="x"`,
       title: `보안 엔지니어 <${index + 1}> & "팀"`,
-      company: '토스',
+      company: `토스-${index + 1}`,
       location: 'Seoul',
       description: '방화벽',
       terms: ['보안'],

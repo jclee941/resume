@@ -12,16 +12,13 @@ const BLOCKING_WITH_AUTO_APPLY_METADATA = `status = 'applied'
 const BLOCKING_LEGACY = "status = 'applied' OR applied_at IS NOT NULL";
 
 /**
- * Whether the account already applied to this company. Platforms write one company differently
- * (Wanted "가나다(Ganada)", Remember "(주)가나다"), so names are compared by companyKey.
+ * Loads normalized company keys for all blocking applications in a single D1 query.
  * @param {{ JOB_DB?: D1Database } | null | undefined} env
- * @param {unknown} company
- * @returns {Promise<boolean>}
+ * @returns {Promise<Set<string>>}
  */
-export async function isCompanyAlreadyApplied(env, company) {
+export async function loadAppliedCompanyKeys(env) {
   const db = env?.JOB_DB;
-  const key = companyKey(company);
-  if (!db || !key) return false;
+  if (!db) return new Set();
 
   let companies;
   try {
@@ -30,7 +27,26 @@ export async function isCompanyAlreadyApplied(env, company) {
     if (!isMissingAutoApplyColumn(error)) throw error;
     companies = await blockingCompanies(db, BLOCKING_LEGACY);
   }
-  return companies.some((name) => companyKey(name) === key);
+  const keys = new Set();
+  for (const name of companies) {
+    const key = companyKey(name);
+    if (key) keys.add(key);
+  }
+  return keys;
+}
+
+/**
+ * Whether the account already applied to this company. Platforms write one company differently
+ * (Wanted "가나다(Ganada)", Remember "(주)가나다"), so names are compared by companyKey.
+ * @param {{ JOB_DB?: D1Database } | null | undefined} env
+ * @param {unknown} company
+ * @returns {Promise<boolean>}
+ */
+export async function isCompanyAlreadyApplied(env, company) {
+  const key = companyKey(company);
+  if (!env?.JOB_DB || !key) return false;
+  const keys = await loadAppliedCompanyKeys(env);
+  return keys.has(key);
 }
 
 /**
@@ -39,9 +55,9 @@ export async function isCompanyAlreadyApplied(env, company) {
  * @returns {Promise<unknown[]>}
  */
 async function blockingCompanies(db, blockingCondition) {
-  const { results = [] } = await db
-    .prepare(`SELECT DISTINCT company FROM applications WHERE ${blockingCondition}`)
-    .all();
+  const stmt = db.prepare(`SELECT DISTINCT company FROM applications WHERE ${blockingCondition}`);
+  if (typeof stmt?.all !== 'function') return [];
+  const { results = [] } = await stmt.all();
   return results.map((row) => row.company);
 }
 

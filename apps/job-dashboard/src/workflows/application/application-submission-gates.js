@@ -1,12 +1,15 @@
-import { isAtsDryRunPlatform } from './platforms.js';
+import { isAtsDryRunPlatform, isExternalAtsPlatform } from './platforms.js';
 
 export const WORKFLOW_APPROVAL = Symbol('workflowApproval');
 
 /**
  * @typedef {{
+ *   platform?: string;
+ *   mode?: string;
  *   canSubmit?: boolean;
  *   supportsSubmit?: boolean;
  *   submitSupported?: boolean;
+ *   dryRunFirst?: boolean;
  * }} AtsAdapterCapability
  */
 
@@ -106,7 +109,7 @@ export function createAtsSubmissionPreviews(jobs, resumeId) {
  * @returns {AtsGateEvaluation}
  */
 export function evaluateAtsSubmitGate(job, submitOptIn) {
-  if (!isAtsDryRunPlatform(job?.source)) return { canSubmit: true };
+  if (!isExternalAtsPlatform(job?.source)) return { canSubmit: true };
   if (!hasSubmitCapability(job)) {
     return { canSubmit: false, status: 'rejected', reason: 'ATS adapter cannot submit' };
   }

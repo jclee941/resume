@@ -32,11 +32,20 @@
       "tag": "v1",
       "new_classes": ["BrowserSessionDO"],
     },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["AtsRunnerContainer"],
+    },
   ],
   "vars": {
     "ENVIRONMENT": "production",
     "SYNC_STRICT": "true",
     "RESUME_SYNC_CRON_DRY_RUN": "false",
+    "CLIPROXY_BASE": "https://cliproxy.jclee.me/v1",
+    "CLIPROXY_MODEL": "gemini-flash-latest",
+    "CLIPROXY_PRO_MODEL": "gemini-pro-latest",
+    "IPROYAL_PROXY_URL": "http://geo.iproyal.com:12321",
+    "AUTO_APPLY_APPROVAL_MODE": "slack-immediate",
   },
   "routes": [{ "pattern": "resume.jclee.me", "custom_domain": true }],
   "triggers": {
@@ -48,11 +57,23 @@
   "browser": {
     "binding": "MYBROWSER",
   },
+  "containers": [
+    {
+      "class_name": "AtsRunnerContainer",
+      "image": "./apps/job-dashboard/containers/ats-runner/Dockerfile",
+      "instance_type": "standard-1",
+      "max_instances": 2,
+    },
+  ],
   "durable_objects": {
     "bindings": [
       {
         "name": "BROWSER_SESSION",
         "class_name": "BrowserSessionDO",
+      },
+      {
+        "name": "ATS_RUNNER",
+        "class_name": "AtsRunnerContainer",
       },
     ],
   },
