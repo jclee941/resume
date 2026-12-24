@@ -105,14 +105,36 @@ export async function inspectPageForm(page) {
         el.getAttribute('type') ||
         (tag === 'textarea' ? 'textarea' : tag === 'select' ? 'select' : 'text')
       ).toLowerCase();
-      if (['hidden', 'submit', 'button', 'reset', 'image'].includes(rawType)) continue;
+      if (['hidden', 'submit', 'button', 'reset', 'image', 'search'].includes(rawType)) continue;
       if (el.disabled) continue;
 
       const label = getLabel(el).replace(/\s+/g, ' ').slice(0, 180);
       const name = el.getAttribute('name') || '';
       const style = window.getComputedStyle(el);
       const isFile = rawType === 'file';
-      if (!isFile && (style.display === 'none' || style.visibility === 'hidden')) continue;
+      const isCheckable = rawType === 'checkbox' || rawType === 'radio';
+      if (!isFile) {
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        if (
+          el.getAttribute('aria-hidden') === 'true' ||
+          Boolean(el.closest('[aria-hidden="true"]'))
+        ) {
+          continue;
+        }
+        if (el.tabIndex === -1 && el.readOnly) continue;
+        const rects = el.getClientRects();
+        if (isCheckable) {
+          const wrapLabel = el.closest('label');
+          if (rects.length === 0 && (!wrapLabel || wrapLabel.getClientRects().length === 0)) {
+            continue;
+          }
+        } else {
+          if (rects.length === 0) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width <= 2 && rect.height <= 2) continue;
+          if (parseFloat(style.opacity || '1') === 0) continue;
+        }
+      }
       if (isFile) {
         if (
           /resume|cv|이력서|포트폴리오|attach|file/i.test(`${label} ${name}`) ||
@@ -185,31 +207,69 @@ export async function inspectPageForm(page) {
       if (fields.length >= 80) break;
     }
 
-    const buttons = Array.from(
-      document.querySelectorAll('button, input[type="submit"], a[role="button"]')
-    );
+    const isVisibleSubmitControl = (btn) => {
+      const style = window.getComputedStyle(btn);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      return btn.getClientRects().length > 0;
+    };
+    const readButtonText = (btn) =>
+      (btn.textContent || btn.getAttribute('value') || '').trim().replace(/\s+/g, ' ');
+    const markSubmitButton = (btn, btnIdx, text) => {
+      submitButtonText = text.slice(0, 80);
+      if (btn.id) {
+        submitSelector = `#${esc(btn.id)}`;
+      } else {
+        btn.setAttribute('data-ats-submit', String(btnIdx));
+        submitSelector = `[data-ats-submit="${btnIdx}"]`;
+      }
+    };
+    const excludedSubmitText = /search|검색|취소|cancel|로그인|login|sign in|subscribe|구독/i;
+    const pickBestCandidate = (nodesList, predicate) => {
+      let disabledFallback = null;
+      for (let i = 0; i < nodesList.length; i += 1) {
+        const btn = nodesList[i];
+        if (!isVisibleSubmitControl(btn)) continue;
+        const text = readButtonText(btn);
+        if (!text || excludedSubmitText.test(text)) continue;
+        if (predicate && !predicate(text)) continue;
+        if (!btn.disabled) return { btn, i, text };
+        if (!disabledFallback) disabledFallback = { btn, i, text };
+      }
+      return disabledFallback;
+    };
+
     let submitButtonText = '';
     let submitSelector = '';
-    for (let i = 0; i < buttons.length; i += 1) {
-      const btn = buttons[i];
-      const text = (btn.textContent || btn.getAttribute('value') || '').trim().replace(/\s+/g, ' ');
-      if (
-        /^(?:submit(?:\s+application)?|apply(?:\s+now)?|지원서\s*제출|제출하기|지원하기|완료)$/i.test(
-          text
-        ) ||
-        btn.getAttribute('type') === 'submit'
-      ) {
-        if (text && !/search|검색|취소|cancel/i.test(text)) {
-          submitButtonText = text.slice(0, 80);
-          if (btn.id) {
-            submitSelector = `#${esc(btn.id)}`;
-          } else {
-            btn.setAttribute('data-ats-submit', String(i));
-            submitSelector = `[data-ats-submit="${i}"]`;
-          }
-          break;
-        }
-      }
+
+    // Tier 1: #application_form submit control.
+    const appFormSubmits = Array.from(
+      document.querySelectorAll(
+        '#application_form button[type="submit"], #application_form input[type="submit"]'
+      )
+    );
+    let chosen = pickBestCandidate(appFormSubmits);
+
+    // Tier 2: any visible form submit control.
+    if (!chosen) {
+      const formSubmits = Array.from(
+        document.querySelectorAll('form button[type="submit"], form input[type="submit"]')
+      );
+      chosen = pickBestCandidate(formSubmits);
+    }
+
+    // Tier 3 & 4: explicit submit text first, then generic apply CTA fallback.
+    if (!chosen) {
+      const buttons = Array.from(
+        document.querySelectorAll('button, input[type="submit"], a[role="button"]')
+      );
+      chosen =
+        pickBestCandidate(buttons, (text) =>
+          /^(?:submit(?:\s+application)?|지원서\s*제출|제출하기|제출|완료)$/i.test(text)
+        ) || pickBestCandidate(buttons, (text) => /^(?:apply(?:\s+now)?|지원하기)$/i.test(text));
+    }
+
+    if (chosen) {
+      markSubmitButton(chosen.btn, chosen.i, chosen.text);
     }
 
     return {
@@ -431,10 +491,32 @@ export async function findMissingRequiredInputs(page) {
     for (const el of controls) {
       if (el.disabled) continue;
       const type = (el.getAttribute('type') || '').toLowerCase();
-      if (['hidden', 'submit', 'button', 'reset'].includes(type)) continue;
+      if (['hidden', 'submit', 'button', 'reset', 'image', 'search'].includes(type)) continue;
       const style = window.getComputedStyle(el);
-      if (type !== 'file' && (style.display === 'none' || style.visibility === 'hidden')) continue;
-      if (type !== 'file' && el.getClientRects().length === 0) continue;
+      const isFile = type === 'file';
+      const isCheckable = type === 'checkbox' || type === 'radio';
+      if (!isFile) {
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        if (
+          el.getAttribute('aria-hidden') === 'true' ||
+          Boolean(el.closest('[aria-hidden="true"]'))
+        ) {
+          continue;
+        }
+        if (el.tabIndex === -1 && el.readOnly) continue;
+        const rects = el.getClientRects();
+        if (isCheckable) {
+          const wrapLabel = el.closest('label');
+          if (rects.length === 0 && (!wrapLabel || wrapLabel.getClientRects().length === 0)) {
+            continue;
+          }
+        } else {
+          if (rects.length === 0) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width <= 2 && rect.height <= 2) continue;
+          if (parseFloat(style.opacity || '1') === 0) continue;
+        }
+      }
 
       const required = el.required || el.getAttribute('aria-required') === 'true';
       if (type === 'radio') {

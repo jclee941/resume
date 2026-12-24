@@ -4,7 +4,7 @@ import { loadMasterResumeData, summarizeMasterResume } from './resume-context.js
 
 const MAX_JD_CHARS = 3_000;
 const DEFAULT_MAX_JOBS = 15;
-const DEFAULT_CONCURRENCY = 2;
+const DEFAULT_CONCURRENCY = 4;
 
 /**
  * @typedef {{
@@ -179,7 +179,9 @@ export async function screenJobWithGemini(env, job, options = {}) {
     const response = await client.chatJson({
       model: client.screeningModel,
       temperature: 0.1,
-      maxTokens: 700,
+      maxTokens: 2_048,
+      timeoutMs: 25_000,
+      reasoningEffort: 'low',
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: buildScreeningUserPrompt(job, resumeSummary, matchingConfig) },

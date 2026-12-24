@@ -34,6 +34,7 @@ const RETRY_BASE_DELAY_MS = 500;
  *   temperature?: number;
  *   maxTokens?: number;
  *   timeoutMs?: number;
+ *   reasoningEffort?: 'low' | 'medium' | 'high';
  * }} ChatRequestOptions
  */
 
@@ -199,11 +200,15 @@ export class CliproxyGeminiClient {
     if (request.jsonMode) {
       body.response_format = { type: 'json_object' };
     }
+    if (request.reasoningEffort) {
+      body.reasoning_effort = request.reasoningEffort;
+    }
 
     const endpoint = `${this.baseUrl}/chat/completions`;
     /** @type {CliproxyError | null} */
     let lastError = null;
     let droppedResponseFormat = false;
+    let droppedReasoningEffort = false;
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
       try {
@@ -227,6 +232,17 @@ export class CliproxyGeminiClient {
           ) {
             delete body.response_format;
             droppedResponseFormat = true;
+            attempt -= 1;
+            continue;
+          }
+          if (
+            response.status === 400 &&
+            body.reasoning_effort &&
+            !droppedReasoningEffort &&
+            /reasoning_effort/i.test(detail)
+          ) {
+            delete body.reasoning_effort;
+            droppedReasoningEffort = true;
             attempt -= 1;
             continue;
           }
@@ -268,14 +284,18 @@ export class CliproxyGeminiClient {
           throw error;
         }
         const message = error instanceof Error ? error.message : String(error);
+        const isTimeout =
+          error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+        const maxAttempts = isTimeout ? 1 : MAX_RETRIES;
         lastError = new CliproxyError(`Cliproxy network error: ${message}`, {
-          code: 'CLIPROXY_NETWORK_ERROR',
+          code: isTimeout ? 'CLIPROXY_TIMEOUT' : 'CLIPROXY_NETWORK_ERROR',
           retryable: true,
         });
-        if (attempt < MAX_RETRIES) {
+        if (attempt < maxAttempts) {
           await sleep(RETRY_BASE_DELAY_MS * 2 ** attempt);
           continue;
         }
+        throw lastError;
       }
     }
 

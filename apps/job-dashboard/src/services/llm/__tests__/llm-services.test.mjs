@@ -552,4 +552,105 @@ describe('form-filler', () => {
     assert.equal(plan.unresolvedRequiredFields.length, 1);
     assert.equal(plan.unresolvedRequiredFields[0].fieldId, 'salary');
   });
+
+  it('forwards reasoning_effort, strips it on 400 fallback, and caps TimeoutError retries at 1', async () => {
+    const seenBodies = [];
+    let calls = 0;
+    const client = new CliproxyGeminiClient(
+      { CLIPROXY_API_KEY: 'test-key' },
+      {
+        fetcher: async (_url, init) => {
+          calls += 1;
+          seenBodies.push(JSON.parse(init.body));
+          if (calls === 1) {
+            return new Response('unknown field reasoning_effort', { status: 400 });
+          }
+          return Response.json({
+            model: 'gemini-flash-latest',
+            choices: [{ message: { content: '{"ok": true}' } }],
+          });
+        },
+      }
+    );
+    const res = await client.chatJson({
+      reasoningEffort: 'low',
+      messages: [{ role: 'user', content: 'hi' }],
+    });
+    assert.equal(calls, 2);
+    assert.equal(seenBodies[0].reasoning_effort, 'low');
+    assert.equal(seenBodies[1].reasoning_effort, undefined);
+    assert.deepEqual(res.data, { ok: true });
+
+    let timeoutCalls = 0;
+    const timeoutClient = new CliproxyGeminiClient(
+      { CLIPROXY_API_KEY: 'test-key' },
+      {
+        fetcher: async () => {
+          timeoutCalls += 1;
+          const err = new Error('timed out');
+          err.name = 'TimeoutError';
+          throw err;
+        },
+      }
+    );
+    await assert.rejects(
+      () => timeoutClient.chatJson({ messages: [{ role: 'user', content: 'hi' }] }),
+      (error) => error instanceof CliproxyError && error.code === 'CLIPROXY_TIMEOUT'
+    );
+    assert.equal(timeoutCalls, 2);
+  });
+
+  it('passes reasoning_effort low and enlarged max_tokens for screening and form filling', async () => {
+    const captured = [];
+    const client = new CliproxyGeminiClient(
+      { CLIPROXY_API_KEY: 'test-key' },
+      {
+        fetcher: async (_url, init) => {
+          const body = JSON.parse(init.body);
+          captured.push(body);
+          return Response.json({
+            model: body.model,
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    fitScore: 80,
+                    recommendation: 'apply',
+                    summary: '적합',
+                    reasons: [],
+                    concerns: [],
+                    tailoredAngle: '보안 인프라',
+                    answers: [],
+                    unresolvedRequiredFields: [],
+                    coverLetter: '지원합니다.',
+                  }),
+                },
+              },
+            ],
+          });
+        },
+      }
+    );
+
+    const screened = await screenJobWithGemini(
+      {},
+      { company: 'Acme', position: 'Security Engineer', description: 'FortiGate SIEM' },
+      { client, resumeSummary: summarizeMasterResume(SAMPLE_RESUME) }
+    );
+    assert.equal(screened.screened, true);
+    assert.equal(captured[0].reasoning_effort, 'low');
+    assert.equal(captured[0].max_tokens >= 2048, true);
+
+    await planAtsFormFill(
+      {},
+      {
+        client,
+        resumeData: SAMPLE_RESUME,
+        job: { company: 'Acme', position: 'Security Engineer', source: 'greenhouse' },
+        formSchema: { fields: [{ fieldId: 'email', label: 'Email', type: 'email' }] },
+      }
+    );
+    assert.equal(captured[1].reasoning_effort, 'low');
+    assert.equal(captured[1].max_tokens >= 4096, true);
+  });
 });
