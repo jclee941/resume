@@ -57,7 +57,7 @@ describe('job-dashboard route index orchestrator', () => {
   test('exports a callable queue consumer handler', async () => {
     jest.unstable_mockModule(
       'cloudflare:workers',
-      () => ({ DurableObject: class {}, WorkflowEntrypoint: class {} }),
+      () => ({ DurableObject: class {}, WorkerEntrypoint: class {}, WorkflowEntrypoint: class {} }),
       { virtual: true }
     );
     const { default: worker } = await import('../../../apps/job-dashboard/src/index.js');
@@ -73,6 +73,7 @@ describe('job-dashboard route index orchestrator', () => {
       'HealthCheckWorkflow',
       'CleanupWorkflow',
       'BrowserSessionDO',
+      'AtsRunnerContainer',
     ]) {
       expect(indexSrc).toContain(exp);
     }

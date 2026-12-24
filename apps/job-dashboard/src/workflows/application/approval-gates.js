@@ -83,6 +83,7 @@ const MAX_RATE_LIMIT_DEFERRALS = 3;
  * @param {number} autoApproveThreshold
  * @param {number} [limit] the most jobs to approve or ask about (the daily applications left);
  *   jobs already applied to are skipped without counting, so they never use it up
+ * @param {{ approvalMode?: 'legacy' | 'slack-immediate' | 'auto' }} [options]
  * @returns {Promise<{ approvedJobs: Array<import('./workflow-notifications.js').ApprovedJob>; approvalResults: ApprovalResult[] }>}
  */
 export async function processApprovalGates(
@@ -92,8 +93,10 @@ export async function processApprovalGates(
   scoredJobs,
   autoApprove,
   autoApproveThreshold,
-  limit = Number.POSITIVE_INFINITY
+  limit = Number.POSITIVE_INFINITY,
+  options = {}
 ) {
+  const slackImmediate = options.approvalMode === 'slack-immediate';
   const approvedJobs = [];
   const evaluatedResults = [];
   const approvedCompanies = new Set();
@@ -102,6 +105,9 @@ export async function processApprovalGates(
   for (const job of scoredJobs) {
     if (granted >= limit) break;
     const approvalMetadata = buildApprovalMetadata(job);
+    if (slackImmediate) {
+      approvalMetadata.approvalMode = 'slack-immediate';
+    }
     const company = companyKey(job.company);
     if (company && approvedCompanies.has(company)) {
       evaluatedResults.push({
@@ -116,7 +122,15 @@ export async function processApprovalGates(
       `approval-gate-${job.id}`,
       { retries: { limit: 2, delay: '5 seconds' }, timeout: '2 minutes' },
       async () =>
-        evaluateApproval(ctx, workflow, job, autoApprove, autoApproveThreshold, approvalMetadata)
+        evaluateApproval(
+          ctx,
+          workflow,
+          job,
+          slackImmediate ? false : autoApprove,
+          autoApproveThreshold,
+          approvalMetadata,
+          { slackImmediate }
+        )
     );
 
     const { requestId } = approvalResult;
@@ -179,12 +193,20 @@ export async function processApprovalGates(
       }
     }
 
-    if (company && isApprovedResult(approvalResult.status)) approvedCompanies.add(company);
+    if (
+      company &&
+      (isApprovedResult(approvalResult.status) ||
+        (slackImmediate && approvalResult.status === 'pending'))
+    ) {
+      approvedCompanies.add(company);
+    }
     if (isApprovedResult(approvalResult.status) || approvalResult.status === 'pending') granted++;
     evaluatedResults.push(approvalResult);
   }
 
-  const approvalResults = await resolvePendingApprovals(ctx, step, evaluatedResults);
+  const approvalResults = slackImmediate
+    ? evaluatedResults
+    : await resolvePendingApprovals(ctx, step, evaluatedResults);
 
   for (const approvalResult of approvalResults) {
     if (isApprovedResult(approvalResult.status)) {
@@ -257,6 +279,7 @@ async function resolvePendingApprovals(ctx, step, results) {
  * @param {boolean} autoApprove
  * @param {number} autoApproveThreshold
  * @param {ApprovalMetadata} approvalMetadata
+ * @param {{ slackImmediate?: boolean }} [options]
  * @returns {Promise<ApprovalResult>}
  */
 async function evaluateApproval(
@@ -265,7 +288,8 @@ async function evaluateApproval(
   job,
   autoApprove,
   autoApproveThreshold,
-  approvalMetadata
+  approvalMetadata,
+  options = {}
 ) {
   const db = ctx.env.JOB_DB;
   const existing = await db
@@ -322,6 +346,17 @@ async function evaluateApproval(
     );
     if (earlier) await supersedePendingRequests(db, job.id, requestId);
     return { status: 'auto-approved', job, requestId, approvalMetadata };
+  }
+
+  if (options.slackImmediate) {
+    const requestId = await ctx.createApprovalRequest(
+      workflow.id,
+      job,
+      'pending',
+      job.matchScore,
+      approvalMetadata
+    );
+    return { status: 'pending', job, requestId, approvalMetadata };
   }
 
   if (job.matchScore >= 75) {

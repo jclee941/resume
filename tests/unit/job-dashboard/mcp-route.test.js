@@ -10,7 +10,7 @@ describe('job-dashboard /job/mcp route', () => {
   beforeAll(async () => {
     jest.unstable_mockModule(
       'cloudflare:workers',
-      () => ({ DurableObject: class {}, WorkflowEntrypoint: class {} }),
+      () => ({ DurableObject: class {}, WorkerEntrypoint: class {}, WorkflowEntrypoint: class {} }),
       { virtual: true }
     );
     ({ default: worker } = await import('../../../apps/job-dashboard/src/index.js'));

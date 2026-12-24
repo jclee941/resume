@@ -125,6 +125,7 @@ export async function recordMessageSent(service, key) {
  * @property {string} [text]
  * @property {string} [channel]
  * @property {unknown[]} [blocks]
+ * @property {string} [threadTs]
  */
 
 /**
@@ -191,6 +192,11 @@ export async function sendSlackNotification(service, data, options = {}) {
   const blocks =
     options.blocks ||
     (data && typeof data === 'object' && Array.isArray(data.blocks) ? data.blocks : undefined);
+  const threadTs =
+    options.threadTs ||
+    (data && typeof data === 'object' && typeof data.threadTs === 'string'
+      ? data.threadTs
+      : undefined);
 
   /** @type {Record<string, unknown>} */
   const body = useBotApi
@@ -199,6 +205,7 @@ export async function sendSlackNotification(service, data, options = {}) {
         text,
         unfurl_links: false,
         unfurl_media: false,
+        ...(threadTs ? { thread_ts: threadTs } : {}),
         ...(Array.isArray(blocks) && blocks.length ? { blocks } : {}),
       }
     : {

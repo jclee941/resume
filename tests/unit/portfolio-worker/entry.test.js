@@ -23,8 +23,9 @@ describe('entry.js merged-worker contract', () => {
     expect(source).toMatch(/CleanupWorkflow/);
   });
 
-  test('re-exports BrowserSessionDO durable object class', () => {
+  test('re-exports BrowserSessionDO and AtsRunnerContainer durable object classes', () => {
     expect(source).toMatch(/BrowserSessionDO/);
+    expect(source).toMatch(/AtsRunnerContainer/);
   });
 
   test('does NOT use JOB_SERVICE service binding (merged worker has no remote call)', () => {

@@ -7,6 +7,7 @@ import {
   safePreviewText,
   WORKFLOW_APPROVAL,
 } from './application-submission-gates.js';
+import { isExternalAtsPlatform } from './platforms.js';
 import { JOBKOREA_2FA_REQUIRED } from '../../handlers/jobkorea/mint-session.js';
 import { previewSubmissions } from './submission-previews.js';
 
@@ -83,7 +84,11 @@ export async function submitApprovedApplications(ctx, step, workflow, approvedJo
       const { record, ...result } = await step.do(
         `apply-job-${job.id}`,
         {
-          retries: { limit: 3, delay: '30 seconds', backoff: 'exponential' },
+          retries: {
+            limit: isExternalAtsPlatform(job.source) ? 0 : 3,
+            delay: '30 seconds',
+            backoff: 'exponential',
+          },
           timeout: '5 minutes',
         },
         async () => submitApprovedApplication(ctx, workflow, job, resumeId)
@@ -168,6 +173,7 @@ async function submitApprovedApplication(ctx, workflow, job, resumeId) {
       resume,
       coverLetter,
       job,
+      dryRun: false,
     });
 
     const record = {
@@ -217,6 +223,20 @@ async function submitApprovedApplication(ctx, workflow, job, resumeId) {
         targetUrl: safePreviewText(submitResult.targetUrl),
         finalUrl: safePreviewText(submitResult.finalUrl),
         visibleAction: safePreviewText(submitResult.visibleAction),
+        ...(typeof submitResult.coverLetter === 'string' && submitResult.coverLetter
+          ? { coverLetter: submitResult.coverLetter }
+          : coverLetter
+            ? { coverLetter }
+            : {}),
+        ...(submitResult.captchaDetected
+          ? { captchaDetected: true, captchaType: submitResult.captchaType }
+          : {}),
+        ...(Array.isArray(submitResult.unresolvedRequiredFields)
+          ? { unresolvedRequiredFields: submitResult.unresolvedRequiredFields }
+          : {}),
+        ...(Array.isArray(submitResult.draftAnswers)
+          ? { draftAnswers: submitResult.draftAnswers }
+          : {}),
       };
     }
 

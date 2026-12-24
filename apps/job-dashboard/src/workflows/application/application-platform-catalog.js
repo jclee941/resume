@@ -2,11 +2,12 @@ import { createDashboardAtsDryRunClient } from './ats-dry-run-client.js';
 
 export const DEFAULT_APPLICATION_PLATFORMS = ['wanted', 'linkedin', 'remember'];
 export const ATS_DRY_RUN_PLATFORMS = ['greenhouse', 'lever', 'ashby'];
+export const EXTERNAL_ATS_PLATFORMS = ['greenhouse', 'lever', 'ashby', 'greeting'];
 /** Platforms whose submitter can open the application form without sending it (dry runs). */
 export const SUBMIT_PREVIEW_PLATFORMS = ['jobkorea'];
 
 const DIRECT_APPLICATION_PLATFORMS = [...DEFAULT_APPLICATION_PLATFORMS, 'jobkorea', 'saramin'];
-const ALL_APPLICATION_PLATFORMS = [...DIRECT_APPLICATION_PLATFORMS, ...ATS_DRY_RUN_PLATFORMS];
+const ALL_APPLICATION_PLATFORMS = [...DIRECT_APPLICATION_PLATFORMS, ...EXTERNAL_ATS_PLATFORMS];
 
 /**
  * @param {unknown} [platform]
@@ -18,14 +19,20 @@ export function normalizeApplicationPlatform(platform) {
 
 /**
  * @param {unknown} [platforms]
- * @param {{ atsStub?: boolean, dryRun?: boolean }} [options]
+ * @param {{ atsStub?: boolean, dryRun?: boolean, allowExternalAts?: boolean }} [options]
  * @returns {string[]}
  */
-export function normalizeApplicationPlatforms(platforms, { atsStub = false, dryRun = false } = {}) {
+export function normalizeApplicationPlatforms(
+  platforms,
+  { atsStub = false, dryRun = false, allowExternalAts = false } = {}
+) {
   const requested = selectRequestedPlatforms(platforms)
     .map((platform) => normalizeApplicationPlatform(platform))
     .filter(Boolean);
-  const supported = atsStub && dryRun ? ALL_APPLICATION_PLATFORMS : DIRECT_APPLICATION_PLATFORMS;
+  const supported =
+    (atsStub && dryRun) || allowExternalAts
+      ? ALL_APPLICATION_PLATFORMS
+      : DIRECT_APPLICATION_PLATFORMS;
   return requested.filter((platform) => supported.includes(platform));
 }
 
@@ -53,6 +60,14 @@ export function supportedApplicationPlatforms({ atsStub = false, dryRun = false 
  */
 export function isAtsDryRunPlatform(platform) {
   return ATS_DRY_RUN_PLATFORMS.includes(/** @type {string} */ (platform));
+}
+
+/**
+ * @param {unknown} platform
+ * @returns {boolean}
+ */
+export function isExternalAtsPlatform(platform) {
+  return EXTERNAL_ATS_PLATFORMS.includes(/** @type {string} */ (platform));
 }
 
 /**

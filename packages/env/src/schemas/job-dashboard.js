@@ -24,6 +24,19 @@ export const jobDashboardEnvSchema = z.object({
   // ===== Optional webhook =====
   WEBHOOK_SECRET: z.string().optional(),
 
+  // ===== Optional Cliproxy Gemini LLM & Auto-Apply =====
+  CLIPROXY_BASE: z.string().url().optional(),
+  CLIPROXY_API_KEY: z.string().optional(),
+  CLIPROXY_MODEL: z.string().optional(),
+  CLIPROXY_PRO_MODEL: z.string().optional(),
+  AUTO_APPLY_APPROVAL_MODE: z.enum(['slack-immediate', 'auto', 'legacy']).optional(),
+
+  // ===== Optional IPRoyal residential proxy & ATS container auth =====
+  IPROYAL_PROXY_URL: z.string().url().optional(),
+  IPROYAL_USERNAME: z.string().optional(),
+  IPROYAL_PASSWORD: z.string().optional(),
+  ATS_RUNNER_TOKEN: z.string().optional(),
+
   // ===== Test-only bypass (refused unless explicitly set) =====
   ENABLE_TEST_AUTH_MOCK: z.enum(['1', 'true']).optional(),
 

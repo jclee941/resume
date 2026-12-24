@@ -45,11 +45,15 @@ export async function startAutoApply({ request, env }) {
     return jsonResponse({ success: false, error: 'APPLICATION_WORKFLOW binding is missing' }, 503);
   }
 
-  const params = buildAutoApplyParams(config, {
-    triggerType: 'dashboard-auto-apply',
-    source: 'dashboard',
-    dryRun,
-  });
+  const params = buildAutoApplyParams(
+    config,
+    {
+      triggerType: 'dashboard-auto-apply',
+      source: 'dashboard',
+      dryRun,
+    },
+    env
+  );
   const instance = await env.APPLICATION_WORKFLOW.create({ params });
   return jsonResponse({ success: true, instanceId: instance.id, dryRun }, 202);
 }

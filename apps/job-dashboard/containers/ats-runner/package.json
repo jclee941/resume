@@ -1,0 +1,10 @@
+{
+  "name": "resume-ats-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Container Playwright ATS runner with IPRoyal residential proxy support",
+  "dependencies": {
+    "playwright": "1.64.1"
+  }
+}

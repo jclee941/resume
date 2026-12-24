@@ -9,6 +9,7 @@ import jobWorker, {
   HealthCheckWorkflow,
   CleanupWorkflow,
   BrowserSessionDO,
+  AtsRunnerContainer,
 } from '../job-dashboard/src/index.js';
 import {
   DEFAULT_LANGUAGE,
@@ -37,6 +38,7 @@ export {
   HealthCheckWorkflow,
   CleanupWorkflow,
   BrowserSessionDO,
+  AtsRunnerContainer,
 };
 
 /**

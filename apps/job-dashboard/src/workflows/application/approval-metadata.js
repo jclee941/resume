@@ -1,4 +1,4 @@
-const FOREIGN_ATS_PLATFORMS = new Set(['greenhouse', 'lever', 'ashby']);
+const FOREIGN_ATS_PLATFORMS = new Set(['greenhouse', 'lever', 'ashby', 'greeting']);
 const SERVER_ATS_CAPABILITY = Symbol('serverAtsCapability');
 const FOREIGN_COMPANY_PACKET_PATH =
   'packages/data/resumes/applications/foreign-company/foreign_company_security_sre_packet.json';
@@ -16,7 +16,14 @@ const FOREIGN_COMPANY_PACKET_PATH =
  *   source: string;
  *   adapterCapability: ServerAtsCapability | null;
  *   packetPath: string | null;
+ *   approvalMode?: string;
  *   status?: string;
+ *   sourceUrl?: string;
+ *   applicationUrl?: string;
+ *   location?: string;
+ *   description?: string;
+ *   llmScreening?: Record<string, unknown>;
+ *   sourceRecordId?: string;
  *   humanApproval?: {
  *     status: string;
  *     destination: string;
@@ -85,11 +92,28 @@ export function withHumanApproval(metadata, job) {
  */
 export function buildApprovalMetadata(job) {
   const source = toOptionalString(job?.source ?? job?.platform) ?? 'unknown';
+  const sourceUrl = toOptionalString(job?.sourceUrl ?? job?.url);
+  const applicationUrl = toOptionalString(job?.applicationUrl) ?? sourceUrl;
+  const location = toOptionalString(job?.location);
+  const rawDescription = typeof job?.description === 'string' ? job.description.trim() : '';
+  const description = rawDescription ? rawDescription.slice(0, 4_000) : null;
+  const llmScreening =
+    job?.llmScreening && typeof job.llmScreening === 'object' && !Array.isArray(job.llmScreening)
+      ? /** @type {Record<string, unknown>} */ (job.llmScreening)
+      : null;
+  const sourceRecordId = toOptionalString(job?.sourceRecordId);
+
   return {
     score: toFiniteNumber(job?.matchScore),
     source,
     adapterCapability: createServerAdapterCapability(job, source),
     packetPath: normalizePacketPath(job, source),
+    ...(sourceUrl ? { sourceUrl } : {}),
+    ...(applicationUrl ? { applicationUrl } : {}),
+    ...(location ? { location } : {}),
+    ...(description ? { description } : {}),
+    ...(llmScreening ? { llmScreening } : {}),
+    ...(sourceRecordId ? { sourceRecordId } : {}),
   };
 }
 

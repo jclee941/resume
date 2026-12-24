@@ -28,7 +28,7 @@ describe('/api/health/notifications and /api/webhooks/slack', () => {
   beforeAll(async () => {
     jest.unstable_mockModule(
       'cloudflare:workers',
-      () => ({ DurableObject: class {}, WorkflowEntrypoint: class {} }),
+      () => ({ DurableObject: class {}, WorkerEntrypoint: class {}, WorkflowEntrypoint: class {} }),
       { virtual: true }
     );
     ({ Router } = await import('../../../apps/job-dashboard/src/router.js'));

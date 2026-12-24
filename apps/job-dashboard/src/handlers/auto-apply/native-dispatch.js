@@ -185,6 +185,7 @@ function buildApplicationWorkflowPayload(body, explicitCandidates, config) {
     resumeId: body.resumeId || 'default',
     autoApprove: body.autoApprove === true,
     autoApproveThreshold: body.autoApproveThreshold ?? 75,
+    approvalMode: typeof body.approvalMode === 'string' ? body.approvalMode : 'legacy',
     minMatchScore: body.minMatchScore ?? body.minScore ?? config.minMatchScore,
     maxDailyApplications:
       body.maxApplications ?? body.maxDailyApplications ?? config.maxDailyApplications,

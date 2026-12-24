@@ -139,7 +139,8 @@ describe('cron-router', () => {
       minMatchScore: 65,
       maxDailyApplications: 7,
       dryRun: false,
-      autoApprove: true,
+      approvalMode: 'slack-immediate',
+      autoApprove: false,
       autoApproveThreshold: 65,
     });
   });
