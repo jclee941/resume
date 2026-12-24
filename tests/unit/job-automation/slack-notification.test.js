@@ -172,7 +172,7 @@ describe('Slack Notification Service', () => {
         'https://slack.com/api/chat.postMessage',
         expect.objectContaining({
           method: 'POST',
-          redirect: 'error',
+          redirect: 'manual',
           headers: expect.objectContaining({
             Authorization: 'Bearer fake-slack-bot-token',
           }),
@@ -268,7 +268,7 @@ describe('Slack Notification Service', () => {
       expect(second).toEqual({ sent: true, attempts: 1 });
       expect(mockFetch).toHaveBeenCalledWith(
         'https://hooks.slack.com/services/placeholder/test/webhook',
-        expect.objectContaining({ method: 'POST', redirect: 'error' })
+        expect.objectContaining({ method: 'POST', redirect: 'manual' })
       );
       expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({ text: 'Hello Webhook' });
     });

@@ -236,10 +236,20 @@ export async function sendSlackNotification(service, data, options = {}) {
         headers,
         body: JSON.stringify(body),
         signal: controller.signal,
-        redirect: 'error',
+        redirect: 'manual',
       });
 
       clearTimeout(timeoutId);
+
+      if (response.status >= 300 && response.status < 400) {
+        return {
+          sent: false,
+          reason: 'redirect_blocked',
+          status: response.status,
+          error: 'Unexpected redirect from Slack API',
+          attempts: attempt + 1,
+        };
+      }
 
       if (response.status !== 200) {
         const errorBody = await response.text();
@@ -525,9 +535,17 @@ export async function respondToSlackResponseUrl(responseUrl, payload) {
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
       body: JSON.stringify(payload),
       signal: controller.signal,
-      redirect: 'error',
+      redirect: 'manual',
     });
     clearTimeout(timeoutId);
+    if (response.status >= 300 && response.status < 400) {
+      return {
+        sent: false,
+        reason: 'redirect_blocked',
+        status: response.status,
+        error: 'Unexpected redirect from Slack response_url',
+      };
+    }
     if (response.status !== 200) {
       return {
         sent: false,
