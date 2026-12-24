@@ -3,10 +3,18 @@ import { getConfig, getTodayApplicationCount } from './db-helpers.js';
 import { readPlatformSession } from '../../services/platform-session.js';
 import { DISABLED_PLATFORMS, SUPPORTED_PLATFORMS } from './constants.js';
 import { jsonResponse } from '../../middleware/cors.js';
-import { ATS_DRY_RUN_PLATFORMS } from '../../workflows/application/platforms.js';
+import {
+  ATS_DRY_RUN_PLATFORMS,
+  EXTERNAL_ATS_PLATFORMS,
+} from '../../workflows/application/platforms.js';
 
 /**
- * @typedef {import('./start-handler.js').AutoApplyStartHandlerEnv & Parameters<typeof readPlatformSession>[0]} StatusEnv
+ * @typedef {import('./start-handler.js').AutoApplyStartHandlerEnv
+ *   & Parameters<typeof readPlatformSession>[0]
+ *   & {
+ *       ATS_RUNNER?: import('../../workflows/application/ats-container-submit.js').AtsRunnerNamespace;
+ *       ATS_RUNNER_TOKEN?: string;
+ *     }} StatusEnv
  * @typedef {import('./db-helpers.js').D1DatabaseLike} StatusDb
  */
 
@@ -21,6 +29,10 @@ export async function getAutoApplyStatus(env) {
     /** @type {Record<string, Record<string, unknown>>} */
     const platformStatus = {};
     const pendingApprovals = await getPendingApprovalCount(env);
+    const atsContainerBound = Boolean(env.ATS_RUNNER);
+    const atsTokenConfigured =
+      typeof env.ATS_RUNNER_TOKEN === 'string' && Boolean(env.ATS_RUNNER_TOKEN.trim());
+    const atsContainerReady = atsContainerBound && atsTokenConfigured;
 
     for (const platform of SUPPORTED_PLATFORMS) {
       const count = await getTodayApplicationCount(env, platform);
@@ -33,21 +45,32 @@ export async function getAutoApplyStatus(env) {
       };
     }
 
-    for (const platform of ATS_DRY_RUN_PLATFORMS) {
-      platformStatus[platform] = {
-        todayApplications: 0,
-        mode: 'dry-run',
-        redacted: true,
-        submissions: 'disabled',
-        pendingApprovals,
-      };
+    for (const platform of EXTERNAL_ATS_PLATFORMS) {
+      if (atsContainerReady) {
+        const count = await getTodayApplicationCount(env, platform);
+        platformStatus[platform] = {
+          todayApplications: count,
+          mode: 'container-ats',
+          submissions: 'approval-gated',
+          containerReady: true,
+          pendingApprovals,
+        };
+      } else {
+        platformStatus[platform] = {
+          todayApplications: 0,
+          mode: 'dry-run',
+          redacted: true,
+          submissions: 'disabled',
+          pendingApprovals,
+        };
+      }
     }
 
     return jsonResponse({
       enabled: config.autoApplyEnabled,
       liveStartEnabled:
         config.autoApplyEnabled && !isCronSwitchOff(env) && Boolean(env.APPLICATION_WORKFLOW),
-      supportedPlatforms: [...SUPPORTED_PLATFORMS, ...ATS_DRY_RUN_PLATFORMS],
+      supportedPlatforms: [...SUPPORTED_PLATFORMS, ...EXTERNAL_ATS_PLATFORMS],
       disabledPlatforms: DISABLED_PLATFORMS,
       todayApplications: todayCount,
       maxDaily: config.maxDailyApplications,
@@ -57,6 +80,12 @@ export async function getAutoApplyStatus(env) {
       dryRun: {
         enabledByDefault: true,
         atsAdapters: ATS_DRY_RUN_PLATFORMS,
+      },
+      atsRunner: {
+        bound: atsContainerBound,
+        tokenConfigured: atsTokenConfigured,
+        ready: atsContainerReady,
+        platforms: EXTERNAL_ATS_PLATFORMS,
       },
       pendingApprovals,
       platforms: platformStatus,

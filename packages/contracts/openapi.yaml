@@ -1297,6 +1297,67 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/ats/health:
+    get:
+      tags: [Admin]
+      summary: Check AtsRunnerContainer /healthz status and IPRoyal proxy configuration
+      operationId: getAtsContainerHealth
+      responses:
+        '200':
+          description: ATS runner container is healthy
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          description: ATS runner container returned an unhealthy or unreachable status
+        '503':
+          description: ATS runner container binding is not configured
+
+  /api/ats/inspect:
+    post:
+      tags: [Admin]
+      summary: Read-only ATS form inspection via AtsRunnerContainer with optional PII-redacted fill-plan summary
+      operationId: inspectAtsForm
+      security:
+        - AdminSessionCookie: []
+          CsrfHeader: []
+          CsrfCookie: []
+        - LegacyAdminBearer: []
+          CsrfHeader: []
+          CsrfCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform, url]
+              properties:
+                platform:
+                  type: string
+                  enum: [greenhouse, lever, ashby, greeting]
+                url:
+                  type: string
+                  format: uri
+                planFill:
+                  type: boolean
+                company:
+                  type: string
+                position:
+                  type: string
+      responses:
+        '200':
+          description: Read-only ATS form inspection summary (never submits applications)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          description: Container inspection request failed
+        '503':
+          description: ATS runner container binding or token is not configured
+
   /api/config:
     get:
       tags: [Admin]
@@ -2045,7 +2106,7 @@ components:
 
     AutoApplyPlatform:
       type: string
-      enum: [wanted, linkedin, remember, jobkorea, saramin, greenhouse, lever, ashby]
+      enum: [wanted, linkedin, remember, jobkorea, saramin, greenhouse, lever, ashby, greeting]
 
     ForeignAtsAdapterCapability:
       type: object
@@ -2380,6 +2441,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AutoApplyPlatform'
+        disabledPlatforms:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutoApplyPlatform'
         todayApplications:
           type: integer
         maxDaily:
@@ -2402,6 +2467,20 @@ components:
               items:
                 $ref: '#/components/schemas/ForeignAtsPlatform'
               example: [greenhouse, lever, ashby]
+        atsRunner:
+          type: object
+          properties:
+            bound:
+              type: boolean
+            tokenConfigured:
+              type: boolean
+            ready:
+              type: boolean
+            platforms:
+              type: array
+              items:
+                type: string
+                enum: [greenhouse, lever, ashby, greeting]
         pendingApprovals:
           type: integer
         platforms:
@@ -2413,6 +2492,8 @@ components:
               $ref: '#/components/schemas/AutoApplyPlatformStatus'
             ashby:
               $ref: '#/components/schemas/AutoApplyPlatformStatus'
+            greeting:
+              $ref: '#/components/schemas/AutoApplyPlatformStatus'
           additionalProperties:
             $ref: '#/components/schemas/AutoApplyPlatformStatus'
 
@@ -2423,14 +2504,18 @@ components:
           type: integer
         authenticated:
           type: boolean
+        disabled:
+          type: boolean
+        containerReady:
+          type: boolean
         mode:
           type: string
-          enum: [direct, dry-run, manual-review]
+          enum: [direct, dry-run, manual-review, container-ats]
         redacted:
           type: boolean
         submissions:
           type: string
-          enum: [enabled, disabled, dry-run-only, requires-opt-in]
+          enum: [enabled, disabled, dry-run-only, requires-opt-in, approval-gated]
         pendingApprovals:
           type: integer
 

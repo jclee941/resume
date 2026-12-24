@@ -142,3 +142,64 @@ test('status preserves legacy pending-approval counting', async () => {
   assert.equal(response.status, 200);
   assert.equal((await response.json()).pendingApprovals, 2);
 });
+
+test('status reports container-ats readiness for all external ATS platforms when bound with token', async () => {
+  const response = await getAutoApplyStatus({
+    JOB_DB: database(),
+    ATS_RUNNER: {
+      idFromName: (name) => name,
+      get: () => ({ fetch: async () => assert.fail('status called container') }),
+    },
+    ATS_RUNNER_TOKEN: 'configured-token',
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.atsRunner, {
+    bound: true,
+    tokenConfigured: true,
+    ready: true,
+    platforms: ['greenhouse', 'lever', 'ashby', 'greeting'],
+  });
+  for (const platform of ['greenhouse', 'lever', 'ashby', 'greeting']) {
+    assert.ok(body.supportedPlatforms.includes(platform), platform);
+    assert.deepEqual(body.platforms[platform], {
+      todayApplications: 7,
+      mode: 'container-ats',
+      submissions: 'approval-gated',
+      containerReady: true,
+      pendingApprovals: 2,
+    });
+  }
+  assert.deepEqual(body.dryRun, {
+    enabledByDefault: true,
+    atsAdapters: ['greenhouse', 'lever', 'ashby'],
+  });
+});
+
+test('status keeps legacy dry-run ATS entries when container binding or token is missing', async () => {
+  for (const env of [
+    { JOB_DB: database() },
+    {
+      JOB_DB: database(),
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({ fetch: async () => assert.fail('status called container') }),
+      },
+    },
+  ]) {
+    const response = await getAutoApplyStatus(env);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.atsRunner.ready, false);
+    for (const platform of ['greenhouse', 'lever', 'ashby', 'greeting']) {
+      assert.ok(body.supportedPlatforms.includes(platform), platform);
+      assert.deepEqual(body.platforms[platform], {
+        todayApplications: 0,
+        mode: 'dry-run',
+        redacted: true,
+        submissions: 'disabled',
+        pendingApprovals: 2,
+      });
+    }
+  }
+});

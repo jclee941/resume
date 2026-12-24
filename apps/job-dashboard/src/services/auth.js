@@ -7,6 +7,7 @@ import {
 
 const ADMIN_ROUTES = [
   '/api/applications',
+  '/api/ats',
   '/api/automation',
   '/api/auto-apply',
   '/api/auth',
