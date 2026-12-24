@@ -2,6 +2,7 @@ import { afterEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { SlackWebhookHandler } from '../../../handlers/slack-webhook-handler.js';
+import { respondToSlackResponseUrl, sendSlackNotification } from '../delivery.js';
 import {
   SLACK_MFA_PUSHBULLET_TIMEOUT_MS,
   handleSlackCommand,
@@ -109,7 +110,38 @@ describe('Slack interactions and commands', () => {
       fetchMock.mock.calls[0].arguments[0],
       'https://hooks.slack.com/actions/placeholder/test'
     );
-    assert.equal(fetchMock.mock.calls[0].arguments[1].redirect, 'error');
+    assert.equal(fetchMock.mock.calls[0].arguments[1].redirect, 'manual');
+  });
+
+  it('blocks 3xx redirects without retrying on both sendSlackNotification and respondToSlackResponseUrl', async () => {
+    const fetchMock = mock.fn(
+      async () => new Response('', { status: 302, headers: { Location: 'https://evil.example' } })
+    );
+    globalThis.fetch = fetchMock;
+
+    const sendRes = await sendSlackNotification(
+      {
+        slackBotToken: 'xoxb-test',
+        slackChannelId: 'C123',
+        rateLimiter: { checkLimit: async () => ({ allowed: true }), consume: async () => {} },
+      },
+      { text: 'hello' }
+    );
+    assert.equal(sendRes.sent, false);
+    assert.equal(sendRes.reason, 'redirect_blocked');
+    assert.equal(sendRes.status, 302);
+    assert.equal(fetchMock.mock.callCount(), 1);
+    assert.equal(fetchMock.mock.calls[0].arguments[1].redirect, 'manual');
+
+    const replyRes = await respondToSlackResponseUrl(
+      'https://hooks.slack.com/actions/placeholder/test',
+      { text: 'hi' }
+    );
+    assert.equal(replyRes.sent, false);
+    assert.equal(replyRes.reason, 'redirect_blocked');
+    assert.equal(replyRes.status, 302);
+    assert.equal(fetchMock.mock.callCount(), 2);
+    assert.equal(fetchMock.mock.calls[1].arguments[1].redirect, 'manual');
   });
 
   it('handles /status slash command using response_url', async () => {
