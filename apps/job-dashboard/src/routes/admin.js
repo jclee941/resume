@@ -13,6 +13,10 @@ import { refreshRememberSession } from '../services/remember/remember-session.js
 import { completeRememberMfa } from '../services/remember/remember-mfa.js';
 import { enqueueTask } from '../queues/queue-enqueuer.js';
 import { getQueueCapability, parseQueueRequest, QUEUE_NAME } from '../queues/queue-request.js';
+import {
+  checkAtsContainerHealth,
+  inspectAtsFormViaContainer,
+} from '../workflows/application/ats-container-submit.js';
 
 /**
  * @typedef {import('../router.js').RouteHandler} RouteHandler
@@ -26,6 +30,8 @@ import { getQueueCapability, parseQueueRequest, QUEUE_NAME } from '../queues/que
  *   & Parameters<typeof handlePublicJobsCollect>[0]
  *   & Parameters<typeof handleListDiscoveredJobs>[0]
  *   & Parameters<typeof enqueueTask>[0]
+ *   & Parameters<typeof checkAtsContainerHealth>[0]
+ *   & Parameters<typeof inspectAtsFormViaContainer>[0]
  *   & NonNullable<Parameters<typeof getQueueCapability>[0]>
  *   & {
  *       JOB_DB: Parameters<typeof getConfig>[0];
@@ -53,6 +59,38 @@ export function registerAdminRoutes(router, ctx) {
   const { env, diagnostics, log } = ctx;
 
   router.get('/api/diagnostics/bindings', (req) => diagnostics.checkBindings(req));
+
+  router.get('/api/ats/health', async () => {
+    const result = await checkAtsContainerHealth(env);
+    return jsonResponse(result, result.ok ? 200 : result.containerBound ? 502 : 503);
+  });
+
+  router.post('/api/ats/inspect', async (req) => {
+    /** @type {Record<string, unknown> | null} */
+    let body;
+    try {
+      body = /** @type {Record<string, unknown> | null} */ (await req.json());
+    } catch {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_JSON', error: 'Request body must be valid JSON' },
+        400
+      );
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_JSON', error: 'Request body must be a JSON object' },
+        400
+      );
+    }
+    if (body.planFill !== undefined && typeof body.planFill !== 'boolean') {
+      return jsonResponse(
+        { ok: false, code: 'INVALID_PLAN_FILL', error: 'planFill must be a boolean' },
+        400
+      );
+    }
+    const result = await inspectAtsFormViaContainer(env, body);
+    return jsonResponse(result.payload, result.status);
+  });
 
   // CF-native: live validation harness for the Wave 2 Browser Rendering broker.
   // Optional ?url= lets an admin probe a real target (e.g. JobKorea/Wanted) to

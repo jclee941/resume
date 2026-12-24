@@ -9,7 +9,13 @@ import {
 } from '../../../../containers/ats-runner/proxy-config.mjs';
 import { prepareLeverPage } from '../../../../containers/ats-runner/adapters/lever.mjs';
 import { prepareAshbyPage } from '../../../../containers/ats-runner/adapters/ashby.mjs';
-import { submitViaAtsContainer } from '../ats-container-submit.js';
+import { registerAdminRoutes } from '../../../routes/admin.js';
+import { requiresAuth } from '../../../services/auth.js';
+import {
+  checkAtsContainerHealth,
+  inspectAtsFormViaContainer,
+  submitViaAtsContainer,
+} from '../ats-container-submit.js';
 import { submitApplication } from '../application-submitters.js';
 import { runApplicationWorkflow } from '../workflow-runner.js';
 import { lifecycleContext, lifecycleStep } from './workflow-lifecycle-kit.mjs';
@@ -768,5 +774,474 @@ describe('slack-immediate discovery and immediate approval execution', () => {
       assert.equal(res.success, false, label);
       assert.equal(observed.submissions, 0, label);
     }
+  });
+
+  it('requires admin auth for ATS diagnostic routes and reports container health', async () => {
+    assert.equal(requiresAuth('/api/ats/health'), true);
+    assert.equal(requiresAuth('/api/ats/inspect'), true);
+
+    const unbound = await checkAtsContainerHealth({});
+    assert.equal(unbound.ok, false);
+    assert.equal(unbound.status, 'unbound');
+    assert.equal(unbound.containerBound, false);
+
+    const healthyNoToken = await checkAtsContainerHealth({
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({
+          async fetch(url, init) {
+            assert.equal(String(url), 'http://container/healthz');
+            assert.equal(init?.method, 'GET');
+            return Response.json({ ok: true, proxyConfigured: true });
+          },
+        }),
+      },
+    });
+    assert.equal(healthyNoToken.ok, true);
+    assert.equal(healthyNoToken.status, 'healthy');
+    assert.equal(healthyNoToken.proxyConfigured, true);
+    assert.equal(healthyNoToken.tokenConfigured, false);
+    assert.match(healthyNoToken.warning, /ATS_RUNNER_TOKEN/);
+
+    const healthy = await checkAtsContainerHealth({
+      ATS_RUNNER_TOKEN: 'tok-123',
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({
+          async fetch() {
+            return Response.json({ ok: true, proxyConfigured: true });
+          },
+        }),
+      },
+    });
+    assert.equal(healthy.ok, true);
+    assert.equal(healthy.tokenConfigured, true);
+    assert.equal(healthy.warning, undefined);
+  });
+
+  it('inspects ATS forms read-only with PII-redacted fillPlanSummary and validates inputs', async () => {
+    const badPlatform = await inspectAtsFormViaContainer(
+      {},
+      { platform: 'wanted', url: 'https://www.wanted.co.kr/wd/1' }
+    );
+    assert.equal(badPlatform.status, 400);
+
+    const badUrl = await inspectAtsFormViaContainer(
+      {},
+      { platform: 'greenhouse', url: 'http://job-boards.greenhouse.io/acme/jobs/1' }
+    );
+    assert.equal(badUrl.status, 400);
+
+    const missingToken = await inspectAtsFormViaContainer(
+      {
+        ATS_RUNNER: {
+          idFromName: (name) => name,
+          get: () => ({ fetch: async () => Response.json({}) }),
+        },
+      },
+      { platform: 'greenhouse', url: 'https://job-boards.greenhouse.io/acme/jobs/1' }
+    );
+    assert.equal(missingToken.status, 503);
+
+    const secretEmail = 'candidate-secret@example.com';
+    const secretPhone = '010-1234-5678';
+    const originalFetch = globalThis.fetch;
+    const containerPaths = [];
+    globalThis.fetch = async () =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                answers: [
+                  {
+                    fieldId: 'email',
+                    value: secretEmail,
+                    confidence: 0.99,
+                    reason: 'Matched verified email',
+                  },
+                  {
+                    fieldId: 'phone',
+                    value: secretPhone,
+                    confidence: 0.98,
+                    reason: 'Matched verified phone',
+                  },
+                ],
+                unresolvedRequiredFields: [
+                  {
+                    fieldId: 'salary',
+                    label: 'Expected Salary',
+                    reason: `No salary configured for ${secretEmail}`,
+                  },
+                ],
+                coverLetter: 'Verified network security operations experience.',
+              }),
+            },
+          },
+        ],
+      });
+
+    try {
+      const inspected = await inspectAtsFormViaContainer(
+        {
+          ATS_RUNNER_TOKEN: 'tok-123',
+          CLIPROXY_API_KEY: 'llm-key',
+          JOB_DB: {
+            prepare: () => ({
+              bind: () => ({
+                first: async () => ({
+                  data: JSON.stringify({
+                    personal: {
+                      name: 'Test Candidate',
+                      email: secretEmail,
+                      phone: secretPhone,
+                    },
+                    summary: 'Network security engineer.',
+                    skills: [{ name: 'Security', keywords: ['FortiGate'] }],
+                  }),
+                }),
+              }),
+            }),
+          },
+          ATS_RUNNER: {
+            idFromName: (name) => name,
+            get: () => ({
+              async fetch(url) {
+                containerPaths.push(String(url));
+                return Response.json({
+                  ok: true,
+                  proxyUsed: true,
+                  formSchema: {
+                    pageTitle: 'Security Engineer',
+                    finalUrl: 'https://job-boards.greenhouse.io/acme/jobs/1',
+                    hasResumeUpload: true,
+                    submitSelector: 'button[type="submit"]',
+                    submitButtonText: 'Submit application',
+                    fields: [
+                      { fieldId: 'email', label: 'Email', type: 'email', required: true },
+                      { fieldId: 'phone', label: 'Phone', type: 'tel', required: true },
+                      { fieldId: 'salary', label: 'Expected Salary', type: 'text', required: true },
+                    ],
+                  },
+                });
+              },
+            }),
+          },
+        },
+        {
+          platform: 'greenhouse',
+          url: 'https://job-boards.greenhouse.io/acme/jobs/1',
+          planFill: true,
+        }
+      );
+
+      assert.equal(inspected.status, 200);
+      assert.deepEqual(containerPaths, ['http://container/ats/inspect-form']);
+      assert.equal(inspected.payload.readOnly, true);
+      assert.equal(inspected.payload.networkWrite, false);
+      assert.equal(inspected.payload.proxyUsed, true);
+      assert.equal(inspected.payload.fieldCount, 3);
+      assert.equal(inspected.payload.requiredFieldCount, 3);
+      assert.equal(inspected.payload.submitButtonFound, true);
+      assert.equal(inspected.payload.fillPlanSummary.canSubmitSafely, false);
+      assert.equal(inspected.payload.fillPlanSummary.plannedAnswerCount, 2);
+      assert.equal(inspected.payload.fillPlanSummary.unresolvedRequiredCount, 1);
+      assert.equal(inspected.payload.fillPlanSummary.coverLetterChars > 0, true);
+      const serialized = JSON.stringify(inspected.payload);
+      assert.equal(serialized.includes(secretEmail), false);
+      assert.equal(serialized.includes(secretPhone), false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('rejects blocked/off-allowlist URLs in Worker before starting container and avoids session collisions', async () => {
+    let getCalls = 0;
+    const baseEnv = {
+      ATS_RUNNER_TOKEN: 'tok-123',
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => {
+          getCalls += 1;
+          return { fetch: async () => Response.json({ ok: true, formSchema: { fields: [] } }) };
+        },
+      },
+    };
+    for (const [platform, url] of [
+      ['greenhouse', 'https://127.0.0.1/jobs/1'],
+      ['greenhouse', 'https://169.254.169.254/latest/meta-data/'],
+      ['greenhouse', 'https://localhost/jobs/1'],
+      ['greenhouse', 'https://evil.example.com/jobs/1'],
+      ['greenhouse', 'https://jobs.lever.co/acme/1234'],
+      ['greeting', 'https://job-boards.greenhouse.io/krafton/jobs/1'],
+    ]) {
+      const res = await inspectAtsFormViaContainer(baseEnv, { platform, url });
+      assert.equal(res.status, 400, `${platform} ${url}`);
+    }
+    assert.equal(getCalls, 0);
+
+    const seenSessionIds = [];
+    const hashEnv = {
+      ATS_RUNNER_TOKEN: 'tok-123',
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({
+          async fetch(_url, init) {
+            const body = JSON.parse(String(init?.body || '{}'));
+            seenSessionIds.push(body.sessionId);
+            return Response.json({ ok: true, formSchema: { fields: [] } });
+          },
+        }),
+      },
+    };
+    const r1 = await inspectAtsFormViaContainer(hashEnv, {
+      platform: 'greenhouse',
+      url: `https://job-boards.greenhouse.io/krafton/jobs/1234561?utm_source=${'a'.repeat(60)}`,
+    });
+    const r2 = await inspectAtsFormViaContainer(hashEnv, {
+      platform: 'greenhouse',
+      url: `https://job-boards.greenhouse.io/krafton/jobs/1234569?utm_source=${'a'.repeat(60)}`,
+    });
+    assert.equal(r1.status, 200);
+    assert.equal(r2.status, 200);
+    assert.match(seenSessionIds[0], /^inspect-greenhouse-[a-f0-9]{16}$/);
+    assert.match(seenSessionIds[1], /^inspect-greenhouse-[a-f0-9]{16}$/);
+    assert.notEqual(seenSessionIds[0], seenSessionIds[1]);
+
+    const container400 = await inspectAtsFormViaContainer(
+      {
+        ATS_RUNNER_TOKEN: 'tok-123',
+        ATS_RUNNER: {
+          idFromName: (name) => name,
+          get: () => ({
+            fetch: async () =>
+              Response.json({ ok: false, error: 'Invalid or disallowed URL' }, { status: 400 }),
+          }),
+        },
+      },
+      { platform: 'greenhouse', url: 'https://job-boards.greenhouse.io/krafton/jobs/123' }
+    );
+    assert.equal(container400.status, 400);
+
+    for (const upstreamStatus of [401, 403, 404]) {
+      const containerAuthErr = await inspectAtsFormViaContainer(
+        {
+          ATS_RUNNER_TOKEN: 'tok-123',
+          ATS_RUNNER: {
+            idFromName: (name) => name,
+            get: () => ({
+              fetch: async () =>
+                Response.json({ ok: false, error: 'internal error' }, { status: upstreamStatus }),
+            }),
+          },
+        },
+        { platform: 'greenhouse', url: 'https://job-boards.greenhouse.io/krafton/jobs/123' }
+      );
+      assert.equal(containerAuthErr.status, 502, `expected 502 for container ${upstreamStatus}`);
+    }
+  });
+
+  it('redacts Korean names, case-insensitive emails, normalized/+82 phones, Value snippets, untrusted fieldIds, and fillPlanError', async () => {
+    const shortName = '홍길';
+    const secretEmail = 'Candidate.Secret@Example.COM';
+    const secretPhone = '010-1234-5678';
+    const compactPhone = '01012345678';
+    const intlPhone = ['+82', '10', '1234', '5678'].join('-');
+    const originalFetch = globalThis.fetch;
+
+    const makeInspectEnv = () => ({
+      ATS_RUNNER_TOKEN: 'tok-123',
+      CLIPROXY_API_KEY: 'llm-key',
+      JOB_DB: {
+        prepare: () => ({
+          bind: () => ({
+            first: async () => ({
+              data: JSON.stringify({
+                personal: {
+                  name: shortName,
+                  email: secretEmail,
+                  phone: secretPhone,
+                },
+                summary: 'Security engineer.',
+              }),
+            }),
+          }),
+        }),
+      },
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({
+          async fetch() {
+            return Response.json({
+              ok: true,
+              proxyUsed: true,
+              formSchema: {
+                pageTitle: 'Security Engineer',
+                fields: [{ fieldId: 'role', label: 'Role', type: 'select', required: true }],
+              },
+            });
+          },
+        }),
+      },
+    });
+
+    globalThis.fetch = async () =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                answers: [],
+                unresolvedRequiredFields: [
+                  {
+                    fieldId: `untrusted-${secretEmail}`,
+                    label: `${shortName} (${intlPhone})`,
+                    reason: `Value "sensitive-val" failed for ${secretEmail.toUpperCase()} / ${compactPhone} / ${intlPhone}`,
+                  },
+                ],
+                coverLetter: 'ok',
+              }),
+            },
+          },
+        ],
+      });
+
+    try {
+      const okRes = await inspectAtsFormViaContainer(makeInspectEnv(), {
+        platform: 'greenhouse',
+        url: 'https://job-boards.greenhouse.io/krafton/jobs/777',
+        planFill: true,
+      });
+      assert.equal(okRes.status, 200);
+      assert.equal(okRes.payload.fillPlanSummary.unresolvedRequiredFields[0].fieldId, 'unknown');
+      const okText = JSON.stringify(okRes.payload.fillPlanSummary);
+      assert.equal(okText.includes(shortName), false);
+      assert.equal(okText.toLowerCase().includes(secretEmail.toLowerCase()), false);
+      assert.equal(okText.includes(compactPhone), false);
+      assert.equal(okText.includes(intlPhone), false);
+      assert.equal(okText.includes('sensitive-val'), false);
+
+      globalThis.fetch = async () => {
+        throw new Error(
+          `Unexpected token in JSON "raw-${shortName}-${secretEmail}-${compactPhone}-extra"`
+        );
+      };
+      const errRes = await inspectAtsFormViaContainer(makeInspectEnv(), {
+        platform: 'greenhouse',
+        url: 'https://job-boards.greenhouse.io/krafton/jobs/778',
+        planFill: true,
+      });
+      assert.equal(errRes.status, 200);
+      const errText = String(errRes.payload.fillPlanError || '');
+      assert.equal(errText.includes(shortName), false);
+      assert.equal(errText.toLowerCase().includes(secretEmail.toLowerCase()), false);
+      assert.equal(errText.includes(compactPhone), false);
+      assert.equal(errText.includes('raw-'), false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('handles JSON null responses from container healthz and validates admin ATS route handlers', async () => {
+    const nullOk = await checkAtsContainerHealth({
+      ATS_RUNNER_TOKEN: 'tok-123',
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({
+          fetch: async () =>
+            new Response('null', {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+        }),
+      },
+    });
+    assert.equal(nullOk.status, 'degraded');
+    assert.equal(nullOk.ok, false);
+
+    const nullErr = await checkAtsContainerHealth({
+      ATS_RUNNER_TOKEN: 'tok-123',
+      ATS_RUNNER: {
+        idFromName: (name) => name,
+        get: () => ({
+          fetch: async () =>
+            new Response('null', {
+              status: 500,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+        }),
+      },
+    });
+    assert.equal(nullErr.status, 'error');
+    assert.equal(nullErr.ok, false);
+
+    const createRoutes = (env) => {
+      const routes = new Map();
+      registerAdminRoutes(
+        {
+          get: (p, h) => routes.set(`GET ${p}`, h),
+          post: (p, h) => routes.set(`POST ${p}`, h),
+          put: (p, h) => routes.set(`PUT ${p}`, h),
+        },
+        {
+          env,
+          diagnostics: { checkBindings: () => Response.json({ ok: true }) },
+          log: { error: () => {} },
+        }
+      );
+      return routes;
+    };
+
+    assert.equal((await createRoutes({}).get('GET /api/ats/health')()).status, 503);
+    assert.equal(
+      (
+        await createRoutes({
+          ATS_RUNNER_TOKEN: 'tok',
+          ATS_RUNNER: {
+            idFromName: (n) => n,
+            get: () => ({ fetch: async () => Response.json({ ok: false }, { status: 500 }) }),
+          },
+        }).get('GET /api/ats/health')()
+      ).status,
+      502
+    );
+    assert.equal(
+      (
+        await createRoutes({
+          ATS_RUNNER_TOKEN: 'tok',
+          ATS_RUNNER: {
+            idFromName: (n) => n,
+            get: () => ({ fetch: async () => Response.json({ ok: true, proxyConfigured: true }) }),
+          },
+        }).get('GET /api/ats/health')()
+      ).status,
+      200
+    );
+
+    const inspectHandler = createRoutes({}).get('POST /api/ats/inspect');
+    const invalidJson = await inspectHandler(
+      new Request('https://resume.jclee.me/api/ats/inspect', { method: 'POST', body: '{bad' })
+    );
+    assert.equal(invalidJson.status, 400);
+    assert.equal((await invalidJson.json()).code, 'INVALID_JSON');
+
+    const arrayJson = await inspectHandler(
+      new Request('https://resume.jclee.me/api/ats/inspect', { method: 'POST', body: '[]' })
+    );
+    assert.equal(arrayJson.status, 400);
+    assert.equal((await arrayJson.json()).code, 'INVALID_JSON');
+
+    const badPlanFill = await inspectHandler(
+      new Request('https://resume.jclee.me/api/ats/inspect', {
+        method: 'POST',
+        body: JSON.stringify({
+          platform: 'greenhouse',
+          url: 'https://job-boards.greenhouse.io/krafton/jobs/1',
+          planFill: 'yes',
+        }),
+      })
+    );
+    assert.equal(badPlanFill.status, 400);
+    assert.equal((await badPlanFill.json()).code, 'INVALID_PLAN_FILL');
   });
 });

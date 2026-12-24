@@ -404,6 +404,7 @@
     "apps/job-dashboard/src/router.js",
     "apps/job-dashboard/src/workflows/application/application-submitters.js",
     "apps/job-dashboard/src/workflows/application/approval-gates.js",
+    "apps/job-dashboard/src/workflows/application/ats-container-submit.js",
     "apps/job-dashboard/src/workflows/application/browser-rendering-submit.js",
     "apps/job-dashboard/src/workflows/application/workflow-notifications.js",
     "packages/shared/src/logger/config.js",
