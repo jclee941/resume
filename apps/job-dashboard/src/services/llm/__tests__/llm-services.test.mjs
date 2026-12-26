@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  CliproxyError,
-  CliproxyGeminiClient,
-  DEFAULT_CLIPROXY_BASE,
   DEFAULT_FORM_MODEL,
+  DEFAULT_LITELLM_BASE_URL,
   DEFAULT_SCREENING_MODEL,
-  isCliproxyConfigured,
-} from '../cliproxy-gemini.js';
+  LiteLlmClient,
+  LiteLlmError,
+  isLiteLlmConfigured,
+  normalizeLiteLlmBaseUrl,
+} from '../litellm-client.js';
 import {
   containsForbiddenMetrics,
   generateGroundedCoverLetter,
@@ -70,26 +71,99 @@ function makeFakeDb({ resumeRow = null, contentRow = null, pdfByPath = {} } = {}
   };
 }
 
-describe('CliproxyGeminiClient', () => {
-  it('uses defaults and detects configuration cleanly', () => {
-    assert.equal(isCliproxyConfigured({}), false);
-    assert.equal(isCliproxyConfigured({ CLIPROXY_API_KEY: '  ' }), false);
-    assert.equal(isCliproxyConfigured({ CLIPROXY_API_KEY: 'secret-token' }), true);
+describe('LiteLlmClient', () => {
+  it('uses defaults, normalizes baseUrl, resolves provider profiles atomically, and detects config', () => {
+    assert.equal(isLiteLlmConfigured({}), false);
+    assert.equal(isLiteLlmConfigured({ LITELLM_API_KEY: '  ' }), false);
+    assert.equal(isLiteLlmConfigured({ CLIPROXY_API_KEY: 'legacy-token' }), false);
+    assert.equal(
+      isLiteLlmConfigured({
+        LITELLM_BASE_URL: 'https://gateway.jclee.me/v1',
+        CLIPROXY_API_KEY: 'legacy-token',
+      }),
+      false
+    );
+    assert.equal(
+      isLiteLlmConfigured({
+        CLIPROXY_BASE: 'https://cliproxy.jclee.me/v1',
+        CLIPROXY_API_KEY: 'legacy-token',
+      }),
+      true
+    );
+    assert.equal(isLiteLlmConfigured({ LITELLM_API_KEY: 'secret-token' }), true);
 
-    const client = new CliproxyGeminiClient({ CLIPROXY_API_KEY: 'secret-token' });
-    assert.equal(client.baseUrl, DEFAULT_CLIPROXY_BASE);
+    assert.equal(normalizeLiteLlmBaseUrl(''), DEFAULT_LITELLM_BASE_URL);
+    assert.equal(normalizeLiteLlmBaseUrl('///'), DEFAULT_LITELLM_BASE_URL);
+    assert.equal(
+      normalizeLiteLlmBaseUrl('https://gateway.jclee.me'),
+      'https://gateway.jclee.me/v1'
+    );
+    assert.equal(
+      normalizeLiteLlmBaseUrl('https://gateway.jclee.me///'),
+      'https://gateway.jclee.me/v1'
+    );
+    assert.equal(
+      normalizeLiteLlmBaseUrl('https://gateway.jclee.me/v1/'),
+      'https://gateway.jclee.me/v1'
+    );
+    assert.equal(
+      normalizeLiteLlmBaseUrl('https://gateway.jclee.me/v2beta'),
+      'https://gateway.jclee.me/v2beta'
+    );
+
+    const client = new LiteLlmClient({ LITELLM_API_KEY: 'secret-token' });
+    assert.equal(client.baseUrl, DEFAULT_LITELLM_BASE_URL);
     assert.equal(client.screeningModel, DEFAULT_SCREENING_MODEL);
     assert.equal(client.formModel, DEFAULT_FORM_MODEL);
+
+    const prioritized = new LiteLlmClient({
+      LITELLM_BASE_URL: 'https://gateway.jclee.me',
+      LITELLM_API_KEY: 'new-key',
+      LITELLM_MODEL: 'gemini-flash-custom',
+      LITELLM_PRO_MODEL: 'gemini-pro-custom',
+      CLIPROXY_BASE: 'https://cliproxy.jclee.me/v1',
+      CLIPROXY_API_KEY: 'old-key',
+      CLIPROXY_MODEL: 'old-flash',
+      CLIPROXY_PRO_MODEL: 'old-pro',
+    });
+    assert.equal(prioritized.baseUrl, 'https://gateway.jclee.me/v1');
+    assert.equal(prioritized.apiKey, 'new-key');
+    assert.equal(prioritized.screeningModel, 'gemini-flash-custom');
+    assert.equal(prioritized.formModel, 'gemini-pro-custom');
+
+    const reverseMixed = new LiteLlmClient({
+      LITELLM_API_KEY: 'new-key',
+      CLIPROXY_BASE: 'https://cliproxy.jclee.me/v1',
+      CLIPROXY_MODEL: 'old-flash',
+    });
+    assert.equal(reverseMixed.baseUrl, DEFAULT_LITELLM_BASE_URL);
+    assert.equal(reverseMixed.apiKey, 'new-key');
+    assert.equal(reverseMixed.screeningModel, DEFAULT_SCREENING_MODEL);
+
+    const rolloutMixed = new LiteLlmClient({
+      LITELLM_BASE_URL: 'https://gateway.jclee.me/v1',
+      CLIPROXY_BASE: 'https://cliproxy.jclee.me',
+      CLIPROXY_API_KEY: 'old-key',
+      CLIPROXY_MODEL: 'old-flash',
+      CLIPROXY_PRO_MODEL: 'old-pro',
+    });
+    assert.equal(rolloutMixed.baseUrl, 'https://cliproxy.jclee.me/v1');
+    assert.equal(rolloutMixed.apiKey, 'old-key');
+    assert.equal(rolloutMixed.screeningModel, 'old-flash');
+    assert.equal(rolloutMixed.formModel, 'old-pro');
+
+    const blankOverride = new LiteLlmClient({ LITELLM_API_KEY: 'new-key' }, { baseUrl: '   ' });
+    assert.equal(blankOverride.baseUrl, DEFAULT_LITELLM_BASE_URL);
   });
 
   it('strips json code fences, retries 503 once, and parses structured objects', async () => {
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async (url, init) => {
           calls += 1;
-          assert.equal(url, `${DEFAULT_CLIPROXY_BASE}/chat/completions`);
+          assert.equal(url, `${DEFAULT_LITELLM_BASE_URL}/chat/completions`);
           assert.equal(init.headers.Authorization, 'Bearer test-key');
           if (calls === 1) {
             return new Response('temporary outage', { status: 503 });
@@ -119,8 +193,8 @@ describe('CliproxyGeminiClient', () => {
   it('extracts JSON from prose-wrapped fences, falls back without response_format, and honors Retry-After', async () => {
     const seenBodies = [];
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async (_url, init) => {
           calls += 1;
@@ -160,8 +234,8 @@ describe('CliproxyGeminiClient', () => {
 
   it('retries once when chatJson receives invalid JSON', async () => {
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async () => {
           calls += 1;
@@ -183,10 +257,10 @@ describe('CliproxyGeminiClient', () => {
     assert.deepEqual(result.data, { ok: true });
   });
 
-  it('throws CliproxyError without retrying on 400 invalid request', async () => {
+  it('throws LiteLlmError without retrying on 400 invalid request', async () => {
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async () => {
           calls += 1;
@@ -197,9 +271,48 @@ describe('CliproxyGeminiClient', () => {
 
     await assert.rejects(
       () => client.chatJson({ messages: [{ role: 'user', content: 'hi' }] }),
-      (error) => error instanceof CliproxyError && error.status === 400
+      (error) => error instanceof LiteLlmError && error.status === 400
     );
     assert.equal(calls, 1);
+  });
+
+  it('redacts echoed tokens on 401 errors and classifies malformed 200 JSON as LITELLM_INVALID_JSON', async () => {
+    const authClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'custom-secret-value' },
+      {
+        fetcher: async () =>
+          new Response(
+            'AuthenticationError: Received API Key = custom-secret-value, alt=sk-abcdef123456, Bearer tok_xyz',
+            { status: 401 }
+          ),
+      }
+    );
+    await assert.rejects(
+      () => authClient.chatText({ messages: [{ role: 'user', content: 'hi' }] }),
+      (error) => {
+        assert.ok(error instanceof LiteLlmError);
+        assert.equal(error.status, 401);
+        assert.equal(error.message.includes('custom-secret-value'), false);
+        assert.equal(error.message.includes('sk-abcdef123456'), false);
+        assert.equal(error.message.includes('tok_xyz'), false);
+        return true;
+      }
+    );
+
+    const htmlClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'sk-valid-key' },
+      {
+        fetcher: async () =>
+          new Response('<html>gateway error</html>', {
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+          }),
+      }
+    );
+    await assert.rejects(
+      () => htmlClient.chatText({ messages: [{ role: 'user', content: 'hi' }] }),
+      (error) => error instanceof LiteLlmError && error.code === 'LITELLM_INVALID_JSON'
+    );
   });
 });
 
@@ -284,15 +397,15 @@ describe('resume-context', () => {
 });
 
 describe('job-screener', () => {
-  it('returns cliproxy_not_configured cleanly when API key is missing', async () => {
+  it('returns litellm_not_configured cleanly when API key is missing', async () => {
     const outcome = await screenJobWithGemini({}, { company: 'Acme', position: 'Security' });
-    assert.deepEqual(outcome, { screened: false, reason: 'cliproxy_not_configured' });
+    assert.deepEqual(outcome, { screened: false, reason: 'litellm_not_configured' });
   });
 
   it('normalizes screening results and isolates per-job errors in batches', async () => {
     let call = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'k' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'k' },
       {
         fetcher: async () => {
           call += 1;
@@ -368,8 +481,8 @@ describe('form-filler', () => {
 
   it('forces omitted optional checkboxes unchecked, blocks required sensitive consents, and rewrites text metrics', async () => {
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'k' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'k' },
       {
         fetcher: async () => {
           calls += 1;
@@ -463,8 +576,8 @@ describe('form-filler', () => {
 
   it('rewrites forbidden metrics in cover letters automatically', async () => {
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'k' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'k' },
       {
         fetcher: async () => {
           calls += 1;
@@ -494,8 +607,8 @@ describe('form-filler', () => {
   });
 
   it('keeps optional consent unchecked and blocks submit when required fields are unresolved', async () => {
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'k' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'k' },
       {
         fetcher: async () =>
           Response.json({
@@ -556,8 +669,8 @@ describe('form-filler', () => {
   it('forwards reasoning_effort, strips it on 400 fallback, and caps TimeoutError retries at 1', async () => {
     const seenBodies = [];
     let calls = 0;
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async (_url, init) => {
           calls += 1;
@@ -582,8 +695,8 @@ describe('form-filler', () => {
     assert.deepEqual(res.data, { ok: true });
 
     let timeoutCalls = 0;
-    const timeoutClient = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const timeoutClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async () => {
           timeoutCalls += 1;
@@ -595,15 +708,15 @@ describe('form-filler', () => {
     );
     await assert.rejects(
       () => timeoutClient.chatJson({ messages: [{ role: 'user', content: 'hi' }] }),
-      (error) => error instanceof CliproxyError && error.code === 'CLIPROXY_TIMEOUT'
+      (error) => error instanceof LiteLlmError && error.code === 'LITELLM_TIMEOUT'
     );
     assert.equal(timeoutCalls, 2);
   });
 
   it('passes reasoning_effort low and enlarged max_tokens for screening and form filling', async () => {
     const captured = [];
-    const client = new CliproxyGeminiClient(
-      { CLIPROXY_API_KEY: 'test-key' },
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async (_url, init) => {
           const body = JSON.parse(init.body);

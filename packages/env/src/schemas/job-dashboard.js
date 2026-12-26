@@ -24,7 +24,12 @@ export const jobDashboardEnvSchema = z.object({
   // ===== Optional webhook =====
   WEBHOOK_SECRET: z.string().optional(),
 
-  // ===== Optional Cliproxy Gemini LLM & Auto-Apply =====
+  // ===== Optional LiteLLM Gateway & Auto-Apply =====
+  LITELLM_BASE_URL: z.string().url().optional(),
+  LITELLM_API_KEY: z.string().optional(),
+  LITELLM_MODEL: z.string().optional(),
+  LITELLM_PRO_MODEL: z.string().optional(),
+  // Legacy transition fallback aliases (to be removed once rollout completes).
   CLIPROXY_BASE: z.string().url().optional(),
   CLIPROXY_API_KEY: z.string().optional(),
   CLIPROXY_MODEL: z.string().optional(),

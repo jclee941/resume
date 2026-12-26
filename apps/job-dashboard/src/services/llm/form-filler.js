@@ -1,4 +1,4 @@
-import { CliproxyGeminiClient, isCliproxyConfigured } from './cliproxy-gemini.js';
+import { LiteLlmClient, isLiteLlmConfigured } from './litellm-client.js';
 import {
   extractCandidateContact,
   loadMasterResumeData,
@@ -64,7 +64,7 @@ const SKIP_METRIC_FIELD_HINT =
  * }} AtsFillPlan
  *
  * @typedef {{
- *   client?: CliproxyGeminiClient;
+ *   client?: LiteLlmClient;
  *   resumeData?: import('./resume-context.js').MasterResumeData | null;
  *   candidateContact?: Record<string, string>;
  *   maxChars?: number;
@@ -82,7 +82,7 @@ export function containsForbiddenMetrics(text) {
 }
 
 /**
- * @param {CliproxyGeminiClient} client
+ * @param {LiteLlmClient} client
  * @param {string} text
  * @param {string} language
  * @param {number} maxChars
@@ -107,15 +107,15 @@ async function rewriteWithoutMetrics(client, text, language, maxChars) {
 }
 
 /**
- * Generates a grounded cover letter via Cliproxy Gemini Pro with automatic metric-free rewrite.
- * @param {import('./cliproxy-gemini.js').CliproxyEnv & import('./resume-context.js').ResumeContextEnv} env
- * @param {{ job: Record<string, unknown>; resumeData?: import('./resume-context.js').MasterResumeData | null; maxChars?: number; client?: CliproxyGeminiClient }} options
+ * Generates a grounded cover letter via LiteLLM Gemini Pro with automatic metric-free rewrite.
+ * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
+ * @param {{ job: Record<string, unknown>; resumeData?: import('./resume-context.js').MasterResumeData | null; maxChars?: number; client?: LiteLlmClient }} options
  * @returns {Promise<{ text: string; model: string; metricsFlagged: boolean }>}
  */
 export async function generateGroundedCoverLetter(env, options) {
-  const client = options.client ?? new CliproxyGeminiClient(env);
+  const client = options.client ?? new LiteLlmClient(env);
   if (!client.isConfigured()) {
-    throw new Error('CLIPROXY_API_KEY is not configured');
+    throw new Error('LITELLM_API_KEY is not configured');
   }
 
   const job = options.job || {};
@@ -176,13 +176,13 @@ export async function generateGroundedCoverLetter(env, options) {
 
 /**
  * Plans ATS form field values from verified resume/contact data and enforces safety gates in code.
- * @param {import('./cliproxy-gemini.js').CliproxyEnv & import('./resume-context.js').ResumeContextEnv} env
+ * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {{ job: Record<string, unknown>; formSchema: AtsFormSchema } & FormFillerOptions} options
  * @returns {Promise<AtsFillPlan>}
  */
 export async function planAtsFormFill(env, options) {
-  const client = options.client ?? new CliproxyGeminiClient(env);
-  if (!options.client && !isCliproxyConfigured(env)) {
+  const client = options.client ?? new LiteLlmClient(env);
+  if (!options.client && !isLiteLlmConfigured(env)) {
     return {
       canSubmitSafely: false,
       answers: [],
@@ -191,7 +191,7 @@ export async function planAtsFormFill(env, options) {
         .map((f) => ({
           fieldId: f.fieldId,
           label: f.label || f.name || f.fieldId,
-          reason: 'CLIPROXY_API_KEY is not configured',
+          reason: 'LITELLM_API_KEY is not configured',
         })),
       coverLetter: '',
     };

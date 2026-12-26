@@ -150,6 +150,7 @@ Core & optional Worker secrets (`npx wrangler secret put <NAME> --config wrangle
 - **Required runtime security**: `ENCRYPTION_KEY` (32-byte base64), `ADMIN_TOKEN`
 - **Slack notifications**: `SLACK_WEBHOOK_URL` or (`SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`), plus optional `SLACK_SIGNING_SECRET`
 - **Cleaneye Open API**: `DATA_GO_KR_API_KEY`
+- **LiteLLM Gateway**: `LITELLM_API_KEY` (dedicated virtual key for `https://gateway.jclee.me/v1`)
 - **Platform credentials**: `WANTED_*`, `JOBKOREA_*`, `REMEMBER_*`, `SKCAREERS_*`
 - **Optional webhook verification**: `WEBHOOK_SECRET`
 

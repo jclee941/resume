@@ -4,7 +4,7 @@ import {
   hasSuccessfulReceipt,
   saveDeliveryReceipt,
 } from '../../services/notifications/history-preferences.js';
-import { isCliproxyConfigured } from '../../services/llm/cliproxy-gemini.js';
+import { isLiteLlmConfigured } from '../../services/llm/litellm-client.js';
 import { generateGroundedCoverLetter } from '../../services/llm/form-filler.js';
 import { loadMatchingConfig } from './matching-config.js';
 
@@ -90,7 +90,7 @@ import { loadMatchingConfig } from './matching-config.js';
  * @returns {Promise<string>}
  */
 export async function generateCoverLetter(ctx, job) {
-  if (isCliproxyConfigured(ctx.env)) {
+  if (isLiteLlmConfigured(ctx.env)) {
     try {
       const result = await generateGroundedCoverLetter(ctx.env, { job });
       if (result.text) {
@@ -98,7 +98,7 @@ export async function generateCoverLetter(ctx, job) {
       }
     } catch (error) {
       console.error(
-        'Cliproxy Gemini cover letter generation failed:',
+        'LiteLLM cover letter generation failed:',
         error instanceof Error ? error.message : String(error)
       );
     }

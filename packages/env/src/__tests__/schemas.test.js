@@ -68,4 +68,44 @@ describe('jobDashboardEnvSchema', () => {
       EnvValidationError
     );
   });
+
+  it('accepts valid LiteLLM gateway settings and rejects invalid LITELLM_BASE_URL', () => {
+    const parsed = validateEnv(jobDashboardEnvSchema, {
+      ENCRYPTION_KEY: 'k',
+      LITELLM_BASE_URL: 'https://gateway.jclee.me/v1',
+      LITELLM_API_KEY: 'sk-test-key',
+      LITELLM_MODEL: 'gemini-flash-latest',
+      LITELLM_PRO_MODEL: 'gemini-pro-latest',
+    });
+    assert.equal(parsed.LITELLM_BASE_URL, 'https://gateway.jclee.me/v1');
+    assert.equal(parsed.LITELLM_API_KEY, 'sk-test-key');
+    assert.equal(parsed.LITELLM_MODEL, 'gemini-flash-latest');
+    assert.equal(parsed.LITELLM_PRO_MODEL, 'gemini-pro-latest');
+
+    assert.throws(
+      () =>
+        validateEnv(jobDashboardEnvSchema, {
+          ENCRYPTION_KEY: 'k',
+          LITELLM_BASE_URL: 'not-a-url',
+        }),
+      EnvValidationError
+    );
+
+    const legacy = validateEnv(jobDashboardEnvSchema, {
+      ENCRYPTION_KEY: 'k',
+      CLIPROXY_BASE: 'https://cliproxy.jclee.me/v1',
+      CLIPROXY_API_KEY: 'legacy-key',
+    });
+    assert.equal(legacy.CLIPROXY_BASE, 'https://cliproxy.jclee.me/v1');
+    assert.equal(legacy.CLIPROXY_API_KEY, 'legacy-key');
+
+    assert.throws(
+      () =>
+        validateEnv(jobDashboardEnvSchema, {
+          ENCRYPTION_KEY: 'k',
+          CLIPROXY_BASE: 'invalid-legacy-url',
+        }),
+      EnvValidationError
+    );
+  });
 });

@@ -1,18 +1,31 @@
 // ai-resume-parser.go uses LLM APIs to optimize resume content and generate proposals.
 //
-// Usage: go run tools/scripts/enrichment/ai-resume-parser.go [-provider=openai|anthropic]
+// Usage: go run tools/scripts/enrichment/ai/main.go [-provider=litellm|openai|anthropic]
 package main
 
 import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/jclee941/resume/tools/scripts/enrichment/lib"
 )
 
-const enrichSource = "ai"
+const (
+	enrichSource          = "ai"
+	defaultLiteLLMBaseURL = "https://gateway.jclee.me/v1"
+	defaultLiteLLMModel   = "gemini-pro-latest"
+	defaultOpenAIBaseURL  = "https://api.openai.com/v1"
+	defaultOpenAIModel    = "gpt-4o-mini"
+)
+
+var (
+	apiVersionSuffixPattern = regexp.MustCompile(`(?i)/v\d+(?:[a-z0-9_-]*)?$`)
+	bearerTokenPattern      = regexp.MustCompile(`(?i)Bearer\s+\S+`)
+	skTokenPattern          = regexp.MustCompile(`\bsk-[A-Za-z0-9_-]{6,}\b`)
+)
 
 // LLMProvider abstracts different LLM API implementations.
 type LLMProvider interface {
@@ -22,7 +35,7 @@ type LLMProvider interface {
 
 func main() {
 	var (
-		providerFlag = flag.String("provider", "openai", "LLM provider: openai or anthropic")
+		providerFlag = flag.String("provider", "litellm", "LLM provider: litellm, openai, or anthropic")
 		sections     = flag.String("sections", "summary,achievements,skills", "Comma-separated sections to optimize")
 	)
 	flag.Parse()
@@ -40,6 +53,8 @@ func main() {
 	// Initialize provider.
 	var provider LLMProvider
 	switch strings.ToLower(*providerFlag) {
+	case "litellm":
+		provider = newLiteLLMProvider()
 	case "openai":
 		provider = newOpenAIProvider()
 	case "anthropic":
@@ -335,25 +350,81 @@ Respond with a JSON array of objects:
 	return proposalCount, nil
 }
 
-// OpenAI provider implementation.
+// OpenAI-compatible provider implementation (LiteLLM gateway and OpenAI).
 
-type openAIProvider struct {
-	apiKey string
-	model  string
+type openAICompatProvider struct {
+	name    string
+	baseURL string
+	apiKey  string
+	model   string
 }
 
-func newOpenAIProvider() *openAIProvider {
-	return &openAIProvider{
-		apiKey: lib.MustEnv("OPENAI_API_KEY"),
-		model:  lib.EnvOrDefault("OPENAI_MODEL", "gpt-4o-mini"),
+func normalizeOpenAIBaseURL(raw, fallback string) string {
+	trimmed := strings.TrimRight(strings.TrimSpace(raw), "/")
+	if trimmed == "" {
+		trimmed = strings.TrimRight(strings.TrimSpace(fallback), "/")
+	}
+	if apiVersionSuffixPattern.MatchString(trimmed) {
+		return trimmed
+	}
+	return trimmed + "/v1"
+}
+
+func redactSecretText(text, apiKey string) string {
+	result := text
+	if apiKey != "" {
+		result = strings.ReplaceAll(result, apiKey, "[redacted]")
+	}
+	result = bearerTokenPattern.ReplaceAllString(result, "Bearer [redacted]")
+	return skTokenPattern.ReplaceAllString(result, "[redacted]")
+}
+
+func extractAPIErrorMessage(body []byte) string {
+	var errPayload struct {
+		Error *struct {
+			Message string `json:"message"`
+		} `json:"error"`
+		Detail any `json:"detail"`
+	}
+	if err := json.Unmarshal(body, &errPayload); err == nil {
+		if errPayload.Error != nil && strings.TrimSpace(errPayload.Error.Message) != "" {
+			return strings.TrimSpace(errPayload.Error.Message)
+		}
+		if detailStr, ok := errPayload.Detail.(string); ok && strings.TrimSpace(detailStr) != "" {
+			return strings.TrimSpace(detailStr)
+		}
+		if errPayload.Detail != nil {
+			if encoded, err := json.Marshal(errPayload.Detail); err == nil {
+				return string(encoded)
+			}
+		}
+	}
+	return strings.TrimSpace(string(body))
+}
+
+func newLiteLLMProvider() *openAICompatProvider {
+	return &openAICompatProvider{
+		name:    "litellm",
+		baseURL: normalizeOpenAIBaseURL(lib.EnvOrDefault("LITELLM_BASE_URL", defaultLiteLLMBaseURL), defaultLiteLLMBaseURL),
+		apiKey:  lib.MustEnv("LITELLM_API_KEY"),
+		model:   lib.EnvOrDefault("LITELLM_MODEL", defaultLiteLLMModel),
 	}
 }
 
-func (p *openAIProvider) Name() string {
-	return "openai"
+func newOpenAIProvider() *openAICompatProvider {
+	return &openAICompatProvider{
+		name:    "openai",
+		baseURL: normalizeOpenAIBaseURL(lib.EnvOrDefault("OPENAI_BASE_URL", defaultOpenAIBaseURL), defaultOpenAIBaseURL),
+		apiKey:  lib.MustEnv("OPENAI_API_KEY"),
+		model:   lib.EnvOrDefault("OPENAI_MODEL", defaultOpenAIModel),
+	}
 }
 
-func (p *openAIProvider) Complete(prompt string) (string, error) {
+func (p *openAICompatProvider) Name() string {
+	return p.name
+}
+
+func (p *openAICompatProvider) Complete(prompt string) (string, error) {
 	client := lib.NewHTTPClient()
 	client.UserAgent = "resume-enrichment-ai/1.0"
 
@@ -366,11 +437,27 @@ func (p *openAIProvider) Complete(prompt string) (string, error) {
 		"max_tokens":  2000,
 	}
 
-	resp, err := client.PostJSON("https://api.openai.com/v1/chat/completions", body, map[string]string{
+	endpoint := p.baseURL + "/chat/completions"
+	resp, err := client.PostJSON(endpoint, body, map[string]string{
 		"Authorization": "Bearer " + p.apiKey,
 	})
 	if err != nil {
-		return "", fmt.Errorf("OpenAI API request: %w", err)
+		return "", fmt.Errorf("%s API request: %w", p.name, err)
+	}
+
+	bodyBytes, err := lib.ReadBody(resp)
+	if err != nil {
+		return "", fmt.Errorf("read %s response: %w", p.name, err)
+	}
+	if resp.StatusCode >= 400 {
+		msg := redactSecretText(extractAPIErrorMessage(bodyBytes), p.apiKey)
+		if len(msg) > 300 {
+			msg = msg[:300]
+		}
+		if msg == "" {
+			msg = resp.Status
+		}
+		return "", fmt.Errorf("%s API error (%d): %s", p.name, resp.StatusCode, msg)
 	}
 
 	var result struct {
@@ -383,15 +470,15 @@ func (p *openAIProvider) Complete(prompt string) (string, error) {
 			Message string `json:"message"`
 		} `json:"error"`
 	}
-	if err := lib.DecodeJSON(resp, &result); err != nil {
-		return "", fmt.Errorf("decode OpenAI response: %w", err)
+	if err := json.Unmarshal(bodyBytes, &result); err != nil {
+		return "", fmt.Errorf("decode %s response: %w", p.name, err)
 	}
 
 	if result.Error != nil {
-		return "", fmt.Errorf("OpenAI API error: %s", result.Error.Message)
+		return "", fmt.Errorf("%s API error: %s", p.name, redactSecretText(result.Error.Message, p.apiKey))
 	}
 	if len(result.Choices) == 0 {
-		return "", fmt.Errorf("no choices in OpenAI response")
+		return "", fmt.Errorf("no choices in %s response", p.name)
 	}
 
 	return result.Choices[0].Message.Content, nil
@@ -420,7 +507,7 @@ func (p *anthropicProvider) Complete(prompt string) (string, error) {
 	client.UserAgent = "resume-enrichment-ai/1.0"
 
 	body := map[string]any{
-		"model":     p.model,
+		"model":      p.model,
 		"max_tokens": 2000,
 		"messages": []map[string]string{
 			{"role": "user", "content": prompt},
@@ -428,7 +515,7 @@ func (p *anthropicProvider) Complete(prompt string) (string, error) {
 	}
 
 	resp, err := client.PostJSON("https://api.anthropic.com/v1/messages", body, map[string]string{
-		"x-api-key":    p.apiKey,
+		"x-api-key":         p.apiKey,
 		"anthropic-version": "2023-06-01",
 	})
 	if err != nil {
@@ -457,4 +544,3 @@ func (p *anthropicProvider) Complete(prompt string) (string, error) {
 
 	return result.Content[0].Text, nil
 }
-

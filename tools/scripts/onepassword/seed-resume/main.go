@@ -40,7 +40,7 @@ var allowedKeys = map[string]bool{
 	"SLACK_BOT_TOKEN":            true,
 	"SLACK_CHANNEL_ID":           true,
 	"SLACK_SIGNING_SECRET":       true,
-	"CLIPROXY_API_KEY":           true,
+	"LITELLM_API_KEY":            true,
 	"IPROYAL_USERNAME":           true,
 	"IPROYAL_PASSWORD":           true,
 	"ATS_RUNNER_TOKEN":           true,

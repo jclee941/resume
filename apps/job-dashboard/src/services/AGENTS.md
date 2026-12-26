@@ -16,6 +16,7 @@ Scope reason: score 7; retained integration and persistence domain.
 services/
   application-history/    Adapters, timestamps, repository, sync orchestration
   bigtech-jobs/           Fetch-only collectors behind the `BIGTECH_COLLECTORS` registry
+  llm/                    LiteLLM client, resume context loader, job screening, and ATS form planning
   notification/           Singular compatibility export barrel
   notifications/          Delivery, formatting, history, Slack actions
   public-jobs/            Public-sector posting collection into job_search_results

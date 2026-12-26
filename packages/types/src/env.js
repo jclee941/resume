@@ -96,6 +96,10 @@
  * @property {string} [SLACK_CHANNEL_ID]
  * @property {string} [SLACK_SIGNING_SECRET]
  * @property {string} [DATA_GO_KR_API_KEY]
+ * @property {string} [LITELLM_BASE_URL]
+ * @property {string} [LITELLM_API_KEY]
+ * @property {string} [LITELLM_MODEL]
+ * @property {string} [LITELLM_PRO_MODEL]
  */
 
 /**
