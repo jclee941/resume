@@ -1,5 +1,5 @@
 import { loadMatchingConfig } from '../../workflows/application/matching-config.js';
-import { CliproxyGeminiClient, isCliproxyConfigured } from './cliproxy-gemini.js';
+import { LiteLlmClient, isLiteLlmConfigured } from './litellm-client.js';
 import { loadMasterResumeData, summarizeMasterResume } from './resume-context.js';
 
 const MAX_JD_CHARS = 3_000;
@@ -40,7 +40,7 @@ const DEFAULT_CONCURRENCY = 4;
  * }} ScreenableJob
  *
  * @typedef {{
- *   client?: CliproxyGeminiClient;
+ *   client?: LiteLlmClient;
  *   resumeSummary?: ReturnType<typeof summarizeMasterResume>;
  *   matchingConfig?: import('../../workflows/application/matching-config.js').MatchingConfig;
  *   maxJobs?: number;
@@ -156,19 +156,19 @@ function buildScreeningUserPrompt(job, resumeSummary, matchingConfig) {
 }
 
 /**
- * Screens a single job posting using Cliproxy Gemini Flash.
- * @param {import('./cliproxy-gemini.js').CliproxyEnv & import('./resume-context.js').ResumeContextEnv} env
+ * Screens a single job posting using LiteLLM Gemini Flash.
+ * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {ScreenableJob} job
  * @param {ScreenOptions} [options]
  * @returns {Promise<LlmScreeningOutcome>}
  */
 export async function screenJobWithGemini(env, job, options = {}) {
-  const client = options.client ?? new CliproxyGeminiClient(env);
-  if (!options.client && !isCliproxyConfigured(env)) {
-    return { screened: false, reason: 'cliproxy_not_configured' };
+  const client = options.client ?? new LiteLlmClient(env);
+  if (!options.client && !isLiteLlmConfigured(env)) {
+    return { screened: false, reason: 'litellm_not_configured' };
   }
   if (!client.isConfigured()) {
-    return { screened: false, reason: 'cliproxy_not_configured' };
+    return { screened: false, reason: 'litellm_not_configured' };
   }
 
   const resumeSummary =
@@ -200,18 +200,18 @@ export async function screenJobWithGemini(env, job, options = {}) {
 /**
  * Screens up to `maxJobs` postings with bounded concurrency. Individual failures record
  * `llmScreeningError` without discarding successful entries.
- * @param {import('./cliproxy-gemini.js').CliproxyEnv & import('./resume-context.js').ResumeContextEnv} env
+ * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {ScreenableJob[]} jobs
  * @param {ScreenOptions} [options]
  * @returns {Promise<{ screenedCount: number; failedCount: number; skippedReason?: string; jobs: Array<ScreenableJob & { llmScreening?: LlmScreeningResult; llmFitScore?: number; llmScreeningError?: string }> }>}
  */
 export async function screenJobsBatch(env, jobs, options = {}) {
-  const client = options.client ?? new CliproxyGeminiClient(env);
+  const client = options.client ?? new LiteLlmClient(env);
   if (!client.isConfigured()) {
     return {
       screenedCount: 0,
       failedCount: 0,
-      skippedReason: 'cliproxy_not_configured',
+      skippedReason: 'litellm_not_configured',
       jobs: [...jobs],
     };
   }

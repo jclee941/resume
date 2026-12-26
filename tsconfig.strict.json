@@ -460,7 +460,11 @@
     "packages/shared/src/platform-sync/jobkorea/index.js",
     "packages/shared/src/platform-sync/skcareers/index.js",
     "apps/job-dashboard/src/services/skcareers/skcareers-api.js",
-    "apps/job-dashboard/src/services/resume-platform-sync/skcareers.js"
+    "apps/job-dashboard/src/services/resume-platform-sync/skcareers.js",
+    "apps/job-dashboard/src/services/llm/litellm-client.js",
+    "apps/job-dashboard/src/services/llm/resume-context.js",
+    "apps/job-dashboard/src/services/llm/job-screener.js",
+    "apps/job-dashboard/src/services/llm/form-filler.js"
   ],
   "exclude": ["packages/env/src/__tests__/**"]
 }

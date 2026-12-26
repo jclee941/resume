@@ -1,5 +1,5 @@
 import { companyKey, loadAppliedCompanyKeys } from '../../handlers/auto-apply/duplicate-company.js';
-import { isCliproxyConfigured } from '../llm/cliproxy-gemini.js';
+import { isLiteLlmConfigured } from '../llm/litellm-client.js';
 import { screenJobsBatch } from '../llm/job-screener.js';
 import { escapeSlackMrkdwn, formatSlackLink } from '../notifications.js';
 
@@ -27,6 +27,8 @@ import { escapeSlackMrkdwn, formatSlackLink } from '../notifications.js';
  *     };
  *     createdAt: number;
  *   }): Promise<void> };
+ *   LITELLM_API_KEY?: string;
+ *   LITELLM_BASE_URL?: string;
  *   CLIPROXY_API_KEY?: string;
  *   [key: string]: unknown;
  * }} PublicJobNotificationEnv
@@ -179,7 +181,7 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
   const cap = Math.max(0, options.maxNotifications ?? MAX_NOTIFICATIONS_PER_RUN);
   if (cap === 0) return summary;
   const prioritized = [...postings].sort((a, b) => (b.score || 0) - (a.score || 0));
-  const useCliproxy = isCliproxyConfigured(env);
+  const useLiteLlm = isLiteLlmConfigured(env);
 
   /** @type {Set<string>} */
   const appliedCompanyKeys = await loadAppliedCompanyKeys(
@@ -253,7 +255,7 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
 
   /** @type {Array<{ llmScreening?: import('../llm/job-screener.js').LlmScreeningResult }>} */
   let screenedJobs = shortlist.map((item) => item.job);
-  if (useCliproxy && shortlist.length > 0) {
+  if (useLiteLlm && shortlist.length > 0) {
     try {
       const batch = await screenJobsBatch(
         env,

@@ -1,5 +1,5 @@
 import { calculateMatchScore, isJobEligible } from '../../handlers/auto-apply/match-scoring.js';
-import { isCliproxyConfigured } from '../../services/llm/cliproxy-gemini.js';
+import { isLiteLlmConfigured } from '../../services/llm/litellm-client.js';
 import { screenJobsBatch } from '../../services/llm/job-screener.js';
 import { isAtsDryRunPlatform } from './platforms.js';
 import { averageScore } from './workflow-records.js';
@@ -197,7 +197,7 @@ export async function scoreWorkflowJobs(ctx, step, workflow, jobsFound, minMatch
 }
 
 /**
- * Runs Cliproxy Gemini Flash screening in a durable step when configured.
+ * Runs LiteLLM Gemini Flash screening in a durable step when configured.
  * Drops postings recommended as `skip`, keeps the rest sorted by Gemini fitScore.
  * @param {ApplicationWorkflowContext & { env?: Record<string, unknown> }} ctx
  * @param {WorkflowStepContext} step
@@ -207,7 +207,7 @@ export async function scoreWorkflowJobs(ctx, step, workflow, jobsFound, minMatch
  * @returns {Promise<ScoredWorkflowJob[]>}
  */
 export async function screenWorkflowJobsWithLlm(ctx, step, workflow, scoredJobs, options = {}) {
-  if (scoredJobs.length === 0 || !isCliproxyConfigured(ctx.env)) {
+  if (scoredJobs.length === 0 || !isLiteLlmConfigured(ctx.env)) {
     return scoredJobs;
   }
 
@@ -221,6 +221,12 @@ export async function screenWorkflowJobsWithLlm(ctx, step, workflow, scoredJobs,
       const outcome = await screenJobsBatch(ctx.env || {}, scoredJobs, {
         maxJobs: options.maxJobs ?? 15,
       });
+      const sampleError =
+        outcome.failedCount > 0
+          ? outcome.jobs
+              .find((job) => typeof job.llmScreeningError === 'string' && job.llmScreeningError)
+              ?.llmScreeningError?.slice(0, 200)
+          : undefined;
       const kept = outcome.jobs
         .filter((job) => job.llmScreening?.recommendation !== 'skip')
         .sort((a, b) => {
@@ -234,23 +240,24 @@ export async function screenWorkflowJobsWithLlm(ctx, step, workflow, scoredJobs,
         screenedCount: outcome.screenedCount,
         failedCount: outcome.failedCount,
         droppedCount: outcome.jobs.length - kept.length,
+        ...(sampleError ? { sampleError } : {}),
         kept: /** @type {ScoredWorkflowJob[]} */ (kept),
       };
     }
   );
 
+  const stepSummary = {
+    screenedCount: screened.screenedCount,
+    failedCount: screened.failedCount,
+    droppedCount: screened.droppedCount,
+    ...(screened.sampleError ? { sampleError: screened.sampleError } : {}),
+  };
   workflow.steps.push({
     step: 'llm-screen-jobs',
     status: 'completed',
-    screenedCount: screened.screenedCount,
-    failedCount: screened.failedCount,
-    droppedCount: screened.droppedCount,
+    ...stepSummary,
   });
-  await ctx.logWorkflowStep(workflow.id, 'llm-screen-jobs', 'completed', {
-    screenedCount: screened.screenedCount,
-    failedCount: screened.failedCount,
-    droppedCount: screened.droppedCount,
-  });
+  await ctx.logWorkflowStep(workflow.id, 'llm-screen-jobs', 'completed', stepSummary);
 
   return screened.kept;
 }

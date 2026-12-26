@@ -42,6 +42,7 @@ enabled:
 - `WANTED_COOKIES`
 - `JOBKOREA_COOKIES`
 - `ADMIN_TOKEN`
+- `LITELLM_API_KEY` (dedicated LiteLLM virtual key for `https://gateway.jclee.me/v1`)
 - `AUTOMATION_WEBHOOK_SECRET`
 - `CLOUDFLARE_API_TOKEN`
 

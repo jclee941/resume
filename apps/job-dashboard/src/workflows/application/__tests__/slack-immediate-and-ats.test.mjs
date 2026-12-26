@@ -18,6 +18,7 @@ import {
   submitViaAtsContainer,
 } from '../ats-container-submit.js';
 import { submitApplication } from '../application-submitters.js';
+import { screenWorkflowJobsWithLlm } from '../job-search-and-scoring.js';
 import { runApplicationWorkflow } from '../workflow-runner.js';
 import { lifecycleContext, lifecycleStep } from './workflow-lifecycle-kit.mjs';
 
@@ -925,7 +926,7 @@ describe('slack-immediate discovery and immediate approval execution', () => {
       const inspected = await inspectAtsFormViaContainer(
         {
           ATS_RUNNER_TOKEN: 'tok-123',
-          CLIPROXY_API_KEY: 'llm-key',
+          LITELLM_API_KEY: 'llm-key',
           JOB_DB: {
             prepare: () => ({
               bind: () => ({
@@ -1091,7 +1092,7 @@ describe('slack-immediate discovery and immediate approval execution', () => {
 
     const makeInspectEnv = () => ({
       ATS_RUNNER_TOKEN: 'tok-123',
-      CLIPROXY_API_KEY: 'llm-key',
+      LITELLM_API_KEY: 'llm-key',
       JOB_DB: {
         prepare: () => ({
           bind: () => ({
@@ -1283,5 +1284,39 @@ describe('slack-immediate discovery and immediate approval execution', () => {
     );
     assert.equal(badPlanFill.status, 400);
     assert.equal((await badPlanFill.json()).code, 'INVALID_PLAN_FILL');
+  });
+
+  it('records truncated sampleError in llm-screen-jobs workflow logs when screening fails', async () => {
+    const originalFetch = globalThis.fetch;
+    const longDetail = `AuthenticationError: Bearer sk-secret-echo API Key = sk-test-key ${'x'.repeat(240)}`;
+    globalThis.fetch = async () => new Response(longDetail, { status: 401 });
+
+    try {
+      const logged = [];
+      const workflow = { id: 'wf-llm-err', steps: [] };
+      const ctx = {
+        env: { LITELLM_API_KEY: 'sk-test-key' },
+        async logWorkflowStep(workflowId, stepName, status, data) {
+          logged.push({ workflowId, stepName, status, data });
+        },
+      };
+      const kept = await screenWorkflowJobsWithLlm(ctx, lifecycleStep(), workflow, [
+        { id: 'job-1', company: 'Acme', position: 'Security Engineer', matchScore: 80 },
+      ]);
+
+      assert.equal(kept.length, 1);
+      assert.equal(workflow.steps.length, 1);
+      assert.equal(workflow.steps[0].failedCount, 1);
+      assert.equal(typeof workflow.steps[0].sampleError, 'string');
+      assert.equal(workflow.steps[0].sampleError.length, 200);
+      assert.match(workflow.steps[0].sampleError, /LiteLLM request failed \(401\)/);
+      assert.equal(workflow.steps[0].sampleError.includes('sk-test-key'), false);
+      assert.equal(workflow.steps[0].sampleError.includes('sk-secret-echo'), false);
+      assert.equal(logged.length, 1);
+      assert.equal(logged[0].stepName, 'llm-screen-jobs');
+      assert.equal(logged[0].data.sampleError, workflow.steps[0].sampleError);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

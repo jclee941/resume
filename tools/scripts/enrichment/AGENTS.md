@@ -12,15 +12,15 @@ Boundary: score 3; retained evidence-to-proposal domain with its own module and 
 
 ## WHERE TO LOOK
 
-| Task                      | Location                                                     | Notes                                     |
-| ------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
-| Proposal model and writes | `lib/common.go`, `lib/proposal-contract.go`                  | Target, evidence, source, output contract |
-| Typed resume reads        | `lib/resume.go`                                              | Input models and accessors                |
-| Provider transport        | `lib/client.go`                                              | HTTP client helpers                       |
-| Repository evidence       | `github/main.go`                                             | Project proposal generation               |
-| Application evidence      | `skills/main.go`, `skills/extract.go`, `skills/proposals.go` | Skill proposals                           |
-| Model evidence            | `ai/main.go`                                                 | Provider selection and section proposals  |
-| Separate application step | `../sync/apply-proposals.go`                                 | Approved-proposal consumer                |
+| Task                      | Location                                                     | Notes                                                                    |
+| ------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Proposal model and writes | `lib/common.go`, `lib/proposal-contract.go`                  | Target, evidence, source, output contract                                |
+| Typed resume reads        | `lib/resume.go`                                              | Input models and accessors                                               |
+| Provider transport        | `lib/client.go`                                              | HTTP client helpers                                                      |
+| Repository evidence       | `github/main.go`                                             | Project proposal generation                                              |
+| Application evidence      | `skills/main.go`, `skills/extract.go`, `skills/proposals.go` | Skill proposals                                                          |
+| Model evidence            | `ai/main.go`                                                 | LiteLLM default (`litellm`, `openai`, `anthropic`) and section proposals |
+| Separate application step | `../sync/apply-proposals.go`                                 | Approved-proposal consumer                                               |
 
 ## CONVENTIONS
 

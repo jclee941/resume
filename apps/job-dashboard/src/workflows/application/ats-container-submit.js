@@ -16,6 +16,9 @@ import { EXTERNAL_ATS_PLATFORMS } from './platforms.js';
  *   env: {
  *     ATS_RUNNER?: AtsRunnerNamespace;
  *     ATS_RUNNER_TOKEN?: string;
+ *     LITELLM_API_KEY?: string;
+ *     LITELLM_BASE_URL?: string;
+ *     LITELLM_PRO_MODEL?: string;
  *     CLIPROXY_API_KEY?: string;
  *     JOB_DB?: import('../../services/llm/resume-context.js').ResumeContextDb;
  *     [key: string]: unknown;
