@@ -29,9 +29,25 @@ const RESUME_PDFS = [
   { source: 'resume_full_public.pdf', asset: 'resume-full.pdf', buffer: 'resumeFullPdfBuffer' },
 ];
 
-/** @param {string} source */
+const PRIVATE_OR_DUPLICATE_RESUME_KEYS = new Set([
+  'platformVariants',
+  'resumeEn',
+  'projectsEn',
+  'achievements',
+  'coreCompetencies',
+]);
+
+/**
+ * Strip internal job-platform sync variants, cross-locale duplicates, and retired
+ * sections before embedding `/resume-data.json` into the public Worker.
+ * @param {string} source
+ */
 function embedResumeJson(source) {
-  return escapeForTemplateLiteral(JSON.stringify(JSON.parse(source)), ESCAPE_PATTERNS);
+  const parsed = JSON.parse(source);
+  const sanitized = Object.fromEntries(
+    Object.entries(parsed).filter(([key]) => !PRIVATE_OR_DUPLICATE_RESUME_KEYS.has(key))
+  );
+  return escapeForTemplateLiteral(JSON.stringify(sanitized), ESCAPE_PATTERNS);
 }
 
 /** @param {BuildLogger} logger */
@@ -182,10 +198,14 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
   });
   logger.log('✓ Localized HTML processed\n');
 
+  const standaloneStyleTag = inputs.standaloneCssContent
+    ? `<style>${inputs.standaloneCssContent}</style>`
+    : '';
   const styleHashes = mergeHashes(
     extractStyleHashes(pages.indexHtml),
     extractStyleHashes(pages.indexEnHtml),
-    extractStyleHashes(pages.indexJaHtml)
+    extractStyleHashes(pages.indexJaHtml),
+    standaloneStyleTag ? extractStyleHashes(standaloneStyleTag) : []
   );
   logger.log(`✓ CSP style hashes extracted: ${styleHashes.length} styles\n`);
 
@@ -206,6 +226,9 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
     baseDir,
     deployedAt,
     casePages,
+    standaloneStyle: standaloneStyleTag
+      ? escapeForTemplateLiteral(standaloneStyleTag, ESCAPE_PATTERNS)
+      : '',
     gitSha: resolvedGitSha,
     contentLastmod,
     indexHtml: pages.indexHtml,
@@ -226,6 +249,10 @@ async function runWorkerBuild({ baseDir, version, gitSha = 'unknown', allowedEma
     ),
     ...assets,
     securityHeaders: securityHeadersModule.generateSecurityHeaders(styleHashes),
+    staticSecurityHeaders: securityHeadersModule.generateStaticSecurityHeaders(),
+    socialSecurityHeaders: securityHeadersModule.generateStaticSecurityHeaders({
+      corp: 'cross-origin',
+    }),
     metrics: buildInitialMetrics({ version, deployedAt }),
     rateLimitConfig: { windowSize: 60 * 1000, maxRequests: 30 },
     allowedEmails,

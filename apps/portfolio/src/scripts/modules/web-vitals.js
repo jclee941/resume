@@ -63,17 +63,31 @@ const observeINP = () => {
   }
 };
 
-// Cumulative Layout Shift (CLS)
+// Cumulative Layout Shift (CLS) — maximum session window (1s gap, 5s max duration)
 const observeCLS = () => {
   try {
+    let maxCls = 0;
+    let sessionValue = 0;
+    let sessionStart = 0;
+    let lastShiftTime = 0;
     const po = new PerformanceObserver((entryList) => {
-      let clsValue = 0;
       for (const entry of /** @type {LayoutShiftEntry[]} */ (entryList.getEntries())) {
-        if (!entry.hadRecentInput) {
-          clsValue += entry.value;
+        if (entry.hadRecentInput || !entry.value) continue;
+        const start = entry.startTime;
+        const withinWindow =
+          sessionValue > 0 && start - lastShiftTime < 1000 && start - sessionStart < 5000;
+        if (withinWindow) {
+          sessionValue += entry.value;
+        } else {
+          sessionValue = entry.value;
+          sessionStart = start;
+        }
+        lastShiftTime = start;
+        if (sessionValue > maxCls) {
+          maxCls = sessionValue;
+          webVitals.cls = Math.round(maxCls * 1000) / 1000;
         }
       }
-      webVitals.cls = Math.round(clsValue * 1000) / 1000;
     });
     po.observe({ type: 'layout-shift', buffered: true });
   } catch {

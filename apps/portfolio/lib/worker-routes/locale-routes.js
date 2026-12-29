@@ -14,10 +14,10 @@ function generatePageRoutes() {
         const headers = new Headers(assetResponse.headers);
         Object.entries(CACHE_POLICIES.static).forEach(([name, value]) => headers.set(name, value));
         Object.entries(rateLimitHeaders).forEach(([name, value]) => headers.set(name, value));
-        headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-        headers.set('X-Content-Type-Options', 'nosniff');
-        headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+        const assetSecurityHeaders = url.pathname.startsWith('/assets/social/')
+          ? SOCIAL_SECURITY_HEADERS
+          : STATIC_SECURITY_HEADERS;
+        Object.entries(assetSecurityHeaders).forEach(([name, value]) => headers.set(name, value));
         if (url.pathname.toLowerCase().endsWith('.svg')) {
           headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
         }
@@ -35,12 +35,10 @@ function generatePageRoutes() {
         !url.pathname.endsWith('/') &&
         Object.hasOwn(CASE_PAGES, url.pathname + '/')
       ) {
-        const redirectHeaders = { ...applyNonceToHeaders(SECURITY_HEADERS, '') };
-        delete redirectHeaders['Content-Type'];
         return new Response(null, {
           status: 301,
           headers: {
-            ...redirectHeaders,
+            ...STATIC_SECURITY_HEADERS,
             ...rateLimitHeaders,
             'Cache-Control': 'public, max-age=86400, must-revalidate',
             Location: url.pathname + '/' + url.search,
@@ -53,8 +51,14 @@ function generatePageRoutes() {
         const nonce = generateCspNonce();
         const locale = url.pathname.startsWith('/cases/') ? 'ko' : url.pathname.split('/')[1];
         const fontStyle = typeof PORTFOLIO_FONT_STYLE === 'undefined' ? '' : PORTFOLIO_FONT_STYLE;
-        const style = typeof PORTFOLIO_STYLE === 'undefined' ? '' : PORTFOLIO_STYLE;
+        const style =
+          typeof PORTFOLIO_STANDALONE_STYLE !== 'undefined' && PORTFOLIO_STANDALONE_STYLE
+            ? PORTFOLIO_STANDALONE_STYLE
+            : typeof PORTFOLIO_STYLE === 'undefined'
+              ? ''
+              : PORTFOLIO_STYLE;
         const page = CASE_PAGES[url.pathname].replace('</head>', () => fontStyle + style + '</head>');
+        metrics.requests_success++;
         if (typeof recordDuration === 'function') recordDuration(Date.now() - startTime);
         return new Response(request.method === 'HEAD' ? null : page, {
           headers: {
@@ -71,15 +75,28 @@ function generatePageRoutes() {
         (request.method === 'GET' || request.method === 'HEAD') &&
         (url.pathname === '/ko' || url.pathname === '/ko/')
       ) {
-        const redirectHeaders = { ...applyNonceToHeaders(SECURITY_HEADERS, '') };
-        delete redirectHeaders['Content-Type'];
         return new Response(null, {
           status: 301,
           headers: {
-            ...redirectHeaders,
+            ...STATIC_SECURITY_HEADERS,
             ...rateLimitHeaders,
             'Cache-Control': 'public, max-age=86400, must-revalidate',
             Location: '/' + url.search,
+          },
+        });
+      }
+
+      if (
+        (request.method === 'GET' || request.method === 'HEAD') &&
+        (url.pathname === '/en' || url.pathname === '/ja')
+      ) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            ...STATIC_SECURITY_HEADERS,
+            ...rateLimitHeaders,
+            'Cache-Control': 'public, max-age=86400, must-revalidate',
+            Location: url.pathname + '/' + url.search,
           },
         });
       }
@@ -105,7 +122,7 @@ function generatePageRoutes() {
       }
 
       // Japanese version route
-      if (url.pathname === '/ja/' || url.pathname === '/ja') {
+      if (url.pathname === '/ja/') {
         const nonce = generateCspNonce();
         const response = new Response(applyNonceToHtml(INDEX_JA_HTML, nonce), {
           headers: {
@@ -126,7 +143,7 @@ function generatePageRoutes() {
       }
 
       // English version route
-      if (url.pathname === '/en/' || url.pathname === '/en') {
+      if (url.pathname === '/en/') {
         const nonce = generateCspNonce();
         const response = new Response(applyNonceToHtml(INDEX_EN_HTML, nonce), {
           headers: {

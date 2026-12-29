@@ -67,17 +67,17 @@ test.describe('@deploy-verify API Endpoints', () => {
     expect(body).toMatch(/<urlset|<sitemapindex/i);
   });
 
-  test('metrics endpoint is reachable as API surface', async ({ request }, testInfo) => {
+  test('metrics endpoint requires authentication and sets noindex', async ({
+    request,
+  }, testInfo) => {
     const response = await request.get('/metrics', {
       failOnStatusCode: false,
       headers: withProbeHeaders(),
     });
-    expect200OrSkipLocalRateLimit(response, '/metrics', testInfo);
-
-    const contentType = response.headers()['content-type'] || '';
-    expect(contentType).toMatch(
-      /text\/plain|application\/openmetrics-text|application\/octet-stream/i
-    );
+    skipIfLocalRateLimited(response, '/metrics', testInfo);
+    expect(response.status()).toBe(401);
+    expect(response.headers()['x-robots-tag'] || '').toContain('noindex');
+    expect(response.headers()['content-type'] || '').toContain('application/json');
   });
 
   test('POST to unknown endpoint does not return 500', async ({ request }) => {

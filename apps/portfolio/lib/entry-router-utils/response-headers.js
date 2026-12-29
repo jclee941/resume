@@ -234,9 +234,11 @@ function canCompressResponse(response, pathname, requestContext) {
 function applyResponseHeaders(response, pathname, requestContext = {}) {
   const headers = new Headers(response.headers);
   const cacheControl =
-    response.status === 301 || response.status === 308
-      ? 'public, max-age=86400, must-revalidate'
-      : getCacheControlForPath(pathname);
+    response.status >= 400
+      ? 'no-cache, no-store, must-revalidate'
+      : response.status === 301 || response.status === 308
+        ? 'public, max-age=86400, must-revalidate'
+        : getCacheControlForPath(pathname);
   headers.set('Cache-Control', cacheControl);
   const varyValues = ['Accept-Encoding'];
   if (requestContext.varyAcceptLanguage) {

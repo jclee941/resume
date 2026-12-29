@@ -15,7 +15,7 @@ function generateErrorHandler(opts) {
       return new Response('Internal Server Error', {
         status: 500,
         headers: {
-          ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+          ...STATIC_SECURITY_HEADERS,
           ...rateLimitHeaders,
           'Content-Type': 'text/plain',
           ...CACHE_POLICIES.api

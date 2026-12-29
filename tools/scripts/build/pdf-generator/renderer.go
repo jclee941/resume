@@ -87,7 +87,14 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 		"--include-in-header", layout.HeaderPath,
 	}
 	for _, variable := range layout.FontVariables {
-		args = append(args, "-V", fmt.Sprintf("%s=%s", variable, font))
+		fontValue := font
+		// Noto Sans CJK maps ASCII hyphen '-' to U+2011 in its PDF ToUnicode CMap,
+		// breaking copy/paste of hyphenated URLs and technical terms. Pair Latin
+		// mainfont/sansfont with Noto Sans while keeping CJKmainfont on the CJK face.
+		if (variable == "mainfont" || variable == "sansfont") && strings.HasPrefix(font, "Noto Sans CJK ") {
+			fontValue = "Noto Sans"
+		}
+		args = append(args, "-V", fmt.Sprintf("%s=%s", variable, fontValue))
 	}
 	args = append(args,
 		"-V", "monofont=D2Coding",

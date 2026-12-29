@@ -271,7 +271,7 @@ module.exports = {
   renderBody(locale) {
     return (
       `${renderNoScriptNote(locale)}<div class="lab-fw"><div class="lab-fw__side">` +
-      `${renderSamples(locale)}${renderForm(locale)}${renderResult(locale)}</div>` +
+      `${renderSamples(locale)}${renderForm(locale)}</div>${renderResult(locale)}` +
       `${renderPolicy(locale)}</div>`
     );
   },

@@ -105,12 +105,11 @@ describe('entry-router-utils', () => {
   });
 
   describe('getPortfolioTargetPath', () => {
-    test('normalizes locale roots', () => {
-      expect(utils.getPortfolioTargetPath('/en', 'en')).toBe('/en/');
+    test('preserves locale aliases so the portfolio worker emits 301 canonical redirects', () => {
+      expect(utils.getPortfolioTargetPath('/en', 'en')).toBe('/en');
       expect(utils.getPortfolioTargetPath('/en/', 'en')).toBe('/en/');
-      // '/ko' is kept as-is: the 301 to '/' is emitted by the locale page route.
       expect(utils.getPortfolioTargetPath('/ko', 'ko')).toBe('/ko');
-      expect(utils.getPortfolioTargetPath('/ja', 'ja')).toBe('/ja/');
+      expect(utils.getPortfolioTargetPath('/ja', 'ja')).toBe('/ja');
       expect(utils.getPortfolioTargetPath('/ja/', 'ja')).toBe('/ja/');
     });
 
@@ -275,6 +274,17 @@ describe('entry-router-utils', () => {
       expect(redirectRes.headers.get('Cache-Control')).toBe(
         'public, max-age=86400, must-revalidate'
       );
+
+      for (const [status, pathname] of [
+        [404, '/missing.png'],
+        [404, '/missing.abcdef12.js'],
+        [404, '/missing-page'],
+        [401, '/metrics'],
+        [500, '/assets/main.js'],
+      ]) {
+        const errRes = utils.applyResponseHeaders(new Response('err', { status }), pathname);
+        expect(errRes.headers.get('Cache-Control')).toBe('no-cache, no-store, must-revalidate');
+      }
     });
   });
 

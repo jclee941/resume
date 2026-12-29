@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   generateSecurityHeaders,
+  generateStaticSecurityHeaders,
   getCacheHeaders,
 } = require('../../apps/portfolio/lib/security-headers');
 const { applyJapaneseMeta } = require('../../apps/portfolio/lib/japanese-template/meta');
@@ -40,24 +41,51 @@ function loadSeoHelpers() {
   )();
 }
 
-function runRoute(code, request, env = {}) {
+function runRoute(code, request, env = {}, extras = {}) {
   return new Function(
     'request',
     'env',
     'SECURITY_HEADERS',
+    'STATIC_SECURITY_HEADERS',
+    'SOCIAL_SECURITY_HEADERS',
     'CACHE_POLICIES',
+    'verifySession',
+    'generateMetrics',
+    'generateCspNonce',
+    'PORTFOLIO_FONT_STYLE',
+    'PORTFOLIO_STANDALONE_STYLE',
     `return (async () => {
       const url = new URL(request.url);
       const metrics = { requests_success: 0, requests_error: 0 };
       const rateLimitHeaders = { 'X-RateLimit-Limit': '120' };
-      const applyNonceToHeaders = headers => headers;
+      const applyNonceToHeaders = (headers, nonce) => {
+        const next = { ...headers };
+        if (typeof next['Content-Security-Policy'] === 'string') {
+          next['Content-Security-Policy'] = nonce
+            ? next['Content-Security-Policy'].split('__CSP_NONCE__').join(nonce)
+            : next['Content-Security-Policy'].replace(/\\s*'nonce-__CSP_NONCE__'/g, '');
+        }
+        return next;
+      };
       ${code}
       return null;
     })();`
-  )(request, env, generateSecurityHeaders([]), {
-    static: getCacheHeaders('STATIC'),
-    api: getCacheHeaders('API'),
-  });
+  )(
+    request,
+    env,
+    generateSecurityHeaders([]),
+    generateStaticSecurityHeaders(),
+    generateStaticSecurityHeaders({ corp: 'cross-origin' }),
+    {
+      static: getCacheHeaders('STATIC'),
+      api: getCacheHeaders('API'),
+    },
+    extras.verifySession,
+    extras.generateMetrics || (() => '# HELP http_requests_total Total\n'),
+    extras.generateCspNonce || (() => 'test-nonce-123'),
+    extras.fontStyle ?? '',
+    extras.standaloneStyle ?? '<style>.not-found{}</style>'
+  );
 }
 
 describe('Worker Routes', () => {
@@ -180,10 +208,30 @@ describe('Worker Routes', () => {
       expect(await response.text()).toBe('');
     });
 
-    it('does not redirect unsafe methods from a Korean alias', async () => {
-      expect(
-        await runRoute(code, new Request('https://example.com/ko/', { method: 'POST' }))
-      ).toBeNull();
+    it.each([
+      ['GET', '/en', '/en/'],
+      ['HEAD', '/en', '/en/'],
+      ['GET', '/ja', '/ja/'],
+      ['HEAD', '/ja', '/ja/'],
+    ])(
+      'redirects %s %s to trailing-slash canonical %s with its query',
+      async (method, pathname, target) => {
+        const { getPortfolioTargetPath } = loadSeoHelpers();
+        const url = new URL(`https://example.com${pathname}?topic=security`);
+        url.pathname = getPortfolioTargetPath(url.pathname, pathname.slice(1));
+        const response = await runRoute(code, new Request(url, { method }));
+        expect(response.status).toBe(301);
+        expect(response.headers.get('Location')).toBe(`${target}?topic=security`);
+        expect(await response.text()).toBe('');
+      }
+    );
+
+    it('does not redirect or serve HTML for unsafe methods on non-canonical locale aliases', async () => {
+      for (const alias of ['/ko/', '/en', '/ja']) {
+        expect(
+          await runRoute(code, new Request(`https://example.com${alias}`, { method: 'POST' }))
+        ).toBeNull();
+      }
     });
   });
 
@@ -408,6 +456,7 @@ describe('Worker Routes', () => {
           'metrics',
           'applyNonceToHeaders',
           'SECURITY_HEADERS',
+          'STATIC_SECURITY_HEADERS',
           'rateLimitHeaders',
           'CACHE_POLICIES',
           `const url = new URL(request.url); return (async () => {${code}\n return null;})();`
@@ -441,6 +490,7 @@ describe('Worker Routes', () => {
           },
           (h) => h,
           {},
+          generateStaticSecurityHeaders(),
           {},
           { api: {} }
         );
@@ -516,6 +566,50 @@ describe('Worker Routes', () => {
       expect(code).toContain('text/plain');
       expect(code).toContain('X-Robots-Tag');
     });
+
+    it('rejects unauthenticated requests with 401 and serves Prometheus metrics to authenticated sessions', async () => {
+      const unauth = await runRoute(
+        code,
+        new Request('https://example.com/metrics'),
+        {},
+        { verifySession: async () => null }
+      );
+      expect(unauth.status).toBe(401);
+      expect(unauth.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+      expect(await unauth.json()).toEqual({ error: 'Unauthorized' });
+
+      const authed = await runRoute(
+        code,
+        new Request('https://example.com/metrics'),
+        {},
+        { verifySession: async () => ({ email: 'admin@example.com' }) }
+      );
+      expect(authed.status).toBe(200);
+      expect(authed.headers.get('Content-Type')).toContain('text/plain');
+      expect(await authed.text()).toContain('# HELP');
+
+      const wrongBearer = await runRoute(
+        code,
+        new Request('https://example.com/metrics', {
+          headers: { Authorization: 'Bearer wrong-token' },
+        }),
+        { METRICS_TOKEN: 'scrape-secret-123' },
+        { verifySession: async () => null }
+      );
+      expect(wrongBearer.status).toBe(401);
+
+      const validBearer = await runRoute(
+        code,
+        new Request('https://example.com/metrics', {
+          headers: { Authorization: 'Bearer scrape-secret-123' },
+        }),
+        { METRICS_TOKEN: 'scrape-secret-123' },
+        { verifySession: async () => null }
+      );
+      expect(validBearer.status).toBe(200);
+      expect(validBearer.headers.get('Content-Type')).toContain('text/plain');
+      expect(await validBearer.text()).toContain('# HELP');
+    });
   });
 
   describe('generateSeoRoutes', () => {
@@ -561,7 +655,7 @@ describe('Worker Routes', () => {
       expect(code).toContain(`Contact: mailto:${ownerIdentity('ko').email}`);
       expect(code).toContain('Hiring:');
       expect(code).toContain('Expires:');
-      expect(code).toContain('Preferred-Languages: ko, en');
+      expect(code).toContain('Preferred-Languages: ko, en, ja');
     });
 
     describe('/resume.pdf route execution (mocked env.ASSETS)', () => {
@@ -580,6 +674,8 @@ describe('Worker Routes', () => {
           'metrics',
           'rateLimitHeaders',
           'SECURITY_HEADERS',
+          'STATIC_SECURITY_HEADERS',
+          'SOCIAL_SECURITY_HEADERS',
           'CACHE_POLICIES',
           'applyNonceToHeaders',
           'Response',
@@ -594,6 +690,8 @@ describe('Worker Routes', () => {
         metrics: { requests_success: 0, requests_error: 0 },
         rateLimitHeaders: {},
         SECURITY_HEADERS: {},
+        STATIC_SECURITY_HEADERS: generateStaticSecurityHeaders(),
+        SOCIAL_SECURITY_HEADERS: generateStaticSecurityHeaders({ corp: 'cross-origin' }),
         CACHE_POLICIES: { static: {} },
         applyNonceToHeaders: (h) => h,
       });
@@ -622,6 +720,8 @@ describe('Worker Routes', () => {
             deps.metrics,
             deps.rateLimitHeaders,
             deps.SECURITY_HEADERS,
+            deps.STATIC_SECURITY_HEADERS,
+            deps.SOCIAL_SECURITY_HEADERS,
             deps.CACHE_POLICIES,
             deps.applyNonceToHeaders,
             Response,
@@ -651,6 +751,8 @@ describe('Worker Routes', () => {
           deps.metrics,
           deps.rateLimitHeaders,
           deps.SECURITY_HEADERS,
+          deps.STATIC_SECURITY_HEADERS,
+          deps.SOCIAL_SECURITY_HEADERS,
           deps.CACHE_POLICIES,
           deps.applyNonceToHeaders,
           Response,
@@ -672,6 +774,8 @@ describe('Worker Routes', () => {
           deps.metrics,
           deps.rateLimitHeaders,
           deps.SECURITY_HEADERS,
+          deps.STATIC_SECURITY_HEADERS,
+          deps.SOCIAL_SECURITY_HEADERS,
           deps.CACHE_POLICIES,
           deps.applyNonceToHeaders,
           Response,
@@ -703,6 +807,8 @@ describe('Worker Routes', () => {
           getCacheHeaders('STATIC')['Cache-Control']
         );
         expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+        expect(response.headers.get('Cross-Origin-Resource-Policy')).toBe('cross-origin');
+        expect(response.headers.get('Content-Security-Policy')).toBeNull();
         expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
       }
     );
@@ -929,48 +1035,49 @@ describe('Worker Routes', () => {
       expect(code).toContain('Not Found');
     });
 
-    it('returns a noindex multilingual HTML page with security headers', async () => {
+    it('returns a noindex styled multilingual HTML page with dynamic CSP nonce', async () => {
       const response = await runRoute(code, new Request('https://example.com/missing-page'));
       const html = await response.text();
       expect(response.status).toBe(404);
       expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
       expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
-      expect(response.headers.get('Content-Security-Policy')).toBe(
-        generateSecurityHeaders([])['Content-Security-Policy']
-      );
+      expect(response.headers.get('Content-Security-Policy')).toContain("'nonce-test-nonce-123'");
       expect(html).toMatch(/^<!doctype html>/);
-      expect(html).toContain('<html lang="ko">');
+      expect(html).toContain('<html lang="ko" data-theme="dark">');
       expect(html).toContain('<meta name="robots" content="noindex">');
       expect(html).toContain('<meta name="color-scheme" content="dark">');
-      expect(html).toContain('<h1>404</h1>');
+      expect(html).toContain('<h1 id="not-found-title" class="not-found__title">404</h1>');
       expect([...html.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual([
         '/',
         '/en/',
         '/ja/',
       ]);
-      expect(html).not.toMatch(/<style|<script|style=/i);
+      expect(html).toContain('<style>.not-found{}</style>');
+      expect(html).not.toMatch(/<script|style=/i);
     });
 
     it.each([
-      ['GET', '/api/missing'],
-      ['GET', '/api'],
-      ['GET', '/assets/missing'],
-      ['GET', '/fonts/missing'],
-      ['GET', '/missing.png'],
-      ['GET', '/missing.js'],
-      ['HEAD', '/missing.png'],
-      ['POST', '/missing-page'],
-    ])('keeps the plain-text 404 for %s %s', async (method, pathname) => {
+      ['GET', '/api/missing', undefined],
+      ['GET', '/api', undefined],
+      ['GET', '/assets/missing', undefined],
+      ['GET', '/fonts/missing', undefined],
+      ['GET', '/missing.png', undefined],
+      ['GET', '/missing.js', undefined],
+      ['HEAD', '/missing.png', undefined],
+      ['POST', '/missing-page', undefined],
+      ['GET', '/missing-page', { Accept: 'application/json' }],
+      ['GET', '/missing-page', { Accept: 'text/plain' }],
+    ])('keeps the plain-text 404 for %s %s', async (method, pathname, headers) => {
       const response = await runRoute(
         code,
-        new Request(`https://example.com${pathname}`, { method })
+        new Request(`https://example.com${pathname}`, { method, headers })
       );
       expect(response.status).toBe(404);
       expect(response.headers.get('Content-Type')).toBe('text/plain');
-      expect(await response.text()).toBe('Not Found');
+      expect(await response.text()).toBe(method === 'HEAD' ? '' : 'Not Found');
     });
 
-    it('gives HEAD the same status and Content-Type as GET for a page path', async () => {
+    it('gives HEAD the same status and Content-Type as GET for a page path with empty body', async () => {
       const get = await runRoute(code, new Request('https://example.com/nope'));
       const head = await runRoute(
         code,
@@ -979,6 +1086,7 @@ describe('Worker Routes', () => {
       expect(head.status).toBe(get.status);
       expect(head.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
       expect(head.headers.get('Content-Type')).toBe(get.headers.get('Content-Type'));
+      expect(await head.text()).toBe('');
     });
   });
 
@@ -1034,6 +1142,7 @@ describe('Worker Routes', () => {
         'metrics',
         'applyNonceToHeaders',
         'SECURITY_HEADERS',
+        'STATIC_SECURITY_HEADERS',
         'rateLimitHeaders',
         'CACHE_POLICIES',
         `return (async () => { try { throw thrown; ${body} })();`
@@ -1048,6 +1157,7 @@ describe('Worker Routes', () => {
           metrics,
           (headers) => headers,
           {},
+          generateStaticSecurityHeaders(),
           {},
           { api: {} }
         );

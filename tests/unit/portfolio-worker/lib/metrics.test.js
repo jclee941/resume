@@ -528,6 +528,16 @@ describe('metrics', () => {
       expect(output).toContain('http_request_duration_seconds_count');
     });
 
+    test('keeps histogram _count equal to +Inf bucket even when requests_total differs', () => {
+      const collector = metrics.createMetricsCollector();
+      collector.requests_total = 14;
+      metrics.observeHistogram(collector.response_time_buckets, 0.002);
+      metrics.observeHistogram(collector.response_time_buckets, 0.003);
+      const output = metrics.generateMetrics(collector);
+      expect(output).toContain('http_request_duration_seconds_bucket{job="resume",le="+Inf"} 2');
+      expect(output).toContain('http_request_duration_seconds_count{job="resume"} 2');
+    });
+
     test('includes Web Vitals gauges', () => {
       const collector = metrics.createMetricsCollector();
       collector.web_vitals.lcp = 1500;
@@ -607,14 +617,16 @@ describe('metrics', () => {
       expect(output).toContain('http_requests_total{job="resume"} 0');
     });
 
-    test('falls back to initialized histogram when response_time_buckets is missing', () => {
+    test('falls back to initialized histogram when response_time_buckets is missing and keeps _count aligned with +Inf', () => {
       const collector = metrics.createMetricsCollector();
+      collector.requests_total = 12;
       collector.response_time_buckets = undefined;
 
       const output = metrics.generateMetrics(collector);
 
       expect(output).toContain('http_request_duration_seconds_bucket{job="resume",le="0.005"} 0');
       expect(output).toContain('http_request_duration_seconds_bucket{job="resume",le="+Inf"} 0');
+      expect(output).toContain('http_request_duration_seconds_count{job="resume"} 0');
     });
 
     test('uses empty geo defaults when geo_metrics exists but has no by_country/by_colo', () => {

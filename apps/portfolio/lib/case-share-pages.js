@@ -54,7 +54,7 @@ async function writePreview(slug, baseDir) {
   const color = security ? '#86c7d2' : '#dcad83';
   const title = security ? 'SIEM  /  Webhook' : 'JSON  /  DTO';
   const diagram = security
-    ? `<path d="M120 410h240m60 0h160q40 0 40-40v-25h150m-150 65v65h150" fill="none" stroke="${color}" stroke-width="7"/>
+    ? `<path d="M120 410h240m60 0h160q40 0 40-40v-25h150M580 410q40 0 40 40v25h150" fill="none" stroke="${color}" stroke-width="7"/>
        <circle cx="120" cy="410" r="23"/><rect x="357" y="380" width="60" height="60" rx="12"/>
        <text x="800" y="354">SMS</text><text x="800" y="485">Policy API</text>
        <text x="70" y="500">SIEM</text><text x="326" y="500">Webhook</text>`

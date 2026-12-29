@@ -13,6 +13,7 @@ const { buildWorkerRuntimeHelpers } = require('./worker-runtime-helpers');
  * @property {string} indexEnHtml - Escaped HTML content (English)
  * @property {string} indexJaHtml - Escaped HTML content (Japanese)
  * @property {Record<string,string>} [casePages]
+ * @property {string} [standaloneStyle] - Escaped minimal stylesheet tag for standalone case and 404 pages
  * @property {string} resumeDataJson - Escaped portfolio data JSON (Korean)
  * @property {string} resumeDataEnJson - Escaped portfolio data JSON (English)
  * @property {string} resumeDataJaJson - Escaped portfolio data JSON (Japanese)
@@ -27,6 +28,8 @@ const { buildWorkerRuntimeHelpers } = require('./worker-runtime-helpers');
  * @property {string} ogImageEnBase64 - Base64 OG image (English)
  * @property {string} ogImageJaBase64 - Base64 OG image (Japanese)
  * @property {string} securityHeadersJson - JSON.stringify'd security headers (pretty)
+ * @property {string} [staticSecurityHeadersJson] - JSON.stringify'd non-HTML baseline security headers
+ * @property {string} [socialSecurityHeadersJson] - JSON.stringify'd cross-origin social preview headers
  * @property {string} metricsJson - JSON.stringify'd initial metrics (pretty)
  * @property {string} initHistogramBucketsStr - initHistogramBuckets function source
  * @property {string} [observeHistogramStr] - observeHistogram function source
@@ -55,11 +58,16 @@ function generateWorkerPreamble(opts) {
   const [ko, en, ja] = sharedStyle
     ? pages.map((page) => page.replaceAll(sharedStyle, () => '${PORTFOLIO_STYLE}'))
     : pages;
+  const standaloneStyle = opts.standaloneStyle
+    ? `const PORTFOLIO_STANDALONE_STYLE = \`${opts.standaloneStyle}\`;\n`
+    : sharedStyle
+      ? 'const PORTFOLIO_STANDALONE_STYLE = PORTFOLIO_STYLE;\n'
+      : '';
   return `// Cloudflare Worker - Auto-generated (IMPROVED VERSION)
 // Generated: ${opts.deployedAt}
 // Features: Template caching, JSDoc types, link helper, constants, rate limiting
 
-${fontStyle ? `const PORTFOLIO_FONT_STYLE = \`${fontStyle}\`;\n` : ''}${sharedStyle ? `const PORTFOLIO_STYLE = \`${sharedStyle}\`;\n` : ''}const INDEX_HTML = \`${ko}\`;
+${fontStyle ? `const PORTFOLIO_FONT_STYLE = \`${fontStyle}\`;\n` : ''}${sharedStyle ? `const PORTFOLIO_STYLE = \`${sharedStyle}\`;\n` : ''}${standaloneStyle}const INDEX_HTML = \`${ko}\`;
 const INDEX_EN_HTML = \`${en}\`;
 const INDEX_JA_HTML = \`${ja}\`;
 const CASE_PAGES = ${JSON.stringify(opts.casePages || {})};
@@ -83,6 +91,28 @@ const OG_IMAGE_JA_BASE64 = '${opts.ogImageJaBase64}';
 const CSP_NONCE_PLACEHOLDER = '__CSP_NONCE__';
 
 const SECURITY_HEADERS = ${opts.securityHeadersJson};
+const STATIC_SECURITY_HEADERS = ${
+    opts.staticSecurityHeadersJson ||
+    JSON.stringify({
+      'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'X-Permitted-Cross-Domain-Policies': 'none',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    })
+  };
+const SOCIAL_SECURITY_HEADERS = ${
+    opts.socialSecurityHeadersJson ||
+    JSON.stringify({
+      'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'X-Permitted-Cross-Domain-Policies': 'none',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    })
+  };
 
 function generateCspNonce() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));

@@ -216,24 +216,27 @@ describe('file-reader', () => {
       });
       esbuild.build
         .mockResolvedValueOnce({ outputFiles: [{ text: 'main()' }] })
-        .mockResolvedValueOnce({ outputFiles: [{ text: 'body{}' }] });
+        .mockResolvedValueOnce({ outputFiles: [{ text: 'body{}' }] })
+        .mockResolvedValueOnce({ outputFiles: [{ text: '.not-found{}' }] });
 
       await readBuildInputs({ baseDir: '/base', logger: mockLogger });
       expect(readAllFiles).toHaveBeenCalledTimes(1);
     });
 
-    it('returns merged fileContents with mainJs and cssContent', async () => {
+    it('returns merged fileContents with mainJs, cssContent, and standaloneCssContent', async () => {
       readAllFiles.mockReturnValue({
         indexHtmlRaw: '<html></html>',
         projectDataRaw: '{}',
       });
       esbuild.build
         .mockResolvedValueOnce({ outputFiles: [{ text: 'bundled()' }] })
-        .mockResolvedValueOnce({ outputFiles: [{ text: 'h1{color:blue}' }] });
+        .mockResolvedValueOnce({ outputFiles: [{ text: 'h1{color:blue}' }] })
+        .mockResolvedValueOnce({ outputFiles: [{ text: '.not-found{display:grid}' }] });
 
       const result = await readBuildInputs({ baseDir: '/base', logger: mockLogger });
       expect(result).toHaveProperty('mainJs');
       expect(result).toHaveProperty('cssContent');
+      expect(result).toHaveProperty('standaloneCssContent', '.not-found{display:grid}');
       expect(result).toHaveProperty('indexHtmlRaw');
       expect(result).toHaveProperty('projectDataRaw');
     });
@@ -241,6 +244,7 @@ describe('file-reader', () => {
     it('logs build step', async () => {
       readAllFiles.mockReturnValue({});
       esbuild.build
+        .mockResolvedValueOnce({ outputFiles: [{ text: '' }] })
         .mockResolvedValueOnce({ outputFiles: [{ text: '' }] })
         .mockResolvedValueOnce({ outputFiles: [{ text: '' }] });
 

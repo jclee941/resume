@@ -20,7 +20,7 @@ function generateStaticRoutes() {
         metrics.requests_success++;
         return new Response(manifestContent, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'application/json'
@@ -41,7 +41,7 @@ function generateStaticRoutes() {
         metrics.requests_success++;
         return new Response(resumeDataContent, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'application/json'
@@ -53,7 +53,7 @@ function generateStaticRoutes() {
         metrics.requests_success++;
         return new Response(SERVICE_WORKER, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             'Cache-Control': 'max-age=0, must-revalidate',
             ...rateLimitHeaders,
             'Content-Type': 'application/javascript',
@@ -66,7 +66,7 @@ function generateStaticRoutes() {
         metrics.requests_success++;
         return new Response(MAIN_JS, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'application/javascript'

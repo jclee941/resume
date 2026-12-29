@@ -11,6 +11,10 @@
 /*.svg
   Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
+/social/*
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
 /resume.pdf
   Content-Type: application/pdf
   Content-Disposition: inline; filename="resume_jclee.pdf"

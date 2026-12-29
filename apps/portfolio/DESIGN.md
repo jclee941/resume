@@ -169,8 +169,9 @@ var(--container-max))`, `margin-inline: auto`. `--gutter` is `clamp(1rem, 4vw, 2
   scroll owner: document; anti-patterns: a panel with its own vertical scroll, a tab row that
   scrolls sideways or hides a tab, panels that stay hidden when scripts do not run.
 - Layout: firewall panel - packet inputs and the policy table must be read together -> narrow
-  controls column beside the wide table from 1440px; from 768px the samples and the packet form
-  share a row above the result and the table; one column below
+  controls column beside the evaluation result and wide policy table from 1440px (result sits
+  above the table so controls and live verdict remain above the fold); from 768px the samples
+  and the packet form share a row above the result and the table; one column below
   (https://github.com/changeroa/StyleGallery/blob/main/patterns/split-sidebar/sidebar.md);
   scroll owner: document; anti-patterns: a table that scrolls sideways on a phone, a result
   placed below the fold of its own controls on desktop.
@@ -270,7 +271,7 @@ tests depend on them.
   spans a second row. All three actions fit a 375 × 667 viewport in every language.
 - **Trust chips**: built from data — up to four active certifications, verbatim
   official names, outlined pills under a hairline (awards stay in the About profile bento).
-- **Layout**: two columns from 1024px (identity, then the aside, vertically centered against
+- **Layout**: two columns from 1024px (identity, then the aside aligned to the top of
   the identity column); below that the aside becomes a row above the name. The shell keeps the masked operations grid; no glow layer.
 - **Copy**: the value sentence states what the owner does, never what the page contains. One
   availability status only. The hero carries no recruiter summary, public-project cards,

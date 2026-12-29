@@ -46,17 +46,16 @@ test.describe('@deploy-verify Performance', () => {
     await skipIfEdgeProtectionBlocksRunner(request);
   });
 
-  test('metrics endpoint returns Prometheus-compatible text', async ({ request }, testInfo) => {
+  test('metrics endpoint rejects unauthenticated probes with 401 no-store', async ({
+    request,
+  }, testInfo) => {
     const response = await request.get('/metrics', {
       failOnStatusCode: false,
       headers: withProbeHeaders(),
     });
-    expect200OrSkipLocalRateLimit(response, '/metrics', testInfo);
-
-    const body = await response.text();
-    expect(body).toMatch(
-      /#\s*HELP|#\s*TYPE|http_requests_total|http_response_time|vitals_received/
-    );
+    skipIfLocalRateLimited(response, '/metrics', testInfo);
+    expect(response.status()).toBe(401);
+    expect(response.headers()['cache-control'] || '').toContain('no-store');
   });
 
   test('response indicates transfer/compression behavior in headers', async ({

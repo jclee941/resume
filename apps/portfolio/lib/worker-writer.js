@@ -38,6 +38,7 @@ const {
  * @property {string} [indexEnHtml]
  * @property {string} [indexJaHtml]
  * @property {Record<string,string>} [casePages]
+ * @property {string} [standaloneStyle]
  * @property {string} [resumeDataJson]
  * @property {string} [resumeDataEnJson]
  * @property {string} [resumeDataJaJson]
@@ -52,6 +53,8 @@ const {
  * @property {string} [ogImageEnBase64]
  * @property {string} [ogImageJaBase64]
  * @property {Record<string, unknown>} [securityHeaders]
+ * @property {Record<string, unknown>} [staticSecurityHeaders]
+ * @property {Record<string, unknown>} [socialSecurityHeaders]
  * @property {Record<string, unknown>} [metrics]
  * @property {Record<string, unknown>} [rateLimitConfig]
  * @property {string} [contentLastmod]
@@ -73,6 +76,7 @@ function buildWorkerCode(options) {
     indexEnHtml: options.indexEnHtml || options.indexHtml,
     indexJaHtml: options.indexJaHtml || options.indexHtml,
     casePages: options.casePages,
+    standaloneStyle: options.standaloneStyle || '',
     resumeDataJson: options.resumeDataJson || '{}',
     resumeDataEnJson: options.resumeDataEnJson || options.resumeDataJson || '{}',
     resumeDataJaJson: options.resumeDataJaJson || options.resumeDataJson || '{}',
@@ -87,6 +91,12 @@ function buildWorkerCode(options) {
     ogImageEnBase64: options.ogImageEnBase64 || options.ogImageBase64,
     ogImageJaBase64: options.ogImageJaBase64 || options.ogImageBase64,
     securityHeadersJson: JSON.stringify(options.securityHeaders, null, 2),
+    staticSecurityHeadersJson: options.staticSecurityHeaders
+      ? JSON.stringify(options.staticSecurityHeaders, null, 2)
+      : undefined,
+    socialSecurityHeadersJson: options.socialSecurityHeaders
+      ? JSON.stringify(options.socialSecurityHeaders, null, 2)
+      : undefined,
     metricsJson: JSON.stringify(options.metrics, null, 2),
     initHistogramBucketsStr: metricsModule.initHistogramBuckets.toString(),
     observeHistogramStr: metricsModule.observeHistogram.toString(),

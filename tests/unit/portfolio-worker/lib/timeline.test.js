@@ -54,9 +54,15 @@ describe('mergeCareerUiMeta()', () => {
       { company: 'C', period: '2026.07 ~ 現在' },
     ]);
     expect(out.map((item) => item.phase)).toEqual(['개발', '개발', '개발']);
-    expect(generateCareerTimeline([out[0]], 'ko')).toContain('>개발</span>');
-    expect(generateCareerTimeline([out[1]], 'en')).toContain('>Develop</span>');
-    expect(generateCareerTimeline([out[2]], 'ja')).toContain('>開発</span>');
+    const ko = generateCareerTimeline([out[0]], 'ko');
+    const en = generateCareerTimeline([out[1]], 'en');
+    const ja = generateCareerTimeline([out[2]], 'ja');
+    expect(ko).toContain('>개발</span>');
+    expect(en).toContain('>Develop</span>');
+    expect(ja).toContain('>開発</span>');
+    expect(ko).toContain('<time>2026.07 ~ <span class="timeline-date__word">현재</span></time>');
+    expect(en).toContain('<time>2026.07 ~ <span class="timeline-date__word">Present</span></time>');
+    expect(ja).toContain('<time>2026.07 ~ <span class="timeline-date__word">現在</span></time>');
   });
 
   test('non-array input yields an empty array', () => {

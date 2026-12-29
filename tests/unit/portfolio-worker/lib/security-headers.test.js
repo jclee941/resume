@@ -4,6 +4,7 @@
 
 const {
   generateSecurityHeaders,
+  generateStaticSecurityHeaders,
   getCacheHeaders,
   CACHE_STRATEGIES,
   CSP_NONCE_PLACEHOLDER,
@@ -96,7 +97,8 @@ describe('Security Headers Module', () => {
 
     test('portfolio restricts framing and excludes Google Identity scripts', () => {
       const headers = generateSecurityHeaders([]);
-      expect(headers['Content-Security-Policy']).toContain('frame-src https://grafana.jclee.me');
+      expect(headers['Content-Security-Policy']).toContain("frame-src 'none'");
+      expect(headers['Content-Security-Policy']).not.toContain('https://grafana.jclee.me');
       expect(headers['Content-Security-Policy']).not.toContain('https://accounts.google.com');
     });
 
@@ -149,11 +151,30 @@ describe('Security Headers Module', () => {
       expect(headers['Content-Security-Policy']).not.toContain('require-trusted-types-for');
     });
 
-    test('monitors cross-origin isolation via report-only COEP/COOP, never enforced', () => {
+    test('monitors cross-origin embedder isolation via report-only COEP without duplicating enforced COOP', () => {
       const headers = generateSecurityHeaders([]);
       expect(headers['Cross-Origin-Embedder-Policy-Report-Only']).toContain('require-corp');
-      // Enforced COEP would break GTM / Cloudflare Insights / Grafana iframe.
+      // Enforced COEP would break GTM / Cloudflare Insights embeds.
       expect(headers['Cross-Origin-Embedder-Policy']).toBeUndefined();
+      // COOP is already enforced as same-origin; avoid redundant report-only duplication.
+      expect(headers['Cross-Origin-Opener-Policy-Report-Only']).toBeUndefined();
+    });
+  });
+
+  describe('generateStaticSecurityHeaders', () => {
+    test('returns clean baseline headers without HTML CSP or Permissions-Policy bloat', () => {
+      const headers = generateStaticSecurityHeaders();
+      expect(headers['Strict-Transport-Security']).toContain('max-age=63072000');
+      expect(headers['X-Content-Type-Options']).toBe('nosniff');
+      expect(headers['X-Frame-Options']).toBe('DENY');
+      expect(headers['Cross-Origin-Resource-Policy']).toBe('same-origin');
+      expect(headers['Content-Security-Policy']).toBeUndefined();
+      expect(headers['Permissions-Policy']).toBeUndefined();
+    });
+
+    test('supports cross-origin CORP for public social preview images', () => {
+      const headers = generateStaticSecurityHeaders({ corp: 'cross-origin' });
+      expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin');
     });
   });
 

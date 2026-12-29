@@ -47,7 +47,7 @@ func masterPersonalName(file string) string {
 }
 
 // ownerMetadataArgs returns the pandoc arguments that carry the resume owner's
-// name: the PDF author metadata and the page-header macro used by
+// name: the PDF author and title metadata plus the page-header macro used by
 // resume-style.tex.
 func ownerMetadataArgs(language string) []string {
 	headerName := masterPersonalName(masterResumeKoFile)
@@ -55,14 +55,24 @@ func ownerMetadataArgs(language string) []string {
 	if authorName == "" {
 		authorName = headerName
 	}
+	titleSuffix := "Security Engineer 이력서"
 	switch language {
 	case "en-US":
 		headerName = authorName
+		titleSuffix = "Security Engineer Resume"
 	case "ja-JP":
 		headerName = masterPersonalName(masterResumeJaFile)
+		titleSuffix = "職務経歴書"
+	}
+	titleMeta := strings.TrimSpace(headerName)
+	if titleMeta != "" {
+		titleMeta += " - " + titleSuffix
+	} else {
+		titleMeta = titleSuffix
 	}
 	return []string{
 		"--metadata", "author=" + authorName,
+		"-V", "title-meta=" + latexSpecials.Replace(titleMeta),
 		"-V", `header-includes=\def` + ownerNameLaTeXMacro + `{` + latexSpecials.Replace(headerName) + `}`,
 	}
 }

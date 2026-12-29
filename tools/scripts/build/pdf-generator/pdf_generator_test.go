@@ -121,3 +121,47 @@ func TestVariantsSelectKnownLayoutProfiles(t *testing.T) {
 		}
 	}
 }
+
+func TestNotoSansCJKUsesNotoSansLatinAndSetsTitleMeta(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		profileName string
+		font        string
+		titleSuffix string
+	}{
+		{defaultPDFLayoutProfile, fontNotoSans, "Security Engineer 이력서"},
+		{englishPDFLayoutProfile, fontNotoSans, "Security Engineer Resume"},
+		{japanesePDFLayoutProfile, "Noto Sans CJK JP", "職務経歴書"},
+	}
+
+	for _, tc := range cases {
+		profile, err := layoutProfileByName(tc.profileName)
+		if err != nil {
+			t.Fatalf("resolve layout profile %s: %v", tc.profileName, err)
+		}
+		args := strings.Join(pandocPDFArgsForProfile("resume.md", "resume.pdf", tc.font, profile), "\x00")
+		for _, want := range []string{
+			"mainfont=Noto Sans",
+			"sansfont=Noto Sans",
+			"CJKmainfont=" + tc.font,
+			"title-meta=",
+			tc.titleSuffix,
+		} {
+			if !strings.Contains(args, want) {
+				t.Fatalf("%s: pandoc arguments missing %q: %v", tc.profileName, want, args)
+			}
+		}
+	}
+}
+
+func TestLaTeXSpecialsEscapesTitleMeta(t *testing.T) {
+	t.Parallel()
+
+	escaped := latexSpecials.Replace(`A & B_C % # $ { } \`)
+	for _, want := range []string{`\&`, `\_`, `\%`, `\#`, `\$`, `\{`, `\}`, `\textbackslash{}`} {
+		if !strings.Contains(escaped, want) {
+			t.Fatalf("latexSpecials output %q missing %q", escaped, want)
+		}
+	}
+}

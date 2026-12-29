@@ -57,7 +57,7 @@ function generateSecurityHeaders(styleHashes, options = {}) {
     "font-src 'self'",
     "manifest-src 'self'",
     "worker-src 'self'",
-    'frame-src https://grafana.jclee.me',
+    "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -78,12 +78,11 @@ function generateSecurityHeaders(styleHashes, options = {}) {
     'Content-Security-Policy-Report-Only': cspReportOnly,
     // Modern reporting collector (replaces the deprecated Report-To header).
     'Reporting-Endpoints': 'csp="/api/csp-violation"',
-    // Cross-origin isolation is MONITORED, not enforced: the page embeds GTM,
-    // Cloudflare Insights and an owned Grafana iframe and needs no
-    // cross-origin-isolated APIs (SharedArrayBuffer/threaded WASM). Enforcing
-    // COEP would break those embeds for zero functional gain.
+    // Cross-origin isolation is MONITORED, not enforced: the page embeds GTM
+    // and Cloudflare Insights and needs no cross-origin-isolated APIs
+    // (SharedArrayBuffer/threaded WASM). Enforcing COEP would break those
+    // embeds for zero functional gain. COOP is already enforced below.
     'Cross-Origin-Embedder-Policy-Report-Only': 'require-corp; report-to="csp"',
-    'Cross-Origin-Opener-Policy-Report-Only': 'same-origin; report-to="csp"',
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
@@ -100,6 +99,23 @@ function generateSecurityHeaders(styleHashes, options = {}) {
 }
 
 /**
+ * Minimal security headers for non-HTML responses (JSON, JS, text, images, PDFs, redirects).
+ * Avoids attaching HTML-only CSP style hashes, Trusted Types, COEP/COOP, and Permissions-Policy
+ * to binary or data responses, and lets public social previews opt into cross-origin CORP.
+ * @param {{ corp?: 'same-origin' | 'cross-origin' }} [options]
+ */
+function generateStaticSecurityHeaders(options = {}) {
+  return {
+    'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'X-Permitted-Cross-Domain-Policies': 'none',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Cross-Origin-Resource-Policy': options.corp || 'same-origin',
+  };
+}
+
+/**
  * Get cache headers for specific resource type
  * @param {string} resourceType - Type of resource (HTML, STATIC, DOCUMENT, API, SW)
  * @returns {{ 'Cache-Control': string }} Cache headers object
@@ -111,6 +127,7 @@ function getCacheHeaders(resourceType) {
 
 module.exports = {
   generateSecurityHeaders,
+  generateStaticSecurityHeaders,
   getCacheHeaders,
   CACHE_STRATEGIES,
   CSP_NONCE_PLACEHOLDER,

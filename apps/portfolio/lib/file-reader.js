@@ -160,11 +160,12 @@ async function bundleMainScript(baseDir, defines = {}) {
 /**
  * Bundle CSS with esbuild.
  * @param {string} baseDir - Portfolio worker directory.
+ * @param {string} [entryFile='main.css'] - Stylesheet entry filename under src/styles/.
  * @returns {Promise<string>} Minified CSS bundle.
  */
-async function bundleCss(baseDir) {
+async function bundleCss(baseDir, entryFile = 'main.css') {
   const cssBundleResult = await esbuild.build({
-    entryPoints: [path.join(baseDir, 'src', 'styles', 'main.css')],
+    entryPoints: [path.join(baseDir, 'src', 'styles', entryFile)],
     bundle: true,
     minify: true,
     write: false,
@@ -196,6 +197,7 @@ async function bundleCss(baseDir) {
  * @property {Buffer} [resumeJaPdfBuffer]
  * @property {string} mainJs
  * @property {string} cssContent
+ * @property {string} standaloneCssContent
  */
 
 /**
@@ -226,12 +228,16 @@ async function readBuildInputs({ baseDir, logger }) {
   const mainJs = await bundleMainScript(baseDir, skillRadarDefine);
 
   logger.log('📦 Bundling CSS...');
-  const cssContent = await bundleCss(baseDir);
+  const [cssContent, standaloneCssContent] = await Promise.all([
+    bundleCss(baseDir, 'main.css'),
+    bundleCss(baseDir, 'standalone.css'),
+  ]);
 
   return /** @type {BuildInputs} */ ({
     ...fileContents,
     mainJs,
     cssContent,
+    standaloneCssContent,
   });
 }
 
