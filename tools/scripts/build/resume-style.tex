@@ -15,6 +15,11 @@
 % Pandoc defines the page-header name via header-includes (see owner.go).
 \providecommand{\ResumeOwnerName}{}
 
+% Render ASCII hyphens with Noto Sans so Noto Sans CJK's ToUnicode CMap does
+% not emit U+2011 in extracted PDF text while keeping native CJK kerning.
+\newfontfamily\ResumeLatinHyphen{Noto Sans}
+\newcommand{\ResumeAsciiHyphen}{{\ResumeLatinHyphen\char45}}
+
 \definecolor{ResumeSlate}{HTML}{1B2430}
 \definecolor{ResumeText}{HTML}{2B3540}
 \definecolor{ResumeMuted}{HTML}{5E6873}

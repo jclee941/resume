@@ -110,6 +110,32 @@ function Pandoc(doc)
     local source = assert(io.open(path, 'r'))
     local summary = pandoc.read(source:read('*a'), 'markdown')
     source:close()
+    summary = summary:walk({
+      Inlines = function(inlines)
+        local out = {}
+        for _, el in ipairs(inlines) do
+          if el.t == 'Str' and el.text:find('-', 1, true) then
+            local pos = 1
+            local text = el.text
+            while pos <= #text do
+              local found = text:find('-', pos, true)
+              if not found then
+                table.insert(out, pandoc.Str(text:sub(pos)))
+                break
+              end
+              if found > pos then
+                table.insert(out, pandoc.Str(text:sub(pos, found - 1)))
+              end
+              table.insert(out, pandoc.RawInline('latex', '\\ResumeAsciiHyphen{}'))
+              pos = found + 1
+            end
+          else
+            table.insert(out, el)
+          end
+        end
+        return out
+      end,
+    })
     contactSegments = extractContactSegments(summary.blocks)
     assert(contactSegments and #contactSegments > 0, 'Missing public summary contacts')
     while blocks[contactIdx + 2] do
