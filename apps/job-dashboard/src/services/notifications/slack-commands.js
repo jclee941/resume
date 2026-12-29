@@ -6,6 +6,7 @@ import {
 import { completeRememberMfa } from '../remember/remember-mfa.js';
 import { refreshRememberSession } from '../remember/remember-session.js';
 import { respondToSlackResponseUrl, sendSlackNotification } from './delivery.js';
+import { escapeSlackMrkdwn } from './formatters.js';
 
 export const SLACK_MFA_PUSHBULLET_TIMEOUT_MS = 15_000;
 
@@ -248,20 +249,34 @@ export async function handleStatusCommand(service, payload = {}) {
         SELECT
           COUNT(*) as total,
           SUM(CASE WHEN status = 'applied' THEN 1 ELSE 0 END) as applied,
-          SUM(CASE WHEN status = 'awaiting_approval' THEN 1 ELSE 0 END) as pending,
           SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed
         FROM applications
         WHERE date(applied_at) = date(?)
+           OR (status = 'failed' AND date(updated_at) = date(?))
       `
     )
-      .bind(today)
+      .bind(today, today)
       .first();
+
+    let pendingCount = Number(stats?.pending ?? 0);
+    try {
+      const pendingRow = await service.env.JOB_DB.prepare(
+        'SELECT COUNT(*) as count FROM approval_requests WHERE status = ?'
+      )
+        .bind('pending')
+        .first();
+      if (pendingRow && (pendingRow.count !== undefined || pendingRow.pending !== undefined)) {
+        pendingCount = Number(pendingRow.count ?? pendingRow.pending ?? 0);
+      }
+    } catch {
+      // Fall back to stats.pending when approval_requests is unavailable in legacy tests.
+    }
 
     const text =
       `📊 *Today's Applications (${today})*\n\n` +
       `*Total:* ${stats?.total || 0}\n` +
       `*Applied:* ${stats?.applied || 0}\n` +
-      `*Pending Approval:* ${stats?.pending || 0}\n` +
+      `*Pending Approval:* ${pendingCount}\n` +
       `*Failed:* ${stats?.failed || 0}`;
 
     return replyToCommand(service, payload, text);
@@ -425,7 +440,7 @@ export async function handlePendingCommand(service, payload = {}) {
     }
     const lines = rows.map(
       (row) =>
-        `• \`${row.id}\` — ${row.company} / ${row.job_title} (${row.platform}, ${row.match_score}점)`
+        `• \`${escapeSlackMrkdwn(String(row.id ?? ''))}\` — ${escapeSlackMrkdwn(String(row.company ?? ''))} / ${escapeSlackMrkdwn(String(row.job_title ?? ''))} (${escapeSlackMrkdwn(String(row.platform ?? ''))}, ${row.match_score}점)`
     );
     return replyToCommand(
       service,

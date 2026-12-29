@@ -54,6 +54,8 @@ describe('ops workflows against the schema.sql database', () => {
   let buildHealthFailureMessage;
   let QueueWorkflowDispatcher;
   let recordSyncHistory;
+  let notifyResumeSyncOutcome;
+  let logWorkflowStep;
 
   beforeAll(async () => {
     jest.unstable_mockModule(
@@ -76,6 +78,10 @@ describe('ops workflows against the schema.sql database', () => {
       path.join(src, 'workflows/health-check/notifications.js')
     ));
     ({ recordSyncHistory } = await import(path.join(src, 'workflows/resume-sync-steps.js')));
+    ({ notifyResumeSyncOutcome } = await import(
+      path.join(src, 'workflows/resume-sync-notifications.js')
+    ));
+    ({ logWorkflowStep } = await import(path.join(src, 'workflows/application/database.js')));
     ({ QueueWorkflowDispatcher } = await import(
       path.join(src, 'queues/queue-workflow-dispatcher.js')
     ));
@@ -288,5 +294,115 @@ describe('ops workflows against the schema.sql database', () => {
     expect(create).toHaveBeenCalledWith({
       params: { jobResultsMaxAge: 14, dryRun: true, source: 'queue' },
     });
+  });
+
+  test('cleanup expires stale pending approval_requests while keeping recent and decided rows intact', async () => {
+    const db = createD1();
+    db.database
+      .prepare(
+        `INSERT INTO application_workflows (id, status, trigger_type, started_at, data)
+         VALUES ('wf-clean', 'completed', 'cron-auto-apply', datetime('now'), '{}')`
+      )
+      .run();
+    const insertReq = db.database.prepare(
+      `INSERT INTO approval_requests (
+        id, workflow_id, job_id, job_title, company, platform, match_score, status, created_at
+      ) VALUES (?, 'wf-clean', ?, 'Sec', 'Acme', 'wanted', 85, ?, datetime('now', ?))`
+    );
+    insertReq.run('req-old-pending', 'job-1', 'pending', '-20 days');
+    insertReq.run('req-new-pending', 'job-2', 'pending', '-2 days');
+    insertReq.run('req-old-rejected', 'job-3', 'rejected', '-20 days');
+
+    const dryResult = await new CleanupWorkflow({}, cleanupEnv(db)).run(
+      { payload: { pendingApprovalsMaxAge: 14, dryRun: true } },
+      step
+    );
+    expect(dryResult.expiredApprovals).toBe(0);
+    expect(
+      db.database.prepare("SELECT status FROM approval_requests WHERE id = 'req-old-pending'").get()
+        .status
+    ).toBe('pending');
+
+    const liveResult = await new CleanupWorkflow({}, cleanupEnv(db)).run(
+      { payload: { pendingApprovalsMaxAge: 14, dryRun: false } },
+      step
+    );
+    expect(liveResult.expiredApprovals).toBe(1);
+    expect(
+      db.database.prepare('SELECT id, status, reviewed_by FROM approval_requests ORDER BY id').all()
+    ).toEqual([
+      { id: 'req-new-pending', status: 'pending', reviewed_by: null },
+      { id: 'req-old-pending', status: 'expired', reviewed_by: 'cleanup' },
+      { id: 'req-old-rejected', status: 'rejected', reviewed_by: null },
+    ]);
+  });
+
+  test('logWorkflowStep upserts deterministically so workflow replay never inserts duplicate rows', async () => {
+    const db = createD1();
+    db.database
+      .prepare(
+        `INSERT INTO application_workflows (id, status, trigger_type, started_at, data)
+         VALUES ('wf-replay', 'running', 'cron-auto-apply', datetime('now'), '{}')`
+      )
+      .run();
+
+    await logWorkflowStep({ env: { JOB_DB: db } }, 'wf-replay', 'score-jobs', 'completed', {
+      count: 10,
+    });
+    await logWorkflowStep({ env: { JOB_DB: db } }, 'wf-replay', 'score-jobs', 'completed', {
+      count: 12,
+    });
+
+    expect(
+      db.database
+        .prepare('SELECT id, step_name, status, details FROM workflow_logs WHERE workflow_id = ?')
+        .all('wf-replay')
+    ).toEqual([
+      {
+        id: 'wf-replay-score-jobs',
+        step_name: 'score-jobs',
+        status: 'completed',
+        details: '{"count":12}',
+      },
+    ]);
+  });
+
+  test('notifyResumeSyncOutcome surfaces Slack HTTP 401 failures and defers rate_limited instead of silently returning notified', async () => {
+    const unconfigured = await notifyResumeSyncOutcome(
+      {},
+      { resumeId: 'master', dryRun: false, results: { wanted: { success: true } } }
+    );
+    expect(unconfigured).toEqual({ notified: false, reason: 'not_configured' });
+
+    const kv = { get: async () => null, put: async () => {} };
+    const originalFetch = globalThis.fetch;
+    let fetchCalls = 0;
+    globalThis.fetch = async () => {
+      fetchCalls += 1;
+      return new Response('invalid_auth', { status: 401 });
+    };
+    try {
+      await expect(
+        notifyResumeSyncOutcome(
+          { SLACK_BOT_TOKEN: 'xoxb-bad', SLACK_CHANNEL_ID: 'C123', SESSIONS: kv },
+          { resumeId: 'master', dryRun: false, results: { wanted: { success: true } } }
+        )
+      ).rejects.toThrow(/http_error.*invalid_auth/);
+      expect(fetchCalls).toBe(1);
+
+      globalThis.fetch = async () =>
+        new Response('ratelimited', { status: 429, headers: { 'Retry-After': '30' } });
+      const rateLimited = await notifyResumeSyncOutcome(
+        { SLACK_BOT_TOKEN: 'xoxb-ok', SLACK_CHANNEL_ID: 'C123', SESSIONS: kv },
+        { resumeId: 'master', dryRun: false, results: { wanted: { success: true } } }
+      );
+      expect(rateLimited).toEqual({
+        notified: false,
+        reason: 'rate_limited',
+        waitTime: 30_000,
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

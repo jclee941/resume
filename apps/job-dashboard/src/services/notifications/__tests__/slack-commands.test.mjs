@@ -1,6 +1,7 @@
 import { afterEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { createSqliteD1 } from '../../application-history/__tests__/history-test-kit.js';
 import { SlackWebhookHandler } from '../../../handlers/slack-webhook-handler.js';
 import { respondToSlackResponseUrl, sendSlackNotification } from '../delivery.js';
 import {
@@ -157,6 +158,89 @@ describe('Slack interactions and commands', () => {
     const body = JSON.parse(fetchMock.mock.calls[0].arguments[1].body);
     assert.match(body.text, /\*Total:\* 2/);
     assert.match(body.text, /\*Pending Approval:\* 1/);
+  });
+
+  it('counts real pending approval_requests and today failed applications in /status against SQLite', async () => {
+    const fetchMock = mock.fn(async () => new Response('ok', { status: 200 }));
+    globalThis.fetch = fetchMock;
+    const db = createSqliteD1();
+    const today = new Date().toISOString().slice(0, 10);
+    db.sqlite
+      .prepare(
+        `INSERT INTO application_workflows (id, status, trigger_type, started_at, data)
+         VALUES ('wf-status', 'completed', 'cron-auto-apply', ?, '{}')`
+      )
+      .run(`${today}T00:00:00.000Z`);
+    db.sqlite
+      .prepare(
+        `INSERT INTO applications (id, source, position, company, status, applied_at, created_at, updated_at)
+         VALUES ('app-1', 'wanted', 'Sec', 'CorpA', 'applied', ?, ?, ?)`
+      )
+      .run(`${today}T01:00:00.000Z`, `${today}T01:00:00.000Z`, `${today}T01:00:00.000Z`);
+    db.sqlite
+      .prepare(
+        `INSERT INTO applications (id, source, position, company, status, applied_at, created_at, updated_at)
+         VALUES ('app-2', 'jobkorea', 'Sec', 'CorpB', 'failed', NULL, ?, ?)`
+      )
+      .run(`${today}T02:00:00.000Z`, `${today}T02:00:00.000Z`);
+    for (const id of ['req-1', 'req-2', 'req-3']) {
+      db.sqlite
+        .prepare(
+          `INSERT INTO approval_requests (id, workflow_id, job_id, job_title, company, platform, match_score, status)
+           VALUES (?, 'wf-status', ?, 'Sec', 'Corp', 'wanted', 85, 'pending')`
+        )
+        .run(id, id);
+    }
+
+    await handleSlackCommand(
+      {
+        env: { JOB_DB: db, SESSIONS: { put: async () => {} } },
+        rateLimiter: { checkLimit: async () => ({ allowed: true }), consume: async () => {} },
+      },
+      '/status',
+      [],
+      { response_url: 'https://hooks.slack.com/commands/placeholder/test' }
+    );
+
+    const body = JSON.parse(fetchMock.mock.calls[0].arguments[1].body);
+    assert.match(body.text, /\*Total:\* 2/);
+    assert.match(body.text, /\*Applied:\* 1/);
+    assert.match(body.text, /\*Pending Approval:\* 3/);
+    assert.match(body.text, /\*Failed:\* 1/);
+  });
+
+  it('escapes Slack mrkdwn tokens in /pending output for external postings', async () => {
+    const fetchMock = mock.fn(async () => new Response('ok', { status: 200 }));
+    globalThis.fetch = fetchMock;
+    const db = createSqliteD1();
+    db.sqlite
+      .prepare(
+        `INSERT INTO application_workflows (id, status, trigger_type, started_at, data)
+         VALUES ('wf-esc', 'completed', 'cron-auto-apply', '2026-10-15T00:00:00Z', '{}')`
+      )
+      .run();
+    db.sqlite
+      .prepare(
+        `INSERT INTO approval_requests (id, workflow_id, job_id, job_title, company, platform, match_score, status)
+         VALUES ('req-esc', 'wf-esc', 'job-1', '<https://evil.example|Click> & <!channel>', 'Corp <A&B>', 'wanted', 90, 'pending')`
+      )
+      .run();
+
+    await handleSlackCommand(
+      {
+        env: { JOB_DB: db, SESSIONS: { put: async () => {} } },
+        rateLimiter: { checkLimit: async () => ({ allowed: true }), consume: async () => {} },
+      },
+      '/pending',
+      [],
+      { response_url: 'https://hooks.slack.com/commands/placeholder/test' }
+    );
+
+    const body = JSON.parse(fetchMock.mock.calls[0].arguments[1].body);
+    assert.equal(body.text.includes('<!channel>'), false);
+    assert.equal(body.text.includes('<https://evil.example|Click>'), false);
+    assert.match(body.text, /Corp &lt;A&amp;B&gt;/);
+    assert.match(body.text, /&lt;!channel&gt;/);
   });
 });
 

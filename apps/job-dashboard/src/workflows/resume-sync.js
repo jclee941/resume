@@ -7,6 +7,7 @@ import { mintJobKoreaSession } from '../handlers/jobkorea/mint-session.js';
 import { getMasterResumeRecord } from './resume-sync-data.js';
 import { recordSyncHistory } from './resume-sync-steps.js';
 import { notifyResumeSyncOutcome } from './resume-sync-notifications.js';
+import { runRateLimitedNotificationStep } from './application/workflow-notifications.js';
 
 /**
  * @typedef {import('./resume-sync-data.js').ResumeSyncEnv
@@ -94,7 +95,8 @@ export class ResumeSyncWorkflow extends WorkflowEntrypoint {
           dryRun,
         })
     );
-    await step.do(
+    await runRateLimitedNotificationStep(
+      step,
       'notify-completion',
       { retries: { limit: 2, delay: '10 seconds' }, timeout: '30 seconds' },
       () => notifyResumeSyncOutcome(this.env, { resumeId, dryRun, results })

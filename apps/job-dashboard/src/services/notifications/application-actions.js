@@ -127,6 +127,26 @@ async function recordDecision(service, id, decision) {
 }
 
 /**
+ * Builds a deterministic Cloudflare Workflow instance ID (<= 90 chars) for Slack approvals.
+ * Preserves readable IDs when short and appends a SHA-256 suffix when truncating so long IDs
+ * cannot collide onto the same workflow instance.
+ * @param {string} applicationId
+ * @returns {Promise<string>}
+ */
+async function buildSlackApproveWorkflowId(applicationId) {
+  const sanitized = applicationId.replace(/[^a-zA-Z0-9_-]/g, '-');
+  if (sanitized.length <= 75) {
+    return `slack-approve-${sanitized}`;
+  }
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(applicationId));
+  const hash = Array.from(new Uint8Array(digest))
+    .slice(0, 6)
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+  return `slack-approve-${sanitized.slice(0, 62)}-${hash}`;
+}
+
+/**
  * @param {ActionService} service
  * @param {string} applicationId
  * @param {ActionContext} [context]
@@ -191,7 +211,7 @@ export async function approveApplication(service, applicationId, context = {}) {
             ? { sourceRecordId: meta.sourceRecordId }
             : {}),
         };
-        const workflowId = `slack-approve-${applicationId.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 75)}`;
+        const workflowId = await buildSlackApproveWorkflowId(applicationId);
         /** @type {{ id: string }} */
         let instance;
         try {

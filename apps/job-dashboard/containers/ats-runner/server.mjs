@@ -14,6 +14,8 @@ import { leverAdapter } from './adapters/lever.mjs';
 
 const PORT = Number(process.env.PORT || 8080);
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
+const BROWSER_OP_TIMEOUT_MS = 120_000;
+const BROWSER_CLOSE_TIMEOUT_MS = 5_000;
 const DEFAULT_UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -248,14 +250,51 @@ function getOffAllowlistUrl(platform, page, navState, { ignoreNonHttp = false } 
 }
 
 /**
+ * Closes a Playwright browser within a bounded timeout and SIGKILLs a hung Chromium child
+ * so a frozen CDP session can never permanently wedge `withContainerSlot`.
+ * @param {import('playwright').Browser} browser
+ * @returns {Promise<void>}
+ */
+async function forceCloseBrowser(browser) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let closeTimer;
+  try {
+    await Promise.race([
+      browser.close().catch(() => {}),
+      new Promise((resolve) => {
+        closeTimer = setTimeout(() => {
+          try {
+            const proc =
+              typeof (/** @type {any} */ (browser).process) === 'function'
+                ? /** @type {any} */ (browser).process()
+                : null;
+            if (proc && typeof proc.kill === 'function') proc.kill('SIGKILL');
+          } catch {
+            // best-effort process kill
+          }
+          resolve(undefined);
+        }, BROWSER_CLOSE_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    clearTimeout(closeTimer);
+  }
+}
+
+/**
  * @param {string} platform
  * @param {string} sessionId
  * @param {unknown} cookies
- * @param {(page: import('playwright').Page, navState: { getBlockedOffAllowlistUrl(): string | null; proxyUsed: boolean }) => Promise<Record<string, unknown>>} fn
+ * @param {(page: import('playwright').Page, navState: { getBlockedOffAllowlistUrl(): string | null; proxyUsed: boolean; isAborted(): boolean }) => Promise<Record<string, unknown>>} fn
+ * @param {{ isAborted?: () => boolean }} [options]
  * @returns {Promise<Record<string, unknown>>}
  */
-async function withBrowserPage(platform, sessionId, cookies, fn) {
+async function withBrowserPage(platform, sessionId, cookies, fn, options = {}) {
+  const isAborted = options.isAborted ?? (() => false);
   return withContainerSlot(async () => {
+    if (isAborted()) {
+      throw new HttpError(499, 'Client disconnected before ATS browser launch');
+    }
     const proxy = buildIproyalProxy(process.env, sessionId);
     const proxyUsed = Boolean(proxy);
     const browser = await chromium.launch({
@@ -314,21 +353,40 @@ async function withBrowserPage(platform, sessionId, cookies, fn) {
         }
         return route.continue();
       });
-      return await fn(page, {
-        getBlockedOffAllowlistUrl: () => blockedOffAllowlistUrl,
-        proxyUsed,
-      });
+      /** @type {ReturnType<typeof setTimeout> | undefined} */
+      let opTimer;
+      try {
+        const timeoutPromise = new Promise((_resolve, reject) => {
+          opTimer = setTimeout(() => {
+            void forceCloseBrowser(browser);
+            reject(
+              new HttpError(504, `ATS browser operation timed out after ${BROWSER_OP_TIMEOUT_MS}ms`)
+            );
+          }, BROWSER_OP_TIMEOUT_MS);
+        });
+        return await Promise.race([
+          fn(page, {
+            getBlockedOffAllowlistUrl: () => blockedOffAllowlistUrl,
+            proxyUsed,
+            isAborted,
+          }),
+          timeoutPromise,
+        ]);
+      } finally {
+        clearTimeout(opTimer);
+      }
     } finally {
-      await browser.close().catch(() => {});
+      await forceCloseBrowser(browser);
     }
   });
 }
 
 /**
  * @param {Record<string, unknown>} body
+ * @param {{ isAborted?: () => boolean }} [options]
  * @returns {Promise<Record<string, unknown>>}
  */
-async function handleInspectForm(body) {
+async function handleInspectForm(body, options = {}) {
   const platform = String(body.platform || '')
     .trim()
     .toLowerCase();
@@ -405,7 +463,8 @@ async function handleInspectForm(body) {
         formSchema,
         proxyUsed: navState.proxyUsed,
       };
-    }
+    },
+    options
   );
 
   return { status: 200, payload: result };
@@ -413,9 +472,10 @@ async function handleInspectForm(body) {
 
 /**
  * @param {Record<string, unknown>} body
+ * @param {{ isAborted?: () => boolean }} [options]
  * @returns {Promise<Record<string, unknown>>}
  */
-async function handleSubmit(body) {
+async function handleSubmit(body, options = {}) {
   const platform = String(body.platform || '')
     .trim()
     .toLowerCase();
@@ -618,6 +678,17 @@ async function handleSubmit(body) {
           };
         }
 
+        if (navState.isAborted()) {
+          return {
+            success: false,
+            requiresBrowserAutomation: true,
+            networkWrite: false,
+            filledFieldsCount: fillOutcome.filledFieldsCount,
+            finalUrl: page.url(),
+            error: 'Client disconnected before submit click',
+          };
+        }
+
         await page.locator(submitSelector).first().click({ timeout: 10_000 });
         await page.waitForTimeout(3_000);
         const postSubmitGate = await detectAntiBotGate(page);
@@ -653,7 +724,8 @@ async function handleSubmit(body) {
           filledFieldsCount: fillOutcome.filledFieldsCount,
           fileUploaded: fillOutcome.fileUploaded,
         };
-      }
+      },
+      options
     );
 
     return { status: 200, payload: result };
@@ -677,21 +749,31 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  let clientAborted = false;
+  req.on('aborted', () => {
+    clientAborted = true;
+  });
+  res.on('close', () => {
+    if (!res.writableEnded) clientAborted = true;
+  });
+  const isAborted = () => clientAborted || res.destroyed;
+
   try {
     if (req.method === 'POST' && url.pathname === '/ats/inspect-form') {
       const body = await readJsonBody(req);
-      const { status, payload } = await handleInspectForm(body);
-      sendJson(res, status, payload);
+      const { status, payload } = await handleInspectForm(body, { isAborted });
+      if (!isAborted()) sendJson(res, status, payload);
       return;
     }
     if (req.method === 'POST' && url.pathname === '/ats/submit') {
       const body = await readJsonBody(req);
-      const { status, payload } = await handleSubmit(body);
-      sendJson(res, status, payload);
+      const { status, payload } = await handleSubmit(body, { isAborted });
+      if (!isAborted()) sendJson(res, status, payload);
       return;
     }
     sendJson(res, 404, { ok: false, error: 'Not found' });
   } catch (error) {
+    if (isAborted()) return;
     if (error instanceof HttpError) {
       sendJson(res, error.status, { ok: false, error: error.message });
       return;

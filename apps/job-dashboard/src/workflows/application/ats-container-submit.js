@@ -36,6 +36,8 @@ import { EXTERNAL_ATS_PLATFORMS } from './platforms.js';
  */
 
 const CONTAINER_POOL_SIZE = 2;
+const CONTAINER_CALL_TIMEOUT_MS = 150_000;
+const CONTAINER_HEALTH_TIMEOUT_MS = 25_000;
 
 /** @type {Record<string, string[]>} */
 const PLATFORM_ALLOWED_HOSTS = {
@@ -108,6 +110,9 @@ async function callContainer(env, poolKey, pathname, payload) {
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(payload),
+    ...(typeof AbortSignal?.timeout === 'function'
+      ? { signal: AbortSignal.timeout(CONTAINER_CALL_TIMEOUT_MS) }
+      : {}),
   });
   const data = await parseJsonObject(response);
   if (!response.ok) {
@@ -261,6 +266,22 @@ export async function submitViaAtsContainer(
         { language: isKorean ? 'ko' : 'en' }
       )
     : null;
+  const hasRequiredFileUpload =
+    Array.isArray(formSchema.fields) &&
+    formSchema.fields.some((field) => field.type === 'file' && field.required === true);
+  if (hasRequiredFileUpload && !resumeFile) {
+    return {
+      success: false,
+      platform,
+      requiresBrowserAutomation: true,
+      networkWrite: false,
+      targetUrl,
+      finalUrl: String(formSchema.finalUrl || targetUrl),
+      coverLetter: fillPlan.coverLetter || coverLetter,
+      draftAnswers: fillPlan.answers,
+      error: 'Manual review required: master resume PDF attachment is unavailable in content_files',
+    };
+  }
 
   const submit = await callContainer(env, poolKey, '/ats/submit', {
     platform,
@@ -315,7 +336,12 @@ export async function checkAtsContainerHealth(env) {
   try {
     const runner = /** @type {AtsRunnerNamespace} */ (safeEnv.ATS_RUNNER);
     const stub = runner.get(runner.idFromName('ats-runner-0'));
-    const response = await stub.fetch('http://container/healthz', { method: 'GET' });
+    const response = await stub.fetch('http://container/healthz', {
+      method: 'GET',
+      ...(typeof AbortSignal?.timeout === 'function'
+        ? { signal: AbortSignal.timeout(CONTAINER_HEALTH_TIMEOUT_MS) }
+        : {}),
+    });
     const latencyMs = Date.now() - startedAt;
     const data = await parseJsonObject(response);
     const proxyConfigured = data.proxyConfigured === true;

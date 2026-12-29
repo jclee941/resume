@@ -28,7 +28,8 @@ export async function getAutoApplyStatus(env) {
     const todayCount = await getTodayApplicationCount(env);
     /** @type {Record<string, Record<string, unknown>>} */
     const platformStatus = {};
-    const pendingApprovals = await getPendingApprovalCount(env);
+    const pending = await getPendingApprovals(env);
+    const pendingApprovals = pending.total;
     const atsContainerBound = Boolean(env.ATS_RUNNER);
     const atsTokenConfigured =
       typeof env.ATS_RUNNER_TOKEN === 'string' && Boolean(env.ATS_RUNNER_TOKEN.trim());
@@ -46,6 +47,9 @@ export async function getAutoApplyStatus(env) {
     }
 
     for (const platform of EXTERNAL_ATS_PLATFORMS) {
+      const platformPending = pending.byPlatform
+        ? (pending.byPlatform.get(platform) ?? 0)
+        : pendingApprovals;
       if (atsContainerReady) {
         const count = await getTodayApplicationCount(env, platform);
         platformStatus[platform] = {
@@ -53,7 +57,7 @@ export async function getAutoApplyStatus(env) {
           mode: 'container-ats',
           submissions: 'approval-gated',
           containerReady: true,
-          pendingApprovals,
+          pendingApprovals: platformPending,
         };
       } else {
         platformStatus[platform] = {
@@ -61,7 +65,7 @@ export async function getAutoApplyStatus(env) {
           mode: 'dry-run',
           redacted: true,
           submissions: 'disabled',
-          pendingApprovals,
+          pendingApprovals: platformPending,
         };
       }
     }
@@ -109,25 +113,87 @@ export async function getAutoApplyStatus(env) {
  */
 async function hasPlatformSession(env, platform) {
   try {
-    return Boolean(await readPlatformSession(env, platform));
+    if (await readPlatformSession(env, platform)) return true;
+    // JobKorea logs in inside Browser Rendering using device-trust cookies stored under auth:jobkorea-trust.
+    if (platform === 'jobkorea') {
+      return Boolean(await readPlatformSession(env, 'jobkorea-trust'));
+    }
+    return false;
   } catch {
     return false;
   }
 }
 
 /**
- * @param {StatusEnv} env
- * @returns {Promise<number>}
+ * @param {unknown} error
+ * @returns {boolean}
  */
-async function getPendingApprovalCount(env) {
+function isMissingApprovalTableError(error) {
+  const message =
+    error && typeof error === 'object' && 'message' in error && error.message
+      ? String(error.message)
+      : String(error);
+  return /no such table/i.test(message);
+}
+
+/**
+ * Queries pending approval totals and per-platform counts in a single grouped query when
+ * supported, falling back to the legacy count query only for mocks or missing-table schemas.
+ * Transient D1 errors propagate so the status endpoint fails closed with 503.
+ * @param {StatusEnv} env
+ * @returns {Promise<{ total: number; byPlatform: Map<string, number> | null }>}
+ */
+async function getPendingApprovals(env) {
   const db = env?.JOB_DB;
-  if (!db) return 0;
+  if (!db) return { total: 0, byPlatform: null };
 
   try {
-    return await countPendingApprovalRequests(db);
-  } catch {
-    return countPendingApplicationApprovals(db);
+    const grouped = await countPendingApprovalRequestsByPlatform(db);
+    if (grouped.kind === 'grouped') {
+      return { total: grouped.total, byPlatform: grouped.byPlatform };
+    }
+    const total = await countPendingApprovalRequests(db);
+    if (total === 0) return { total: 0, byPlatform: new Map() };
+    return { total, byPlatform: null };
+  } catch (error) {
+    if (!isMissingApprovalTableError(error)) throw error;
+    return { total: await countPendingApplicationApprovals(db), byPlatform: null };
   }
+}
+
+/**
+ * @param {StatusDb} db
+ * @returns {Promise<{ kind: 'grouped'; total: number; byPlatform: Map<string, number> } | { kind: 'empty' | 'unsupported' }>}
+ */
+async function countPendingApprovalRequestsByPlatform(db) {
+  const bound = db
+    .prepare(
+      'SELECT platform, COUNT(*) as count FROM approval_requests WHERE status IN (?, ?, ?) GROUP BY platform'
+    )
+    .bind('pending', 'review', 'manual_review');
+  if (typeof bound.all !== 'function') return { kind: 'unsupported' };
+  const response = await bound.all();
+  const rows = Array.isArray(response?.results) ? response.results : [];
+  if (rows.length === 0) return { kind: 'empty' };
+  const hasPlatformShape = rows.every(
+    (row) => row && typeof row === 'object' && 'platform' in row && 'count' in row
+  );
+  if (!hasPlatformShape) return { kind: 'unsupported' };
+  /** @type {Map<string, number>} */
+  const byPlatform = new Map();
+  let total = 0;
+  for (const row of rows) {
+    const record = /** @type {{ platform?: unknown; count?: unknown }} */ (row);
+    const key = String(record.platform || '')
+      .trim()
+      .toLowerCase();
+    const count = Number(record.count) || 0;
+    total += count;
+    if (key) {
+      byPlatform.set(key, (byPlatform.get(key) ?? 0) + count);
+    }
+  }
+  return { kind: 'grouped', total, byPlatform };
 }
 
 /**

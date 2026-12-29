@@ -32,6 +32,13 @@ describe('getAutoApplyStatus', () => {
     assert.equal(platforms.wanted.authenticated, false);
   });
 
+  it('reports JobKorea as authenticated when auth:jobkorea-trust device cookies are stored', async () => {
+    const env = await createEnv({ 'jobkorea-trust': 'MemTwoFactorIdxList=1' });
+    const { platforms } = await (await getAutoApplyStatus(env)).json();
+    assert.equal(platforms.jobkorea.authenticated, true);
+    assert.equal(platforms.wanted.authenticated, false);
+  });
+
   it('reports saramin as disabled even when a session is stored', async () => {
     const env = await createEnv({ saramin: 'stale-cookie' });
     const body = await (await getAutoApplyStatus(env)).json();
@@ -202,4 +209,54 @@ test('status keeps legacy dry-run ATS entries when container binding or token is
       });
     }
   }
+});
+
+test('status reports per-platform pendingApprovals for external ATS platforms instead of global total', async () => {
+  const db = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async all() {
+              if (sql.includes('GROUP BY platform')) {
+                return {
+                  results: [
+                    { platform: 'jobkorea', count: 36 },
+                    { platform: 'wanted', count: 23 },
+                    { platform: 'greenhouse', count: 2 },
+                  ],
+                };
+              }
+              return {
+                results: [
+                  { key: 'auto_apply_enabled', value: 'true' },
+                  { key: 'max_daily_applications', value: '10' },
+                  { key: 'min_match_score', value: '62' },
+                ],
+              };
+            },
+            async first() {
+              if (sql.includes('FROM approval_requests')) return { count: 61 };
+              return { count: 0 };
+            },
+          };
+        },
+      };
+    },
+  };
+  const response = await getAutoApplyStatus({
+    JOB_DB: db,
+    ATS_RUNNER: {
+      idFromName: (name) => name,
+      get: () => ({ fetch: async () => assert.fail('status called container') }),
+    },
+    ATS_RUNNER_TOKEN: 'tok',
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.pendingApprovals, 61);
+  assert.equal(body.platforms.greenhouse.pendingApprovals, 2);
+  assert.equal(body.platforms.lever.pendingApprovals, 0);
+  assert.equal(body.platforms.ashby.pendingApprovals, 0);
+  assert.equal(body.platforms.greeting.pendingApprovals, 0);
 });

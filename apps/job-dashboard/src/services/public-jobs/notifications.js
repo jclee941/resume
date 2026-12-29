@@ -1,7 +1,10 @@
 import { companyKey, loadAppliedCompanyKeys } from '../../handlers/auto-apply/duplicate-company.js';
+import { isJobEligible } from '../../handlers/auto-apply/match-scoring.js';
+import { loadMatchingConfig } from '../../workflows/application/matching-config.js';
 import { isLiteLlmConfigured } from '../llm/litellm-client.js';
 import { screenJobsBatch } from '../llm/job-screener.js';
 import { escapeSlackMrkdwn, formatSlackLink } from '../notifications.js';
+import { hasSuccessfulReceipt, saveDeliveryReceipt } from '../notifications/history-preferences.js';
 
 /**
  * @typedef {{
@@ -36,6 +39,7 @@ import { escapeSlackMrkdwn, formatSlackLink } from '../notifications.js';
  */
 
 export const MAX_NOTIFICATIONS_PER_RUN = 15;
+const PUBLIC_JOBS_LLM_BUDGET_MS = 60_000;
 
 /**
  * Maps public-jobs/bigtech source ids onto execution platforms used by ApplicationWorkflow.
@@ -187,6 +191,9 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
   const appliedCompanyKeys = await loadAppliedCompanyKeys(
     /** @type {Parameters<typeof loadAppliedCompanyKeys>[0]} */ (env)
   );
+  const matchingConfig = await loadMatchingConfig(
+    /** @type {Parameters<typeof loadMatchingConfig>[0]} */ (env)
+  );
   /** @type {Set<string>} */
   const seenCompaniesInRun = new Set();
 
@@ -208,18 +215,66 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
         .first();
       if (!pending) continue;
 
+      if (
+        !isJobEligible(
+          {
+            company: posting.company,
+            position: posting.title,
+            description: posting.description,
+          },
+          matchingConfig
+        )
+      ) {
+        continue;
+      }
+
       const cKey = companyKey(posting.company);
       if (cKey && (appliedCompanyKeys.has(cKey) || seenCompaniesInRun.has(cKey))) {
         continue;
       }
 
-      const existingApproval = await env.JOB_DB.prepare(
-        "SELECT id, status FROM approval_requests WHERE job_id = ? ORDER BY status = 'rejected' DESC LIMIT 1"
-      )
-        .bind(posting.id)
-        .first();
+      /** @type {{ id?: string; status?: string } | null} */
+      let existingApproval = null;
+      try {
+        existingApproval = await env.JOB_DB.prepare(
+          "SELECT id, status FROM approval_requests WHERE job_id = ? ORDER BY status = 'rejected' DESC LIMIT 1"
+        )
+          .bind(posting.id)
+          .first();
+      } catch {
+        // approval_requests may be unavailable in legacy schemas; preserve plain-Slack fallback.
+      }
       if (existingApproval && existingApproval.status !== 'pending') {
         continue;
+      }
+      if (existingApproval?.status === 'pending' && existingApproval.id) {
+        const requiredChannels = [
+          'slack',
+          ...(typeof env.AUTOMATION_WEBHOOK_URL === 'string' && env.AUTOMATION_WEBHOOK_URL.trim()
+            ? ['webhook']
+            : []),
+        ];
+        const receiptChecks = await Promise.all(
+          requiredChannels.map((channel) =>
+            hasSuccessfulReceipt(
+              env.JOB_DB,
+              `approval-channel:${String(existingApproval.id)}:${channel}`
+            )
+          )
+        );
+        if (receiptChecks.every(Boolean)) {
+          await saveDeliveryReceipt(env.JOB_DB, {
+            id,
+            eventType: 'public_job',
+            data: { postingId: posting.id, requestId: String(existingApproval.id) },
+            channels: requiredChannels,
+            status: 'success',
+            results: Object.fromEntries(
+              requiredChannels.map((channel) => [channel, { sent: true, deduplicated: true }])
+            ),
+          });
+          continue;
+        }
       }
 
       if (cKey) seenCompaniesInRun.add(cKey);
@@ -260,7 +315,7 @@ export async function enqueuePublicJobNotifications(env, postings, now, options 
       const batch = await screenJobsBatch(
         env,
         shortlist.map((item) => item.job),
-        { maxJobs: cap, concurrency: 2 }
+        { maxJobs: cap, concurrency: 2, budgetMs: PUBLIC_JOBS_LLM_BUDGET_MS }
       );
       screenedJobs = batch.jobs;
     } catch (screenError) {

@@ -332,8 +332,63 @@ describe('resume-context', () => {
     const summary = summarizeMasterResume(fromContent);
     assert.match(summary.skills, /Splunk/);
     assert.match(summary.experience, /Example Bank/);
-    assert.match(summary.certifications, /정보보안기사/);
+    assert.equal(summary.certifications, '정보보안기사');
     assert.deepEqual(extractCandidateContact(fromContent), SAMPLE_RESUME.personal);
+  });
+
+  it('extracts canonical object summary/education, top-level contact, and personal.portfolio', () => {
+    const canonicalResume = {
+      personal: {
+        name: 'Test Candidate',
+        email: 'primary@example.com',
+        phone: '010-0000-0000',
+        github: 'https://github.com/example',
+        portfolio: 'https://resume.example.com',
+      },
+      contact: {
+        email: 'fallback@example.com',
+        website: 'https://resume.example.com',
+        linkedin: 'https://linkedin.com/in/example',
+        blog: 'https://blog.example.com',
+      },
+      summary: {
+        profileStatement: '금융권 보안 인프라 엔지니어',
+        totalExperience: '5년',
+        expertise: ['방화벽', 'SIEM'],
+        coreCompetencies: [{ title: '보안관제 자동화' }],
+      },
+      education: {
+        school: 'Example Cyber Univ',
+        major: 'Computer Science',
+        schoolType: '대학교',
+        status: '재학',
+        startDate: '2024-03',
+        endDate: '2027-02',
+      },
+      careers: [],
+      certifications: [{ name: 'CCNP' }],
+    };
+
+    const summary = summarizeMasterResume(canonicalResume);
+    assert.match(summary.summary, /금융권 보안 인프라 엔지니어/);
+    assert.match(summary.summary, /총 경력: 5년/);
+    assert.match(summary.summary, /방화벽, SIEM/);
+    assert.match(summary.summary, /보안관제 자동화/);
+    assert.match(summary.education, /Example Cyber Univ Computer Science 대학교 재학/);
+
+    const contact = extractCandidateContact(canonicalResume);
+    assert.equal(contact.email, 'primary@example.com');
+    assert.equal(contact.website, 'https://resume.example.com');
+    assert.equal(contact.portfolio, 'https://resume.example.com');
+    assert.equal(contact.linkedin, 'https://linkedin.com/in/example');
+    assert.equal(contact.blog, 'https://blog.example.com');
+
+    const portfolioOnly = extractCandidateContact({
+      personal: { name: 'Candidate', email: '   ', portfolio: 'https://portfolio.example.com' },
+      contact: { email: 'fallback@example.com' },
+    });
+    assert.equal(portfolioOnly.website, 'https://portfolio.example.com');
+    assert.equal(portfolioOnly.email, 'fallback@example.com');
   });
 
   it('loads only canonical resume PDF paths (never applications/ or resume-ja.pdf)', async () => {
@@ -459,6 +514,68 @@ describe('job-screener', () => {
     assert.equal(batch.jobs[0].llmFitScore, 100);
     assert.equal(batch.jobs[0].llmScreening.recommendation, 'apply');
     assert.match(batch.jobs[1].llmScreeningError, /400/);
+  });
+
+  it('stops pulling new screening jobs once budgetMs expires without throwing', async () => {
+    let now = 1_000;
+    let calls = 0;
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'k' },
+      {
+        fetcher: async () => {
+          calls += 1;
+          now += 20_000;
+          return Response.json({
+            model: 'gemini-flash-latest',
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    fitScore: 80,
+                    recommendation: 'apply',
+                    summary: '적합',
+                    reasons: [],
+                    concerns: [],
+                    tailoredAngle: '보안',
+                  }),
+                },
+              },
+            ],
+          });
+        },
+      }
+    );
+
+    const batch = await screenJobsBatch(
+      {},
+      [
+        { id: '1', company: 'A', position: 'Sec', source: 'wanted' },
+        { id: '2', company: 'B', position: 'Sec', source: 'wanted' },
+        { id: '3', company: 'C', position: 'Sec', source: 'wanted' },
+      ],
+      {
+        client,
+        concurrency: 1,
+        budgetMs: 15_000,
+        clock: () => now,
+        resumeSummary: summarizeMasterResume(SAMPLE_RESUME),
+        matchingConfig: {
+          minMatchScore: 60,
+          experienceYears: 8,
+          skills: ['Splunk'],
+          preferredCompanies: [],
+          excludeCompanies: [],
+          excludeTitleKeywords: [],
+          excludeDegreeRequired: true,
+          preferredLocations: ['서울'],
+        },
+      }
+    );
+
+    assert.equal(calls, 1);
+    assert.equal(batch.screenedCount, 1);
+    assert.equal(batch.budgetSkippedCount, 2);
+    assert.equal(batch.jobs.length, 3);
   });
 });
 
