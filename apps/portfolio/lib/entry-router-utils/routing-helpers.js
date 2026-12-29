@@ -4,20 +4,9 @@
  * @returns {string}
  */
 function getPortfolioTargetPath(pathname, _language) {
-  if (pathname === '/en' || pathname === '/en/') {
-    return '/en/';
-  }
-
-  if (pathname === '/ja' || pathname === '/ja/') {
-    return '/ja/';
-  }
-  // Root '/' always serves Korean canonical content. Language selection is
-  // explicit via /en/ and /ja/ paths; we no longer negotiate '/' by
-  // Accept-Language so the canonical URL stays stable and cacheable.
-  if (pathname === '/') {
-    return '/';
-  }
-
+  // Non-canonical aliases (/ko, /ko/, /en, /ja) are preserved so the portfolio
+  // worker emits a 301 redirect to their canonical trailing-slash URL.
+  // Root '/' always serves Korean canonical content without Accept-Language redirects.
   return pathname;
 }
 

@@ -86,11 +86,17 @@
   min-height: var(--control-min);
   border-radius: var(--radius-sm);
   color: var(--color-accent-light);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
+  letter-spacing: var(--tracking-label);
   text-decoration: underline;
   text-decoration-color: var(--accent-line);
   text-underline-offset: var(--underline-offset);
   transition: color var(--transition-base);
+}
+
+.profile-card--oss .profile-card__list a {
+  font-family: var(--font-mono);
+  letter-spacing: normal;
 }
 
 @media (hover: hover) {
@@ -104,7 +110,7 @@
   transition-duration: 0s;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 641px) {
   .profile-card--oss {
     grid-column: 1 / -1;
   }

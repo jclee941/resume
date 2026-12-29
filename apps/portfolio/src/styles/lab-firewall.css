@@ -249,20 +249,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-6);
   }
-
-  .lab-fw__side > .lab-result {
-    grid-column: 1 / -1;
-  }
 }
 
+/* From 1440px the evaluation result sits at the top of the right column directly above the
+   policy table so controls, live verdict and trace remain visible together above the fold. */
 @media (min-width: 1440px) {
   .lab-fw {
     grid-template-columns: minmax(0, calc(var(--space-20) * 4)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'side result'
+      'side policy';
     align-items: start;
   }
 
   .lab-fw__side {
+    grid-area: side;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-fw > .lab-result {
+    grid-area: result;
+  }
+
+  .lab-fw__policy {
+    grid-area: policy;
   }
 }
 

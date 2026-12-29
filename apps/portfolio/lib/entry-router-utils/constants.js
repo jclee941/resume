@@ -17,7 +17,7 @@ const SUPPORTED_LANGUAGES = ['ko', 'en', 'ja'];
 const SINGLE_WORKER_PROFILE_SYNC_PATH = '/api/automation/resume-update';
 const SINGLE_WORKER_PROFILE_SYNC_STATUS_PATTERN = /^\/api\/automation\/resume-update\/([^/]+)$/;
 const JOB_ROUTE_PREFIX = '/job';
-const LOCALE_ROUTES = new Set(['/', '/ko', '/ko/', '/en', '/en/', '/ja', '/ja/']); // /ja kept for redirect
+const LOCALE_ROUTES = new Set(['/', '/ko', '/ko/', '/en', '/en/', '/ja', '/ja/']); // /ko, /ko/, /en, /ja redirect to canonical URLs
 const HREFLANG_LINKS = [
   '<link rel="alternate" hreflang="ko-KR" href="https://resume.jclee.me/" />',
   '<link rel="alternate" hreflang="en-US" href="https://resume.jclee.me/en/" />',

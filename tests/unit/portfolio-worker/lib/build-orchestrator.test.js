@@ -22,6 +22,7 @@ jest.mock('../../../../apps/portfolio/lib/csp-hash-generator', () => ({
 }));
 jest.mock('../../../../apps/portfolio/lib/security-headers', () => ({
   generateSecurityHeaders: jest.fn(),
+  generateStaticSecurityHeaders: jest.fn(),
   CSP_NONCE_PLACEHOLDER: '__CSP_NONCE__',
 }));
 jest.mock('../../../../apps/portfolio/lib/templates', () => ({
@@ -50,7 +51,10 @@ const {
   extractStyleHashes,
   mergeHashes,
 } = require('../../../../apps/portfolio/lib/csp-hash-generator');
-const { generateSecurityHeaders } = require('../../../../apps/portfolio/lib/security-headers');
+const {
+  generateSecurityHeaders,
+  generateStaticSecurityHeaders,
+} = require('../../../../apps/portfolio/lib/security-headers');
 const { injectScriptNoncePlaceholder } = require('../../../../apps/portfolio/lib/templates');
 const { buildAndWriteWorker } = require('../../../../apps/portfolio/lib/worker-writer');
 const { copySocialImages } = require('../../../../apps/portfolio/lib/build-static-assets');
@@ -126,6 +130,7 @@ describe('build-orchestrator', () => {
     injectScriptNoncePlaceholder.mockImplementation((html) => html);
     escapeForTemplateLiteral.mockImplementation((value) => `escaped:${value}`);
     generateSecurityHeaders.mockReturnValue('const SECURITY_HEADERS = {};');
+    generateStaticSecurityHeaders.mockReturnValue({ 'X-Content-Type-Options': 'nosniff' });
     buildAndWriteWorker.mockReturnValue({ workerSizeKB: '100.00' });
   });
 
@@ -172,9 +177,70 @@ describe('build-orchestrator', () => {
       expect(escapeForTemplateLiteral).toHaveBeenCalledTimes(6);
     });
 
-    it('calls generateSecurityHeaders', async () => {
+    it('calls generateSecurityHeaders and generateStaticSecurityHeaders', async () => {
       await runWorkerBuild(buildOpts);
       expect(generateSecurityHeaders).toHaveBeenCalled();
+      expect(generateStaticSecurityHeaders).toHaveBeenCalledWith();
+      expect(generateStaticSecurityHeaders).toHaveBeenCalledWith({ corp: 'cross-origin' });
+    });
+
+    it('hashes standaloneCssContent when provided', async () => {
+      readBuildInputs.mockResolvedValueOnce({
+        sitemapXml: '<urlset><url><lastmod>2020-01-01</lastmod></url></urlset>',
+        indexHtmlRaw: '<html></html>',
+        indexEnHtmlRaw: '<html lang="en"></html>',
+        projectDataRaw: '{"resume":[],"projects":[]}',
+        projectDataEnRaw: '{"resume":[],"projects":[],"locale":"en"}',
+        projectDataJaRaw: '{"resume":[],"projects":[]}',
+        mainJs: 'main()',
+        cssContent: 'body{}',
+        standaloneCssContent: '.not-found{display:grid}',
+        manifestJson: '{}',
+        manifestEnJson: '{}',
+        serviceWorker: 'self.addEventListener("fetch",()=>{})',
+        ogImageBuffer: Buffer.from('image'),
+        ogImageEnBuffer: Buffer.from('image-en'),
+        resumePdfBuffer: Buffer.from('pdf'),
+      });
+
+      await runWorkerBuild(buildOpts);
+      expect(extractStyleHashes).toHaveBeenCalledWith('<style>.not-found{display:grid}</style>');
+      expect(buildAndWriteWorker.mock.calls[0][0].standaloneStyle).toBe(
+        'escaped:<style>.not-found{display:grid}</style>'
+      );
+    });
+
+    it('strips internal-only keys from embedded public resume data payloads', async () => {
+      readBuildInputs.mockResolvedValueOnce({
+        sitemapXml: '<urlset><url><lastmod>2020-01-01</lastmod></url></urlset>',
+        indexHtmlRaw: '<html></html>',
+        indexEnHtmlRaw: '<html lang="en"></html>',
+        projectDataRaw: JSON.stringify({
+          resume: [],
+          projects: [],
+          platformVariants: { wanted: { headline: 'internal' } },
+          resumeEn: [{ title: 'dup' }],
+          projectsEn: [{ title: 'dup' }],
+          achievements: ['internal'],
+          coreCompetencies: ['internal'],
+        }),
+        projectDataEnRaw: '{"resume":[],"projects":[],"locale":"en","platformVariants":{}}',
+        projectDataJaRaw: '{"resume":[],"projects":[],"achievements":[]}',
+        mainJs: 'main()',
+        cssContent: 'body{}',
+        manifestJson: '{}',
+        manifestEnJson: '{}',
+        serviceWorker: 'self.addEventListener("fetch",()=>{})',
+        ogImageBuffer: Buffer.from('image'),
+        ogImageEnBuffer: Buffer.from('image-en'),
+        resumePdfBuffer: Buffer.from('pdf'),
+      });
+
+      await runWorkerBuild(buildOpts);
+      const writerCall = buildAndWriteWorker.mock.calls[0][0];
+      expect(writerCall.resumeDataJson).toBe('escaped:{"resume":[],"projects":[]}');
+      expect(writerCall.resumeDataEnJson).toBe('escaped:{"resume":[],"projects":[],"locale":"en"}');
+      expect(writerCall.resumeDataJaJson).toBe('escaped:{"resume":[],"projects":[]}');
     });
 
     it('copies social images using the base dir', async () => {

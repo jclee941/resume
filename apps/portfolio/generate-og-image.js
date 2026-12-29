@@ -14,8 +14,6 @@ const { defaultOwnerIdentity } = require('./lib/owner-identity');
 async function generateOGImage(language = 'ko') {
   const width = 1200;
   const height = 630;
-  const centerX = width / 2;
-  const centerY = height / 2;
 
   const identity = defaultOwnerIdentity();
   const content = {
@@ -43,35 +41,51 @@ async function generateOGImage(language = 'ko') {
   };
 
   const data = content[language] || content.ko;
+  const sansFont =
+    language === 'ja'
+      ? "Inter, 'Noto Sans CJK JP', sans-serif"
+      : language === 'ko'
+        ? "Inter, 'Noto Sans CJK KR', sans-serif"
+        : 'Inter, sans-serif';
 
+  // Palette follows apps/portfolio/DESIGN.md: dark charcoal canvas, single cyan accent, no secondary hue.
   let svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
-  svg += '<defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">';
-  svg += '<stop offset="0%" style="stop-color:#0c0c12;stop-opacity:1" />';
-  svg += '<stop offset="60%" style="stop-color:#0a1418;stop-opacity:1" />';
-  svg += '<stop offset="100%" style="stop-color:#05181c;stop-opacity:1" />';
-  svg += '</linearGradient></defs>';
-  svg += `<rect width="${width}" height="${height}" fill="url(#grad)"/>`;
+  svg += '<defs>';
+  svg += '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">';
+  svg += '<stop offset="0%" stop-color="#15181e" />';
+  svg += '<stop offset="55%" stop-color="#0f1115" />';
+  svg += '<stop offset="100%" stop-color="#0f1115" />';
+  svg += '</linearGradient>';
+  svg += '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">';
+  svg +=
+    '<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#5aa9b8" stroke-opacity="0.06" stroke-width="1"/>';
+  svg += '</pattern>';
+  svg += '</defs>';
+  svg += `<rect width="${width}" height="${height}" fill="url(#bg)"/>`;
+  svg += `<rect width="${width}" height="${height}" fill="url(#grid)"/>`;
+  svg += `<rect x="44" y="44" width="${width - 88}" height="${height - 88}" rx="16" fill="#171a21" fill-opacity="0.72" stroke="#262a33" stroke-width="1.5"/>`;
+  svg += '<rect x="96" y="108" width="76" height="6" rx="3" fill="#5aa9b8"/>';
 
-  // Language badge (top-right)
-  const badgeX = width - 115;
-  const badgeY = 65;
-  svg += `<rect x="${width - 200}" y="30" width="170" height="50" rx="25" fill="#00d4e0" opacity="0.12" stroke="#00d4e0" stroke-width="2"/>`;
-  svg += `<text x="${badgeX}" y="${badgeY}" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#00d4e0" text-anchor="middle">${escapeXml(data.label)}</text>`;
+  // Language badge (top-right inside card frame)
+  const badgeX = width - 172;
+  const badgeY = 123;
+  svg += `<rect x="${width - 248}" y="92" width="152" height="46" rx="23" fill="#5aa9b8" fill-opacity="0.14" stroke="#6b7282" stroke-width="1.5"/>`;
+  svg += `<text x="${badgeX}" y="${badgeY}" font-family="${sansFont}" font-size="20" font-weight="600" fill="#9bd8e1" text-anchor="middle">${escapeXml(data.label)}</text>`;
 
-  svg += `<g transform="translate(${centerX}, ${centerY})">`;
-
-  svg += `<text x="0" y="-80" font-family="Inter, sans-serif" font-size="72" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="-0.02em">${escapeXml(data.name)}</text>`;
+  // Left-aligned operational-glass typography matching the hero layout
+  svg += '<g transform="translate(96, 224)">';
+  svg += `<text x="0" y="0" font-family="${sansFont}" font-size="76" font-weight="700" fill="#e7e9ee" letter-spacing="-0.03em">${escapeXml(data.name)}</text>`;
 
   const subtitleLines = data.subtitleLines || ['Security Engineer', 'Infra · SIEM · Automation'];
   subtitleLines.forEach((line, index) => {
-    const y = index === 0 ? -18 : 34;
-    svg += `<text x="0" y="${y}" font-family="Inter, sans-serif" font-size="46" font-weight="600" fill="#00d4e0" text-anchor="middle">${escapeXml(line)}</text>`;
+    const y = index === 0 ? 74 : 126;
+    const fill = index === 0 ? '#9bd8e1' : '#86c7d2';
+    const size = index === 0 ? 40 : 34;
+    svg += `<text x="0" y="${y}" font-family="${sansFont}" font-size="${size}" font-weight="600" fill="${fill}">${escapeXml(line)}</text>`;
   });
 
-  svg += `<text x="0" y="105" font-family="Inter, sans-serif" font-size="32" font-weight="500" fill="#c8d2d6" text-anchor="middle">${escapeXml(data.stats)}</text>`;
-
-  svg += `<text x="0" y="165" font-family="Inter, sans-serif" font-size="28" font-weight="400" fill="#d946a8" text-anchor="middle">${escapeXml(data.url)}</text>`;
-
+  svg += `<text x="0" y="206" font-family="${sansFont}" font-size="28" font-weight="500" fill="#aab1bd">${escapeXml(data.stats)}</text>`;
+  svg += `<text x="0" y="294" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="500" fill="#8b94a3">${escapeXml(data.url)}</text>`;
   svg += '</g></svg>';
 
   /** @type {Array<{ ext: string, format: 'png' | 'webp' }>} */

@@ -29,6 +29,9 @@ function getRateLimitPolicy(pathname) {
     pathname === '/manifest.json' ||
     pathname === '/manifest_en.json' ||
     pathname === '/manifest_ja.json' ||
+    pathname === '/resume-data.json' ||
+    pathname === '/en/resume-data.json' ||
+    pathname === '/ja/resume-data.json' ||
     pathname === '/sw.js' ||
     pathname === '/main.js' ||
     pathname === '/robots.txt' ||

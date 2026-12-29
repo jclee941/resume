@@ -46,7 +46,7 @@ export default {
         return new Response(JSON.stringify({ error: 'Too Many Requests' }), {
           status: 429,
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...rateLimitHeaders,
             ...corsHeaders,
             'Content-Type': 'application/json',

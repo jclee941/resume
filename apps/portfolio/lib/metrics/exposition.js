@@ -44,7 +44,7 @@ function generateMetrics(metrics, _requestInfo = {}) {
     'job="resume"'
   );
   const histogramSum = (metrics.response_time_sum || 0) / 1000;
-  const histogramCount = metrics.requests_total || 0;
+  const histogramCount = histogramBuckets['+Inf'] || 0;
   let geoMetricsLines = '';
   if (metrics.geo_metrics) {
     const { by_country = {}, by_colo = {} } = metrics.geo_metrics;

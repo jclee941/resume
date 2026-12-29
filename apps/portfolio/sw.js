@@ -16,8 +16,8 @@
  * @typedef {Event & { data?: { text(): string, json(): unknown } | null }} PushEvent
  */
 
-const CACHE_NAME = 'resume-pwa-v2';
-const RUNTIME_CACHE = 'resume-runtime-v2';
+const CACHE_NAME = 'resume-pwa-v3';
+const RUNTIME_CACHE = 'resume-runtime-v3';
 
 // Resources to cache on install (no HTML — HTML carries per-response CSP nonce).
 // Manifests are cached for offline PWA install support; HTML is fetched fresh.
@@ -65,7 +65,17 @@ self.addEventListener('fetch', (event) => {
   // Skip chrome-extension and other non-http(s) requests
   if (!request.url.startsWith('http')) return;
 
-  // Network-first strategy for HTML
+  // Never intercept cross-origin requests (e.g., Cloudflare Insights, GTM):
+  // let the browser fetch them directly under the document CSP rather than
+  // proxying through the Service Worker context.
+  let requestUrl;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return;
+  }
+  if (requestUrl.origin !== self.location.origin) return;
+
   // Network-only for HTML — never cache HTML responses because they carry per-response
   // CSP nonces. Caching would create stale nonce mismatches that block inline scripts.
   if ((request.headers.get('accept') || '').includes('text/html')) {
@@ -83,16 +93,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Cache-first strategy for same-origin static assets (fonts, images)
-  let requestUrl;
-  try {
-    requestUrl = new URL(request.url);
-  } catch {
-    return;
-  }
-  if (
-    requestUrl.origin === self.location.origin &&
-    /\.(png|jpg|jpeg|svg|gif|webp|woff|woff2|ttf|eot)$/i.test(requestUrl.pathname)
-  ) {
+  if (/\.(png|jpg|jpeg|svg|gif|webp|woff|woff2|ttf|eot)$/i.test(requestUrl.pathname)) {
     /** @type {FetchEvent} */ (event).respondWith(
       caches.match(request).then((cached) => {
         return (
@@ -112,8 +113,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-only for API calls and external resources
-  /** @type {FetchEvent} */ (event).respondWith(fetch(request));
+  // Same-origin non-static requests fall through to browser network handling.
 });
 
 // Background sync for Web Vitals (future enhancement)

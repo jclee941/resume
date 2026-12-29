@@ -50,6 +50,84 @@ describe('web-vitals: INP replaces deprecated FID', () => {
   });
 });
 
+describe('web-vitals: CLS accumulates across session windows', () => {
+  test('observeCLS computes max session window across separate observer batches', async () => {
+    const observers = {};
+    const listeners = {};
+    const sentPayloads = [];
+    const orig = {
+      PerformanceObserver: global.PerformanceObserver,
+      window: global.window,
+      document: global.document,
+      navigator: global.navigator,
+      performance: global.performance,
+      fetch: global.fetch,
+      setTimeout: global.setTimeout,
+    };
+
+    try {
+      global.PerformanceObserver = class {
+        constructor(cb) {
+          this.cb = cb;
+        }
+        observe(opts) {
+          observers[opts.type] = this.cb;
+        }
+      };
+      global.window = {
+        location: { hostname: 'resume.jclee.me', pathname: '/' },
+        addEventListener: (event, fn) => {
+          listeners[event] = fn;
+        },
+      };
+      global.document = { visibilityState: 'visible' };
+      global.navigator = { userAgent: 'jest-test' };
+      global.performance = { getEntriesByType: () => [] };
+      global.fetch = jest.fn(async (_url, init) => {
+        sentPayloads.push(JSON.parse(init.body));
+        return { ok: true };
+      });
+      global.setTimeout = jest.fn();
+
+      const { pathToFileURL } = require('url');
+      const { initWebVitals } = await import(`${pathToFileURL(SRC).href}?t=${Date.now()}`);
+      initWebVitals();
+
+      const emitCls = (entries) => observers['layout-shift']({ getEntries: () => entries });
+
+      // Session 1: 0.05 + 0.04 across two batches within 1s gap = 0.09 (ignores hadRecentInput & 0)
+      emitCls([
+        { startTime: 100, value: 0.05, hadRecentInput: false },
+        { startTime: 300, value: 0.5, hadRecentInput: true },
+        { startTime: 400, value: 0, hadRecentInput: false },
+      ]);
+      emitCls([{ startTime: 800, value: 0.04, hadRecentInput: false }]);
+
+      // Session 2 (>1s gap at 2000ms): chain shifts <1s apart past the 5s window cap (7100 - 2000 >= 5000)
+      emitCls([
+        { startTime: 2000, value: 0.01, hadRecentInput: false },
+        { startTime: 2800, value: 0.01, hadRecentInput: false },
+        { startTime: 3600, value: 0.01, hadRecentInput: false },
+        { startTime: 4400, value: 0.01, hadRecentInput: false },
+        { startTime: 5200, value: 0.01, hadRecentInput: false },
+        { startTime: 6000, value: 0.01, hadRecentInput: false },
+        { startTime: 6800, value: 0.01, hadRecentInput: false },
+      ]);
+      // Session 3 (gap 300ms < 1000ms, but 7100 - 2000 = 5100ms >= 5000ms -> resets window!): 0.06 + 0.06 = 0.12
+      emitCls([
+        { startTime: 7100, value: 0.06, hadRecentInput: false },
+        { startTime: 7500, value: 0.06, hadRecentInput: false },
+      ]);
+
+      listeners.pagehide();
+      expect(sentPayloads).toHaveLength(1);
+      expect(sentPayloads[0].cls).toBe(0.12);
+    } finally {
+      Object.assign(global, orig);
+    }
+  });
+});
+
 describe('web-vitals: no redundant visibilitychange send', () => {
   test('the once-only visibilitychange listener is removed', () => {
     expect(src).not.toMatch(

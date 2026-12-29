@@ -9,9 +9,19 @@
 
 .timeline-date {
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+}
+
+.timeline-date time {
+  font-family: var(--font-mono);
   letter-spacing: var(--tracking-meta);
+}
+
+.timeline-date__word {
+  font-family: var(--font-label);
+  letter-spacing: var(--tracking-label);
 }
 
 .timeline-badges {

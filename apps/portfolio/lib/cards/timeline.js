@@ -112,6 +112,23 @@ function renderDetails(career, index, labels, extraAchievements, description, lo
 }
 
 /**
+ * Keep digits and separators in the timeline date's mono face while wrapping
+ * localized words (현재, 現在, Present) in a span styled with --font-label.
+ * @param {string} period
+ * @returns {string}
+ */
+function renderPeriodText(period) {
+  return String(period || '')
+    .split(/(\p{L}+)/u)
+    .map((part, index) => {
+      if (!part) return '';
+      const escaped = escapeHtml(part);
+      return index % 2 ? `<span class="timeline-date__word">${escaped}</span>` : escaped;
+    })
+    .join('');
+}
+
+/**
  * @param {Career & { phase: string, status: string }} career
  * @param {number} index
  * @param {(typeof TIMELINE_LABELS)['ko']} labels
@@ -121,12 +138,12 @@ function renderDetails(career, index, labels, extraAchievements, description, lo
 function renderNode(career, index, labels, locale) {
   const headingAnchor = career.id ? ` id="career-${escapeHtml(career.id)}" tabindex="-1"` : '';
   const active = career.status === 'active';
-  const employmentPeriod = `<time>${escapeHtml(career.period)}</time>`;
+  const employmentPeriod = `<time>${renderPeriodText(career.period)}</time>`;
   const dates = career.projectPeriods?.length
     ? `<div>${labels.employment} · ${employmentPeriod}</div>${career.projectPeriods
         .map(
           ({ name, period }) =>
-            `<div>${labels.project} · ${escapeHtml(name)} · <time>${escapeHtml(period)}</time></div>`
+            `<div>${labels.project} · ${escapeHtml(name)} · <time>${renderPeriodText(period)}</time></div>`
         )
         .join('')}`
     : employmentPeriod;

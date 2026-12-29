@@ -13,7 +13,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         metrics.requests_success++;
         return new Response(ROBOTS_TXT, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'text/plain'
@@ -26,7 +26,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 19) + 'Z';
         const securityTxt = [
           'Contact: mailto:${contactEmail}',
-          'Preferred-Languages: ko, en',
+          'Preferred-Languages: ko, en, ja',
           'Canonical: https://resume.jclee.me/.well-known/security.txt',
           'Policy: https://resume.jclee.me/#contact',
           'Hiring: https://resume.jclee.me/#contact',
@@ -35,7 +35,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         ].join('\\n');
         return new Response(securityTxt, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'text/plain; charset=utf-8'
@@ -47,7 +47,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         metrics.requests_success++;
         return new Response(SITEMAP_XML, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'application/xml'
@@ -65,7 +65,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
           ? await env.ASSETS.fetch(new Request(assetUrl, { method: request.method }))
           : null;
         const headers = {
-          ...applyNonceToHeaders(SECURITY_HEADERS, ''),
+          ...SOCIAL_SECURITY_HEADERS,
           ...CACHE_POLICIES.static,
           ...rateLimitHeaders,
         };
@@ -137,7 +137,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         metrics.requests_success++;
         return new Response(imageBuffer, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...SOCIAL_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'image/webp',
@@ -150,7 +150,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         metrics.requests_success++;
         return new Response(imageBuffer, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...SOCIAL_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'image/webp',
@@ -163,7 +163,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
         metrics.requests_success++;
         return new Response(imageBuffer, {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...SOCIAL_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
             'Content-Type': 'image/webp',
@@ -186,7 +186,7 @@ function generateSeoRoutes({ contactEmail = defaultOwnerIdentity().email } = {})
           metrics.requests_success++;
           const headers = new Headers(assetResponse.headers);
           Object.entries({
-            ...applyNonceToHeaders(SECURITY_HEADERS, ''),
+            ...STATIC_SECURITY_HEADERS,
             ...CACHE_POLICIES.static,
             ...rateLimitHeaders,
           }).forEach(([k, v]) => headers.set(k, v));

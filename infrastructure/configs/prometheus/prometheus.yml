@@ -21,6 +21,9 @@ scrape_configs:
 
   # Resume portfolio worker application metrics
   # Scrapes the /metrics endpoint exposed by the Cloudflare Worker.
+  # /metrics requires either a dashboard session cookie or Authorization: Bearer
+  # matching the Worker's METRICS_TOKEN secret (configure authorization.credentials_file
+  # in production Prometheus deployments when enabling this scrape).
   # CAVEAT: CF Workers are stateless — counters reset on cold start, and
   # Bot Fight Mode may intermittently block scrape requests. Treat these
   # metrics as best-effort; blackbox probes below remain the reliability

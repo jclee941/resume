@@ -125,8 +125,17 @@ describe('Worker Generator', () => {
       const swContent = fs.readFileSync(path.join(webDir, 'sw.js'), 'utf-8');
       expect(workerContent).not.toContain('...SECURITY_HEADERS,');
       expect(workerContent).toContain('PORTFOLIO_FONT_STYLE');
+      expect(workerContent).toContain('PORTFOLIO_STANDALONE_STYLE');
+      expect(workerContent).toContain('STATIC_SECURITY_HEADERS');
+      expect(workerContent).toContain('SOCIAL_SECURITY_HEADERS');
       expect(workerContent).toContain("Object.hasOwn(CASE_PAGES, url.pathname + '/')");
       expect(swContent).not.toContain('fonts.googleapis.com');
+      expect(swContent).toContain('requestUrl.origin !== self.location.origin');
+      const resumeDataMatch = workerContent.match(/^const RESUME_DATA_JSON = `([\s\S]*?)`;$/m);
+      expect(resumeDataMatch).toBeTruthy();
+      expect(resumeDataMatch[1]).not.toContain('"platformVariants"');
+      expect(resumeDataMatch[1]).not.toContain('"projectsEn"');
+      expect(resumeDataMatch[1]).not.toContain('"resumeEn"');
     });
   });
 });

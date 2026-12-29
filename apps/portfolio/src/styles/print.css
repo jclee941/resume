@@ -83,7 +83,26 @@
   }
 
   .hero-layout {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--print-space-md);
+  }
+
+  .hero-aside {
+    order: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--print-space-xs);
+  }
+
+  .hero-portrait {
+    padding: var(--space-1);
+  }
+
+  .hero-portrait .profile-card__photo {
+    width: 2.3cm;
+    height: auto;
   }
 
   main > section + section {

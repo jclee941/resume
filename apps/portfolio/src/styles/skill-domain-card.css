@@ -50,6 +50,7 @@
 .skill-list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin: var(--space-4) 0 0;
   padding: 0;
@@ -57,6 +58,8 @@
 }
 
 .skill-item {
+  display: inline-flex;
+  align-items: center;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border-secondary);
   border-radius: var(--radius-full);
@@ -81,15 +84,47 @@
 
 .skill-item:has(> a) {
   padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .skill-item > a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--control-min);
   min-height: var(--control-min);
-  padding: var(--space-1) var(--space-3);
-  color: var(--color-accent);
+  padding: var(--space-1-5) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-full);
+  background: var(--surface-pill);
+  color: var(--color-accent-light);
   text-decoration: underline;
-  text-underline-offset: 0.15em;
-  border-radius: inherit;
+  text-underline-offset: var(--underline-offset);
+  transition:
+    color var(--transition-base),
+    background-color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.skill-item[data-tier='core'] > a {
+  background: var(--accent-wash-1);
+}
+
+@media (hover: hover) {
+  .skill-item > a:hover {
+    border-color: var(--state-hover-border);
+    background-image: var(--state-hover-fill);
+    color: var(--color-accent-strong);
+  }
+}
+
+.skill-item > a:active {
+  background-image: var(--state-pressed-fill);
+  color: var(--color-accent-strong);
+  transition-duration: 0s;
+}
+
+.skill-item > a:focus-visible {
+  color: var(--color-accent-strong);
 }

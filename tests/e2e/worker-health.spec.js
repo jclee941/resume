@@ -66,7 +66,9 @@ test.describe('Health Endpoints', () => {
     expect(body.status).toBe('healthy');
   });
 
-  test('GET /metrics returns Prometheus text format', async ({ page }, _testInfo) => {
+  test('GET /metrics rejects unauthenticated callers with 401 and noindex', async ({
+    page,
+  }, _testInfo) => {
     const response = await page.request.get('/metrics');
 
     if (response.status() === 429) {
@@ -74,16 +76,10 @@ test.describe('Health Endpoints', () => {
       return;
     }
 
-    if (!response.ok()) {
-      test.skip(true, `Server returned ${response.status()} - skipping test`);
-      return;
-    }
-
-    expect(response.status()).toBe(200);
-    expect(response.headers()['content-type']).toContain('text/plain');
-
-    const body = await response.text();
-    expect(body).toMatch(/^(# HELP|# TYPE)/m);
+    expect(response.status()).toBe(401);
+    expect(response.headers()['content-type']).toContain('application/json');
+    expect(response.headers()['x-robots-tag']).toContain('noindex');
+    expect(await response.json()).toEqual({ error: 'Unauthorized' });
   });
 });
 

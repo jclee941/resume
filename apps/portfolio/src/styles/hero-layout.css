@@ -125,7 +125,9 @@
 
   .hero-cta .link-subtle {
     min-width: 0;
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
+    font-size: var(--text-xs);
+    white-space: nowrap;
   }
 
   .hero-cta .link-subtle--quiet {
@@ -135,5 +137,15 @@
   .hero-trust {
     margin-top: var(--space-6);
     padding-top: var(--space-5);
+  }
+}
+
+@media (max-width: 359px) {
+  .hero-cta {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-cta .link-subtle {
+    white-space: normal;
   }
 }

@@ -60,7 +60,7 @@ function generateHealthRoute(opts) {
         metrics.requests_success++;
         return new Response(JSON.stringify(health, null, 2), {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...rateLimitHeaders,
             'Content-Type': 'application/json',
             'X-Robots-Tag': 'noindex, nofollow',
@@ -97,7 +97,7 @@ function generateHealthRoute(opts) {
         metrics.requests_success++;
         return new Response(JSON.stringify(status), {
           headers: {
-            ...applyNonceToHeaders(SECURITY_HEADERS, ""),
+            ...STATIC_SECURITY_HEADERS,
             ...rateLimitHeaders,
             'Content-Type': 'application/json',
             'X-Robots-Tag': 'noindex, nofollow',
