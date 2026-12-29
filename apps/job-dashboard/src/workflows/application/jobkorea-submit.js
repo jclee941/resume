@@ -17,13 +17,17 @@ import { toJobKoreaBrowserCookies } from '../../services/resume-platform-sync/jo
 import {
   ALREADY_APPLIED_TEXT,
   CUSTOM_FORM_TEXT,
-  IMMEDIATE_APPLY_TEXT,
   STEP_TIMEOUT_MS,
   SUBMITTED_TEXT,
   SUBMIT_TEXT,
   bodyText,
+  buildExpectedOnPassIds,
   findControl,
+  findPostingApplyControl,
+  isExpectedOnPassUrl,
   openOnPass,
+  parseJobKoreaPostingMeta,
+  parsePostingGnoFromUrl,
   waitFor,
 } from './jobkorea-apply-page.js';
 import { JOBKOREA_POSTING_URL } from './jobkorea-postings.js';
@@ -141,6 +145,7 @@ export async function submitJobKoreaApplication(env, jobId, options = {}) {
         timeout: stepTimeoutMs,
       });
       return await applyOnPostingPage(browser, page, {
+        giNo,
         preview,
         timeoutMs: stepTimeoutMs,
         dialogs,
@@ -170,30 +175,118 @@ export async function submitJobKoreaApplication(env, jobId, options = {}) {
 /**
  * @param {Pick<import('@cloudflare/puppeteer').Browser, 'targets'>} browser
  * @param {import('./jobkorea-apply-page.js').ApplyPage} page
- * @param {{ preview?: boolean; timeoutMs?: number; dialogs?: DialogController }} [options] `timeoutMs` bounds each wait
+ * @param {{ giNo?: string; preview?: boolean; timeoutMs?: number; dialogs?: DialogController }} [options] `timeoutMs` bounds each wait
  * @returns {Promise<SubmitResult>}
  */
 export async function applyOnPostingPage(
   browser,
   page,
-  { preview = false, timeoutMs = STEP_TIMEOUT_MS, dialogs = createDialogController() } = {}
+  { giNo, preview = false, timeoutMs = STEP_TIMEOUT_MS, dialogs = createDialogController() } = {}
 ) {
   dialogs.attach(page);
-  const apply = await waitFor(
-    async () =>
-      (await findControl(page, ALREADY_APPLIED_TEXT))
-        ? 'applied'
-        : findControl(page, IMMEDIATE_APPLY_TEXT),
-    timeoutMs
-  );
-  if (apply === 'applied') return alreadyApplied();
-  if (!apply) return skipped('the posting offers no 즉시지원 (homepage or email application)');
+  const currentUrl = typeof page.url === 'function' ? String(page.url() || '') : '';
+  const urlGno = parsePostingGnoFromUrl(currentUrl);
+  const requestedGno = typeof giNo === 'string' ? (giNo.match(/\d+/)?.[0] ?? null) : null;
+  const targetGno = requestedGno || urlGno;
+  if (!targetGno) {
+    return failure(`JobKorea target posting id missing (page URL: ${currentUrl || 'unknown'})`);
+  }
+  if (requestedGno && urlGno && urlGno !== requestedGno) {
+    return failure(
+      `JobKorea posting page redirected to ${urlGno} instead of requested ${requestedGno}`
+    );
+  }
+  if (currentUrl && /\/Login\b/i.test(currentUrl)) {
+    return failure(`JobKorea redirected to login page (${currentUrl})`);
+  }
+
+  const readPostingMeta = async () => {
+    const html = typeof page.content === 'function' ? await page.content().catch(() => '') : '';
+    return parseJobKoreaPostingMeta(html, targetGno);
+  };
+  let postingMeta = await readPostingMeta();
+
+  // Inspect DOM controls before short-circuiting on flight receptionOptions so already-applied
+  // and closed postings always resolve accurately instead of turning into manual handoffs.
+  const apply = await waitFor(() => findPostingApplyControl(page), timeoutMs);
+  if (apply?.kind === 'applied') return alreadyApplied();
+
+  if (!postingMeta.jobSubId && postingMeta.receptionTypes.length === 0) {
+    const hydratedMeta = await readPostingMeta();
+    if (hydratedMeta.jobSubId || hydratedMeta.receptionTypes.length > 0) {
+      postingMeta = hydratedMeta;
+    }
+  }
+
+  if (apply?.kind === 'non_immediate') {
+    if (DIALOG_SKIP_TEXT.test(apply.text)) {
+      return skipped(`JobKorea reported: ${apply.text.slice(0, 120)}`, { applyMode: 'closed' });
+    }
+    return skipped('the posting offers no 즉시지원 (homepage or email application)', {
+      applyMode: 'non_immediate',
+      targetUrl: postingMeta.homepageUrl,
+    });
+  }
+
+  if (apply?.kind === 'homepage') {
+    return skipped('the posting offers no 즉시지원 (homepage or email application)', {
+      applyMode: 'homepage',
+      targetUrl: postingMeta.homepageUrl,
+    });
+  }
+
+  if (!apply) {
+    const pageBody = await bodyText(page).catch(() => '');
+    if (ALREADY_APPLIED_TEXT.test(pageBody)) return alreadyApplied();
+    if (postingMeta.receptionTypes.length > 0 && !postingMeta.receptionTypes.includes('ONLINE')) {
+      const mode = postingMeta.receptionTypes.includes('HOMEPAGE')
+        ? 'homepage'
+        : postingMeta.receptionTypes.includes('EMAIL')
+          ? 'email'
+          : 'non_immediate';
+      return skipped('the posting offers no 즉시지원 (homepage or email application)', {
+        applyMode: mode,
+        targetUrl: postingMeta.homepageUrl,
+      });
+    }
+    return classifyPreSubmitOutcome(
+      'JobKorea posting apply button did not load',
+      dialogs.preSubmitDialogs,
+      pageBody
+    );
+  }
+
+  // Secondary fail-closed guard: even if an unexpected immediate button matched, refuse to click
+  // when the target posting's own receptionOptions exclude ONLINE.
+  if (postingMeta.receptionTypes.length > 0 && !postingMeta.receptionTypes.includes('ONLINE')) {
+    const mode = postingMeta.receptionTypes.includes('HOMEPAGE')
+      ? 'homepage'
+      : postingMeta.receptionTypes.includes('EMAIL')
+        ? 'email'
+        : 'non_immediate';
+    return skipped('the posting offers no 즉시지원 (homepage or email application)', {
+      applyMode: mode,
+      targetUrl: postingMeta.homepageUrl,
+    });
+  }
+
+  if (!apply.selector) {
+    return failure('JobKorea immediate apply control has no clickable selector');
+  }
+  const expectedOnPassIds = buildExpectedOnPassIds(targetGno, postingMeta.jobSubId);
+
   await page.click(apply.selector);
   const onPass = await openOnPass(browser, page, timeoutMs);
   if (!onPass) {
     return classifyPreSubmitOutcome(
       'the OnPass popup did not open after 즉시지원',
       dialogs.preSubmitDialogs
+    );
+  }
+  const onPassUrl = typeof onPass.url === 'function' ? String(onPass.url() || '') : '';
+  if (!isExpectedOnPassUrl(onPassUrl, expectedOnPassIds)) {
+    return failure(
+      `OnPass popup target mismatch for ${targetGno}: opened ${onPassUrl || 'unknown URL'}`
     );
   }
   const owner = 'frames' in onPass ? onPass : onPass.page();
@@ -215,7 +308,11 @@ export async function applyOnPostingPage(
       networkWrite: false,
     };
   }
-  if (customForm) return skipped('the posting asks for a company form or screening questions');
+  if (customForm) {
+    return skipped('the posting asks for a company form or screening questions', {
+      customForm: true,
+    });
+  }
   if (!submit) {
     return classifyPreSubmitOutcome(
       'the OnPass popup shows no 지원하기 button',
@@ -234,7 +331,7 @@ export async function applyOnPostingPage(
     timeoutMs
   );
   if (!confirmed) return failure('JobKorea did not confirm the application (지원완료)');
-  return { success: true, platform: 'jobkorea', platformResponse: { popupTitle } };
+  return { success: true, platform: 'jobkorea', platformResponse: { popupTitle, onPassUrl } };
 }
 
 /**
@@ -269,14 +366,18 @@ function alreadyApplied() {
 
 /**
  * @param {string} reason
+ * @param {{ applyMode?: string; targetUrl?: string | null; customForm?: boolean }} [extra]
  * @returns {SubmitResult}
  */
-function skipped(reason) {
+function skipped(reason, extra = {}) {
   return {
     success: false,
     skipped: true,
     status: 'skipped',
     platform: 'jobkorea',
+    ...(extra.applyMode ? { applyMode: extra.applyMode } : {}),
+    ...(extra.customForm ? { customForm: true } : {}),
+    ...(extra.targetUrl ? { targetUrl: extra.targetUrl } : {}),
     error: `Skipped: ${reason}`,
   };
 }

@@ -34,6 +34,7 @@ import { submitWantedApplication } from './wanted-submit.js';
  *   job?: Record<string, unknown>;
  *   preview?: boolean;
  *   dryRun?: boolean;
+ *   submitJobKorea?: typeof submitJobKoreaApplication;
  * }} SubmitterOptions
  *
  * @typedef {{
@@ -148,8 +149,9 @@ export async function submitToRemember(ctx, jobId, _resume, _coverLetter) {
 }
 
 /**
- * JobKorea 즉시지원 sends the account's stored resume. If a posting asks for a company form or
- * screening questions and `ATS_RUNNER` is bound, falls through to the Playwright container.
+ * JobKorea 즉시지원 sends the account's stored resume. If a posting asks for a company form,
+ * screening questions, or homepage/email application outside 즉시지원, returns a manual handoff
+ * carrying the external target URL and generated cover-letter draft.
  * `preview` stops at the OnPass popup without applying.
  * @param {SubmitContext} ctx
  * @param {string} jobId
@@ -159,20 +161,22 @@ export async function submitToRemember(ctx, jobId, _resume, _coverLetter) {
  * @returns {Promise<SubmitResult>}
  */
 export async function submitToJobKorea(ctx, jobId, _resume, coverLetter, options = {}) {
-  const result = await submitJobKoreaApplication(ctx.env, jobId, {
+  const runSubmit = options.submitJobKorea ?? submitJobKoreaApplication;
+  const result = await runSubmit(ctx.env, jobId, {
     preview: options.preview === true,
   });
-  if (
-    !options.preview &&
-    result.skipped &&
-    /company form|screening questions/i.test(String(result.error || ''))
-  ) {
+  const needsManualHandoff =
+    result.customForm === true ||
+    result.applyMode === 'homepage' ||
+    result.applyMode === 'email' ||
+    /company form|screening questions/i.test(String(result.error || ''));
+  if (!options.preview && result.skipped && needsManualHandoff) {
     return {
       success: false,
       platform: 'jobkorea',
       requiresBrowserAutomation: true,
       networkWrite: false,
-      targetUrl: String(options.job?.sourceUrl || ''),
+      targetUrl: String(result.targetUrl || options.sourceUrl || options.job?.sourceUrl || ''),
       coverLetter,
       error: result.error,
     };
