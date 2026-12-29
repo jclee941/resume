@@ -117,15 +117,12 @@ export async function logWorkflowStep(ctx, workflowId, stepName, status, details
       INSERT INTO workflow_logs (
         id, workflow_id, step_name, status, details, created_at
       ) VALUES (?, ?, ?, ?, ?, datetime('now'))
+      ON CONFLICT (id) DO UPDATE SET
+        status = excluded.status,
+        details = excluded.details
       `
   )
-    .bind(
-      `${workflowId}-${stepName}-${Date.now()}`,
-      workflowId,
-      stepName,
-      status,
-      JSON.stringify(details)
-    )
+    .bind(`${workflowId}-${stepName}`, workflowId, stepName, status, JSON.stringify(details))
     .run();
 }
 

@@ -2,6 +2,7 @@ import { WorkflowEntrypoint } from 'cloudflare:workers';
 
 const DEFAULT_JOB_RESULTS_MAX_AGE_DAYS = 30;
 const DEFAULT_HEALTH_CHECK_MAX_AGE_DAYS = 7;
+const DEFAULT_PENDING_APPROVALS_MAX_AGE_DAYS = 14;
 
 const PRUNE_SQL = {
   jobResults: {
@@ -12,6 +13,12 @@ const PRUNE_SQL = {
     count:
       "SELECT COUNT(*) as count FROM health_check_details WHERE created_at < datetime('now', ?)",
     remove: "DELETE FROM health_check_details WHERE created_at < datetime('now', ?)",
+  },
+  staleApprovals: {
+    count:
+      "SELECT COUNT(*) as count FROM approval_requests WHERE status = 'pending' AND created_at < datetime('now', ?)",
+    remove:
+      "UPDATE approval_requests SET status = 'expired', reviewed_by = 'cleanup', reviewed_at = datetime('now'), updated_at = datetime('now') WHERE status = 'pending' AND created_at < datetime('now', ?)",
   },
 };
 
@@ -87,6 +94,7 @@ async function pruneRows(db, sql, cutoff, dryRun) {
  * @typedef {Object} CleanupParams
  * @property {number} [jobResultsMaxAge] - Days to keep job search results (default 30)
  * @property {number} [healthCheckMaxAge] - Days to keep health-check history (default 7)
+ * @property {number} [pendingApprovalsMaxAge] - Days before pending approval requests expire (default 14)
  * @property {boolean} [dryRun] - Preview deletions without executing (default: false)
  * @property {string} [source]
  */
@@ -106,11 +114,20 @@ export class CleanupWorkflow extends WorkflowEntrypoint {
    * @param {import('cloudflare:workers').WorkflowStep} step
    */
   async run(event, step) {
-    const { jobResultsMaxAge, healthCheckMaxAge, dryRun = false } = event.payload || {};
+    const {
+      jobResultsMaxAge,
+      healthCheckMaxAge,
+      pendingApprovalsMaxAge,
+      dryRun = false,
+    } = event.payload || {};
     const jobResultsCutoff = retentionModifier(jobResultsMaxAge, DEFAULT_JOB_RESULTS_MAX_AGE_DAYS);
     const healthCheckCutoff = retentionModifier(
       healthCheckMaxAge,
       DEFAULT_HEALTH_CHECK_MAX_AGE_DAYS
+    );
+    const pendingApprovalsCutoff = retentionModifier(
+      pendingApprovalsMaxAge,
+      DEFAULT_PENDING_APPROVALS_MAX_AGE_DAYS
     );
     const startedAt = new Date().toISOString();
 
@@ -162,6 +179,15 @@ export class CleanupWorkflow extends WorkflowEntrypoint {
       () => pruneRows(this.env.JOB_DB, PRUNE_SQL.healthChecks, healthCheckCutoff, dryRun)
     );
 
+    const staleApprovalsCleanup = await step.do(
+      'expire-stale-approvals',
+      {
+        retries: { limit: 2, delay: '5 seconds' },
+        timeout: '2 minutes',
+      },
+      () => pruneRows(this.env.JOB_DB, PRUNE_SQL.staleApprovals, pendingApprovalsCutoff, dryRun)
+    );
+
     const rateLimitCleanup = await step.do(
       'cleanup-rate-limit-keys',
       {
@@ -199,6 +225,7 @@ export class CleanupWorkflow extends WorkflowEntrypoint {
         healthChecks: healthChecksCleanup.deleted,
         rateLimits: rateLimitCleanup.deleted,
       },
+      expiredApprovals: staleApprovalsCleanup.deleted,
       timestamp: startedAt,
       completedAt: new Date().toISOString(),
     };

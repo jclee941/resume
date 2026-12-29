@@ -9,7 +9,7 @@ const ERROR_PREVIEW_LENGTH = 200;
  *   dryRun: boolean;
  *   results: Record<string, import('../services/resume-platform-sync/index.js').PlatformSyncOutcome>;
  * }} outcome
- * @returns {Promise<{ notified: boolean }>}
+ * @returns {Promise<{ notified: boolean; reason?: string; waitTime?: number }>}
  */
 export async function notifyResumeSyncOutcome(env, { resumeId, dryRun, results }) {
   const outcomes = Object.entries(results);
@@ -26,9 +26,24 @@ export async function notifyResumeSyncOutcome(env, { resumeId, dryRun, results }
       ? '✅ *Resume Sync Complete*'
       : '⚠️ *Resume Sync Completed With Issues*';
 
-  await sendSlackNotification(
+  const delivery = await sendSlackNotification(
     env,
     `${title}\n\n*Resume*: ${escapeSlackMrkdwn(resumeId)}\n*Platforms*:\n${lines.join('\n')}`
   );
-  return { notified: true };
+  if (!delivery || delivery.sent) {
+    return { notified: true };
+  }
+  if (delivery.reason === 'not_configured' || delivery.reason === 'disabled') {
+    return { notified: false, reason: delivery.reason };
+  }
+  if (
+    delivery.reason === 'rate_limited' &&
+    typeof delivery.waitTime === 'number' &&
+    delivery.waitTime > 0
+  ) {
+    return { notified: false, reason: 'rate_limited', waitTime: delivery.waitTime };
+  }
+  throw new Error(
+    `Resume sync Slack notification failed (${delivery.reason || 'unknown'}): ${delivery.error || 'unknown error'}`
+  );
 }

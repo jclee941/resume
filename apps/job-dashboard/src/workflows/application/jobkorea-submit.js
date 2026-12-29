@@ -48,6 +48,7 @@ const DIALOG_SKIP_TEXT = /마감|삭제|종료/;
  *   mint?: typeof defaultMint;
  *   budgetMs?: number;
  *   stepTimeoutMs?: number;
+ *   clock?: () => number;
  * }} JobKoreaSubmitOptions
  * @typedef {{
  *   preSubmitDialogs: string[];
@@ -119,41 +120,57 @@ export async function submitJobKoreaApplication(env, jobId, options = {}) {
     mint = defaultMint,
     budgetMs = SUBMIT_BUDGET_MS,
     stepTimeoutMs = STEP_TIMEOUT_MS,
+    clock = Date.now,
   } = options;
   const giNo = String(jobId).match(/\d+/)?.[0];
   if (!giNo) return failure(`JobKorea posting id is missing in ${jobId}`);
-  const work = withBrowserSession(env, async (browser) => {
-    /** @type {typeof defaultWithBrowserSession} */
-    const sameBrowser = (_env, fn) => fn(browser);
-    const session = await mint(env, { withBrowserSession: sameBrowser });
-    const context = await browser.createBrowserContext();
-    const dialogs = createDialogController();
-    try {
-      const page = await context.newPage();
-      dialogs.attach(page);
-      if (typeof page.on === 'function') {
-        page.on('popup', (popup) => {
-          if (!popup) return;
-          dialogs.attach(popup);
-          void restrictToJobKorea(popup, BLOCKED_RESOURCE_TYPES).catch(() => {});
-        });
-      }
-      await restrictToJobKorea(page, BLOCKED_RESOURCE_TYPES);
-      await page.setCookie(...toJobKoreaBrowserCookies(session));
-      await page.goto(`${JOBKOREA_POSTING_URL}/${giNo}`, {
-        waitUntil: 'domcontentloaded',
-        timeout: stepTimeoutMs,
-      });
-      return await applyOnPostingPage(browser, page, {
-        giNo,
-        preview,
-        timeoutMs: stepTimeoutMs,
-        dialogs,
-      });
-    } finally {
-      await settleWithin(context.close(), CLEANUP_TIMEOUT_MS);
+  const deadlineAt = clock() + budgetMs;
+  /** @param {string} next */
+  const assertOpen = (next) => {
+    if (clock() >= deadlineAt) {
+      throw new Error(`JobKorea application window closed before ${next}`);
     }
-  });
+  };
+  const work = withBrowserSession(
+    env,
+    async (browser) => {
+      assertOpen('the login started');
+      /** @type {typeof defaultWithBrowserSession} */
+      const sameBrowser = (_env, fn) => fn(browser);
+      const session = await mint(env, { withBrowserSession: sameBrowser, assertOpen });
+      assertOpen('the posting page opened');
+      const context = await browser.createBrowserContext();
+      const dialogs = createDialogController();
+      try {
+        const page = await context.newPage();
+        dialogs.attach(page);
+        if (typeof page.on === 'function') {
+          page.on('popup', (popup) => {
+            if (!popup) return;
+            dialogs.attach(popup);
+            void restrictToJobKorea(popup, BLOCKED_RESOURCE_TYPES).catch(() => {});
+          });
+        }
+        await restrictToJobKorea(page, BLOCKED_RESOURCE_TYPES);
+        await page.setCookie(...toJobKoreaBrowserCookies(session));
+        assertOpen('the posting page navigated');
+        await page.goto(`${JOBKOREA_POSTING_URL}/${giNo}`, {
+          waitUntil: 'domcontentloaded',
+          timeout: Math.min(stepTimeoutMs, Math.max(1_000, deadlineAt - clock())),
+        });
+        return await applyOnPostingPage(browser, page, {
+          giNo,
+          preview,
+          timeoutMs: stepTimeoutMs,
+          dialogs,
+          assertOpen,
+        });
+      } finally {
+        await settleWithin(context.close(), CLEANUP_TIMEOUT_MS);
+      }
+    },
+    { assertOpen }
+  );
   const outcome = await settleWithin(
     work.then(
       (result) => ({ result }),
@@ -175,13 +192,19 @@ export async function submitJobKoreaApplication(env, jobId, options = {}) {
 /**
  * @param {Pick<import('@cloudflare/puppeteer').Browser, 'targets'>} browser
  * @param {import('./jobkorea-apply-page.js').ApplyPage} page
- * @param {{ giNo?: string; preview?: boolean; timeoutMs?: number; dialogs?: DialogController }} [options] `timeoutMs` bounds each wait
+ * @param {{ giNo?: string; preview?: boolean; timeoutMs?: number; dialogs?: DialogController; assertOpen?: (next: string) => void }} [options] `timeoutMs` bounds each wait
  * @returns {Promise<SubmitResult>}
  */
 export async function applyOnPostingPage(
   browser,
   page,
-  { giNo, preview = false, timeoutMs = STEP_TIMEOUT_MS, dialogs = createDialogController() } = {}
+  {
+    giNo,
+    preview = false,
+    timeoutMs = STEP_TIMEOUT_MS,
+    dialogs = createDialogController(),
+    assertOpen = () => {},
+  } = {}
 ) {
   dialogs.attach(page);
   const currentUrl = typeof page.url === 'function' ? String(page.url() || '') : '';
@@ -275,6 +298,7 @@ export async function applyOnPostingPage(
   }
   const expectedOnPassIds = buildExpectedOnPassIds(targetGno, postingMeta.jobSubId);
 
+  assertOpen('즉시지원 was clicked');
   await page.click(apply.selector);
   const onPass = await openOnPass(browser, page, timeoutMs);
   if (!onPass) {
@@ -321,6 +345,7 @@ export async function applyOnPostingPage(
     );
   }
   // JobKorea may confirm or report through a JS dialog, which would otherwise block the page.
+  assertOpen('지원하기 was clicked');
   dialogs.acceptOnSubmit();
   await onPass.click(submit.selector);
   const confirmed = await waitFor(

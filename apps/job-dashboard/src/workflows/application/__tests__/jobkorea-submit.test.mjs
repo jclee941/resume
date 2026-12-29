@@ -746,3 +746,47 @@ test('submitToJobKorea converts homepage-only skips to manual handoff preserving
   assert.equal(handoff.targetUrl, 'https://careers.example.com/rcrut');
   assert.equal(handoff.coverLetter, '맞춤 지원 초안');
 });
+
+test('submitJobKoreaApplication stops clicking once the budget deadline closes', async () => {
+  let now = 1_000;
+  let clicked = false;
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    controls: [{ text: '즉시 지원', sentry: 'ApplyButton', inSidebar: true }],
+  });
+  posting.onClick = () => {
+    clicked = true;
+  };
+  Object.assign(posting, {
+    setRequestInterception: async () => {},
+    setCookie: async () => {},
+    goto: async () => {
+      now += 6_000;
+    },
+  });
+  const contextBrowser = {
+    targets: () => [],
+    createBrowserContext: async () => ({
+      newPage: async () => posting,
+      close: async () => {},
+    }),
+  };
+
+  const result = await submitJobKoreaApplication({}, 'jobkorea-50000001', {
+    withBrowserSession: async (_env, fn, opts) => {
+      opts?.assertOpen?.('browser acquired');
+      return fn(contextBrowser);
+    },
+    mint: async (_env, opts) => {
+      opts?.assertOpen?.('mint');
+      return 'JK_SID=1';
+    },
+    budgetMs: 5_000,
+    stepTimeoutMs: FAST.timeoutMs,
+    clock: () => now,
+  });
+
+  assert.equal(result.success, false);
+  assert.equal(clicked, false);
+  assert.match(String(result.error), /window closed/i);
+});

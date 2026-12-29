@@ -223,10 +223,15 @@ export async function processApprovalGates(
     alreadyRequested: workflow.stats.jobsAlreadyRequested ?? 0,
     alreadyApplied: workflow.stats.jobsAlreadyApplied ?? 0,
     previouslyFailed: workflow.stats.jobsPreviouslyFailed ?? 0,
-    approvalMetadata: approvalResults.map((result) => ({
-      ...result.approvalMetadata,
-      status: result.status,
-    })),
+    approvalMetadata: approvalResults.map((result) => {
+      // Full posting descriptions stay on approval_requests.approval_metadata; omit them from
+      // workflow state and workflow_logs summaries to keep D1/Workflow step payloads compact.
+      const { description: _description, ...compactMeta } = result.approvalMetadata;
+      return {
+        ...compactMeta,
+        status: result.status,
+      };
+    }),
   };
   workflow.steps.push({ step: 'approval-gate', status: 'completed', ...summary });
   await ctx.logWorkflowStep(workflow.id, 'approval-gate', 'completed', summary);

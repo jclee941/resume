@@ -45,6 +45,9 @@ const DEFAULT_CONCURRENCY = 4;
  *   matchingConfig?: import('../../workflows/application/matching-config.js').MatchingConfig;
  *   maxJobs?: number;
  *   concurrency?: number;
+ *   budgetMs?: number;
+ *   timeoutMs?: number;
+ *   clock?: () => number;
  * }} ScreenOptions
  */
 
@@ -180,7 +183,7 @@ export async function screenJobWithGemini(env, job, options = {}) {
       model: client.screeningModel,
       temperature: 0.1,
       maxTokens: 2_048,
-      timeoutMs: 25_000,
+      timeoutMs: options.timeoutMs ?? 25_000,
       reasoningEffort: 'low',
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
@@ -203,7 +206,7 @@ export async function screenJobWithGemini(env, job, options = {}) {
  * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {ScreenableJob[]} jobs
  * @param {ScreenOptions} [options]
- * @returns {Promise<{ screenedCount: number; failedCount: number; skippedReason?: string; jobs: Array<ScreenableJob & { llmScreening?: LlmScreeningResult; llmFitScore?: number; llmScreeningError?: string }> }>}
+ * @returns {Promise<{ screenedCount: number; failedCount: number; budgetSkippedCount?: number; skippedReason?: string; jobs: Array<ScreenableJob & { llmScreening?: LlmScreeningResult; llmFitScore?: number; llmScreeningError?: string }> }>}
  */
 export async function screenJobsBatch(env, jobs, options = {}) {
   const client = options.client ?? new LiteLlmClient(env);
@@ -218,6 +221,13 @@ export async function screenJobsBatch(env, jobs, options = {}) {
 
   const maxJobs = Math.max(0, options.maxJobs ?? DEFAULT_MAX_JOBS);
   const concurrency = Math.max(1, Math.min(4, options.concurrency ?? DEFAULT_CONCURRENCY));
+  const perCallTimeoutMs =
+    typeof options.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : 25_000;
+  const clock = options.clock ?? Date.now;
+  const deadline =
+    typeof options.budgetMs === 'number' && options.budgetMs > 0
+      ? clock() + options.budgetMs
+      : null;
   const resumeSummary =
     options.resumeSummary ?? summarizeMasterResume(await loadMasterResumeData(env));
   const matchingConfig = options.matchingConfig ?? (await loadMatchingConfig(env));
@@ -229,16 +239,26 @@ export async function screenJobsBatch(env, jobs, options = {}) {
   let cursor = 0;
   let screenedCount = 0;
   let failedCount = 0;
+  let budgetSkippedCount = 0;
 
   async function worker() {
     while (cursor < targets.length) {
+      if (deadline !== null && clock() >= deadline) break;
       const idx = cursor;
       cursor += 1;
       const job = targets[idx];
+      const remainingMs = deadline !== null ? deadline - clock() : null;
+      if (remainingMs !== null && remainingMs < 5_000) {
+        results[idx] = job;
+        budgetSkippedCount += 1;
+        break;
+      }
       const outcome = await screenJobWithGemini(env, job, {
         client,
         resumeSummary,
         matchingConfig,
+        timeoutMs:
+          remainingMs !== null ? Math.min(perCallTimeoutMs, remainingMs) : perCallTimeoutMs,
       });
       if (outcome.screened) {
         screenedCount += 1;
@@ -255,9 +275,17 @@ export async function screenJobsBatch(env, jobs, options = {}) {
 
   await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, () => worker()));
 
+  for (let i = 0; i < targets.length; i += 1) {
+    if (results[i] === undefined) {
+      results[i] = targets[i];
+      budgetSkippedCount += 1;
+    }
+  }
+
   return {
     screenedCount,
     failedCount,
+    ...(budgetSkippedCount > 0 ? { budgetSkippedCount } : {}),
     jobs: [...results, ...remainder],
   };
 }

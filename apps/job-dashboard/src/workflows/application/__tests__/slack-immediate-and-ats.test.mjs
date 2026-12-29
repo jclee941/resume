@@ -18,6 +18,7 @@ import {
   submitViaAtsContainer,
 } from '../ats-container-submit.js';
 import { submitApplication } from '../application-submitters.js';
+import { processApprovalGates } from '../approval-gates.js';
 import { screenWorkflowJobsWithLlm } from '../job-search-and-scoring.js';
 import { runApplicationWorkflow } from '../workflow-runner.js';
 import { lifecycleContext, lifecycleStep } from './workflow-lifecycle-kit.mjs';
@@ -1315,6 +1316,644 @@ describe('slack-immediate discovery and immediate approval execution', () => {
       assert.equal(logged.length, 1);
       assert.equal(logged[0].stepName, 'llm-screen-jobs');
       assert.equal(logged[0].data.sampleError, workflow.steps[0].sampleError);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('pre-filters already-applied and already-requested jobs before LLM screening and keeps unscreened tail out of slack-immediate', async () => {
+    const screenedCompanies = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (_url, init) => {
+      const body = JSON.parse(String(init?.body || '{}'));
+      const userPrompt = String(body.messages?.[1]?.content || '');
+      const companyMatch = userPrompt.match(/Company:\s*(.+)/);
+      const company = companyMatch ? companyMatch[1].trim() : 'unknown';
+      screenedCompanies.push(company);
+      const skip = company === 'NoiseCorp';
+      return Response.json({
+        model: 'gemini-flash-latest',
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                fitScore: skip ? 25 : 88,
+                recommendation: skip ? 'skip' : 'apply',
+                summary: skip ? '부적합' : '보안 인프라 적합',
+                reasons: skip ? [] : ['FortiGate'],
+                concerns: [],
+                tailoredAngle: '금융 보안 운영',
+              }),
+            },
+          },
+        ],
+      });
+    };
+
+    try {
+      const db = {
+        prepare(sql) {
+          const all = async () => {
+            if (sql.includes('SELECT DISTINCT company FROM applications')) {
+              return { results: [{ company: '(주)기지원기업' }] };
+            }
+            if (sql.includes('SELECT source, job_id FROM applications')) {
+              return { results: [{ source: 'jobkorea', job_id: 'jobkorea-applied-1' }] };
+            }
+            if (sql.includes('SELECT job_id, status FROM approval_requests')) {
+              return { results: [{ job_id: 'jobkorea-req-1', status: 'pending' }] };
+            }
+            return { results: [] };
+          };
+          return { all, bind: () => ({ all, first: async () => null }) };
+        },
+      };
+      const workflow = { id: 'wf-prefilter', steps: [] };
+      const ctx = {
+        env: { LITELLM_API_KEY: 'sk-test', JOB_DB: db },
+        async logWorkflowStep() {},
+      };
+      const scoredJobs = [
+        {
+          id: 'jobkorea-applied-1',
+          source: 'jobkorea',
+          company: 'AppliedById',
+          position: 'Sec',
+          matchScore: 95,
+        },
+        {
+          id: 'jobkorea-applied-co',
+          source: 'jobkorea',
+          company: '㈜기지원기업',
+          position: 'Sec',
+          matchScore: 95,
+        },
+        {
+          id: 'jobkorea-req-1',
+          source: 'jobkorea',
+          company: 'AlreadyAsked',
+          position: 'Sec',
+          matchScore: 95,
+        },
+        {
+          id: 'wanted-noise',
+          source: 'wanted',
+          company: 'NoiseCorp',
+          position: 'Full-Stack',
+          matchScore: 92,
+        },
+        {
+          id: 'wanted-fresh-1',
+          source: 'wanted',
+          company: 'FreshBank',
+          position: 'Security Engineer',
+          matchScore: 90,
+        },
+        {
+          id: 'wanted-fresh-dup',
+          source: 'wanted',
+          company: '(주)FreshBank',
+          position: 'SOC Analyst',
+          matchScore: 89,
+        },
+        {
+          id: 'wanted-tail',
+          source: 'wanted',
+          company: 'UnscreenedTail',
+          position: 'Unknown',
+          matchScore: 88,
+        },
+      ];
+
+      const kept = await screenWorkflowJobsWithLlm(ctx, lifecycleStep(), workflow, scoredJobs, {
+        approvalMode: 'slack-immediate',
+        maxJobs: 2,
+      });
+
+      // Only the 2 fresh unique-company jobs were sent to Gemini (none of the 3 already-seen jobs).
+      assert.deepEqual(screenedCompanies.sort(), ['FreshBank', 'NoiseCorp']);
+      // NoiseCorp dropped as 'skip'; UnscreenedTail withheld because Gemini screened fresh candidates.
+      assert.deepEqual(
+        kept.map((job) => job.id),
+        ['wanted-fresh-1']
+      );
+      assert.equal(kept[0].llmScreening?.recommendation, 'apply');
+      assert.equal(workflow.steps[0].preFilteredCount, 3);
+      assert.equal(workflow.steps[0].screenedCount, 2);
+      assert.equal(workflow.steps[0].droppedCount, 1);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('releases executing approval_requests to failed on crash and marks verification-rejected approved rows skipped', async () => {
+    const slackReplies = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      if (String(url).includes('chat.postMessage')) {
+        slackReplies.push(JSON.parse(init.body));
+        return Response.json({ ok: true, ts: '222.333', channel: 'C123' });
+      }
+      return Response.json({ ok: true });
+    };
+
+    try {
+      const crashRow = {
+        id: 'approval-crash-1',
+        job_id: 'wanted-crash-1',
+        job_title: 'Security Engineer',
+        company: 'CrashCorp',
+        platform: 'wanted',
+        match_score: 85,
+        status: 'approved',
+        reviewed_by: 'slack',
+        notes: null,
+        approval_metadata: JSON.stringify({
+          approvalMode: 'slack-immediate',
+          sourceUrl: 'https://www.wanted.co.kr/wd/1',
+        }),
+      };
+      const crashDb = {
+        prepare(sql) {
+          return {
+            bind(...args) {
+              return {
+                async first() {
+                  if (sql.includes('FROM approval_requests')) return { ...crashRow };
+                  return null;
+                },
+                async run() {
+                  if (sql.includes("SET status = 'executing'")) {
+                    crashRow.status = 'executing';
+                    crashRow.notes = args[0];
+                    return { meta: { changes: 1 } };
+                  }
+                  if (sql.includes("SET status = 'failed'")) {
+                    if (crashRow.status === 'executing' && crashRow.notes === args[1]) {
+                      crashRow.status = 'failed';
+                      return { meta: { changes: 1 } };
+                    }
+                  }
+                  return { meta: { changes: 0 } };
+                },
+              };
+            },
+            all: async () => ({ results: [] }),
+          };
+        },
+      };
+
+      const { ctx: crashCtx } = lifecycleContext({
+        env: {
+          JOB_DB: crashDb,
+          SESSIONS: { get: async () => null, put: async () => {} },
+          SLACK_BOT_TOKEN: 'xoxb-test',
+          SLACK_CHANNEL_ID: 'C123',
+        },
+        async submitApplication() {
+          return { success: true };
+        },
+        async recordApplication() {
+          throw new Error('D1 write failed mid-submission');
+        },
+      });
+
+      await assert.rejects(
+        () =>
+          runApplicationWorkflow(
+            crashCtx,
+            {
+              instanceId: 'wf-crash-1',
+              payload: {
+                triggerType: 'slack-approval',
+                approvalId: crashRow.id,
+                dryRun: false,
+                explicitSubmit: true,
+                submitOptIn: true,
+                slackChannelId: 'C123',
+                slackThreadTs: '170000.999',
+              },
+            },
+            lifecycleStep()
+          ),
+        /D1 write failed mid-submission/
+      );
+      assert.equal(crashRow.status, 'failed');
+      assert.equal(slackReplies.length, 1);
+      assert.equal(slackReplies[0].thread_ts, '170000.999');
+      assert.match(slackReplies[0].text, /오류 발생/);
+
+      // Verification rejection on an approved row (already applied company) transitions to 'skipped'.
+      const skipRow = {
+        id: 'approval-skip-co',
+        job_id: 'wanted-999',
+        job_title: 'Security Engineer',
+        company: 'AlreadyAppliedCorp',
+        platform: 'wanted',
+        match_score: 80,
+        status: 'approved',
+        reviewed_by: 'slack',
+        notes: null,
+        approval_metadata: '{}',
+      };
+      const skipDb = {
+        prepare(sql) {
+          return {
+            bind(...args) {
+              return {
+                async first() {
+                  if (sql.includes('FROM approval_requests')) return { ...skipRow };
+                  return null;
+                },
+                async run() {
+                  if (sql.includes("SET status = 'skipped'") && skipRow.status === 'approved') {
+                    skipRow.status = 'skipped';
+                    skipRow.notes = args[0];
+                    return { meta: { changes: 1 } };
+                  }
+                  return { meta: { changes: 0 } };
+                },
+              };
+            },
+            all: async () => ({
+              results: sql.includes('SELECT DISTINCT company')
+                ? [{ company: 'AlreadyAppliedCorp' }]
+                : [],
+            }),
+          };
+        },
+      };
+      const { ctx: skipCtx } = lifecycleContext({ env: { JOB_DB: skipDb } });
+      const skipRes = await runApplicationWorkflow(
+        skipCtx,
+        {
+          instanceId: 'wf-skip-co',
+          payload: {
+            triggerType: 'slack-approval',
+            approvalId: skipRow.id,
+            dryRun: false,
+            explicitSubmit: true,
+            submitOptIn: true,
+          },
+        },
+        lifecycleStep()
+      );
+      assert.equal(skipRes.success, false);
+      assert.equal(skipRow.status, 'skipped');
+      assert.match(String(skipRow.notes), /Already applied to company/);
+
+      // Post-submission Slack failure keeps already-finalized 'completed' status intact (no downgrade to 'failed').
+      const postSlackRow = {
+        id: 'approval-post-slack-err',
+        job_id: 'wanted-777',
+        job_title: 'Security Engineer',
+        company: 'PostSlackCorp',
+        platform: 'wanted',
+        match_score: 90,
+        status: 'approved',
+        reviewed_by: 'slack',
+        notes: null,
+        approval_metadata: JSON.stringify({
+          approvalMode: 'slack-immediate',
+          sourceUrl: 'https://www.wanted.co.kr/wd/777',
+        }),
+      };
+      const postSlackDb = {
+        prepare(sql) {
+          return {
+            bind(...args) {
+              return {
+                async first() {
+                  if (sql.includes('FROM approval_requests')) return { ...postSlackRow };
+                  return null;
+                },
+                async run() {
+                  if (sql.includes("SET status = 'executing'")) {
+                    postSlackRow.status = 'executing';
+                    postSlackRow.notes = args[0];
+                    return { meta: { changes: 1 } };
+                  }
+                  if (sql.includes('UPDATE approval_requests SET status = ?')) {
+                    if (postSlackRow.status === 'executing' && postSlackRow.notes === args[2]) {
+                      postSlackRow.status = args[0];
+                      return { meta: { changes: 1 } };
+                    }
+                    return { meta: { changes: 0 } };
+                  }
+                  if (sql.includes("SET status = 'failed'")) {
+                    if (postSlackRow.status === 'executing' && postSlackRow.notes === args[1]) {
+                      postSlackRow.status = 'failed';
+                      return { meta: { changes: 1 } };
+                    }
+                    return { meta: { changes: 0 } };
+                  }
+                  return { meta: { changes: 0 } };
+                },
+              };
+            },
+            all: async () => ({ results: [] }),
+          };
+        },
+      };
+      let postSlackCalls = 0;
+      globalThis.fetch = async () => {
+        postSlackCalls += 1;
+        return new Response('channel_not_found', { status: 404 });
+      };
+      const { ctx: postSlackCtx } = lifecycleContext({
+        env: {
+          JOB_DB: postSlackDb,
+          SESSIONS: { get: async () => null, put: async () => {} },
+          SLACK_BOT_TOKEN: 'xoxb-test',
+          SLACK_CHANNEL_ID: 'C123',
+        },
+        async submitApplication() {
+          return { success: true };
+        },
+      });
+      await assert.rejects(
+        () =>
+          runApplicationWorkflow(
+            postSlackCtx,
+            {
+              instanceId: 'wf-post-slack-err',
+              payload: {
+                triggerType: 'slack-approval',
+                approvalId: postSlackRow.id,
+                dryRun: false,
+                explicitSubmit: true,
+                submitOptIn: true,
+                slackChannelId: 'C123',
+                slackThreadTs: '170000.888',
+              },
+            },
+            lifecycleStep()
+          ),
+        /Slack thread notification failed/
+      );
+      // Status remains 'completed' and no contradictory error alert is posted.
+      assert.equal(postSlackRow.status, 'completed');
+      assert.equal(postSlackCalls, 3); // 1 initial + 2 workflow step retries; zero catch-block alerts
+
+      // Replay-claimed 'executing' row that fails duplicate check transitions cleanly to 'skipped'.
+      const replaySkipRow = {
+        id: 'approval-replay-skip',
+        job_id: 'wanted-888',
+        job_title: 'Security Engineer',
+        company: 'ReplayAppliedCorp',
+        platform: 'wanted',
+        match_score: 85,
+        status: 'executing',
+        reviewed_by: 'slack',
+        notes: 'wf-replay-skip',
+        approval_metadata: '{}',
+      };
+      const replaySkipDb = {
+        prepare(sql) {
+          return {
+            bind(...args) {
+              return {
+                async first() {
+                  if (sql.includes('FROM approval_requests')) return { ...replaySkipRow };
+                  return null;
+                },
+                async run() {
+                  if (
+                    sql.includes("SET status = 'skipped'") &&
+                    (replaySkipRow.status === 'approved' ||
+                      (replaySkipRow.status === 'executing' && replaySkipRow.notes === args[2]))
+                  ) {
+                    replaySkipRow.status = 'skipped';
+                    replaySkipRow.notes = args[0];
+                    return { meta: { changes: 1 } };
+                  }
+                  return { meta: { changes: 0 } };
+                },
+              };
+            },
+            all: async () => ({
+              results: sql.includes('SELECT DISTINCT company')
+                ? [{ company: 'ReplayAppliedCorp' }]
+                : [],
+            }),
+          };
+        },
+      };
+      const { ctx: replaySkipCtx } = lifecycleContext({ env: { JOB_DB: replaySkipDb } });
+      const replayRes = await runApplicationWorkflow(
+        replaySkipCtx,
+        {
+          instanceId: 'wf-replay-skip',
+          payload: {
+            triggerType: 'slack-approval',
+            approvalId: replaySkipRow.id,
+            dryRun: false,
+            explicitSubmit: true,
+            submitOptIn: true,
+          },
+        },
+        lifecycleStep()
+      );
+      assert.equal(replayRes.success, false);
+      assert.equal(replaySkipRow.status, 'skipped');
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('generates collision-free workflow IDs for long approval IDs sharing a 75-char prefix', async () => {
+    const prefix = `approval-${'a'.repeat(40)}-ashby-company-role-segment-`;
+    const idA = `${prefix}11111111-aaaa`;
+    const idB = `${prefix}22222222-bbbb`;
+    const createdIds = [];
+    for (const id of [idA, idB]) {
+      const row = {
+        id,
+        workflow_id: 'wf-long',
+        job_id: id,
+        job_title: 'Security Engineer',
+        company: 'Acme',
+        platform: 'ashby',
+        match_score: 80,
+        status: 'pending',
+        approval_metadata: JSON.stringify({ approvalMode: 'slack-immediate' }),
+      };
+      const db = {
+        prepare(sql) {
+          return {
+            bind() {
+              return {
+                async run() {
+                  if (sql.includes('UPDATE approval_requests') && row.status === 'pending') {
+                    row.status = 'approved';
+                    return { meta: { changes: 1 } };
+                  }
+                  return { meta: { changes: 0 } };
+                },
+                async first() {
+                  return { ...row };
+                },
+              };
+            },
+          };
+        },
+      };
+      const res = await approveApplication(
+        {
+          env: {
+            JOB_DB: db,
+            APPLICATION_WORKFLOW: {
+              async create(opts) {
+                createdIds.push(opts.id);
+                return { id: opts.id };
+              },
+            },
+          },
+          rateLimiter: { checkLimit: async () => ({ allowed: true }), consume: async () => {} },
+        },
+        id
+      );
+      assert.equal(res.success, true);
+    }
+    assert.equal(createdIds.length, 2);
+    assert.notEqual(createdIds[0], createdIds[1]);
+    assert.ok(createdIds[0].length <= 90);
+    assert.ok(createdIds[1].length <= 90);
+  });
+
+  it('strips bloated posting descriptions from workflow step summaries while preserving them in approval_requests', async () => {
+    const storedMetadata = [];
+    const loggedDetails = [];
+    const workflow = { id: 'wf-compact', stats: { jobsApproved: 0, jobsRejected: 0 }, steps: [] };
+    const bigDescription = '보안 인프라 운영 상세 설명 '.repeat(150);
+    const ctx = {
+      env: {
+        JOB_DB: {
+          prepare: () => ({
+            bind: () => ({ first: async () => null, all: async () => ({ results: [] }) }),
+            all: async () => ({ results: [] }),
+          }),
+        },
+      },
+      async createApprovalRequest(_wfId, job, _status, _score, metadata) {
+        storedMetadata.push(metadata);
+        return `approval-wf-compact-${job.id}`;
+      },
+      async sendApprovalRequestNotification() {
+        return { sent: true };
+      },
+      async getApprovalStatus() {
+        return 'pending';
+      },
+      async logWorkflowStep(_wfId, _step, _status, details) {
+        loggedDetails.push(details);
+      },
+    };
+
+    await processApprovalGates(
+      ctx,
+      lifecycleStep(),
+      workflow,
+      [
+        {
+          id: 'wanted-big-1',
+          source: 'wanted',
+          company: 'BigCorp',
+          position: 'Security Engineer',
+          matchScore: 90,
+          description: bigDescription,
+        },
+      ],
+      false,
+      75,
+      10,
+      { approvalMode: 'slack-immediate' }
+    );
+
+    assert.ok(storedMetadata[0].description.length > 1_000);
+    assert.equal('description' in workflow.steps[0].approvalMetadata[0], false);
+    assert.equal('description' in loggedDetails[0].approvalMetadata[0], false);
+  });
+
+  it('hands off before calling /ats/submit when a required resume file input has no PDF in content_files', async () => {
+    const containerCalls = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                answers: [{ fieldId: 'email', value: 'candidate@example.com', confidence: 1 }],
+                unresolvedRequiredFields: [],
+                coverLetter: '금융 보안 인프라 운영 경험을 바탕으로 지원합니다.',
+              }),
+            },
+          },
+        ],
+      });
+
+    try {
+      const result = await submitViaAtsContainer(
+        {
+          env: {
+            ATS_RUNNER_TOKEN: 'tok',
+            LITELLM_API_KEY: 'llm-key',
+            JOB_DB: {
+              prepare(sql) {
+                return {
+                  bind() {
+                    return {
+                      async first() {
+                        if (sql.includes('FROM resumes')) {
+                          return {
+                            data: JSON.stringify({
+                              personal: { name: 'Candidate', email: 'candidate@example.com' },
+                              summary: 'Security Engineer',
+                            }),
+                          };
+                        }
+                        return null;
+                      },
+                    };
+                  },
+                };
+              },
+            },
+            ATS_RUNNER: {
+              idFromName: (name) => name,
+              get: () => ({
+                async fetch(url) {
+                  containerCalls.push(String(url));
+                  return Response.json({
+                    ok: true,
+                    formSchema: {
+                      finalUrl: 'https://job-boards.greenhouse.io/acme/jobs/5',
+                      hasResumeUpload: true,
+                      submitSelector: 'button[type="submit"]',
+                      fields: [
+                        { fieldId: 'email', label: 'Email', type: 'email', required: true },
+                        { fieldId: 'resume', label: 'Resume', type: 'file', required: true },
+                      ],
+                    },
+                  });
+                },
+              }),
+            },
+          },
+        },
+        {
+          platform: 'greenhouse',
+          job: { id: 'gh-5', sourceUrl: 'https://job-boards.greenhouse.io/acme/jobs/5' },
+          dryRun: false,
+        }
+      );
+
+      assert.equal(result.success, false);
+      assert.equal(result.requiresBrowserAutomation, true);
+      assert.equal(result.networkWrite, false);
+      assert.match(String(result.error), /PDF/i);
+      assert.deepEqual(containerCalls, ['http://container/ats/inspect-form']);
     } finally {
       globalThis.fetch = originalFetch;
     }

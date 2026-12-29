@@ -186,19 +186,43 @@ export class BrowserSessionDO {
   /**
    * Reconcile locked ids against upstream sessions, dropping locks whose
    * session has gone away. Reschedules itself only while locks remain.
+   * Snapshots lock ownership before awaiting upstream inspection so locks
+   * acquired concurrently while `puppeteer.sessions()` is in flight are never evicted.
    */
   async alarm() {
+    await this.#ready;
+    const lockSnapshot = new Map(this.#locked);
     /** @type {import('@cloudflare/puppeteer').ActiveSession[]} */
     let sessions;
     try {
       sessions = await puppeteer.sessions(this.env.MYBROWSER);
-    } catch {
-      sessions = [];
+    } catch (error) {
+      console.warn(
+        '[BrowserSessionDO] upstream session check failed during alarm; retaining active locks:',
+        error instanceof Error ? error.message : String(error)
+      );
+      if (this.#locked.size > 0) {
+        await this.#state.storage.setAlarm(Date.now() + DEFAULT_KEEP_ALIVE_MS);
+      }
+      return;
     }
 
-    const stale = staleLocks(this.#locked.keys(), sessions);
-    for (const id of stale) this.#locked.delete(id);
-    if (stale.length) await this.#persist();
+    const stale = staleLocks(lockSnapshot.keys(), sessions);
+    let removed = 0;
+    for (const id of stale) {
+      const before = lockSnapshot.get(id);
+      const current = this.#locked.get(id);
+      if (
+        before &&
+        current &&
+        current.requestId === before.requestId &&
+        current.lockedAt === before.lockedAt
+      ) {
+        this.#locked.delete(id);
+        removed += 1;
+      }
+    }
+    if (removed > 0) await this.#persist();
 
     if (this.#locked.size > 0) {
       await this.#state.storage.setAlarm(Date.now() + DEFAULT_KEEP_ALIVE_MS);

@@ -291,4 +291,120 @@ describe('collectPublicJobs', () => {
     assert.equal(unsafeMessages.length, 1);
     assert.ok(!unsafeMessages[0].payload.text.includes('javascript:'));
   });
+
+  it('skips configured excluded companies/titles and deduplicates pending approvals already delivered on Slack', async () => {
+    const db = createSqliteD1();
+    const now = new Date('2026-10-15T01:00:00Z');
+    db.sqlite
+      .prepare(
+        `INSERT OR REPLACE INTO config (key, value, updated_at)
+         VALUES ('auto_apply_config', ?, datetime('now'))`
+      )
+      .run(
+        JSON.stringify({
+          excludeCompanies: ['당근마켓'],
+          excludeTitleKeywords: ['devops'],
+          excludeDegreeRequired: false,
+        })
+      );
+    db.sqlite
+      .prepare(
+        `INSERT INTO application_workflows (id, status, trigger_type, started_at, data)
+         VALUES ('wf-existing', 'completed', 'cron-auto-apply', '2026-10-15T00:00:00Z', '{}')`
+      )
+      .run();
+    db.sqlite
+      .prepare(
+        `INSERT INTO approval_requests (
+          id, workflow_id, job_id, job_title, company, platform, match_score, status, created_at
+        ) VALUES (
+          'approval-wf-existing-jobkorea-777', 'wf-existing', 'jobkorea-777',
+          '보안 엔지니어', '이미알림회사', 'jobkorea', 90, 'pending', datetime('now')
+        )`
+      )
+      .run();
+    db.sqlite
+      .prepare(
+        `INSERT INTO notification_history (id, event_type, data, channels, timestamp, status)
+         VALUES (
+           'approval-channel:approval-wf-existing-jobkorea-777:slack',
+           'approval_slack', '{}', '["slack"]', '2026-10-15T00:01:00Z', 'success'
+         )`
+      )
+      .run();
+
+    const postings = [
+      {
+        id: 'daangn-1',
+        source: 'daangn',
+        url: 'https://careers.daangn.com/jobs/1',
+        title: '보안 엔지니어',
+        company: '당근마켓',
+        location: '서울',
+        description: '방화벽',
+        terms: ['보안'],
+        career: '경력',
+        score: 95,
+        deadline: null,
+      },
+      {
+        id: 'toss-devops',
+        source: 'toss',
+        url: 'https://toss.im/career/devops',
+        title: 'DevOps 보안 엔지니어',
+        company: '토스',
+        location: '서울',
+        description: '방화벽',
+        terms: ['보안'],
+        career: '경력',
+        score: 95,
+        deadline: null,
+      },
+      {
+        id: 'jobkorea-777',
+        source: 'jobkorea',
+        url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/777',
+        title: '보안 엔지니어',
+        company: '이미알림회사',
+        location: '서울',
+        description: '방화벽',
+        terms: ['보안'],
+        career: '경력',
+        score: 92,
+        deadline: null,
+      },
+      {
+        id: 'jobkorea-888',
+        source: 'jobkorea',
+        url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/888',
+        title: '보안 인프라 엔지니어',
+        company: '신규회사',
+        location: '서울',
+        description: '방화벽 SIEM',
+        terms: ['보안'],
+        career: '경력',
+        score: 88,
+        deadline: null,
+      },
+    ];
+    await upsertPublicPostings(db, postings, now);
+
+    const messages = [];
+    const summary = await enqueuePublicJobNotifications(
+      {
+        JOB_DB: db,
+        NOTIFICATION_QUEUE: { send: async (message) => void messages.push(message) },
+      },
+      postings,
+      now
+    );
+
+    assert.equal(summary.queued, 1);
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0].payload.postingId, 'jobkorea-888');
+    const backfilled = db.sqlite
+      .prepare("SELECT status FROM notification_history WHERE id = 'public-job:jobkorea-777'")
+      .get();
+    assert.equal(backfilled?.status, 'success');
+  });
 });
