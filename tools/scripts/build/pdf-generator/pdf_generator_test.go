@@ -122,17 +122,18 @@ func TestVariantsSelectKnownLayoutProfiles(t *testing.T) {
 	}
 }
 
-func TestNotoSansCJKUsesNotoSansLatinAndSetsTitleMeta(t *testing.T) {
+func TestPdfArgsIncludeAsciiHyphenFilterAndTitleMeta(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
 		profileName string
 		font        string
+		wantMain    string
 		titleSuffix string
 	}{
-		{defaultPDFLayoutProfile, fontNotoSans, "Security Engineer 이력서"},
-		{englishPDFLayoutProfile, fontNotoSans, "Security Engineer Resume"},
-		{japanesePDFLayoutProfile, "Noto Sans CJK JP", "職務経歴書"},
+		{defaultPDFLayoutProfile, fontNotoSans, fontNotoSans, "Security Engineer 이력서"},
+		{englishPDFLayoutProfile, fontNotoSans, "Noto Sans", "Security Engineer Resume"},
+		{japanesePDFLayoutProfile, "Noto Sans CJK JP", "Noto Sans CJK JP", "職務経歴書"},
 	}
 
 	for _, tc := range cases {
@@ -140,17 +141,26 @@ func TestNotoSansCJKUsesNotoSansLatinAndSetsTitleMeta(t *testing.T) {
 		if err != nil {
 			t.Fatalf("resolve layout profile %s: %v", tc.profileName, err)
 		}
-		args := strings.Join(pandocPDFArgsForProfile("resume.md", "resume.pdf", tc.font, profile), "\x00")
+		args := strings.Join(
+			pandocPDFArgsForProfile("packages/data/resumes/master/resume_summary.md", "resume.pdf", tc.font, profile),
+			"\x00",
+		)
 		for _, want := range []string{
-			"mainfont=Noto Sans",
-			"sansfont=Noto Sans",
+			"mainfont=" + tc.wantMain,
+			"sansfont=" + tc.wantMain,
 			"CJKmainfont=" + tc.font,
+			"tools/scripts/build/ascii-hyphen.lua",
 			"title-meta=",
 			tc.titleSuffix,
 		} {
 			if !strings.Contains(args, want) {
 				t.Fatalf("%s: pandoc arguments missing %q: %v", tc.profileName, want, args)
 			}
+		}
+		hyphenIdx := strings.Index(args, "tools/scripts/build/ascii-hyphen.lua")
+		photoIdx := strings.Index(args, "tools/scripts/build/resume-photo.lua")
+		if hyphenIdx < 0 || photoIdx < 0 || hyphenIdx >= photoIdx {
+			t.Fatalf("%s: ascii-hyphen.lua must run before resume-photo.lua: %v", tc.profileName, args)
 		}
 	}
 }

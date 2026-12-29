@@ -88,10 +88,10 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 	}
 	for _, variable := range layout.FontVariables {
 		fontValue := font
-		// Noto Sans CJK maps ASCII hyphen '-' to U+2011 in its PDF ToUnicode CMap,
-		// breaking copy/paste of hyphenated URLs and technical terms. Pair Latin
-		// mainfont/sansfont with Noto Sans while keeping CJKmainfont on the CJK face.
-		if (variable == "mainfont" || variable == "sansfont") && strings.HasPrefix(font, "Noto Sans CJK ") {
+		// English prose triggers TeX automatic end-of-line hyphenation; using
+		// Noto Sans for Latin faces avoids Noto Sans CJK's U+2011 hyphen glyph
+		// while keeping CJKmainfont intact and preserving CJK kerning on KO/JA.
+		if layout.Language == "en-US" && (variable == "mainfont" || variable == "sansfont") && strings.HasPrefix(font, "Noto Sans CJK ") {
 			fontValue = "Noto Sans"
 		}
 		args = append(args, "-V", fmt.Sprintf("%s=%s", variable, fontValue))
@@ -107,6 +107,7 @@ func pandocPDFArgsForProfile(source, output, font string, layout PDFLayoutProfil
 		"-V", "urlcolor:[HTML]{1E5663}",
 		"--metadata", "lang="+layout.Language,
 		"--lua-filter", "tools/scripts/build/strip-emoji.lua",
+		"--lua-filter", "tools/scripts/build/ascii-hyphen.lua",
 	)
 	args = append(args, ownerMetadataArgs(layout.Language)...)
 	if layout.ContactSource != "" {
