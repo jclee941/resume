@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import {
+  buildExpectedOnPassIds,
+  isExpectedOnPassUrl,
+  openOnPass,
+  parseJobKoreaPostingMeta,
+} from '../jobkorea-apply-page.js';
 import { applyOnPostingPage, submitJobKoreaApplication } from '../jobkorea-submit.js';
+import { submitToJobKorea } from '../application-submitters.js';
 
 const POSTING_URL = 'https://www.jobkorea.co.kr/Recruit/GI_Read/50369787';
 const ONPASS_URL = 'https://www.jobkorea.co.kr/Recruit/OnPass?GI_No=50369787';
@@ -10,18 +17,33 @@ const ONPASS_URL = 'https://www.jobkorea.co.kr/Recruit/OnPass?GI_No=50369787';
  * A page whose evaluate runs the real in-page function against a minimal document.
  */
 class FakePage {
-  /** @param {{ url: string; title?: string; controls: string[]; body?: string; readError?: Error }} state */
+  /**
+   * @param {{
+   *   url: string;
+   *   title?: string;
+   *   controls: Array<string | { text: string; sentry?: string; inRecommend?: boolean; inSidebar?: boolean }>;
+   *   body?: string;
+   *   html?: string;
+   *   isNextLayout?: boolean;
+   *   readError?: Error;
+   * }} state
+   */
   constructor(state) {
     this.state = state;
     /** @type {string[]} */
     this.clicks = [];
-    /** @type {(text: string) => void} */
+    /** @type {number[]} */
+    this.clickedIndexes = [];
+    /** @type {(text: string, index: number) => void} */
     this.onClick = () => {};
     /** @type {Map<string, Function[]>} */
     this.listeners = new Map();
   }
   url() {
     return this.state.url;
+  }
+  async content() {
+    return this.state.html ?? '';
   }
   frames() {
     return [];
@@ -41,14 +63,33 @@ class FakePage {
       throw this.state.readError;
     }
     const previous = globalThis.document;
+    const normalized = this.state.controls.map((entry) =>
+      typeof entry === 'string' ? { text: entry } : entry
+    );
+    const hasNextLayout =
+      this.state.isNextLayout ??
+      normalized.some((c) => c.sentry === 'ApplyButton' || c.inRecommend || c.inSidebar);
     globalThis.document = {
       title: this.state.title ?? '',
       body: { innerText: this.state.body ?? '' },
+      querySelector: (selector) => {
+        if (hasNextLayout && /ApplyButton|JobInfo|BaseSidebar|recommended-section/.test(selector)) {
+          return {};
+        }
+        return null;
+      },
       querySelectorAll: () =>
-        this.state.controls.map((text) => ({
-          innerText: text,
+        normalized.map((entry) => ({
+          innerText: entry.text,
           getBoundingClientRect: () => ({ width: 10, height: 10 }),
           setAttribute: () => {},
+          getAttribute: (name) =>
+            name === 'data-sentry-component' ? (entry.sentry ?? null) : null,
+          closest: (selector) => {
+            if (entry.inRecommend && /recommended-section|AIRecommend/.test(selector)) return {};
+            if (entry.inSidebar && /JobInfo|BaseSidebar/.test(selector)) return {};
+            return null;
+          },
         })),
     };
     try {
@@ -58,9 +99,12 @@ class FakePage {
     }
   }
   async click(selector) {
-    const text = this.state.controls[Number(selector.match(/"(\d+)"/)?.[1])];
+    const index = Number(selector.match(/"(\d+)"/)?.[1]);
+    const entry = this.state.controls[index];
+    const text = typeof entry === 'string' ? entry : (entry?.text ?? '');
     this.clicks.push(text);
-    this.onClick(text);
+    this.clickedIndexes.push(index);
+    this.onClick(text, index);
   }
 }
 
@@ -296,4 +340,409 @@ test('wires dialog dismissal and request filtering immediately on popup creation
   assert.match(String(result.error), /마감/);
   assert.deepEqual(counts, { accept: 0, dismiss: 1 });
   assert.deepEqual(events, ['popup-intercept:true']);
+});
+
+test('never clicks an AIRecommendCard 즉시 지원 button on a homepage-only Next.js posting', async () => {
+  const flightChunk = JSON.stringify(
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":["https://careers.example.com/apply"]}]},"extension":{"common":{"jobId":50000001,"jobSubId":51000001}}}'
+  );
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    html: `<script>self.__next_f.push([1,${flightChunk}])</script>`,
+    controls: [
+      { text: '즉시 지원', inRecommend: true },
+      { text: '홈페이지 지원', sentry: 'ApplyButton', inSidebar: true },
+    ],
+  });
+  const popup = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000002&Pass_Match=1',
+    title: '즉시지원 | 잡코리아',
+    controls: ['지원하기'],
+    body: '이력서 선택',
+  });
+  let popupOpen = false;
+  posting.onClick = () => {
+    popupOpen = true;
+  };
+  const browser = {
+    targets: () => (popupOpen ? [{ url: () => popup.url(), page: async () => popup }] : []),
+  };
+
+  const result = await applyOnPostingPage(browser, posting, FAST);
+
+  assert.equal(result.success, false);
+  assert.equal(result.status, 'skipped');
+  assert.equal(result.applyMode, 'homepage');
+  assert.equal(result.targetUrl, 'https://careers.example.com/apply');
+  assert.deepEqual(posting.clicks, []);
+  assert.deepEqual(popup.clicks, []);
+});
+
+test('clicks only the primary ApplyButton (not AIRecommendCard) and accepts jobSubId OnPass URL', async () => {
+  const flightChunk = JSON.stringify(
+    '{"reception":{"receptionOptions":[{"type":"ONLINE","contents":null}]},"extension":{"common":{"jobId":50000002,"jobSubId":51000002}}}'
+  );
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000002',
+    html: `<script>self.__next_f.push([1,${flightChunk}])</script>`,
+    controls: [
+      { text: '즉시 지원', inRecommend: true },
+      { text: '즉시 지원', inRecommend: true },
+      { text: '즉시 지원', sentry: 'ApplyButton', inSidebar: true },
+    ],
+  });
+  const popup = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/OnPass?giNo=51000002&Pass_Match=1&pass_chk=1',
+    title: '즉시지원 | 잡코리아',
+    controls: ['지원하기'],
+    body: '이력서 선택',
+  });
+  let popupOpen = false;
+  posting.onClick = (_text, index) => {
+    if (index === 2) popupOpen = true;
+  };
+  popup.onClick = (text) => {
+    if (text === '지원하기') popup.state.body = '지원완료 되었습니다';
+  };
+  const browser = {
+    targets: () => (popupOpen ? [{ url: () => popup.url(), page: async () => popup }] : []),
+  };
+
+  const result = await applyOnPostingPage(browser, posting, FAST);
+
+  assert.equal(result.success, true);
+  assert.deepEqual(posting.clickedIndexes, [2]);
+  assert.deepEqual(popup.clicks, ['지원하기']);
+});
+
+test('skips homepage-only Next.js DOM ApplyButton even when flight payload is absent', async () => {
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    controls: [
+      { text: '즉시 지원', inRecommend: true },
+      { text: '즉시 지원' }, // stray button outside sidebar on a Next.js layout
+      { text: '홈페이지 지원', sentry: 'ApplyButton', inSidebar: true },
+    ],
+  });
+
+  const result = await applyOnPostingPage({ targets: () => [] }, posting, FAST);
+
+  assert.equal(result.success, false);
+  assert.equal(result.status, 'skipped');
+  assert.equal(result.applyMode, 'homepage');
+  assert.deepEqual(posting.clicks, []);
+});
+
+test('fails closed when OnPass popup opens for a different posting id and never clicks 지원하기', async () => {
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    controls: [{ text: '즉시 지원', sentry: 'ApplyButton', inSidebar: true }],
+  });
+  const wrongPopup = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000002&Pass_Match=1&pass_chk=1',
+    title: '즉시지원 | 잡코리아',
+    controls: ['지원하기'],
+    body: '이력서 선택',
+  });
+  let popupOpen = false;
+  posting.onClick = () => {
+    popupOpen = true;
+  };
+  const browser = {
+    targets: () =>
+      popupOpen ? [{ url: () => wrongPopup.url(), page: async () => wrongPopup }] : [],
+  };
+
+  const result = await applyOnPostingPage(browser, posting, FAST);
+
+  assert.equal(result.success, false);
+  assert.match(String(result.error), /OnPass popup target mismatch/);
+  assert.deepEqual(wrongPopup.clicks, []);
+});
+
+test('parseJobKoreaPostingMeta and isExpectedOnPassUrl validate ids and receptionOptions', () => {
+  const html = `<script>self.__next_f.push([1,${JSON.stringify(
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":["https://careers.example.com/rcrut"]}]},"extension":{"common":{"jobId":50000001,"jobSubId":51000001}}}'
+  )}])</script>`;
+  const meta = parseJobKoreaPostingMeta(html, '50000001');
+  assert.deepEqual(meta, {
+    jobSubId: '51000001',
+    receptionTypes: ['HOMEPAGE'],
+    homepageUrl: 'https://careers.example.com/rcrut',
+  });
+
+  const expected = buildExpectedOnPassIds('50000001', meta.jobSubId);
+  assert.equal(
+    isExpectedOnPassUrl('https://www.jobkorea.co.kr/Recruit/OnPass?giNo=51000001', expected),
+    true
+  );
+  assert.equal(
+    isExpectedOnPassUrl('https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000001', expected),
+    true
+  );
+  assert.equal(
+    isExpectedOnPassUrl('https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000002', expected),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl('https://www.jobkorea.co.kr/Recruit/OnPass?Pass_Match=1', expected),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl('https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000001', new Set()),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl(
+      'https://www.jobkorea.co.kr/Login/Login_Tot.asp?re_url=/Recruit/OnPass&gNo=50000001',
+      expected
+    ),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl('https://evil.example/Recruit/OnPass?gNo=50000001', expected),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl(
+      'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000001,50000002',
+      expected
+    ),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl(
+      'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=bad&giNo=51000001',
+      expected
+    ),
+    false
+  );
+  assert.equal(
+    isExpectedOnPassUrl('https://www.jobkorea.co.kr/recruit/onpass?giNo=51000001', expected),
+    true
+  );
+});
+
+test('parseJobKoreaPostingMeta scopes to targetGno, handles quoted/intervening keys and string contents', () => {
+  const otherPosting =
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":"https://other.example.com/apply"}]},"extension":{"common":{"jobId":99999999,"jobSubId":98888888}}}';
+  const targetPosting =
+    '{"reception":{"receptionOptions":[{"type":"ONLINE","contents":null},{"type":"HOMEPAGE","contents":"https://careers.example.com/direct"}]},"extension":{"common":{"jobId":"50000001","workspaceId":null,"jobSubId":"51000001"}}}';
+  const html = `<script>self.__next_f.push([1,${JSON.stringify(`${otherPosting},${targetPosting}`)}])</script>`;
+
+  assert.deepEqual(parseJobKoreaPostingMeta(html, '50000001'), {
+    jobSubId: '51000001',
+    receptionTypes: ['ONLINE', 'HOMEPAGE'],
+    homepageUrl: 'https://careers.example.com/direct',
+  });
+  assert.deepEqual(parseJobKoreaPostingMeta(html, '77777777'), {
+    jobSubId: null,
+    receptionTypes: [],
+    homepageUrl: null,
+  });
+
+  // A posting AFTER targetGno must never overwrite targetGno's receptionOptions, and a lightweight
+  // reference or nested sibling object must never capture a neighboring posting's jobSubId.
+  const targetThenOther =
+    '{"ref":{"meta":{"x":1},"jobId":50000001}},' +
+    '{"reception":{"receptionOptions":[{"type":"ONLINE","contents":null}]},"extension":{"common":{"nested":{"ok":true},"jobId":50000001,"jobSubId":51000001}}},' +
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":["https://after.example.com/apply"]}]},"extension":{"common":{"jobId":50000002,"jobSubId":51000002}}}';
+  assert.deepEqual(
+    parseJobKoreaPostingMeta(
+      `<script>self.__next_f.push([1,${JSON.stringify(targetThenOther)}])</script>`,
+      '50000001'
+    ),
+    {
+      jobSubId: '51000001',
+      receptionTypes: ['ONLINE'],
+      homepageUrl: null,
+    }
+  );
+
+  // Target posting without receptionOptions/jobSubId must not steal from neighboring postings.
+  const isolatedTarget =
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":["https://before.example.com/apply"]}]},"extension":{"common":{"jobId":88888888,"jobSubId":89999999}}},' +
+    '{"extension":{"common":{"jobId":50000003}}},' +
+    '{"extension":{"common":{"jobId":50000004,"jobSubId":51000004}}}';
+  assert.deepEqual(
+    parseJobKoreaPostingMeta(
+      `<script>self.__next_f.push([1,${JSON.stringify(isolatedTarget)}])</script>`,
+      '50000003'
+    ),
+    {
+      jobSubId: null,
+      receptionTypes: [],
+      homepageUrl: null,
+    }
+  );
+});
+
+test('closed homepage-only posting resolves as closed skip and never becomes a manual handoff', async () => {
+  const flightChunk = JSON.stringify(
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":["https://careers.example.com/rcrut"]}]},"extension":{"common":{"jobId":50000001,"jobSubId":51000001}}}'
+  );
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    html: `<script>self.__next_f.push([1,${flightChunk}])</script>`,
+    controls: [{ text: '마감공고', sentry: 'ApplyButton', inSidebar: true }],
+  });
+
+  const result = await applyOnPostingPage({ targets: () => [] }, posting, FAST);
+
+  assert.equal(result.success, false);
+  assert.equal(result.status, 'skipped');
+  assert.equal(result.applyMode, 'closed');
+  assert.match(String(result.error), /마감/);
+
+  const submitted = await submitToJobKorea(
+    { env: { SESSIONS: { get: async () => null, put: async () => {} } } },
+    'jobkorea-50000001',
+    null,
+    '초안',
+    { submitJobKorea: async () => result }
+  );
+  assert.equal(submitted.requiresBrowserAutomation, undefined);
+  assert.equal(submitted.status, 'skipped');
+});
+
+test('waits past 대기중 공고 hydration state and allows multi-option ONLINE+HOMEPAGE immediate apply', async () => {
+  const flightChunk = JSON.stringify(
+    '{"reception":{"receptionOptions":[{"type":"ONLINE","contents":null},{"type":"HOMEPAGE","contents":["https://careers.example.com/apply"]}]},"extension":{"common":{"jobId":50000002,"jobSubId":51000002}}}'
+  );
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000002',
+    html: `<script>self.__next_f.push([1,${flightChunk}])</script>`,
+    controls: [{ text: '대기중 공고', sentry: 'ApplyButton', inSidebar: true }],
+  });
+  let polls = 0;
+  const origEval = posting.evaluate.bind(posting);
+  posting.evaluate = async (fn, arg) => {
+    polls += 1;
+    if (polls >= 2) {
+      posting.state.controls = [{ text: '즉시 지원', sentry: 'ApplyButton', inSidebar: true }];
+    }
+    return origEval(fn, arg);
+  };
+  const popup = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/OnPass?giNo=51000002&Pass_Match=1',
+    title: '즉시지원 | 잡코리아',
+    controls: ['지원하기'],
+    body: '이력서 선택',
+  });
+  let popupOpen = false;
+  posting.onClick = () => {
+    popupOpen = true;
+  };
+  popup.onClick = (text) => {
+    if (text === '지원하기') popup.state.body = '지원완료 되었습니다';
+  };
+  const browser = {
+    targets: () => (popupOpen ? [{ url: () => popup.url(), page: async () => popup }] : []),
+  };
+
+  const result = await applyOnPostingPage(browser, posting, { timeoutMs: 1_500 });
+
+  assert.equal(result.success, true);
+  assert.ok(polls >= 2);
+  assert.deepEqual(popup.clicks, ['지원하기']);
+});
+
+test('missing apply control (timeout / broken page) fails instead of turning into handoff-required', async () => {
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    controls: [],
+  });
+
+  const result = await applyOnPostingPage({ targets: () => [] }, posting, FAST);
+
+  assert.equal(result.success, false);
+  assert.equal(result.skipped, undefined);
+  assert.match(String(result.error), /apply button did not load/);
+
+  const submitted = await submitToJobKorea(
+    { env: { SESSIONS: { get: async () => null, put: async () => {} } } },
+    'jobkorea-50000001',
+    null,
+    '초안',
+    { submitJobKorea: async () => result }
+  );
+  assert.equal(submitted.requiresBrowserAutomation, undefined);
+  assert.equal(submitted.success, false);
+});
+
+test('openOnPass scopes to page browserContext targets and ignores null-page targets', async () => {
+  const ownPopup = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000001',
+    controls: [],
+  });
+  const stalePopup = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=99999999',
+    controls: [],
+  });
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    controls: [],
+  });
+  posting.browserContext = () => ({
+    targets: () => [
+      {
+        url: () => 'https://www.jobkorea.co.kr/Recruit/OnPass?gNo=50000001',
+        page: async () => null,
+      },
+      { url: () => ownPopup.url(), page: async () => ownPopup },
+    ],
+  });
+  const browser = {
+    targets: () => [{ url: () => stalePopup.url(), page: async () => stalePopup }],
+  };
+
+  const found = await openOnPass(browser, posting, FAST.timeoutMs);
+
+  assert.equal(found, ownPopup);
+});
+
+test('submitToJobKorea converts homepage-only skips to manual handoff preserving external URL', async () => {
+  const flightChunk = JSON.stringify(
+    '{"reception":{"receptionOptions":[{"type":"HOMEPAGE","contents":["https://careers.example.com/rcrut"]}]},"extension":{"common":{"jobId":50000001,"jobSubId":51000001}}}'
+  );
+  const posting = new FakePage({
+    url: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001',
+    html: `<script>self.__next_f.push([1,${flightChunk}])</script>`,
+    controls: [{ text: '홈페이지 지원', sentry: 'ApplyButton', inSidebar: true }],
+  });
+  Object.assign(posting, {
+    setRequestInterception: async () => {},
+    setCookie: async () => {},
+    goto: async () => {},
+  });
+  const contextBrowser = {
+    targets: () => [],
+    createBrowserContext: async () => ({
+      newPage: async () => posting,
+      close: async () => {},
+    }),
+  };
+  const origResult = await submitJobKoreaApplication({}, 'jobkorea-50000001', {
+    withBrowserSession: async (_env, fn) => fn(contextBrowser),
+    mint: async () => 'JK_SID=1',
+    stepTimeoutMs: FAST.timeoutMs,
+  });
+  assert.equal(origResult.status, 'skipped');
+  assert.equal(origResult.targetUrl, 'https://careers.example.com/rcrut');
+
+  const handoff = await submitToJobKorea(
+    { env: { SESSIONS: { get: async () => null, put: async () => {} } } },
+    'jobkorea-50000001',
+    null,
+    '맞춤 지원 초안',
+    {
+      job: { sourceUrl: 'https://www.jobkorea.co.kr/Recruit/GI_Read/50000001' },
+      submitJobKorea: async () => origResult,
+    }
+  );
+  assert.equal(handoff.success, false);
+  assert.equal(handoff.requiresBrowserAutomation, true);
+  assert.equal(handoff.networkWrite, false);
+  assert.equal(handoff.targetUrl, 'https://careers.example.com/rcrut');
+  assert.equal(handoff.coverLetter, '맞춤 지원 초안');
 });
