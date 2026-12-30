@@ -44,6 +44,7 @@
     "LITELLM_BASE_URL": "https://gateway.jclee.me/v1",
     "LITELLM_MODEL": "gemini-helium",
     "LITELLM_PRO_MODEL": "gemini-helium",
+    "LITELLM_FALLBACK_MODELS": "ais-helium,gemini-4-neon,ais-4-neon",
     "IPROYAL_PROXY_URL": "http://geo.iproyal.com:12321",
     "AUTO_APPLY_APPROVAL_MODE": "slack-immediate",
   },

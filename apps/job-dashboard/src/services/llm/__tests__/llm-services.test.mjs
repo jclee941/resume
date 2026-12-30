@@ -4,11 +4,13 @@ import { describe, it } from 'node:test';
 import {
   DEFAULT_FORM_MODEL,
   DEFAULT_LITELLM_BASE_URL,
+  DEFAULT_LITELLM_MODEL_CHAIN,
   DEFAULT_SCREENING_MODEL,
   LiteLlmClient,
   LiteLlmError,
   isLiteLlmConfigured,
   normalizeLiteLlmBaseUrl,
+  parseModelList,
 } from '../litellm-client.js';
 import {
   containsForbiddenMetrics,
@@ -117,6 +119,67 @@ describe('LiteLlmClient', () => {
     assert.equal(client.formModel, DEFAULT_FORM_MODEL);
     assert.equal(DEFAULT_SCREENING_MODEL, 'gemini-helium');
     assert.equal(DEFAULT_FORM_MODEL, 'gemini-helium');
+    assert.deepEqual(
+      [...DEFAULT_LITELLM_MODEL_CHAIN],
+      ['gemini-helium', 'ais-helium', 'gemini-4-neon', 'ais-4-neon']
+    );
+    assert.deepEqual(
+      [...client.screeningModels],
+      ['gemini-helium', 'ais-helium', 'gemini-4-neon', 'ais-4-neon']
+    );
+    assert.deepEqual(
+      [...client.formModels],
+      ['gemini-helium', 'ais-helium', 'gemini-4-neon', 'ais-4-neon']
+    );
+    assert.deepEqual(parseModelList(' a, b, a , , none '), ['a', 'b']);
+    assert.deepEqual(parseModelList('none'), []);
+
+    const configuredChain = new LiteLlmClient({
+      LITELLM_API_KEY: 'secret-token',
+      LITELLM_MODEL: 'gemini-helium',
+      LITELLM_PRO_MODEL: 'gemini-helium',
+      LITELLM_FALLBACK_MODELS: 'ais-helium,gemini-4-neon,ais-4-neon',
+    });
+    assert.deepEqual(
+      [...configuredChain.screeningModels],
+      ['gemini-helium', 'ais-helium', 'gemini-4-neon', 'ais-4-neon']
+    );
+    assert.deepEqual(
+      [...configuredChain.formModels],
+      ['gemini-helium', 'ais-helium', 'gemini-4-neon', 'ais-4-neon']
+    );
+
+    const disabledFallback = new LiteLlmClient({
+      LITELLM_API_KEY: 'secret-token',
+      LITELLM_MODEL: 'gemini-helium',
+      LITELLM_FALLBACK_MODELS: 'none',
+    });
+    assert.deepEqual([...disabledFallback.screeningModels], ['gemini-helium']);
+
+    const emptyFallback = new LiteLlmClient({
+      LITELLM_API_KEY: 'secret-token',
+      LITELLM_MODEL: 'gemini-helium',
+      LITELLM_FALLBACK_MODELS: '',
+    });
+    assert.deepEqual([...emptyFallback.screeningModels], ['gemini-helium']);
+
+    const dedupedFallback = new LiteLlmClient({
+      LITELLM_API_KEY: 'secret-token',
+      LITELLM_MODEL: 'gemini-helium, ais-helium',
+      LITELLM_FALLBACK_MODELS: 'ais-helium, gemini-4-neon, gemini-helium',
+    });
+    assert.deepEqual(
+      [...dedupedFallback.screeningModels],
+      ['gemini-helium', 'ais-helium', 'gemini-4-neon']
+    );
+
+    const legacyIgnoresLiteLlmFallbacks = new LiteLlmClient({
+      CLIPROXY_BASE: 'https://cliproxy.jclee.me/v1',
+      CLIPROXY_API_KEY: 'old-key',
+      CLIPROXY_MODEL: 'old-flash',
+      LITELLM_FALLBACK_MODELS: 'ais-helium,gemini-4-neon',
+    });
+    assert.deepEqual([...legacyIgnoresLiteLlmFallbacks.screeningModels], ['old-flash']);
 
     const prioritized = new LiteLlmClient({
       LITELLM_BASE_URL: 'https://gateway.jclee.me',
@@ -160,11 +223,14 @@ describe('LiteLlmClient', () => {
 
   it('strips json code fences, retries 503 once, and parses structured objects', async () => {
     let calls = 0;
+    const seenModels = [];
     const client = new LiteLlmClient(
       { LITELLM_API_KEY: 'test-key' },
       {
+        fallbackModels: [],
         fetcher: async (url, init) => {
           calls += 1;
+          seenModels.push(JSON.parse(init.body).model);
           assert.equal(url, `${DEFAULT_LITELLM_BASE_URL}/chat/completions`);
           assert.equal(init.headers.Authorization, 'Bearer test-key');
           if (calls === 1) {
@@ -188,6 +254,7 @@ describe('LiteLlmClient', () => {
       messages: [{ role: 'user', content: 'Score this job' }],
     });
     assert.equal(calls, 2);
+    assert.deepEqual(seenModels, ['gemini-helium', 'gemini-helium']);
     assert.equal(result.model, 'gemini-helium');
     assert.deepEqual(result.data, { fitScore: 84, recommendation: 'apply' });
   });
@@ -198,6 +265,7 @@ describe('LiteLlmClient', () => {
     const client = new LiteLlmClient(
       { LITELLM_API_KEY: 'test-key' },
       {
+        fallbackModels: [],
         fetcher: async (_url, init) => {
           calls += 1;
           seenBodies.push(JSON.parse(init.body));
@@ -231,6 +299,8 @@ describe('LiteLlmClient', () => {
     assert.equal(calls, 3);
     assert.deepEqual(seenBodies[0].response_format, { type: 'json_object' });
     assert.equal(seenBodies[1].response_format, undefined);
+    assert.equal(seenBodies[2].response_format, undefined);
+    assert.equal(seenBodies[2].model, 'gemini-helium');
     assert.deepEqual(result.data, { fitScore: 77, recommendation: 'review' });
   });
 
@@ -315,6 +385,178 @@ describe('LiteLlmClient', () => {
       () => htmlClient.chatText({ messages: [{ role: 'user', content: 'hi' }] }),
       (error) => error instanceof LiteLlmError && error.code === 'LITELLM_INVALID_JSON'
     );
+  });
+
+  it('traverses the ordered fallback chain gemini-helium -> ais-helium -> gemini-4-neon -> ais-4-neon on retriable/unavailable failures', async () => {
+    const attemptedModels = [];
+    const client = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
+      {
+        fetcher: async (_url, init) => {
+          const body = JSON.parse(init.body);
+          attemptedModels.push(body.model);
+          if (body.model === 'gemini-helium') {
+            return new Response('rate limited', { status: 429 });
+          }
+          if (body.model === 'ais-helium') {
+            return new Response('model not found', { status: 404 });
+          }
+          if (body.model === 'gemini-4-neon') {
+            return Response.json({
+              model: 'gemini-4-neon',
+              choices: [{ message: { content: '   ' } }],
+            });
+          }
+          return Response.json({
+            model: 'ais-4-neon',
+            choices: [{ message: { content: '{"ok": true}' } }],
+          });
+        },
+      }
+    );
+
+    const res = await client.chatJson({
+      messages: [{ role: 'user', content: 'ping' }],
+    });
+    assert.deepEqual(attemptedModels, [
+      'gemini-helium',
+      'ais-helium',
+      'gemini-4-neon',
+      'ais-4-neon',
+    ]);
+    assert.equal(res.model, 'ais-4-neon');
+    assert.deepEqual(res.data, { ok: true });
+  });
+
+  it('fails fast without fallback on 401/403 auth errors and advances across all 4 models once per model on TimeoutError', async () => {
+    let authCalls = 0;
+    const authClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'bad-key' },
+      {
+        fetcher: async () => {
+          authCalls += 1;
+          return new Response('forbidden', { status: 403 });
+        },
+      }
+    );
+    await assert.rejects(
+      () => authClient.chatText({ messages: [{ role: 'user', content: 'hi' }] }),
+      (error) => error instanceof LiteLlmError && error.status === 403
+    );
+    assert.equal(authCalls, 1);
+
+    const timedOutModels = [];
+    const timeoutChainClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
+      {
+        fetcher: async (_url, init) => {
+          timedOutModels.push(JSON.parse(init.body).model);
+          const err = new Error('timed out');
+          err.name = 'TimeoutError';
+          throw err;
+        },
+      }
+    );
+    await assert.rejects(
+      () => timeoutChainClient.chatJson({ messages: [{ role: 'user', content: 'hi' }] }),
+      (error) => error instanceof LiteLlmError && error.code === 'LITELLM_TIMEOUT'
+    );
+    assert.deepEqual(timedOutModels, [
+      'gemini-helium',
+      'ais-helium',
+      'gemini-4-neon',
+      'ais-4-neon',
+    ]);
+  });
+
+  it('falls back on mid-body response.json() TimeoutError, retries terminal model once on 429, and resumes from the succeeding model on chatJson repair', async () => {
+    // 1. Mid-body TimeoutError during response.json() must classify as LITELLM_TIMEOUT and advance
+    const midBodyModels = [];
+    const midBodyClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
+      {
+        fetcher: async (_url, init) => {
+          const model = JSON.parse(init.body).model;
+          midBodyModels.push(model);
+          if (model === 'gemini-helium') {
+            return /** @type {Response} */ ({
+              ok: true,
+              status: 200,
+              json: async () => {
+                const err = new Error('body stream timed out');
+                err.name = 'TimeoutError';
+                throw err;
+              },
+            });
+          }
+          return Response.json({
+            model,
+            choices: [{ message: { content: '{"ok": true}' } }],
+          });
+        },
+      }
+    );
+    const midBodyRes = await midBodyClient.chatJson({
+      messages: [{ role: 'user', content: 'ping' }],
+    });
+    assert.deepEqual(midBodyModels, ['gemini-helium', 'ais-helium']);
+    assert.equal(midBodyRes.model, 'ais-helium');
+
+    // 2. Terminal model gets 1 retry on 429 (honoring Retry-After: 0)
+    const terminalModels = [];
+    const terminalClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
+      {
+        screeningModel: 'gemini-helium',
+        fallbackModels: ['ais-4-neon'],
+        fetcher: async (_url, init) => {
+          const model = JSON.parse(init.body).model;
+          terminalModels.push(model);
+          if (terminalModels.length <= 2) {
+            return new Response('rate limited', {
+              status: 429,
+              headers: { 'Retry-After': '0' },
+            });
+          }
+          return Response.json({
+            model,
+            choices: [{ message: { content: 'ok' } }],
+          });
+        },
+      }
+    );
+    const termRes = await terminalClient.chatText({
+      messages: [{ role: 'user', content: 'ping' }],
+    });
+    assert.deepEqual(terminalModels, ['gemini-helium', 'ais-4-neon', 'ais-4-neon']);
+    assert.equal(termRes.model, 'ais-4-neon');
+
+    // 3. chatJson repair attempt skips models that already failed on attempt 0
+    const repairModels = [];
+    let aisCalls = 0;
+    const repairClient = new LiteLlmClient(
+      { LITELLM_API_KEY: 'test-key' },
+      {
+        fetcher: async (_url, init) => {
+          const model = JSON.parse(init.body).model;
+          repairModels.push(model);
+          if (model === 'gemini-helium') {
+            return new Response('overloaded', { status: 503 });
+          }
+          aisCalls += 1;
+          return Response.json({
+            model,
+            choices: [{ message: { content: aisCalls === 1 ? 'not valid json' : '{"ok": true}' } }],
+          });
+        },
+      }
+    );
+    const repairRes = await repairClient.chatJson({
+      messages: [{ role: 'user', content: 'return json' }],
+    });
+    assert.deepEqual(repairModels, ['gemini-helium', 'ais-helium', 'ais-helium']);
+    assert.equal(repairRes.model, 'ais-helium');
+    assert.deepEqual(repairRes.data, { ok: true });
   });
 });
 
@@ -817,6 +1059,7 @@ describe('form-filler', () => {
     const timeoutClient = new LiteLlmClient(
       { LITELLM_API_KEY: 'test-key' },
       {
+        fallbackModels: [],
         fetcher: async () => {
           timeoutCalls += 1;
           const err = new Error('timed out');
@@ -832,14 +1075,28 @@ describe('form-filler', () => {
     assert.equal(timeoutCalls, 2);
   });
 
-  it('passes reasoning_effort low and enlarged max_tokens for screening and form filling', async () => {
+  it('passes reasoning_effort low, enlarged max_tokens, and falls over from gemini-helium to ais-helium in screening and form filling', async () => {
     const captured = [];
+    let screenAttempts = 0;
+    let formAttempts = 0;
     const client = new LiteLlmClient(
       { LITELLM_API_KEY: 'test-key' },
       {
         fetcher: async (_url, init) => {
           const body = JSON.parse(init.body);
           captured.push(body);
+          const prompt = String(body.messages?.[1]?.content || '');
+          if (prompt.includes('## Job Posting')) {
+            screenAttempts += 1;
+            if (screenAttempts === 1) {
+              return new Response('quota exceeded', { status: 429 });
+            }
+          } else {
+            formAttempts += 1;
+            if (formAttempts === 1) {
+              return new Response('upstream unavailable', { status: 503 });
+            }
+          }
           return Response.json({
             model: body.model,
             choices: [
@@ -870,6 +1127,9 @@ describe('form-filler', () => {
       { client, resumeSummary: summarizeMasterResume(SAMPLE_RESUME) }
     );
     assert.equal(screened.screened, true);
+    assert.equal(screened.model, 'ais-helium');
+    assert.equal(captured[0].model, 'gemini-helium');
+    assert.equal(captured[1].model, 'ais-helium');
     assert.equal(captured[0].reasoning_effort, 'low');
     assert.equal(captured[0].max_tokens >= 2048, true);
 
@@ -882,7 +1142,9 @@ describe('form-filler', () => {
         formSchema: { fields: [{ fieldId: 'email', label: 'Email', type: 'email' }] },
       }
     );
-    assert.equal(captured[1].reasoning_effort, 'low');
-    assert.equal(captured[1].max_tokens >= 4096, true);
+    assert.equal(captured[2].model, 'gemini-helium');
+    assert.equal(captured[3].model, 'ais-helium');
+    assert.equal(captured[2].reasoning_effort, 'low');
+    assert.equal(captured[2].max_tokens >= 4096, true);
   });
 });

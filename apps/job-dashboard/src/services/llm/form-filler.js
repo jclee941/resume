@@ -90,7 +90,7 @@ export function containsForbiddenMetrics(text) {
  */
 async function rewriteWithoutMetrics(client, text, language, maxChars) {
   const { text: rewritten } = await client.chatText({
-    model: client.formModel,
+    models: client.formModels,
     temperature: 0.1,
     maxTokens: 2_048,
     timeoutMs: 35_000,
@@ -149,7 +149,7 @@ export async function generateGroundedCoverLetter(env, options) {
     .join('\n');
 
   const initial = await client.chatText({
-    model: client.formModel,
+    models: client.formModels,
     temperature: 0.25,
     maxTokens: 2_048,
     timeoutMs: 35_000,
@@ -238,7 +238,7 @@ export async function planAtsFormFill(env, options) {
   ].join('\n');
 
   const response = await client.chatJson({
-    model: client.formModel,
+    models: client.formModels,
     temperature: 0.1,
     maxTokens: 4_096,
     timeoutMs: 45_000,

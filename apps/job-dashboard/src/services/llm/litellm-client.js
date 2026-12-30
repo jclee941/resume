@@ -1,6 +1,12 @@
 export const DEFAULT_LITELLM_BASE_URL = 'https://gateway.jclee.me/v1';
-export const DEFAULT_SCREENING_MODEL = 'gemini-helium';
-export const DEFAULT_FORM_MODEL = 'gemini-helium';
+export const DEFAULT_LITELLM_MODEL_CHAIN = Object.freeze([
+  'gemini-helium',
+  'ais-helium',
+  'gemini-4-neon',
+  'ais-4-neon',
+]);
+export const DEFAULT_SCREENING_MODEL = DEFAULT_LITELLM_MODEL_CHAIN[0];
+export const DEFAULT_FORM_MODEL = DEFAULT_LITELLM_MODEL_CHAIN[0];
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_RETRIES = 2;
@@ -21,6 +27,7 @@ const SK_TOKEN_PATTERN = /\bsk-[A-Za-z0-9_-]{6,}\b/g;
  *   LITELLM_API_KEY?: unknown;
  *   LITELLM_MODEL?: unknown;
  *   LITELLM_PRO_MODEL?: unknown;
+ *   LITELLM_FALLBACK_MODELS?: unknown;
  *   CLIPROXY_BASE?: unknown;
  *   CLIPROXY_API_KEY?: unknown;
  *   CLIPROXY_MODEL?: unknown;
@@ -33,12 +40,14 @@ const SK_TOKEN_PATTERN = /\bsk-[A-Za-z0-9_-]{6,}\b/g;
  *   apiKey?: string;
  *   screeningModel?: string;
  *   formModel?: string;
+ *   fallbackModels?: string | readonly string[];
  *   fetcher?: typeof fetch;
  * }} LiteLlmClientOptions
  *
  * @typedef {{
  *   messages: ChatMessage[];
  *   model?: string;
+ *   models?: readonly string[];
  *   temperature?: number;
  *   maxTokens?: number;
  *   timeoutMs?: number;
@@ -49,7 +58,7 @@ const SK_TOKEN_PATTERN = /\bsk-[A-Za-z0-9_-]{6,}\b/g;
 export class LiteLlmError extends Error {
   /**
    * @param {string} message
-   * @param {{ status?: number; code?: string; retryable?: boolean }} [details]
+   * @param {{ status?: number; code?: string; retryable?: boolean; fallbackable?: boolean }} [details]
    */
   constructor(message, details = {}) {
     super(message);
@@ -60,6 +69,8 @@ export class LiteLlmError extends Error {
     this.code = details.code || 'LITELLM_ERROR';
     /** @type {boolean} */
     this.retryable = details.retryable === true;
+    /** @type {boolean} */
+    this.fallbackable = details.fallbackable === true;
   }
 }
 
@@ -69,6 +80,60 @@ export class LiteLlmError extends Error {
  */
 function normalizeText(raw) {
   return typeof raw === 'string' ? raw.trim() : '';
+}
+
+/**
+ * Parses a comma-separated string or string array into an ordered, deduplicated list of model IDs.
+ * Explicit `'none'` or empty input resolves to an empty list.
+ * @param {unknown} raw
+ * @returns {string[]}
+ */
+export function parseModelList(raw) {
+  /** @type {string[]} */
+  let parts = [];
+  if (Array.isArray(raw)) {
+    parts = raw.map((item) => normalizeText(item));
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.toLowerCase() === 'none') {
+      return [];
+    }
+    parts = trimmed.split(',').map((item) => item.trim());
+  }
+  /** @type {string[]} */
+  const out = [];
+  /** @type {Set<string>} */
+  const seen = new Set();
+  for (const part of parts) {
+    if (!part || part.toLowerCase() === 'none' || seen.has(part)) continue;
+    seen.add(part);
+    out.push(part);
+  }
+  return out;
+}
+
+/**
+ * Builds an ordered, deduplicated model fallback chain.
+ * - When `fallbackRaw` is explicitly provided (`''`, `'none'`, `[]`, or comma-separated list),
+ *   appends those fallbacks to the primary model(s).
+ * - When neither primary nor fallback is specified, defaults to `DEFAULT_LITELLM_MODEL_CHAIN`.
+ * - When only primary is specified, keeps the explicitly requested primary model list.
+ * @param {unknown} primaryRaw
+ * @param {unknown} fallbackRaw
+ * @param {readonly string[]} defaultChain
+ * @returns {string[]}
+ */
+function resolveModelChain(primaryRaw, fallbackRaw, defaultChain) {
+  const primary = parseModelList(primaryRaw);
+  const hasExplicitFallback = fallbackRaw !== undefined && fallbackRaw !== null;
+  if (hasExplicitFallback) {
+    const base = primary.length > 0 ? primary : [defaultChain[0]];
+    return parseModelList([...base, ...parseModelList(fallbackRaw)]);
+  }
+  if (primary.length > 0) {
+    return primary;
+  }
+  return [...defaultChain];
 }
 
 /**
@@ -107,56 +172,83 @@ function redactSecretText(text, apiKey = '') {
  * transmitted to the opposite host during transition rollouts.
  * @param {LiteLlmEnv | null | undefined} env
  * @param {LiteLlmClientOptions} [options]
- * @returns {{ baseUrl: string; apiKey: string; screeningModel: string; formModel: string }}
+ * @returns {{
+ *   baseUrl: string;
+ *   apiKey: string;
+ *   screeningModel: string;
+ *   formModel: string;
+ *   screeningModels: string[];
+ *   formModels: string[];
+ * }}
  */
 function resolveProviderConfig(env = {}, options = {}) {
   const explicitKey = normalizeText(options.apiKey);
   const liteLlmKey = normalizeText(env?.LITELLM_API_KEY);
   const explicitBase = normalizeText(options.baseUrl);
+  const fallbackRaw =
+    options.fallbackModels !== undefined ? options.fallbackModels : env?.LITELLM_FALLBACK_MODELS;
 
   if (explicitKey || liteLlmKey) {
+    const screeningModels = resolveModelChain(
+      options.screeningModel ?? env?.LITELLM_MODEL,
+      fallbackRaw,
+      DEFAULT_LITELLM_MODEL_CHAIN
+    );
+    const formModels = resolveModelChain(
+      options.formModel ?? env?.LITELLM_PRO_MODEL,
+      fallbackRaw,
+      DEFAULT_LITELLM_MODEL_CHAIN
+    );
     return {
       baseUrl: normalizeLiteLlmBaseUrl(explicitBase || env?.LITELLM_BASE_URL),
       apiKey: explicitKey || liteLlmKey,
-      screeningModel:
-        normalizeText(options.screeningModel) ||
-        normalizeText(env?.LITELLM_MODEL) ||
-        DEFAULT_SCREENING_MODEL,
-      formModel:
-        normalizeText(options.formModel) ||
-        normalizeText(env?.LITELLM_PRO_MODEL) ||
-        DEFAULT_FORM_MODEL,
+      screeningModel: screeningModels[0],
+      formModel: formModels[0],
+      screeningModels,
+      formModels,
     };
   }
 
   const legacyKey = normalizeText(env?.CLIPROXY_API_KEY);
   const legacyBase = explicitBase || normalizeText(env?.CLIPROXY_BASE);
   if (legacyKey && legacyBase) {
+    const screeningModels = resolveModelChain(
+      options.screeningModel ?? env?.CLIPROXY_MODEL,
+      options.fallbackModels,
+      DEFAULT_LITELLM_MODEL_CHAIN
+    );
+    const formModels = resolveModelChain(
+      options.formModel ?? env?.CLIPROXY_PRO_MODEL,
+      options.fallbackModels,
+      DEFAULT_LITELLM_MODEL_CHAIN
+    );
     return {
       baseUrl: normalizeLiteLlmBaseUrl(legacyBase),
       apiKey: legacyKey,
-      screeningModel:
-        normalizeText(options.screeningModel) ||
-        normalizeText(env?.CLIPROXY_MODEL) ||
-        DEFAULT_SCREENING_MODEL,
-      formModel:
-        normalizeText(options.formModel) ||
-        normalizeText(env?.CLIPROXY_PRO_MODEL) ||
-        DEFAULT_FORM_MODEL,
+      screeningModel: screeningModels[0],
+      formModel: formModels[0],
+      screeningModels,
+      formModels,
     };
   }
 
+  const screeningModels = resolveModelChain(
+    options.screeningModel ?? env?.LITELLM_MODEL,
+    fallbackRaw,
+    DEFAULT_LITELLM_MODEL_CHAIN
+  );
+  const formModels = resolveModelChain(
+    options.formModel ?? env?.LITELLM_PRO_MODEL,
+    fallbackRaw,
+    DEFAULT_LITELLM_MODEL_CHAIN
+  );
   return {
     baseUrl: normalizeLiteLlmBaseUrl(explicitBase || env?.LITELLM_BASE_URL),
     apiKey: '',
-    screeningModel:
-      normalizeText(options.screeningModel) ||
-      normalizeText(env?.LITELLM_MODEL) ||
-      DEFAULT_SCREENING_MODEL,
-    formModel:
-      normalizeText(options.formModel) ||
-      normalizeText(env?.LITELLM_PRO_MODEL) ||
-      DEFAULT_FORM_MODEL,
+    screeningModel: screeningModels[0],
+    formModel: formModels[0],
+    screeningModels,
+    formModels,
   };
 }
 
@@ -252,6 +344,10 @@ export class LiteLlmClient {
     this.apiKey = resolved.apiKey;
     this.screeningModel = resolved.screeningModel;
     this.formModel = resolved.formModel;
+    /** @type {readonly string[]} */
+    this.screeningModels = Object.freeze([...resolved.screeningModels]);
+    /** @type {readonly string[]} */
+    this.formModels = Object.freeze([...resolved.formModels]);
     this.fetcher =
       options.fetcher || /** @type {typeof fetch} */ ((...args) => globalThis.fetch(...args));
   }
@@ -264,16 +360,31 @@ export class LiteLlmClient {
   }
 
   /**
+   * @param {ChatRequestOptions} request
+   * @returns {string[]}
+   */
+  #resolveRequestModels(request) {
+    if (Array.isArray(request.models)) {
+      const explicitList = parseModelList(request.models);
+      if (explicitList.length > 0) return explicitList;
+    }
+    const requested = normalizeText(request.model);
+    if (requested) {
+      if (requested === this.screeningModel) return [...this.screeningModels];
+      if (requested === this.formModel) return [...this.formModels];
+      const parsed = parseModelList(requested);
+      if (parsed.length > 0) return parsed;
+    }
+    return [...this.screeningModels];
+  }
+
+  /**
+   * @param {string} model
    * @param {ChatRequestOptions & { jsonMode?: boolean }} request
+   * @param {{ hasNextModel: boolean; isOnlyModel: boolean }} policy
    * @returns {Promise<{ content: string; model: string }>}
    */
-  async #requestCompletion(request) {
-    if (!this.apiKey) {
-      throw new LiteLlmError('LITELLM_API_KEY is not configured', {
-        code: 'LITELLM_NOT_CONFIGURED',
-      });
-    }
-    const model = normalizeText(request.model) || this.screeningModel;
+  async #requestSingleModel(model, request, policy) {
     const timeoutMs = request.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     /** @type {Record<string, unknown>} */
     const body = {
@@ -290,12 +401,14 @@ export class LiteLlmClient {
     }
 
     const endpoint = `${this.baseUrl}/chat/completions`;
+    const maxRetries = policy.isOnlyModel ? MAX_RETRIES : policy.hasNextModel ? 0 : 1;
+    const timeoutMaxRetries = policy.isOnlyModel ? 1 : 0;
     /** @type {LiteLlmError | null} */
     let lastError = null;
     let droppedResponseFormat = false;
     let droppedReasoningEffort = false;
 
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       try {
         const response = await this.fetcher(endpoint, {
           method: 'POST',
@@ -334,15 +447,23 @@ export class LiteLlmClient {
             attempt -= 1;
             continue;
           }
+          const isModelUnavailable = response.status === 404;
+          const retryable = isRetryableStatus(response.status);
           const err = new LiteLlmError(
             `LiteLLM request failed (${response.status}): ${detail || response.statusText}`,
             {
               status: response.status,
-              code: response.status === 429 ? 'LITELLM_RATE_LIMITED' : 'LITELLM_HTTP_ERROR',
-              retryable: isRetryableStatus(response.status),
+              code:
+                response.status === 429
+                  ? 'LITELLM_RATE_LIMITED'
+                  : isModelUnavailable
+                    ? 'LITELLM_MODEL_UNAVAILABLE'
+                    : 'LITELLM_HTTP_ERROR',
+              retryable,
+              fallbackable: retryable || isModelUnavailable,
             }
           );
-          if (err.retryable && attempt < MAX_RETRIES) {
+          if (err.retryable && attempt < maxRetries) {
             lastError = err;
             const fallbackDelay = RETRY_BASE_DELAY_MS * 2 ** attempt;
             const delayMs =
@@ -361,10 +482,10 @@ export class LiteLlmClient {
               await response.json()
             );
         } catch (parseError) {
-          const detail = redactSecretText(
-            parseError instanceof Error ? parseError.message : String(parseError),
-            this.apiKey
-          );
+          if (!(parseError instanceof SyntaxError)) {
+            throw parseError;
+          }
+          const detail = redactSecretText(parseError.message, this.apiKey);
           throw new LiteLlmError(`LiteLLM returned invalid JSON payload: ${detail}`, {
             code: 'LITELLM_INVALID_JSON',
           });
@@ -373,6 +494,7 @@ export class LiteLlmClient {
         if (!content) {
           throw new LiteLlmError('LiteLLM returned empty completion content', {
             code: 'LITELLM_EMPTY_RESPONSE',
+            fallbackable: true,
           });
         }
         return {
@@ -389,10 +511,11 @@ export class LiteLlmClient {
         );
         const isTimeout =
           error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-        const maxAttempts = isTimeout ? 1 : MAX_RETRIES;
+        const maxAttempts = isTimeout ? timeoutMaxRetries : maxRetries;
         lastError = new LiteLlmError(`LiteLLM network error: ${message}`, {
           code: isTimeout ? 'LITELLM_TIMEOUT' : 'LITELLM_NETWORK_ERROR',
           retryable: true,
+          fallbackable: true,
         });
         if (attempt < maxAttempts) {
           await sleep(RETRY_BASE_DELAY_MS * 2 ** attempt);
@@ -406,12 +529,61 @@ export class LiteLlmClient {
   }
 
   /**
+   * @param {ChatRequestOptions & { jsonMode?: boolean }} request
+   * @returns {Promise<{ content: string; model: string; requestedModel: string; remainingModels: string[] }>}
+   */
+  async #requestCompletion(request) {
+    if (!this.apiKey) {
+      throw new LiteLlmError('LITELLM_API_KEY is not configured', {
+        code: 'LITELLM_NOT_CONFIGURED',
+      });
+    }
+    const models = this.#resolveRequestModels(request);
+    const isOnlyModel = models.length === 1;
+    /** @type {LiteLlmError | null} */
+    let lastError = null;
+
+    for (let idx = 0; idx < models.length; idx += 1) {
+      const model = models[idx];
+      const hasNextModel = idx < models.length - 1;
+      try {
+        const result = await this.#requestSingleModel(model, request, {
+          hasNextModel,
+          isOnlyModel,
+        });
+        return {
+          ...result,
+          requestedModel: model,
+          remainingModels: models.slice(idx),
+        };
+      } catch (error) {
+        const llmError =
+          error instanceof LiteLlmError
+            ? error
+            : new LiteLlmError(error instanceof Error ? error.message : String(error));
+        if (hasNextModel && llmError.fallbackable) {
+          lastError = llmError;
+          console.warn(
+            `[LiteLlmClient] fallback ${model} -> ${models[idx + 1]} (${llmError.code}${llmError.status ? `:${llmError.status}` : ''})`
+          );
+          continue;
+        }
+        throw llmError;
+      }
+    }
+
+    throw lastError || new LiteLlmError('LiteLLM request failed');
+  }
+
+  /**
    * @param {ChatRequestOptions} options
    * @returns {Promise<{ data: Record<string, unknown>; model: string }>}
    */
   async chatJson(options) {
     /** @type {LiteLlmError | null} */
     let lastJsonError = null;
+    /** @type {readonly string[] | undefined} */
+    let repairModels;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const messages =
         attempt === 0
@@ -425,10 +597,12 @@ export class LiteLlmClient {
             ];
       const result = await this.#requestCompletion({
         ...options,
+        ...(repairModels ? { models: repairModels } : {}),
         messages,
         temperature: options.temperature ?? 0.2,
         jsonMode: true,
       });
+      repairModels = result.remainingModels;
       const cleaned = extractJsonObject(result.content);
       let parsed;
       try {

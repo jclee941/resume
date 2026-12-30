@@ -31,6 +31,7 @@ export const jobDashboardEnvSchema = z.object({
   LITELLM_API_KEY: z.string().optional(),
   LITELLM_MODEL: z.string().optional(),
   LITELLM_PRO_MODEL: z.string().optional(),
+  LITELLM_FALLBACK_MODELS: z.string().optional(),
   // Legacy transition fallback aliases (to be removed once rollout completes).
   CLIPROXY_BASE: z.string().url().optional(),
   CLIPROXY_API_KEY: z.string().optional(),

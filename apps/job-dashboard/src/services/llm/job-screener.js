@@ -180,7 +180,7 @@ export async function screenJobWithGemini(env, job, options = {}) {
 
   try {
     const response = await client.chatJson({
-      model: client.screeningModel,
+      models: client.screeningModels,
       temperature: 0.1,
       maxTokens: 2_048,
       timeoutMs: options.timeoutMs ?? 25_000,

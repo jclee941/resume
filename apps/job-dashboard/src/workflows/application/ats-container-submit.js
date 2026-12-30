@@ -19,6 +19,7 @@ import { EXTERNAL_ATS_PLATFORMS } from './platforms.js';
  *     LITELLM_API_KEY?: string;
  *     LITELLM_BASE_URL?: string;
  *     LITELLM_PRO_MODEL?: string;
+ *     LITELLM_FALLBACK_MODELS?: string;
  *     CLIPROXY_API_KEY?: string;
  *     JOB_DB?: import('../../services/llm/resume-context.js').ResumeContextDb;
  *     [key: string]: unknown;
