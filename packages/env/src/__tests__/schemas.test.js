@@ -108,4 +108,23 @@ describe('jobDashboardEnvSchema', () => {
       EnvValidationError
     );
   });
+
+  it('accepts valid T3 defect webhook env vars and rejects invalid URL', () => {
+    const parsed = validateEnv(jobDashboardEnvSchema, {
+      ENCRYPTION_KEY: 'k',
+      T3_DEFECT_WEBHOOK_URL: 'https://relay.t3.codes/v1/hooks/demo',
+      T3_DEFECT_WEBHOOK_SECRET: 'hmac-secret',
+    });
+    assert.equal(parsed.T3_DEFECT_WEBHOOK_URL, 'https://relay.t3.codes/v1/hooks/demo');
+    assert.equal(parsed.T3_DEFECT_WEBHOOK_SECRET, 'hmac-secret');
+
+    assert.throws(
+      () =>
+        validateEnv(jobDashboardEnvSchema, {
+          ENCRYPTION_KEY: 'k',
+          T3_DEFECT_WEBHOOK_URL: 'not-a-url',
+        }),
+      EnvValidationError
+    );
+  });
 });

@@ -1,6 +1,7 @@
 import { DISABLED_PLATFORMS } from '../../handlers/auto-apply/constants.js';
 import { isCompanyAlreadyApplied } from '../../handlers/auto-apply/duplicate-company.js';
 import { escapeSlackMrkdwn, formatSlackLink } from '../../services/notifications.js';
+import { notifyDefectBestEffort } from '../../services/t3-defect-webhook/index.js';
 import { processApprovalGates } from './approval-gates.js';
 import { attachWorkflowApproval } from './application-submission-gates.js';
 import { submitApprovedApplications } from './application-submissions.js';
@@ -159,7 +160,41 @@ export async function runApplicationWorkflow(ctx, event, step) {
         retries: { limit: 2, delay: '10 seconds' },
         timeout: '30 seconds',
       },
-      async () => notifyCompletion(notificationService, workflow, triggerType, dryRun, approvedJobs)
+      async () => {
+        if (!dryRun && workflow.stats.jobsFailed > 0) {
+          const findings = workflow.errors
+            .filter((entry) => entry && typeof entry === 'object' && 'error' in entry)
+            .slice(0, 6)
+            .map((entry) => {
+              const rec = /** @type {{ step?: unknown; jobId?: unknown; error?: unknown }} */ (
+                entry
+              );
+              return {
+                stage: String(rec.step || 'apply-job'),
+                category: 'submission-failed',
+                observed: `${rec.jobId ? `[${String(rec.jobId)}] ` : ''}${String(rec.error || 'unknown error')}`,
+              };
+            });
+          await notifyDefectBestEffort(ctx.env, {
+            scope: 'auto-apply',
+            stage: 'apply-job',
+            errorType: 'submission-failed',
+            severity: 'P1',
+            workflowId: workflow.id,
+            summary: `ApplicationWorkflow recorded ${workflow.stats.jobsFailed} submission failure(s) (${triggerType})`,
+            observed: findings[0]?.observed || `${workflow.stats.jobsFailed} application(s) failed`,
+            findings,
+            evidence: {
+              triggerType,
+              jobsFound: workflow.stats.jobsFound,
+              jobsApproved: workflow.stats.jobsApproved,
+              jobsApplied: workflow.stats.jobsApplied,
+              jobsFailed: workflow.stats.jobsFailed,
+            },
+          });
+        }
+        return notifyCompletion(notificationService, workflow, triggerType, dryRun, approvedJobs);
+      }
     );
 
     workflow.steps.push({ step: 'notify', status: 'completed' });
@@ -417,6 +452,23 @@ async function runSlackApprovedSubmission(ctx, step, workflow, notificationServi
           await updateStmt.run();
         }
         await ctx.saveWorkflowState(workflow);
+        if (finalApprovalStatus === 'failed') {
+          await notifyDefectBestEffort(ctx.env, {
+            scope: 'auto-apply',
+            stage: 'slack-approval-submit',
+            errorType: 'submission-failed',
+            severity: 'P1',
+            platform,
+            workflowId: workflow.id,
+            summary: `Slack-approved submission failed on ${platform}`,
+            observed: String(outcome.error || outcome.reason || 'unknown submission error'),
+            evidence: {
+              approvalId: params.approvalId,
+              platform,
+              jobId: String(verification.job?.id || ''),
+            },
+          });
+        }
         return { saved: true, finalApprovalStatus };
       }
     );

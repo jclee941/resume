@@ -220,3 +220,20 @@ test('content files: text as utf-8, binary as base64, over 1 MiB refused', async
   assert.equal(list.count, 3);
   assert.ok(statements.some(({ args }) => args[0] === 'a\\_\\%%'));
 });
+
+test('get_defect_webhook_status and report_defect go through /api/ops routes fail-closed', async () => {
+  const { callTool } = setup();
+  const status = (await callTool('get_defect_webhook_status')).body.result;
+  assert.notEqual(status.isError, true);
+  assert.equal(status.structuredContent.enabled, false);
+  assert.equal(status.structuredContent.ready, false);
+
+  const report = (
+    await callTool('report_defect', {
+      scope: 'auto-apply',
+      observed: 'Synthetic defect check',
+    })
+  ).body.result;
+  assert.equal(report.isError, true);
+  assert.match(JSON.stringify(report.structuredContent), /DEFECT_WEBHOOK_UNAVAILABLE/);
+});

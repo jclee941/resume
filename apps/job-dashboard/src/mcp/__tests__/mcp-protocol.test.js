@@ -17,6 +17,7 @@ const EXPECTED_TOOLS = {
     'get_report',
     'get_auto_apply_status',
     'get_auto_apply_config',
+    'get_defect_webhook_status',
     'get_workflow_instance',
     'list_profile_sync_history',
     'get_master_resume',
@@ -38,6 +39,7 @@ const EXPECTED_TOOLS = {
     'sync_application_history',
     'collect_public_jobs',
     'update_discovered_job_status',
+    'report_defect',
   ],
 };
 

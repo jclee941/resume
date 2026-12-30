@@ -1358,6 +1358,122 @@ paths:
         '503':
           description: ATS runner container binding or token is not configured
 
+  /api/ops/defect-webhook/status:
+    get:
+      tags: [Admin]
+      summary: Read T3 Code outbound defect webhook configuration and readiness status
+      operationId: getDefectWebhookStatus
+      security:
+        - AdminSessionCookie: []
+        - LegacyAdminBearer: []
+      responses:
+        '200':
+          description: Sanitized T3 defect webhook status summary (secrets and URLs omitted)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured, enabled, ready, reason, policy]
+                properties:
+                  configured:
+                    type: boolean
+                  enabled:
+                    type: boolean
+                  ready:
+                    type: boolean
+                  reason:
+                    type: string
+                    nullable: true
+                  policy:
+                    type: object
+                    properties:
+                      allowedScopes:
+                        type: array
+                        items:
+                          type: string
+                      minSeverity:
+                        type: string
+                        enum: [P0, P1, P2]
+                      cooldownSeconds:
+                        type: integer
+                      timeoutMs:
+                        type: integer
+                      maxFindings:
+                        type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/ops/defect-reports:
+    post:
+      tags: [Admin]
+      summary: Submit an observed defect report to the signed T3 Code defect webhook
+      operationId: submitOperatorDefectReport
+      security:
+        - AdminSessionCookie: []
+          CsrfHeader: []
+          CsrfCookie: []
+        - LegacyAdminBearer: []
+          CsrfHeader: []
+          CsrfCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [observed]
+              properties:
+                observed:
+                  type: string
+                scope:
+                  type: string
+                  enum:
+                    - auto-apply
+                    - workflow
+                    - cron
+                    - health-check
+                    - resume-sync
+                    - queue-dlq
+                    - ats-container
+                    - operator-report
+                stage:
+                  type: string
+                errorType:
+                  type: string
+                severity:
+                  type: string
+                  enum: [P0, P1, P2]
+                platform:
+                  type: string
+                workflowId:
+                  type: string
+                summary:
+                  type: string
+                reporter:
+                  type: string
+                idempotencyKey:
+                  type: string
+                evidence:
+                  type: object
+                  additionalProperties:
+                    oneOf:
+                      - type: string
+                      - type: number
+                      - type: boolean
+      responses:
+        '200':
+          description: Signed defect report accepted by the T3 Code webhook endpoint
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          description: Upstream T3 Code webhook delivery failed
+        '503':
+          description: T3 Code defect webhook is disabled or not configured
+
   /api/config:
     get:
       tags: [Admin]
@@ -2481,8 +2597,21 @@ components:
               items:
                 type: string
                 enum: [greenhouse, lever, ashby, greeting]
+        t3DefectWebhook:
+          type: object
+          properties:
+            configured:
+              type: boolean
+            enabled:
+              type: boolean
+            ready:
+              type: boolean
         pendingApprovals:
           type: integer
+        pendingApprovalsByPlatform:
+          type: object
+          additionalProperties:
+            type: integer
         platforms:
           type: object
           properties:

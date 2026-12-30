@@ -1,6 +1,7 @@
 import { isCronSwitchOff } from '../scheduled/auto-apply-start.js';
 import { getConfig, getTodayApplicationCount } from './db-helpers.js';
 import { readPlatformSession } from '../../services/platform-session.js';
+import { getT3DefectWebhookStatus } from '../../services/t3-defect-webhook/index.js';
 import { DISABLED_PLATFORMS, SUPPORTED_PLATFORMS } from './constants.js';
 import { jsonResponse } from '../../middleware/cors.js';
 import {
@@ -14,6 +15,8 @@ import {
  *   & {
  *       ATS_RUNNER?: import('../../workflows/application/ats-container-submit.js').AtsRunnerNamespace;
  *       ATS_RUNNER_TOKEN?: string;
+ *       T3_DEFECT_WEBHOOK_URL?: string;
+ *       T3_DEFECT_WEBHOOK_SECRET?: string;
  *     }} StatusEnv
  * @typedef {import('./db-helpers.js').D1DatabaseLike} StatusDb
  */
@@ -30,18 +33,28 @@ export async function getAutoApplyStatus(env) {
     const platformStatus = {};
     const pending = await getPendingApprovals(env);
     const pendingApprovals = pending.total;
+    const pendingApprovalsByPlatform = pending.byPlatform
+      ? Object.fromEntries(pending.byPlatform.entries())
+      : {};
     const atsContainerBound = Boolean(env.ATS_RUNNER);
     const atsTokenConfigured =
       typeof env.ATS_RUNNER_TOKEN === 'string' && Boolean(env.ATS_RUNNER_TOKEN.trim());
     const atsContainerReady = atsContainerBound && atsTokenConfigured;
+    const t3DefectWebhook = await getT3DefectWebhookStatus(
+      /** @type {import('../../services/t3-defect-webhook/dispatch.js').T3DefectWebhookEnv} */ (
+        /** @type {unknown} */ (env)
+      )
+    );
 
     for (const platform of SUPPORTED_PLATFORMS) {
       const count = await getTodayApplicationCount(env, platform);
       const disabled = DISABLED_PLATFORMS.includes(platform);
+      const directPending = pending.byPlatform ? (pending.byPlatform.get(platform) ?? 0) : 0;
       platformStatus[platform] = {
         todayApplications: count,
         authenticated: disabled ? false : await hasPlatformSession(env, platform),
         mode: 'direct',
+        pendingApprovals: directPending,
         ...(disabled && { disabled: true }),
       };
     }
@@ -91,7 +104,13 @@ export async function getAutoApplyStatus(env) {
         ready: atsContainerReady,
         platforms: EXTERNAL_ATS_PLATFORMS,
       },
+      t3DefectWebhook: {
+        configured: t3DefectWebhook.configured,
+        enabled: t3DefectWebhook.enabled,
+        ready: t3DefectWebhook.ready,
+      },
       pendingApprovals,
+      pendingApprovalsByPlatform,
       platforms: platformStatus,
     });
   } catch (error) {

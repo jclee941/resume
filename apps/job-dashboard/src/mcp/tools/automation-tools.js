@@ -63,6 +63,16 @@ export function registerAutomationTools(server, api) {
   });
 
   registerApiTool(server, {
+    name: 'get_defect_webhook_status',
+    title: 'T3 defect webhook status',
+    description:
+      'Read-only configuration and readiness summary for outbound T3 Code defect webhooks (never exposes secrets or URLs).',
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+    run: () => api.call('GET', '/api/ops/defect-webhook/status'),
+  });
+
+  registerApiTool(server, {
     name: 'get_workflow_instance',
     title: 'Workflow instance status',
     description: 'Status and output of a Cloudflare Workflow instance started by a start_* tool.',

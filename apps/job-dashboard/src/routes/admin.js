@@ -17,6 +17,10 @@ import {
   checkAtsContainerHealth,
   inspectAtsFormViaContainer,
 } from '../workflows/application/ats-container-submit.js';
+import {
+  dispatchOperatorDefectReport,
+  getT3DefectWebhookStatus,
+} from '../services/t3-defect-webhook/index.js';
 
 /**
  * @typedef {import('../router.js').RouteHandler} RouteHandler
@@ -32,6 +36,7 @@ import {
  *   & Parameters<typeof enqueueTask>[0]
  *   & Parameters<typeof checkAtsContainerHealth>[0]
  *   & Parameters<typeof inspectAtsFormViaContainer>[0]
+ *   & import('../services/t3-defect-webhook/dispatch.js').T3DefectWebhookEnv
  *   & NonNullable<Parameters<typeof getQueueCapability>[0]>
  *   & {
  *       JOB_DB: Parameters<typeof getConfig>[0];
@@ -63,6 +68,57 @@ export function registerAdminRoutes(router, ctx) {
   router.get('/api/ats/health', async () => {
     const result = await checkAtsContainerHealth(env);
     return jsonResponse(result, result.ok ? 200 : result.containerBound ? 502 : 503);
+  });
+
+  router.get('/api/ops/defect-webhook/status', async () => {
+    const status = await getT3DefectWebhookStatus(env);
+    return jsonResponse(status, 200);
+  });
+
+  router.post('/api/ops/defect-reports', async (req) => {
+    /** @type {Record<string, unknown> | null} */
+    let body;
+    try {
+      body = /** @type {Record<string, unknown> | null} */ (await req.json());
+    } catch {
+      return jsonResponse(
+        {
+          ok: false,
+          accepted: false,
+          code: 'INVALID_JSON',
+          error: 'Request body must be valid JSON',
+        },
+        400
+      );
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse(
+        {
+          ok: false,
+          accepted: false,
+          code: 'INVALID_JSON',
+          error: 'Request body must be a JSON object',
+        },
+        400
+      );
+    }
+    const result = await dispatchOperatorDefectReport(env, {
+      scope: typeof body.scope === 'string' ? body.scope : undefined,
+      stage: typeof body.stage === 'string' ? body.stage : undefined,
+      errorType: typeof body.errorType === 'string' ? body.errorType : undefined,
+      severity: typeof body.severity === 'string' ? body.severity : undefined,
+      platform: typeof body.platform === 'string' ? body.platform : undefined,
+      workflowId: typeof body.workflowId === 'string' ? body.workflowId : undefined,
+      summary: typeof body.summary === 'string' ? body.summary : undefined,
+      observed: typeof body.observed === 'string' ? body.observed : undefined,
+      reporter: typeof body.reporter === 'string' ? body.reporter : undefined,
+      idempotencyKey: typeof body.idempotencyKey === 'string' ? body.idempotencyKey : undefined,
+      evidence:
+        body.evidence && typeof body.evidence === 'object' && !Array.isArray(body.evidence)
+          ? /** @type {Record<string, unknown>} */ (body.evidence)
+          : undefined,
+    });
+    return jsonResponse(result.payload, result.status);
   });
 
   router.post('/api/ats/inspect', async (req) => {

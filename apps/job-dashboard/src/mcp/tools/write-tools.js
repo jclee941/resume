@@ -3,6 +3,10 @@ import { VALID_STATUSES } from '../../handlers/applications/statuses.js';
 import { DISCOVERED_JOB_STATUSES } from '../../handlers/public-jobs/list-operation.js';
 import { PUBLIC_JOB_SOURCES } from '../../services/public-jobs/collect.js';
 import { RESUME_SYNC_PLATFORMS } from '../../services/resume-platform-sync/index.js';
+import {
+  ALLOWED_DEFECT_SCOPES,
+  ALLOWED_DEFECT_SEVERITIES,
+} from '../../services/t3-defect-webhook/index.js';
 import { registerApiTool, writeHints } from '../tool-kit.js';
 
 const INSTANCE_ID = z.string().min(1).max(128).describe('Application workflow instance id');
@@ -173,5 +177,27 @@ export function registerWriteTools(server, api) {
       api.call('PUT', `/api/public-jobs/${encodeURIComponent(id)}/status`, {
         body: { status },
       }),
+  });
+
+  registerApiTool(server, {
+    name: 'report_defect',
+    title: 'Report observed defect to T3 Code',
+    description:
+      'Emit a signed HMAC-SHA256 defect report to the configured T3 Code defect webhook (POST /api/ops/defect-reports). Bypasses cooldown for explicit operator reports.',
+    inputSchema: z.object({
+      observed: z.string().min(1).max(1200).describe('Observed defect details'),
+      scope: z.enum(ALLOWED_DEFECT_SCOPES).optional(),
+      stage: z.string().min(1).max(48).optional(),
+      errorType: z.string().min(1).max(48).optional(),
+      severity: z.enum(ALLOWED_DEFECT_SEVERITIES).optional(),
+      platform: z.string().min(1).max(32).optional(),
+      workflowId: z.string().min(1).max(96).optional(),
+      summary: z.string().min(1).max(300).optional(),
+      reporter: z.string().min(1).max(80).optional(),
+      idempotencyKey: z.string().min(1).max(128).optional(),
+      evidence: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+    }),
+    annotations: writeHints({ external: true }),
+    run: (args) => api.call('POST', '/api/ops/defect-reports', { body: args }),
   });
 }

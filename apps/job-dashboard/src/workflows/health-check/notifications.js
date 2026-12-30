@@ -1,4 +1,5 @@
 import { sendSlackNotification, escapeSlackMrkdwn } from '../../services/notifications.js';
+import { notifyDefectBestEffort } from '../../services/t3-defect-webhook/index.js';
 import { getEscalationLevel, isServiceAffected } from './evaluation.js';
 
 /**
@@ -56,6 +57,24 @@ export async function notifyHealthFailure(workflow, healthEvaluation, startedAt)
   });
 
   await sendSlackNotification(workflow.env, message);
+  const affectedUrls = healthEvaluation.services
+    .filter(isServiceAffected)
+    .map((service) => `${service.url} (${service.status_label})`);
+  const bindingErrors = formatBindingStatus(healthEvaluation);
+  await notifyDefectBestEffort(workflow.env, {
+    scope: 'health-check',
+    stage: 'probe',
+    errorType: healthEvaluation.hasBindingFailure ? 'binding-down' : healthEvaluation.overallHealth,
+    severity: escalationLevel === 'emergency' || escalationLevel === 'critical' ? 'P0' : 'P1',
+    summary: `HealthCheck ${healthEvaluation.overallHealth} [${escalationLevel}] (consecutive=${consecutiveFailures})`,
+    observed: [...affectedUrls, ...bindingErrors].join('; ') || healthEvaluation.overallHealth,
+    evidence: {
+      overallHealth: healthEvaluation.overallHealth,
+      escalationLevel,
+      consecutiveFailures,
+      hasBindingFailure: healthEvaluation.hasBindingFailure,
+    },
+  });
 
   return { notified: true, escalationLevel, consecutiveFailures };
 }

@@ -14,11 +14,11 @@
 Worker defined by the root `wrangler.jsonc`, so both code paths share the same
 three KV bindings:
 
-| Binding         | KV namespace ID                    | Used by                                                                 |
-| --------------- | ---------------------------------- | ----------------------------------------------------------------------- |
-| `SESSIONS`      | `2b81b9b02dc34f518d2ca9552804bfef` | job-dashboard sessions, config, backups; portfolio health probe (reads) |
-| `RATE_LIMIT_KV` | `fe51b0f1c2c44841b4895e8747cb408a` | job-dashboard API rate limiter and notification dead-letter log         |
-| `NONCE_KV`      | `3e282b1b906c474aadcc947a06f0c1ad` | job-dashboard webhook replay protection                                 |
+| Binding         | KV namespace ID                    | Used by                                                                               |
+| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `SESSIONS`      | `2b81b9b02dc34f518d2ca9552804bfef` | job-dashboard sessions, config, backups; portfolio health probe (reads)               |
+| `RATE_LIMIT_KV` | `fe51b0f1c2c44841b4895e8747cb408a` | job-dashboard API rate limiter, notification dead-letter log, and T3 defect cooldowns |
+| `NONCE_KV`      | `3e282b1b906c474aadcc947a06f0c1ad` | job-dashboard webhook replay protection                                               |
 
 Portfolio page and asset rate limiting is in-memory per isolate
 (`apps/portfolio/lib/worker-runtime-helpers.js`) and does not touch
@@ -52,10 +52,11 @@ records.
 
 ### `RATE_LIMIT_KV`
 
-| Key pattern                                     | Writer                                                                   | TTL                      |
-| ----------------------------------------------- | ------------------------------------------------------------------------ | ------------------------ |
-| `ratelimit:v2:<policy>:<ip>:<endpoint>:<state>` | `@resume/shared/rate-limit` KV sliding window (job-dashboard `index.js`) | window, strike, or block |
-| `failed_notification:<jobId>`                   | `queues/notification-dlq-handler.js`                                     | 30 days                  |
+| Key pattern                                     | Writer                                                                   | TTL                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| `ratelimit:v2:<policy>:<ip>:<endpoint>:<state>` | `@resume/shared/rate-limit` KV sliding window (job-dashboard `index.js`) | window, strike, or block           |
+| `failed_notification:<jobId>`                   | `queues/notification-dlq-handler.js`                                     | 30 days                            |
+| `t3_defect_cd:<sha256-16hex>`                   | `services/t3-defect-webhook/dispatch.js`                                 | `max(60s, policy.cooldownSeconds)` |
 
 The limiter is best-effort (KV reads and writes are not atomic). CleanupWorkflow
 deletes only keys whose `expiration` has already passed.
