@@ -159,7 +159,7 @@ function buildScreeningUserPrompt(job, resumeSummary, matchingConfig) {
 }
 
 /**
- * Screens a single job posting using LiteLLM Gemini Flash.
+ * Screens a single job posting using the configured LiteLLM screening model.
  * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {ScreenableJob} job
  * @param {ScreenOptions} [options]

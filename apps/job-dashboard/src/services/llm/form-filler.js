@@ -107,7 +107,7 @@ async function rewriteWithoutMetrics(client, text, language, maxChars) {
 }
 
 /**
- * Generates a grounded cover letter via LiteLLM Gemini Pro with automatic metric-free rewrite.
+ * Generates a grounded cover letter via the configured LiteLLM form model with automatic metric-free rewrite.
  * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {{ job: Record<string, unknown>; resumeData?: import('./resume-context.js').MasterResumeData | null; maxChars?: number; client?: LiteLlmClient }} options
  * @returns {Promise<{ text: string; model: string; metricsFlagged: boolean }>}

@@ -16,7 +16,7 @@ import (
 const (
 	enrichSource          = "ai"
 	defaultLiteLLMBaseURL = "https://gateway.jclee.me/v1"
-	defaultLiteLLMModel   = "gemini-pro-latest"
+	defaultLiteLLMModel   = "gemini-helium"
 	defaultOpenAIBaseURL  = "https://api.openai.com/v1"
 	defaultOpenAIModel    = "gpt-4o-mini"
 )
@@ -353,10 +353,11 @@ Respond with a JSON array of objects:
 // OpenAI-compatible provider implementation (LiteLLM gateway and OpenAI).
 
 type openAICompatProvider struct {
-	name    string
-	baseURL string
-	apiKey  string
-	model   string
+	name            string
+	baseURL         string
+	apiKey          string
+	model           string
+	reasoningEffort string
 }
 
 func normalizeOpenAIBaseURL(raw, fallback string) string {
@@ -404,10 +405,11 @@ func extractAPIErrorMessage(body []byte) string {
 
 func newLiteLLMProvider() *openAICompatProvider {
 	return &openAICompatProvider{
-		name:    "litellm",
-		baseURL: normalizeOpenAIBaseURL(lib.EnvOrDefault("LITELLM_BASE_URL", defaultLiteLLMBaseURL), defaultLiteLLMBaseURL),
-		apiKey:  lib.MustEnv("LITELLM_API_KEY"),
-		model:   lib.EnvOrDefault("LITELLM_MODEL", defaultLiteLLMModel),
+		name:            "litellm",
+		baseURL:         normalizeOpenAIBaseURL(lib.EnvOrDefault("LITELLM_BASE_URL", defaultLiteLLMBaseURL), defaultLiteLLMBaseURL),
+		apiKey:          lib.MustEnv("LITELLM_API_KEY"),
+		model:           lib.EnvOrDefault("LITELLM_MODEL", defaultLiteLLMModel),
+		reasoningEffort: "low",
 	}
 }
 
@@ -434,7 +436,10 @@ func (p *openAICompatProvider) Complete(prompt string) (string, error) {
 			{"role": "user", "content": prompt},
 		},
 		"temperature": 0.3,
-		"max_tokens":  2000,
+		"max_tokens":  2048,
+	}
+	if p.reasoningEffort != "" {
+		body["reasoning_effort"] = p.reasoningEffort
 	}
 
 	endpoint := p.baseURL + "/chat/completions"
@@ -480,8 +485,12 @@ func (p *openAICompatProvider) Complete(prompt string) (string, error) {
 	if len(result.Choices) == 0 {
 		return "", fmt.Errorf("no choices in %s response", p.name)
 	}
+	content := strings.TrimSpace(result.Choices[0].Message.Content)
+	if content == "" {
+		return "", fmt.Errorf("empty content in %s response", p.name)
+	}
 
-	return result.Choices[0].Message.Content, nil
+	return content, nil
 }
 
 // Anthropic provider implementation.

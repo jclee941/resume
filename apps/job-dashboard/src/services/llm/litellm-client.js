@@ -1,6 +1,6 @@
 export const DEFAULT_LITELLM_BASE_URL = 'https://gateway.jclee.me/v1';
-export const DEFAULT_SCREENING_MODEL = 'gemini-flash-latest';
-export const DEFAULT_FORM_MODEL = 'gemini-pro-latest';
+export const DEFAULT_SCREENING_MODEL = 'gemini-helium';
+export const DEFAULT_FORM_MODEL = 'gemini-helium';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_RETRIES = 2;

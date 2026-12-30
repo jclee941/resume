@@ -37,13 +37,15 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 	var gotAuth string
 	var gotModel string
 	var gotPrompt string
+	var gotReasoningEffort string
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
 		gotAuth = r.Header.Get("Authorization")
 		var payload struct {
-			Model    string `json:"model"`
-			Messages []struct {
+			Model           string `json:"model"`
+			ReasoningEffort string `json:"reasoning_effort"`
+			Messages        []struct {
 				Content string `json:"content"`
 			} `json:"messages"`
 		}
@@ -53,6 +55,7 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 			return
 		}
 		gotModel = payload.Model
+		gotReasoningEffort = payload.ReasoningEffort
 		if len(payload.Messages) > 0 {
 			gotPrompt = payload.Messages[0].Content
 		}
@@ -63,7 +66,7 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 
 	t.Setenv("LITELLM_BASE_URL", server.URL)
 	t.Setenv("LITELLM_API_KEY", "sk-test-virtual")
-	t.Setenv("LITELLM_MODEL", "gemini-pro-latest")
+	t.Setenv("LITELLM_MODEL", "")
 
 	provider := newLiteLLMProvider()
 	if provider.Name() != "litellm" {
@@ -83,8 +86,11 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 	if gotAuth != "Bearer sk-test-virtual" {
 		t.Fatalf("auth = %q, want Bearer sk-test-virtual", gotAuth)
 	}
-	if gotModel != "gemini-pro-latest" {
-		t.Fatalf("model = %q, want gemini-pro-latest", gotModel)
+	if gotModel != "gemini-helium" {
+		t.Fatalf("model = %q, want gemini-helium", gotModel)
+	}
+	if gotReasoningEffort != "low" {
+		t.Fatalf("reasoning_effort = %q, want low", gotReasoningEffort)
 	}
 	if gotPrompt != "optimize this" {
 		t.Fatalf("prompt = %q, want optimize this", gotPrompt)
@@ -126,13 +132,17 @@ func TestLiteLLMProviderDetailErrorRedactionAndEmptyChoices(t *testing.T) {
 			_, _ = w.Write([]byte(`{"detail":"bad key sk-secret-virtual Bearer tok_999"}`))
 			return
 		}
+		if mode == "blank" {
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"   "}}]}`))
+			return
+		}
 		_, _ = w.Write([]byte(`{"choices":[]}`))
 	}))
 	defer server.Close()
 
 	t.Setenv("LITELLM_BASE_URL", server.URL)
 	t.Setenv("LITELLM_API_KEY", "sk-secret-virtual")
-	t.Setenv("LITELLM_MODEL", "gemini-pro-latest")
+	t.Setenv("LITELLM_MODEL", "")
 
 	provider := newLiteLLMProvider()
 	_, err := provider.Complete("hello")
@@ -147,5 +157,11 @@ func TestLiteLLMProviderDetailErrorRedactionAndEmptyChoices(t *testing.T) {
 	_, err = provider.Complete("hello")
 	if err == nil || !strings.Contains(err.Error(), "no choices in litellm response") {
 		t.Fatalf("expected no choices error, got %v", err)
+	}
+
+	mode = "blank"
+	_, err = provider.Complete("hello")
+	if err == nil || !strings.Contains(err.Error(), "empty content in litellm response") {
+		t.Fatalf("expected empty content error, got %v", err)
 	}
 }

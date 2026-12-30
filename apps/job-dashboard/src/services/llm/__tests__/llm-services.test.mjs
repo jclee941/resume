@@ -115,6 +115,8 @@ describe('LiteLlmClient', () => {
     assert.equal(client.baseUrl, DEFAULT_LITELLM_BASE_URL);
     assert.equal(client.screeningModel, DEFAULT_SCREENING_MODEL);
     assert.equal(client.formModel, DEFAULT_FORM_MODEL);
+    assert.equal(DEFAULT_SCREENING_MODEL, 'gemini-helium');
+    assert.equal(DEFAULT_FORM_MODEL, 'gemini-helium');
 
     const prioritized = new LiteLlmClient({
       LITELLM_BASE_URL: 'https://gateway.jclee.me',
@@ -169,7 +171,7 @@ describe('LiteLlmClient', () => {
             return new Response('temporary outage', { status: 503 });
           }
           return Response.json({
-            model: 'gemini-flash-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -186,7 +188,7 @@ describe('LiteLlmClient', () => {
       messages: [{ role: 'user', content: 'Score this job' }],
     });
     assert.equal(calls, 2);
-    assert.equal(result.model, 'gemini-flash-latest');
+    assert.equal(result.model, 'gemini-helium');
     assert.deepEqual(result.data, { fitScore: 84, recommendation: 'apply' });
   });
 
@@ -209,7 +211,7 @@ describe('LiteLlmClient', () => {
             });
           }
           return Response.json({
-            model: 'gemini-flash-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -240,7 +242,7 @@ describe('LiteLlmClient', () => {
         fetcher: async () => {
           calls += 1;
           return Response.json({
-            model: 'gemini-flash-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -466,7 +468,7 @@ describe('job-screener', () => {
           call += 1;
           if (call === 2) return new Response('boom', { status: 400 });
           return Response.json({
-            model: 'gemini-flash-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -526,7 +528,7 @@ describe('job-screener', () => {
           calls += 1;
           now += 20_000;
           return Response.json({
-            model: 'gemini-flash-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -605,7 +607,7 @@ describe('form-filler', () => {
           calls += 1;
           if (calls === 1) {
             return Response.json({
-              model: 'gemini-pro-latest',
+              model: 'gemini-helium',
               choices: [
                 {
                   message: {
@@ -627,7 +629,7 @@ describe('form-filler', () => {
             });
           }
           return Response.json({
-            model: 'gemini-pro-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -703,7 +705,7 @@ describe('form-filler', () => {
               ? '방화벽 운영 효율을 50% 높였습니다.'
               : '방화벽 정책 정합성을 높이고 보안 모니터링 체계를 안정적으로 운영했습니다.';
           return Response.json({
-            model: 'gemini-pro-latest',
+            model: 'gemini-helium',
             choices: [{ message: { content } }],
           });
         },
@@ -729,7 +731,7 @@ describe('form-filler', () => {
       {
         fetcher: async () =>
           Response.json({
-            model: 'gemini-pro-latest',
+            model: 'gemini-helium',
             choices: [
               {
                 message: {
@@ -796,7 +798,7 @@ describe('form-filler', () => {
             return new Response('unknown field reasoning_effort', { status: 400 });
           }
           return Response.json({
-            model: 'gemini-flash-latest',
+            model: 'gemini-helium',
             choices: [{ message: { content: '{"ok": true}' } }],
           });
         },

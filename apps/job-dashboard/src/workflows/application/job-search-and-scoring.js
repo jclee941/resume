@@ -267,7 +267,7 @@ async function loadScreeningExclusions(env, workflowId) {
 }
 
 /**
- * Runs LiteLLM Gemini Flash screening in a durable step when configured.
+ * Runs LiteLLM screening in a durable step when configured.
  * Pre-filters already-applied jobs/companies and already-requested postings before slicing
  * `maxJobs` so screening budget is spent exclusively on fresh, unique-company candidates.
  * Drops postings recommended as `skip`, and keeps screened candidates ranked ahead of fallbacks.

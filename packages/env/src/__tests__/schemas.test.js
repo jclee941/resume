@@ -74,13 +74,13 @@ describe('jobDashboardEnvSchema', () => {
       ENCRYPTION_KEY: 'k',
       LITELLM_BASE_URL: 'https://gateway.jclee.me/v1',
       LITELLM_API_KEY: 'sk-test-key',
-      LITELLM_MODEL: 'gemini-flash-latest',
-      LITELLM_PRO_MODEL: 'gemini-pro-latest',
+      LITELLM_MODEL: 'gemini-helium',
+      LITELLM_PRO_MODEL: 'gemini-helium',
     });
     assert.equal(parsed.LITELLM_BASE_URL, 'https://gateway.jclee.me/v1');
     assert.equal(parsed.LITELLM_API_KEY, 'sk-test-key');
-    assert.equal(parsed.LITELLM_MODEL, 'gemini-flash-latest');
-    assert.equal(parsed.LITELLM_PRO_MODEL, 'gemini-pro-latest');
+    assert.equal(parsed.LITELLM_MODEL, 'gemini-helium');
+    assert.equal(parsed.LITELLM_PRO_MODEL, 'gemini-helium');
 
     assert.throws(
       () =>
