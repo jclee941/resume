@@ -1,3 +1,4 @@
+import { notifyDefectBestEffort } from '../../services/t3-defect-webhook/index.js';
 import {
   notifyFailure,
   notifyNoJobs,
@@ -30,10 +31,26 @@ export async function completeWithoutJobs(
     step,
     failed ? 'notify-search-failure' : 'notify-no-jobs',
     { retries: { limit: 2, delay: '10 seconds' }, timeout: '30 seconds' },
-    async () =>
-      failed
-        ? notifyFailure(notificationService, triggerType, platforms, message)
-        : notifyNoJobs(notificationService, triggerType, platforms)
+    async () => {
+      if (failed) {
+        await notifyDefectBestEffort(ctx.env, {
+          scope: 'auto-apply',
+          stage: 'search-jobs',
+          errorType: 'all-platforms-failed',
+          severity: 'P1',
+          workflowId: workflow.id,
+          summary: `${triggerType}: ${message} (${platforms.join(', ')})`,
+          observed: message,
+          evidence: {
+            triggerType,
+            platforms: platforms.join(','),
+            errorCount: workflow.errors.length,
+          },
+        });
+        return notifyFailure(notificationService, triggerType, platforms, message);
+      }
+      return notifyNoJobs(notificationService, triggerType, platforms);
+    }
   );
   await step.do(
     'persist-search-outcome',
@@ -94,6 +111,21 @@ export async function persistFailedWorkflow(ctx, step, workflow, error) {
       { retries: { limit: 3, delay: '5 seconds' }, timeout: '30 seconds' },
       async () => {
         await ctx.saveWorkflowState(workflow);
+        await notifyDefectBestEffort(ctx.env, {
+          scope: 'auto-apply',
+          stage: 'workflow-run',
+          errorType: error instanceof Error ? error.name : 'workflow-error',
+          severity: 'P0',
+          workflowId: workflow.id,
+          summary: `ApplicationWorkflow failed (${workflow.triggerType}): ${message}`,
+          observed: message,
+          evidence: {
+            triggerType: workflow.triggerType,
+            jobsFound: workflow.stats.jobsFound,
+            jobsApplied: workflow.stats.jobsApplied,
+            jobsFailed: workflow.stats.jobsFailed,
+          },
+        });
         return { saved: true };
       }
     );

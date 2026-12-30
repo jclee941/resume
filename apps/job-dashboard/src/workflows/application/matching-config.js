@@ -66,6 +66,10 @@ export const DEFAULT_MATCHING_CONFIG = Object.freeze({
     '클라우드 보안',
     '클라우드보안',
     'cloud security',
+    '풀스택',
+    'full-stack',
+    'fullstack',
+    '기술영업',
   ]),
   // A bachelor's degree is pending until the 2027-02 graduation.
   excludeDegreeRequired: true,

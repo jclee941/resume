@@ -464,7 +464,12 @@
     "apps/job-dashboard/src/services/llm/litellm-client.js",
     "apps/job-dashboard/src/services/llm/resume-context.js",
     "apps/job-dashboard/src/services/llm/job-screener.js",
-    "apps/job-dashboard/src/services/llm/form-filler.js"
+    "apps/job-dashboard/src/services/llm/form-filler.js",
+    "apps/job-dashboard/src/services/t3-defect-webhook/url.js",
+    "apps/job-dashboard/src/services/t3-defect-webhook/contract.js",
+    "apps/job-dashboard/src/services/t3-defect-webhook/client.js",
+    "apps/job-dashboard/src/services/t3-defect-webhook/dispatch.js",
+    "apps/job-dashboard/src/services/t3-defect-webhook/index.js"
   ],
   "exclude": ["packages/env/src/__tests__/**"]
 }

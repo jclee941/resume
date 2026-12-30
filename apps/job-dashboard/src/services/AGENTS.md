@@ -23,6 +23,7 @@ services/
   remember/               Login, search, apply, Browser Rendering REST
   resume-platform-sync/   Platform-specific resume editors and dispatch
   skcareers/              Login and resume editor/save helpers
+  t3-defect-webhook/      Signed outbound T3 Code defect webhook client, contract, and fail-open dispatch
   rate-limiter/           Tests of shared limiter behavior; no service implementation
   __tests__/              Service integration tests
 ```

@@ -23,6 +23,8 @@ export const jobDashboardEnvSchema = z.object({
 
   // ===== Optional webhook =====
   WEBHOOK_SECRET: z.string().optional(),
+  T3_DEFECT_WEBHOOK_URL: z.string().url().optional(),
+  T3_DEFECT_WEBHOOK_SECRET: z.string().min(1).optional(),
 
   // ===== Optional LiteLLM Gateway & Auto-Apply =====
   LITELLM_BASE_URL: z.string().url().optional(),

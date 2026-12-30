@@ -1,4 +1,5 @@
 import { sendSlackNotification, escapeSlackMrkdwn } from '../services/notifications.js';
+import { notifyDefectBestEffort } from '../services/t3-defect-webhook/index.js';
 
 const ERROR_PREVIEW_LENGTH = 200;
 
@@ -14,6 +15,30 @@ const ERROR_PREVIEW_LENGTH = 200;
 export async function notifyResumeSyncOutcome(env, { resumeId, dryRun, results }) {
   const outcomes = Object.entries(results);
   const allSucceeded = outcomes.every(([, result]) => result.success);
+  if (!dryRun && !allSucceeded) {
+    const failedPlatforms = outcomes.filter(([, result]) => !result.success);
+    await notifyDefectBestEffort(env, {
+      scope: 'resume-sync',
+      stage: 'platform-sync',
+      errorType: 'platform-sync-failed',
+      severity: 'P1',
+      platform: failedPlatforms.length === 1 ? failedPlatforms[0][0] : null,
+      summary: `Resume sync failed on ${failedPlatforms.map(([p]) => p).join(', ')}`,
+      observed: failedPlatforms
+        .map(([p, r]) => `${p}: ${String(r.error || 'unknown error').slice(0, 160)}`)
+        .join(' | '),
+      findings: failedPlatforms.map(([platform, result]) => ({
+        stage: `sync-${platform}`,
+        category: 'platform-sync-failed',
+        observed: String(result.error || 'sync failed'),
+      })),
+      evidence: {
+        resumeId,
+        failedCount: failedPlatforms.length,
+        totalPlatforms: outcomes.length,
+      },
+    });
+  }
   const lines = outcomes.map(([platform, result]) => {
     const detail = result.error
       ? ` ${escapeSlackMrkdwn(String(result.error).slice(0, ERROR_PREVIEW_LENGTH))}`

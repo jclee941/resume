@@ -1,4 +1,5 @@
 import { settleWithin } from '../../services/browser-session.js';
+import { notifyDefectBestEffort } from '../../services/t3-defect-webhook/index.js';
 import { fetchJobKoreaHistoryAfterLogin } from '../applications/jobkorea-history-login.js';
 import { syncApplicationHistory } from '../../services/application-history/sync.js';
 import {
@@ -59,7 +60,18 @@ export const CONFIG_READ_BUDGET_MS = 60_000;
  */
 async function refreshPlatformSessions(env) {
   const wanted = await refreshWantedSession(env);
-  if (!wanted.ok) console.warn('[cron] Wanted session refresh failed:', wanted.error);
+  if (!wanted.ok) {
+    console.warn('[cron] Wanted session refresh failed:', wanted.error);
+    await notifyDefectBestEffort(env, {
+      scope: 'cron',
+      stage: 'session-refresh',
+      errorType: 'wanted-session-refresh-failed',
+      severity: 'P1',
+      platform: 'wanted',
+      summary: 'Cron Wanted session refresh failed',
+      observed: String(wanted.error || 'unknown refresh error'),
+    });
+  }
 }
 
 /**
@@ -107,7 +119,16 @@ async function syncHistoryBestEffort(env, sync, deadline, clock) {
   if (outcome === null) {
     console.warn('[cron] application history sync still running at the preflight deadline');
   } else if ('error' in outcome) {
-    console.warn('[cron] application history sync failed:', describeReason(outcome.error));
+    const reason = describeReason(outcome.error);
+    console.warn('[cron] application history sync failed:', reason);
+    await notifyDefectBestEffort(env, {
+      scope: 'cron',
+      stage: 'history-sync',
+      errorType: 'application-history-sync-failed',
+      severity: 'P1',
+      summary: 'Cron application history sync failed',
+      observed: reason,
+    });
   } else {
     const { summary } = outcome;
     console.info(
@@ -221,7 +242,16 @@ async function collectPublicJobsBestEffort(env, collect) {
       JSON.stringify({ sources: summary.sources, notifications: summary.notifications })
     );
   } catch (error) {
-    console.warn('[cron] public jobs collection failed:', describeReason(error));
+    const reason = describeReason(error);
+    console.warn('[cron] public jobs collection failed:', reason);
+    await notifyDefectBestEffort(env, {
+      scope: 'cron',
+      stage: 'public-jobs-collect',
+      errorType: 'public-jobs-collection-failed',
+      severity: 'P1',
+      summary: 'Cron public/big-tech jobs collection failed',
+      observed: reason,
+    });
   }
 }
 
@@ -293,7 +323,17 @@ export async function scheduled(controller, env, ctx, deps = {}) {
       : [];
   });
   if (failures.length > 0) {
-    throw new Error(`Cron "${controller?.cron}" failed to start: ${failures.join(', ')}`);
+    const message = `Cron "${controller?.cron}" failed to start: ${failures.join(', ')}`;
+    await notifyDefectBestEffort(env, {
+      scope: 'cron',
+      stage: 'workflow-start',
+      errorType: 'cron-workflow-start-failed',
+      severity: 'P0',
+      summary: message,
+      observed: message,
+      evidence: { cron: String(controller?.cron || ''), failedCount: failures.length },
+    });
+    throw new Error(message);
   }
 }
 

@@ -44,6 +44,8 @@ var allowedKeys = map[string]bool{
 	"IPROYAL_USERNAME":           true,
 	"IPROYAL_PASSWORD":           true,
 	"ATS_RUNNER_TOKEN":           true,
+	"T3_DEFECT_WEBHOOK_URL":      true,
+	"T3_DEFECT_WEBHOOK_SECRET":   true,
 	"DATA_GO_KR_API_KEY":         true,
 	"CLOUDFLARE_ACCOUNT_ID":      true,
 	"CLOUDFLARE_API_KEY":         true,

@@ -4,6 +4,7 @@
  */
 
 import { NotificationService } from '../services/notifications.js';
+import { notifyDefectBestEffort } from '../services/t3-defect-webhook/index.js';
 
 /**
  * @typedef {import('@resume/types').NotificationJob & {
@@ -36,6 +37,7 @@ import { NotificationService } from '../services/notifications.js';
 
 /**
  * @typedef {{
+ *   get?(key: string): Promise<string | null>;
  *   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
  * }} RateLimitKvBinding
  */
@@ -165,10 +167,10 @@ async function logFailedNotification(job, attempts, env) {
  * Alert admin about critical notification failure
  * @param {DlqNotificationJob} job
  * @param {number} attempts
- * @param {DlqEnv} _env
+ * @param {DlqEnv} env
  * @param {NotificationService} service
  */
-async function alertAdmin(job, attempts, _env, service) {
+async function alertAdmin(job, attempts, env, service) {
   const message = `
 🚨 *Critical Notification Failed*
 
@@ -191,4 +193,19 @@ Manual intervention required.
       error instanceof Error ? error.message : String(error)
     );
   }
+
+  await notifyDefectBestEffort(env, {
+    scope: 'queue-dlq',
+    stage: 'notification-dlq',
+    errorType: 'critical-notification-dlq',
+    severity: 'P0',
+    summary: `Critical notification ${job.type} exhausted DLQ (${attempts}/${MAX_CRITICAL_RETRIES})`,
+    observed: String(job.lastError || `Notification job ${job.id} reached DLQ`),
+    evidence: {
+      jobId: String(job.id || ''),
+      type: String(job.type || ''),
+      priority: String(job.priority || ''),
+      attempts,
+    },
+  });
 }

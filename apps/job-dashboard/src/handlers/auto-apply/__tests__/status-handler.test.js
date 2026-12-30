@@ -211,7 +211,7 @@ test('status keeps legacy dry-run ATS entries when container binding or token is
   }
 });
 
-test('status reports per-platform pendingApprovals for external ATS platforms instead of global total', async () => {
+test('status reports per-platform pendingApprovals for direct, external ATS, and discovery platforms', async () => {
   const db = {
     prepare(sql) {
       return {
@@ -223,6 +223,7 @@ test('status reports per-platform pendingApprovals for external ATS platforms in
                   results: [
                     { platform: 'jobkorea', count: 36 },
                     { platform: 'wanted', count: 23 },
+                    { platform: 'jumpit', count: 7 },
                     { platform: 'greenhouse', count: 2 },
                   ],
                 };
@@ -236,7 +237,10 @@ test('status reports per-platform pendingApprovals for external ATS platforms in
               };
             },
             async first() {
-              if (sql.includes('FROM approval_requests')) return { count: 61 };
+              if (sql.includes('FROM config WHERE key = ?')) {
+                return { value: JSON.stringify({ enabled: true }) };
+              }
+              if (sql.includes('FROM approval_requests')) return { count: 68 };
               return { count: 0 };
             },
           };
@@ -251,12 +255,28 @@ test('status reports per-platform pendingApprovals for external ATS platforms in
       get: () => ({ fetch: async () => assert.fail('status called container') }),
     },
     ATS_RUNNER_TOKEN: 'tok',
+    T3_DEFECT_WEBHOOK_URL: 'https://relay.t3.codes/v1/hooks/demo',
+    T3_DEFECT_WEBHOOK_SECRET: 'hmac-secret',
   });
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.pendingApprovals, 61);
+  assert.equal(body.pendingApprovals, 68);
+  assert.deepEqual(body.pendingApprovalsByPlatform, {
+    jobkorea: 36,
+    wanted: 23,
+    jumpit: 7,
+    greenhouse: 2,
+  });
+  assert.equal(body.platforms.jobkorea.pendingApprovals, 36);
+  assert.equal(body.platforms.wanted.pendingApprovals, 23);
+  assert.equal(body.platforms.remember.pendingApprovals, 0);
   assert.equal(body.platforms.greenhouse.pendingApprovals, 2);
   assert.equal(body.platforms.lever.pendingApprovals, 0);
   assert.equal(body.platforms.ashby.pendingApprovals, 0);
   assert.equal(body.platforms.greeting.pendingApprovals, 0);
+  assert.deepEqual(body.t3DefectWebhook, {
+    configured: true,
+    enabled: true,
+    ready: true,
+  });
 });

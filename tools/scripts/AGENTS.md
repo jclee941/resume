@@ -23,6 +23,7 @@ scripts/
 ├── local-dev-up/   # local development process orchestration
 ├── monitoring/     # observability setup and deployment helpers
 ├── onepassword/    # reference resolution and allowed-field seeding
+├── ops/            # safe merged/settled-harness worktree garbage collection
 ├── release/        # version decisions and release publication
 ├── security/       # committed Wrangler vars guard
 ├── sync/           # approved proposal application

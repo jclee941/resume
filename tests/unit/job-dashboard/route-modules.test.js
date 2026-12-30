@@ -112,11 +112,13 @@ describe('job-dashboard route modules', () => {
         ],
       },
       admin: {
-        count: 16,
+        count: 18,
         patterns: [
           '/api/diagnostics/bindings',
           '/api/ats/health',
           '/api/ats/inspect',
+          '/api/ops/defect-webhook/status',
+          '/api/ops/defect-reports',
           '/api/applications/sync',
           '/api/public-jobs',
           '/api/public-jobs/collect',
@@ -155,14 +157,14 @@ describe('job-dashboard route modules', () => {
   });
 
   describe('total route count across all modules', () => {
-    test('all modules together register exactly 61 routes', () => {
+    test('all modules together register exactly 63 routes', () => {
       let totalRoutes = 0;
       for (const mod of modules) {
         const src = fs.readFileSync(path.join(ROUTES_DIR, `${mod}.js`), 'utf8');
         const routeCalls = src.match(/router\.(get|post|put|delete)\(/g) || [];
         totalRoutes += routeCalls.length;
       }
-      expect(totalRoutes).toBe(61);
+      expect(totalRoutes).toBe(63);
     });
   });
 });
