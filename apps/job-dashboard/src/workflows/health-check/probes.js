@@ -17,11 +17,10 @@ export async function checkServices(services) {
  */
 async function checkService(url) {
   const start = Date.now();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
-
     const response = await fetch(url, {
       method: 'GET',
       signal: controller.signal,
@@ -29,13 +28,19 @@ async function checkService(url) {
         'User-Agent': HEALTH_CHECK_USER_AGENT,
       },
     });
-
-    clearTimeout(timeoutId);
+    const latencyMs = Date.now() - start;
+    if (response.body && typeof response.body.cancel === 'function') {
+      try {
+        await response.body.cancel();
+      } catch {
+        // Ignore body cancellation errors after capturing response status and latency.
+      }
+    }
 
     return {
       url,
       status: response.status,
-      latencyMs: Date.now() - start,
+      latencyMs,
       healthy: response.status === 200,
     };
   } catch (error) {
@@ -46,6 +51,8 @@ async function checkService(url) {
       healthy: false,
       error: error instanceof Error ? error.message : String(error),
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -78,12 +85,8 @@ async function checkService(url) {
  * @returns {Promise<{ d1: ProbeResult, kv: ProbeResult }>}
  */
 export async function checkBindings(env) {
-  const checks = {
-    d1: await checkD1(env),
-    kv: await checkKV(env),
-  };
-
-  return checks;
+  const [d1, kv] = await Promise.all([checkD1(env), checkKV(env)]);
+  return { d1, kv };
 }
 
 /**
