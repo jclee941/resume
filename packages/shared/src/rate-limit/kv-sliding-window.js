@@ -16,6 +16,7 @@
  * @property {Record<string, RateLimitPolicy>} [policies]
  * @property {number} [strikeTtlSec]
  * @property {number} [blockTtlSec]
+ * @property {(promise: Promise<unknown>) => void} [waitUntil]
  */
 
 /**
@@ -104,22 +105,40 @@ export async function checkKvSlidingWindowRateLimit(request, pathname, env, opti
   try {
     const now = Math.floor(Date.now() / 1000);
     const blockKey = `${baseKey}:block`;
-    const blockState = await kv.get(blockKey, { type: 'json' });
-    if (blockState?.until && blockState.until > now) {
-      const retryAfter = blockState.until - now;
-      return blocked(policy, blockState.until, retryAfter);
-    }
-
     const windowStart = Math.floor(now / policy.windowSec) * policy.windowSec;
     const resetAt = windowStart + policy.windowSec;
     const windowKey = `${baseKey}:window:${windowStart}`;
-    const current = await kv.get(windowKey, { type: 'json' });
+    const [blockResult, currentResult] = await Promise.allSettled([
+      kv.get(blockKey, { type: 'json' }),
+      kv.get(windowKey, { type: 'json' }),
+    ]);
+    if (blockResult.status === 'fulfilled') {
+      const blockState = blockResult.value;
+      if (blockState?.until && blockState.until > now) {
+        const retryAfter = blockState.until - now;
+        return blocked(policy, blockState.until, retryAfter);
+      }
+    }
+    if (blockResult.status === 'rejected') throw blockResult.reason;
+    if (currentResult.status === 'rejected') throw currentResult.reason;
+    const current = currentResult.value;
+
     const count = current?.count || 0;
 
     if (count + 1 <= policy.limit) {
-      await kv.put(windowKey, JSON.stringify({ count: count + 1 }), {
-        expirationTtl: policy.windowSec + 5,
-      });
+      const payload = JSON.stringify({ count: count + 1 });
+      const putOptions = { expirationTtl: policy.windowSec + 5 };
+      if (typeof options.waitUntil === 'function' && policyName !== 'auth') {
+        options.waitUntil(
+          Promise.resolve()
+            .then(() => kv.put(windowKey, payload, putOptions))
+            .catch((error) => {
+              console.error('Rate limit KV write error:', error);
+            })
+        );
+      } else {
+        await kv.put(windowKey, payload, putOptions);
+      }
       return { ok: true, headers: getHeaderSet(policy, policy.limit - count - 1, resetAt) };
     }
 

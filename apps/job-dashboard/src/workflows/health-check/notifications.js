@@ -41,6 +41,40 @@ const ESCALATION_EMOJI = {
 };
 
 /**
+ * Map health evaluation and escalation streak to defect webhook severity.
+ * Latency-only degradation (all endpoints HTTP 200 and bindings healthy) starts at P2
+ * so transient single-run spikes do not trigger P1 incident automation until sustained.
+ *
+ * @param {HealthEvaluation} healthEvaluation
+ * @param {EscalationLevel} escalationLevel
+ * @returns {'P0' | 'P1' | 'P2'}
+ */
+export function resolveHealthDefectSeverity(healthEvaluation, escalationLevel) {
+  const hasDown =
+    typeof healthEvaluation.hasDown === 'boolean'
+      ? healthEvaluation.hasDown
+      : Array.isArray(healthEvaluation.services)
+        ? healthEvaluation.services.some((service) => !service.healthy)
+        : true;
+  const hasBindingFailure =
+    typeof healthEvaluation.hasBindingFailure === 'boolean'
+      ? healthEvaluation.hasBindingFailure
+      : healthEvaluation.bindings
+        ? !healthEvaluation.bindings.d1?.healthy || !healthEvaluation.bindings.kv?.healthy
+        : true;
+  const isLatencyOnlyDegraded =
+    healthEvaluation.overallHealth === 'degraded' && !hasDown && !hasBindingFailure;
+
+  if (isLatencyOnlyDegraded) {
+    if (escalationLevel === 'emergency') return 'P0';
+    if (escalationLevel === 'critical') return 'P1';
+    return 'P2';
+  }
+
+  return escalationLevel === 'emergency' || escalationLevel === 'critical' ? 'P0' : 'P1';
+}
+
+/**
  * @param {HealthWorkflow} workflow
  * @param {HealthEvaluation} healthEvaluation
  * @param {string} startedAt
@@ -57,15 +91,20 @@ export async function notifyHealthFailure(workflow, healthEvaluation, startedAt)
   });
 
   await sendSlackNotification(workflow.env, message);
-  const affectedUrls = healthEvaluation.services
-    .filter(isServiceAffected)
-    .map((service) => `${service.url} (${service.status_label})`);
+  const affectedServices = healthEvaluation.services.filter(isServiceAffected);
+  const affectedUrls = affectedServices.map(
+    (service) => `${service.url} (${service.status_label}, ${service.latencyMs}ms)`
+  );
+  const maxLatencyMs = affectedServices.reduce((max, service) => {
+    const latency = Number(service.latencyMs);
+    return Number.isFinite(latency) && latency > max ? latency : max;
+  }, 0);
   const bindingErrors = formatBindingStatus(healthEvaluation);
   await notifyDefectBestEffort(workflow.env, {
     scope: 'health-check',
     stage: 'probe',
     errorType: healthEvaluation.hasBindingFailure ? 'binding-down' : healthEvaluation.overallHealth,
-    severity: escalationLevel === 'emergency' || escalationLevel === 'critical' ? 'P0' : 'P1',
+    severity: resolveHealthDefectSeverity(healthEvaluation, escalationLevel),
     summary: `HealthCheck ${healthEvaluation.overallHealth} [${escalationLevel}] (consecutive=${consecutiveFailures})`,
     observed: [...affectedUrls, ...bindingErrors].join('; ') || healthEvaluation.overallHealth,
     evidence: {
@@ -73,6 +112,8 @@ export async function notifyHealthFailure(workflow, healthEvaluation, startedAt)
       escalationLevel,
       consecutiveFailures,
       hasBindingFailure: healthEvaluation.hasBindingFailure,
+      affected_count: affectedServices.length,
+      max_latency_ms: maxLatencyMs,
     },
   });
 

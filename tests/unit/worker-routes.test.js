@@ -541,6 +541,78 @@ describe('Worker Routes', () => {
           expect(JSON.stringify(body)).not.toContain('boom');
         }
       );
+
+      it.each(['/health', '/api/status'])(
+        '%s probes JOB_DB and SESSIONS concurrently rather than sequentially',
+        async (pathname) => {
+          const fn = new Function(
+            'request',
+            'verifySession',
+            'env',
+            'metrics',
+            'applyNonceToHeaders',
+            'SECURITY_HEADERS',
+            'STATIC_SECURITY_HEADERS',
+            'rateLimitHeaders',
+            'CACHE_POLICIES',
+            `const url = new URL(request.url); return (async () => {${code}\n return null;})();`
+          );
+          let resolveD1;
+          let resolveKv;
+          let d1Started = false;
+          let kvStarted = false;
+          const env = {
+            JOB_DB: {
+              prepare: () => ({
+                first: () => {
+                  d1Started = true;
+                  return new Promise((resolve) => {
+                    resolveD1 = () => resolve({ ok: 1 });
+                  });
+                },
+              }),
+            },
+            SESSIONS: {
+              get: () => {
+                kvStarted = true;
+                return new Promise((resolve) => {
+                  resolveKv = () => resolve('1');
+                });
+              },
+            },
+          };
+
+          const responsePromise = fn(
+            new Request(new URL(pathname, 'https://portfolio.example')),
+            async () => null,
+            env,
+            {
+              worker_start_time: Date.now(),
+              requests_total: 1,
+              requests_success: 0,
+              requests_error: 0,
+              vitals_received: 0,
+            },
+            (h) => h,
+            {},
+            generateStaticSecurityHeaders(),
+            {},
+            { api: {} }
+          );
+
+          await Promise.resolve();
+          await Promise.resolve();
+          expect(d1Started).toBe(true);
+          expect(kvStarted).toBe(true);
+
+          resolveD1();
+          resolveKv();
+          const response = await responsePromise;
+          const body = await response.json();
+          expect(body.status).toBe('healthy');
+          expect(body.bindings).toEqual({ d1: { healthy: true }, kv: { healthy: true } });
+        }
+      );
     });
   });
 

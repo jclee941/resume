@@ -89,7 +89,14 @@ export default /** @satisfies {import('./worker-env.js').DashboardWorker} */ ({
       return respond(cors(new Response(null, { status: 204 })));
     }
 
-    const rateResult = await checkRateLimit(request, url.pathname, env);
+    const rateResult = await checkRateLimit(
+      request,
+      url.pathname,
+      env,
+      typeof ctx?.waitUntil === 'function'
+        ? { waitUntil: (promise) => ctx.waitUntil(promise) }
+        : undefined
+    );
     if (!rateResult.ok) {
       return respond(
         cors(

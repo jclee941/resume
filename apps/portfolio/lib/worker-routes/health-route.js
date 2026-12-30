@@ -17,25 +17,31 @@ function generateHealthRoute(opts) {
         const session =
           typeof verifySession === 'function' ? await verifySession(request, env) : null;
 
-        const bindings = { d1: { healthy: false }, kv: { healthy: false } };
-        try {
-          const d1Start = Date.now();
-          await env.JOB_DB.prepare('SELECT 1 AS ok').first();
-          bindings.d1 = session
-            ? { healthy: true, latency_ms: Date.now() - d1Start }
-            : { healthy: true };
-        } catch {
-          bindings.d1 = { healthy: false };
-        }
-        try {
-          const kvStart = Date.now();
-          await env.SESSIONS.get('pf:health:check');
-          bindings.kv = session
-            ? { healthy: true, latency_ms: Date.now() - kvStart }
-            : { healthy: true };
-        } catch {
-          bindings.kv = { healthy: false };
-        }
+        const [d1, kv] = await Promise.all([
+          (async () => {
+            try {
+              const d1Start = Date.now();
+              await env.JOB_DB.prepare('SELECT 1 AS ok').first();
+              return session
+                ? { healthy: true, latency_ms: Date.now() - d1Start }
+                : { healthy: true };
+            } catch {
+              return { healthy: false };
+            }
+          })(),
+          (async () => {
+            try {
+              const kvStart = Date.now();
+              await env.SESSIONS.get('pf:health:check');
+              return session
+                ? { healthy: true, latency_ms: Date.now() - kvStart }
+                : { healthy: true };
+            } catch {
+              return { healthy: false };
+            }
+          })(),
+        ]);
+        const bindings = { d1, kv };
 
         const allHealthy = bindings.d1.healthy && bindings.kv.healthy;
         const health = {
@@ -74,19 +80,25 @@ function generateHealthRoute(opts) {
       // binding latency, error messages, and request counters so no operational
       // telemetry leaks to anonymous visitors.
       if (url.pathname === '/api/status') {
-        const bindings = { d1: { healthy: false }, kv: { healthy: false } };
-        try {
-          await env.JOB_DB.prepare('SELECT 1 AS ok').first();
-          bindings.d1 = { healthy: true };
-        } catch (e) {
-          bindings.d1 = { healthy: false };
-        }
-        try {
-          await env.SESSIONS.get('pf:health:check');
-          bindings.kv = { healthy: true };
-        } catch (e) {
-          bindings.kv = { healthy: false };
-        }
+        const [d1, kv] = await Promise.all([
+          (async () => {
+            try {
+              await env.JOB_DB.prepare('SELECT 1 AS ok').first();
+              return { healthy: true };
+            } catch {
+              return { healthy: false };
+            }
+          })(),
+          (async () => {
+            try {
+              await env.SESSIONS.get('pf:health:check');
+              return { healthy: true };
+            } catch {
+              return { healthy: false };
+            }
+          })(),
+        ]);
+        const bindings = { d1, kv };
         const allHealthy = bindings.d1.healthy && bindings.kv.healthy;
         const status = {
           status: allHealthy ? 'healthy' : 'degraded',

@@ -193,4 +193,35 @@ describe('/api/health/notifications and /api/webhooks/slack', () => {
       database.close();
     }
   });
+
+  test('GET /job/health schedules allowed-path rate-limit KV write via waitUntil without blocking the response', async () => {
+    let resolvePut;
+    const pending = [];
+    const env = {
+      ENVIRONMENT: 'test',
+      RATE_LIMIT_KV: {
+        get: jest.fn(async () => null),
+        put: jest.fn(
+          () =>
+            new Promise((resolve) => {
+              resolvePut = resolve;
+            })
+        ),
+      },
+      JOB_DB: {
+        prepare: jest.fn(() => ({
+          first: async () => ({ 1: 1 }),
+        })),
+      },
+    };
+    const ctx = { waitUntil: jest.fn((promise) => pending.push(promise)) };
+
+    const res = await worker.fetch(new Request('https://resume.jclee.me/job/health'), env, ctx);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: 'ok', database: 'connected' });
+    expect(env.RATE_LIMIT_KV.put).toHaveBeenCalledTimes(1);
+
+    resolvePut();
+    await Promise.all(pending);
+  });
 });
