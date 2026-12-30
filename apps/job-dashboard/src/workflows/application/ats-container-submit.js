@@ -19,6 +19,7 @@ import { EXTERNAL_ATS_PLATFORMS } from './platforms.js';
  *     LITELLM_API_KEY?: string;
  *     LITELLM_BASE_URL?: string;
  *     LITELLM_PRO_MODEL?: string;
+ *     LITELLM_FALLBACK_MODELS?: string;
  *     CLIPROXY_API_KEY?: string;
  *     JOB_DB?: import('../../services/llm/resume-context.js').ResumeContextDb;
  *     [key: string]: unknown;
@@ -123,7 +124,7 @@ async function callContainer(env, poolKey, pathname, payload) {
 }
 
 /**
- * Orchestrates inspect -> Gemini Pro form plan -> safety gates -> submit inside AtsRunnerContainer
+ * Orchestrates inspect -> LiteLLM form plan -> safety gates -> submit inside AtsRunnerContainer
  * using one sticky IPRoyal residential session per job attempt.
  * @param {AtsContainerContext} ctx
  * @param {AtsContainerSubmitParams} params
@@ -518,7 +519,7 @@ function parseHttpsInspectUrl(platform, rawUrl) {
 
 /**
  * Runs a strictly read-only `/ats/inspect-form` check on AtsRunnerContainer and optionally attaches
- * a PII-redacted Gemini Pro fill-plan summary. Never submits applications.
+ * a PII-redacted LiteLLM fill-plan summary. Never submits applications.
  * @param {AtsContainerContext['env']} env
  * @param {Record<string, unknown>} params
  * @returns {Promise<{ status: number; payload: Record<string, unknown> }>}

@@ -1332,7 +1332,7 @@ describe('slack-immediate discovery and immediate approval execution', () => {
       screenedCompanies.push(company);
       const skip = company === 'NoiseCorp';
       return Response.json({
-        model: 'gemini-flash-latest',
+        model: 'gemini-helium',
         choices: [
           {
             message: {

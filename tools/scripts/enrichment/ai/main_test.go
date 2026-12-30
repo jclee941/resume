@@ -4,9 +4,24 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"time"
 )
+
+func unsetEnvForTest(t *testing.T, key string) {
+	t.Helper()
+	prev, existed := os.LookupEnv(key)
+	_ = os.Unsetenv(key)
+	t.Cleanup(func() {
+		if existed {
+			_ = os.Setenv(key, prev)
+		} else {
+			_ = os.Unsetenv(key)
+		}
+	})
+}
 
 func TestNormalizeOpenAIBaseURL(t *testing.T) {
 	cases := []struct {
@@ -37,13 +52,15 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 	var gotAuth string
 	var gotModel string
 	var gotPrompt string
+	var gotReasoningEffort string
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
 		gotAuth = r.Header.Get("Authorization")
 		var payload struct {
-			Model    string `json:"model"`
-			Messages []struct {
+			Model           string `json:"model"`
+			ReasoningEffort string `json:"reasoning_effort"`
+			Messages        []struct {
 				Content string `json:"content"`
 			} `json:"messages"`
 		}
@@ -53,6 +70,7 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 			return
 		}
 		gotModel = payload.Model
+		gotReasoningEffort = payload.ReasoningEffort
 		if len(payload.Messages) > 0 {
 			gotPrompt = payload.Messages[0].Content
 		}
@@ -63,11 +81,16 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 
 	t.Setenv("LITELLM_BASE_URL", server.URL)
 	t.Setenv("LITELLM_API_KEY", "sk-test-virtual")
-	t.Setenv("LITELLM_MODEL", "gemini-pro-latest")
+	t.Setenv("LITELLM_MODEL", "")
+	unsetEnvForTest(t, "LITELLM_FALLBACK_MODELS")
 
 	provider := newLiteLLMProvider()
 	if provider.Name() != "litellm" {
 		t.Fatalf("Name() = %q, want litellm", provider.Name())
+	}
+	wantChain := "gemini-helium,ais-helium,gemini-4-neon,ais-4-neon"
+	if strings.Join(provider.models, ",") != wantChain {
+		t.Fatalf("default models = %v, want %s", provider.models, wantChain)
 	}
 
 	got, err := provider.Complete("optimize this")
@@ -83,8 +106,11 @@ func TestLiteLLMProviderComplete(t *testing.T) {
 	if gotAuth != "Bearer sk-test-virtual" {
 		t.Fatalf("auth = %q, want Bearer sk-test-virtual", gotAuth)
 	}
-	if gotModel != "gemini-pro-latest" {
-		t.Fatalf("model = %q, want gemini-pro-latest", gotModel)
+	if gotModel != "gemini-helium" {
+		t.Fatalf("model = %q, want gemini-helium", gotModel)
+	}
+	if gotReasoningEffort != "low" {
+		t.Fatalf("reasoning_effort = %q, want low", gotReasoningEffort)
 	}
 	if gotPrompt != "optimize this" {
 		t.Fatalf("prompt = %q, want optimize this", gotPrompt)
@@ -126,13 +152,18 @@ func TestLiteLLMProviderDetailErrorRedactionAndEmptyChoices(t *testing.T) {
 			_, _ = w.Write([]byte(`{"detail":"bad key sk-secret-virtual Bearer tok_999"}`))
 			return
 		}
+		if mode == "blank" {
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"   "}}]}`))
+			return
+		}
 		_, _ = w.Write([]byte(`{"choices":[]}`))
 	}))
 	defer server.Close()
 
 	t.Setenv("LITELLM_BASE_URL", server.URL)
 	t.Setenv("LITELLM_API_KEY", "sk-secret-virtual")
-	t.Setenv("LITELLM_MODEL", "gemini-pro-latest")
+	t.Setenv("LITELLM_MODEL", "")
+	t.Setenv("LITELLM_FALLBACK_MODELS", "none")
 
 	provider := newLiteLLMProvider()
 	_, err := provider.Complete("hello")
@@ -147,5 +178,106 @@ func TestLiteLLMProviderDetailErrorRedactionAndEmptyChoices(t *testing.T) {
 	_, err = provider.Complete("hello")
 	if err == nil || !strings.Contains(err.Error(), "no choices in litellm response") {
 		t.Fatalf("expected no choices error, got %v", err)
+	}
+
+	mode = "blank"
+	_, err = provider.Complete("hello")
+	if err == nil || !strings.Contains(err.Error(), "empty content in litellm response") {
+		t.Fatalf("expected empty content error, got %v", err)
+	}
+}
+
+func TestLiteLLMProviderFallbackChainOrder(t *testing.T) {
+	var seenModels []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var payload struct {
+			Model string `json:"model"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			t.Errorf("decode request: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		seenModels = append(seenModels, payload.Model)
+		w.Header().Set("Content-Type", "application/json")
+		switch payload.Model {
+		case "gemini-helium":
+			w.Header().Set("Retry-After", "60")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"error":{"message":"rate limited"}}`))
+		case "ais-helium":
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":{"message":"model unavailable"}}`))
+		case "gemini-4-neon":
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"   "}}]}`))
+		case "ais-4-neon":
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"recovered summary"}}]}`))
+		default:
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":{"message":"unexpected model"}}`))
+		}
+	}))
+	defer server.Close()
+
+	t.Setenv("LITELLM_BASE_URL", server.URL)
+	t.Setenv("LITELLM_API_KEY", "sk-test-virtual")
+	t.Setenv("LITELLM_MODEL", "")
+	unsetEnvForTest(t, "LITELLM_FALLBACK_MODELS")
+
+	start := time.Now()
+	provider := newLiteLLMProvider()
+	got, err := provider.Complete("optimize this")
+	elapsed := time.Since(start)
+	if err != nil {
+		t.Fatalf("Complete() error: %v", err)
+	}
+	if got != "recovered summary" {
+		t.Fatalf("Complete() = %q, want recovered summary", got)
+	}
+	if elapsed > 2*time.Second {
+		t.Fatalf("fallback slept unexpectedly on Retry-After: %v", elapsed)
+	}
+	want := []string{"gemini-helium", "ais-helium", "gemini-4-neon", "ais-4-neon"}
+	if strings.Join(seenModels, ",") != strings.Join(want, ",") {
+		t.Fatalf("seen models = %v, want %v", seenModels, want)
+	}
+}
+
+func TestLiteLLMProviderFailFastWithoutFallback(t *testing.T) {
+	cases := []struct {
+		name   string
+		status int
+		body   string
+	}{
+		{name: "401 unauthorized", status: http.StatusUnauthorized, body: `{"error":{"message":"bad key"}}`},
+		{name: "403 forbidden", status: http.StatusForbidden, body: `{"error":{"message":"forbidden"}}`},
+		{name: "400 bad request", status: http.StatusBadRequest, body: `{"error":{"message":"bad payload"}}`},
+		{name: "200 malformed json", status: http.StatusOK, body: `<html>proxy error</html>`},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			defer server.Close()
+
+			t.Setenv("LITELLM_BASE_URL", server.URL)
+			t.Setenv("LITELLM_API_KEY", "sk-test-virtual")
+			t.Setenv("LITELLM_MODEL", "")
+			unsetEnvForTest(t, "LITELLM_FALLBACK_MODELS")
+
+			provider := newLiteLLMProvider()
+			if _, err := provider.Complete("hello"); err == nil {
+				t.Fatalf("expected error for %s", tc.name)
+			}
+			if calls != 1 {
+				t.Fatalf("calls = %d, want 1 (must fail fast without fallback)", calls)
+			}
+		})
 	}
 }

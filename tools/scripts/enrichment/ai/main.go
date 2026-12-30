@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 
@@ -16,10 +17,17 @@ import (
 const (
 	enrichSource          = "ai"
 	defaultLiteLLMBaseURL = "https://gateway.jclee.me/v1"
-	defaultLiteLLMModel   = "gemini-pro-latest"
+	defaultLiteLLMModel   = "gemini-helium"
 	defaultOpenAIBaseURL  = "https://api.openai.com/v1"
 	defaultOpenAIModel    = "gpt-4o-mini"
 )
+
+var defaultLiteLLMModelChain = []string{
+	"gemini-helium",
+	"ais-helium",
+	"gemini-4-neon",
+	"ais-4-neon",
+}
 
 var (
 	apiVersionSuffixPattern = regexp.MustCompile(`(?i)/v\d+(?:[a-z0-9_-]*)?$`)
@@ -353,10 +361,52 @@ Respond with a JSON array of objects:
 // OpenAI-compatible provider implementation (LiteLLM gateway and OpenAI).
 
 type openAICompatProvider struct {
-	name    string
-	baseURL string
-	apiKey  string
-	model   string
+	name            string
+	baseURL         string
+	apiKey          string
+	models          []string
+	reasoningEffort string
+}
+
+func parseModelList(raw string) []string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || strings.EqualFold(trimmed, "none") {
+		return nil
+	}
+	parts := strings.Split(trimmed, ",")
+	seen := make(map[string]struct{}, len(parts))
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
+		token := strings.TrimSpace(part)
+		if token == "" || strings.EqualFold(token, "none") {
+			continue
+		}
+		if _, exists := seen[token]; exists {
+			continue
+		}
+		seen[token] = struct{}{}
+		out = append(out, token)
+	}
+	return out
+}
+
+func resolveLiteLLMModels(primaryRaw string, fallbackRaw string, hasFallbackEnv bool) []string {
+	primary := parseModelList(primaryRaw)
+	if hasFallbackEnv {
+		base := primary
+		if len(base) == 0 {
+			base = []string{defaultLiteLLMModel}
+		}
+		combined := append([]string{}, base...)
+		combined = append(combined, parseModelList(fallbackRaw)...)
+		return parseModelList(strings.Join(combined, ","))
+	}
+	if len(primary) > 0 {
+		return primary
+	}
+	out := make([]string, len(defaultLiteLLMModelChain))
+	copy(out, defaultLiteLLMModelChain)
+	return out
 }
 
 func normalizeOpenAIBaseURL(raw, fallback string) string {
@@ -403,11 +453,13 @@ func extractAPIErrorMessage(body []byte) string {
 }
 
 func newLiteLLMProvider() *openAICompatProvider {
+	fallbackRaw, hasFallbackEnv := os.LookupEnv("LITELLM_FALLBACK_MODELS")
 	return &openAICompatProvider{
-		name:    "litellm",
-		baseURL: normalizeOpenAIBaseURL(lib.EnvOrDefault("LITELLM_BASE_URL", defaultLiteLLMBaseURL), defaultLiteLLMBaseURL),
-		apiKey:  lib.MustEnv("LITELLM_API_KEY"),
-		model:   lib.EnvOrDefault("LITELLM_MODEL", defaultLiteLLMModel),
+		name:            "litellm",
+		baseURL:         normalizeOpenAIBaseURL(lib.EnvOrDefault("LITELLM_BASE_URL", defaultLiteLLMBaseURL), defaultLiteLLMBaseURL),
+		apiKey:          lib.MustEnv("LITELLM_API_KEY"),
+		models:          resolveLiteLLMModels(os.Getenv("LITELLM_MODEL"), fallbackRaw, hasFallbackEnv),
+		reasoningEffort: "low",
 	}
 }
 
@@ -416,7 +468,7 @@ func newOpenAIProvider() *openAICompatProvider {
 		name:    "openai",
 		baseURL: normalizeOpenAIBaseURL(lib.EnvOrDefault("OPENAI_BASE_URL", defaultOpenAIBaseURL), defaultOpenAIBaseURL),
 		apiKey:  lib.MustEnv("OPENAI_API_KEY"),
-		model:   lib.EnvOrDefault("OPENAI_MODEL", defaultOpenAIModel),
+		models:  []string{lib.EnvOrDefault("OPENAI_MODEL", defaultOpenAIModel)},
 	}
 }
 
@@ -424,17 +476,17 @@ func (p *openAICompatProvider) Name() string {
 	return p.name
 }
 
-func (p *openAICompatProvider) Complete(prompt string) (string, error) {
-	client := lib.NewHTTPClient()
-	client.UserAgent = "resume-enrichment-ai/1.0"
-
+func (p *openAICompatProvider) completeWithModel(client *lib.HTTPClient, model, prompt string) (string, bool, error) {
 	body := map[string]any{
-		"model": p.model,
+		"model": model,
 		"messages": []map[string]string{
 			{"role": "user", "content": prompt},
 		},
 		"temperature": 0.3,
-		"max_tokens":  2000,
+		"max_tokens":  2048,
+	}
+	if p.reasoningEffort != "" {
+		body["reasoning_effort"] = p.reasoningEffort
 	}
 
 	endpoint := p.baseURL + "/chat/completions"
@@ -442,12 +494,12 @@ func (p *openAICompatProvider) Complete(prompt string) (string, error) {
 		"Authorization": "Bearer " + p.apiKey,
 	})
 	if err != nil {
-		return "", fmt.Errorf("%s API request: %w", p.name, err)
+		return "", true, fmt.Errorf("%s API request: %w", p.name, err)
 	}
 
 	bodyBytes, err := lib.ReadBody(resp)
 	if err != nil {
-		return "", fmt.Errorf("read %s response: %w", p.name, err)
+		return "", true, fmt.Errorf("read %s response: %w", p.name, err)
 	}
 	if resp.StatusCode >= 400 {
 		msg := redactSecretText(extractAPIErrorMessage(bodyBytes), p.apiKey)
@@ -457,7 +509,8 @@ func (p *openAICompatProvider) Complete(prompt string) (string, error) {
 		if msg == "" {
 			msg = resp.Status
 		}
-		return "", fmt.Errorf("%s API error (%d): %s", p.name, resp.StatusCode, msg)
+		fallbackable := resp.StatusCode == 404 || resp.StatusCode == 429 || resp.StatusCode >= 500
+		return "", fallbackable, fmt.Errorf("%s API error (%d): %s", p.name, resp.StatusCode, msg)
 	}
 
 	var result struct {
@@ -471,17 +524,51 @@ func (p *openAICompatProvider) Complete(prompt string) (string, error) {
 		} `json:"error"`
 	}
 	if err := json.Unmarshal(bodyBytes, &result); err != nil {
-		return "", fmt.Errorf("decode %s response: %w", p.name, err)
+		return "", false, fmt.Errorf("decode %s response: %w", p.name, err)
 	}
 
 	if result.Error != nil {
-		return "", fmt.Errorf("%s API error: %s", p.name, redactSecretText(result.Error.Message, p.apiKey))
+		return "", false, fmt.Errorf("%s API error: %s", p.name, redactSecretText(result.Error.Message, p.apiKey))
 	}
 	if len(result.Choices) == 0 {
-		return "", fmt.Errorf("no choices in %s response", p.name)
+		return "", true, fmt.Errorf("no choices in %s response", p.name)
+	}
+	content := strings.TrimSpace(result.Choices[0].Message.Content)
+	if content == "" {
+		return "", true, fmt.Errorf("empty content in %s response", p.name)
 	}
 
-	return result.Choices[0].Message.Content, nil
+	return content, false, nil
+}
+
+func (p *openAICompatProvider) Complete(prompt string) (string, error) {
+	client := lib.NewHTTPClient()
+	client.UserAgent = "resume-enrichment-ai/1.0"
+
+	models := p.models
+	if len(models) == 0 {
+		models = []string{defaultLiteLLMModel}
+	}
+
+	var lastErr error
+	for idx, model := range models {
+		if len(models) == 1 {
+			client.MaxRetries = 3
+		} else if idx < len(models)-1 {
+			client.MaxRetries = 0
+		} else {
+			client.MaxRetries = 1
+		}
+		content, fallbackable, err := p.completeWithModel(client, model, prompt)
+		if err == nil {
+			return content, nil
+		}
+		lastErr = err
+		if !fallbackable || idx == len(models)-1 {
+			return "", err
+		}
+	}
+	return "", lastErr
 }
 
 // Anthropic provider implementation.

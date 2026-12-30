@@ -100,6 +100,7 @@
  * @property {string} [LITELLM_API_KEY]
  * @property {string} [LITELLM_MODEL]
  * @property {string} [LITELLM_PRO_MODEL]
+ * @property {string} [LITELLM_FALLBACK_MODELS]
  */
 
 /**

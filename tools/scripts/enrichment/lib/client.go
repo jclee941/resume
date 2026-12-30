@@ -8,8 +8,12 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 )
+
+const maxRetryAfter = 10 * time.Second
 
 // HTTPClient is a retry-aware HTTP client for enrichment providers.
 type HTTPClient struct {
@@ -49,13 +53,48 @@ func (c *HTTPClient) PostJSON(url string, body any, headers map[string]string) (
 	return c.doWithRetry("POST", url, data, headers)
 }
 
+func drainAndClose(body io.ReadCloser) {
+	if body == nil {
+		return
+	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(body, 1<<20))
+	_ = body.Close()
+}
+
+func parseRetryAfter(raw string, fallback time.Duration) time.Duration {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return fallback
+	}
+	if sec, err := strconv.Atoi(trimmed); err == nil && sec >= 0 {
+		d := time.Duration(sec) * time.Second
+		if d > maxRetryAfter {
+			return maxRetryAfter
+		}
+		return d
+	}
+	if t, err := http.ParseTime(trimmed); err == nil {
+		d := time.Until(t)
+		if d < 0 {
+			return 0
+		}
+		if d > maxRetryAfter {
+			return maxRetryAfter
+		}
+		return d
+	}
+	return fallback
+}
+
 func (c *HTTPClient) doWithRetry(method, url string, body []byte, headers map[string]string) (*http.Response, error) {
 	var lastErr error
+	var nextDelay time.Duration
 	for attempt := 0; attempt <= c.MaxRetries; attempt++ {
 		if attempt > 0 {
-			delay := c.BaseDelay * time.Duration(1<<attempt)
-			Warnf("retry %d/%d after %v: %s %s", attempt, c.MaxRetries, delay, method, url)
-			time.Sleep(delay)
+			Warnf("retry %d/%d after %v: %s %s", attempt, c.MaxRetries, nextDelay, method, url)
+			if nextDelay > 0 {
+				time.Sleep(nextDelay)
+			}
 		}
 
 		req, err := http.NewRequest(method, url, bytes.NewReader(body))
@@ -70,25 +109,25 @@ func (c *HTTPClient) doWithRetry(method, url string, body []byte, headers map[st
 		resp, err := c.Client.Do(req)
 		if err != nil {
 			lastErr = err
+			nextDelay = c.BaseDelay * time.Duration(1<<attempt)
 			continue
 		}
 
-		if resp.StatusCode == http.StatusTooManyRequests {
-			retryAfter := resp.Header.Get("Retry-After")
-			resp.Body.Close()
-			if retryAfter != "" {
-				if sec, err := time.ParseDuration(retryAfter + "s"); err == nil {
-					time.Sleep(sec)
-					continue
-				}
+		if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+			if attempt == c.MaxRetries {
+				return resp, nil
 			}
-			lastErr = fmt.Errorf("rate limited (429)")
-			continue
-		}
-
-		if resp.StatusCode >= 500 {
-			resp.Body.Close()
-			lastErr = fmt.Errorf("server error %d", resp.StatusCode)
+			retryAfter := resp.Header.Get("Retry-After")
+			status := resp.StatusCode
+			drainAndClose(resp.Body)
+			fallbackDelay := c.BaseDelay * time.Duration(1<<attempt)
+			if status == http.StatusTooManyRequests {
+				lastErr = fmt.Errorf("rate limited (429)")
+				nextDelay = parseRetryAfter(retryAfter, fallbackDelay)
+			} else {
+				lastErr = fmt.Errorf("server error %d", status)
+				nextDelay = fallbackDelay
+			}
 			continue
 		}
 

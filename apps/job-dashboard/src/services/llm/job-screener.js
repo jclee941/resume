@@ -159,7 +159,7 @@ function buildScreeningUserPrompt(job, resumeSummary, matchingConfig) {
 }
 
 /**
- * Screens a single job posting using LiteLLM Gemini Flash.
+ * Screens a single job posting using the configured LiteLLM screening model.
  * @param {import('./litellm-client.js').LiteLlmEnv & import('./resume-context.js').ResumeContextEnv} env
  * @param {ScreenableJob} job
  * @param {ScreenOptions} [options]
@@ -180,7 +180,7 @@ export async function screenJobWithGemini(env, job, options = {}) {
 
   try {
     const response = await client.chatJson({
-      model: client.screeningModel,
+      models: client.screeningModels,
       temperature: 0.1,
       maxTokens: 2_048,
       timeoutMs: options.timeoutMs ?? 25_000,
